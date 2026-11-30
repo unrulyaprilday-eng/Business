@@ -117,8 +117,9 @@
   var gameChargeAmountEl = document.getElementById("gameChargeAmount");
   var contentPopupSectionEl = document.getElementById("contentPopupSection");
   var systemPopupSectionEl = document.getElementById("systemPopupSection");
-  var activityPopupSectionEl = document.getElementById("activityPopupSection");
-  var popupActivityTargetEl = document.getElementById("popupActivityTarget");
+  var popupActivityPickerEl = document.getElementById("popupActivityPicker");
+  var popupActivityPicker;
+  var imageActivityPickers = [];
   var directSystemPopupEl = document.getElementById("directSystemPopup");
   var announcementPickerEl = document.getElementById("announcementPicker");
   var announcementSearchEl = document.getElementById("announcementSearch");
@@ -130,11 +131,6 @@
   function esc(v) { return String(v).replace(/[&<>\"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]; }); }
   function renderOptions(options, selected) { return options.map(function (option) { return '<option value="' + esc(option.value) + '"' + (String(selected) === String(option.value) ? " selected" : "") + '>' + esc(option.label) + "</option>"; }).join(""); }
   function hasOption(options, value) { return options.some(function (option) { return option.value === value; }); }
-  function renderActivityOptions(selected) {
-    var options = state.activityOptions;
-    var prompt = selected && !hasOption(options, selected) ? "原活动已不可选，请重新选择" : "请选择活动";
-    return '<option value="">' + (options.length ? prompt : "暂无可选活动") + '</option>' + renderOptions(options, selected);
-  }
   function getDirectChargeActivities() {
     return window.DirectChargeActivityStore ? window.DirectChargeActivityStore.getAll() : [];
   }
@@ -241,8 +237,7 @@
     var mode = getCheckedValue("contentMode", "\u914d\u7f6e\u5f39\u7a97");
     var isSystemPopup = mode === "\u529f\u80fd\u5f39\u7a97";
     systemPopupSectionEl.hidden = !isSystemPopup;
-    activityPopupSectionEl.hidden = mode !== "活动";
-    contentPopupSectionEl.hidden = isSystemPopup || mode === "活动";
+    contentPopupSectionEl.hidden = isSystemPopup;
     if (isSystemPopup) renderFunctionSource();
   }
   function getSelectedAnnouncement() {
@@ -270,8 +265,13 @@
   function renderFunctionSource() {
     var source = getCheckedValue("functionSource", "\u7cfb\u7edf\u529f\u80fd");
     var isAnnouncement = source === "\u6d88\u606f\u516c\u544a";
-    directSystemPopupEl.parentElement.hidden = isAnnouncement;
+    directSystemPopupEl.parentElement.hidden = source !== "系统功能";
     announcementPickerEl.hidden = !isAnnouncement;
+    popupActivityPickerEl.hidden = source !== "活动";
+    if (source === "活动") {
+      functionSourceNoteEl.textContent = "弹窗触发时打开所选活动。";
+      return;
+    }
     functionSourceNoteEl.textContent = isAnnouncement ? "\u4ec5\u53ef\u9009\u62e9\u5df2\u53d1\u9001\u4e14\u672a\u64a4\u56de\u7684\u6d88\u606f\u516c\u544a\uff1b\u5f39\u7a97\u5185\u5bb9\u8ddf\u968f\u516c\u544a\u66f4\u65b0\u3002" : "\u4fdd\u5b58\u540e\u89e6\u53d1\u8be5\u5f39\u7a97\u65f6\uff0c\u5c06\u76f4\u63a5\u6253\u5f00\u6240\u9009\u7cfb\u7edf\u529f\u80fd\u3002";
   }
   function renderGameChargeLimits() {
@@ -324,7 +324,10 @@
       targetControl = '<select class="link-select" data-target-select aria-label="\u7cfb\u7edf\u529f\u80fd\u5f39\u7a97">' + renderOptions(SYSTEM_POPUP_OPTIONS, block.target || SYSTEM_POPUP_OPTIONS[0].value) + '</select>';
     } else if (isActivity) {
       targetLabel = "目标活动";
-      targetControl = '<select class="link-select" data-activity-target required aria-label="图片跳转的目标活动">' + renderActivityOptions(block.target) + '</select>';
+      var listId = "imageActivityOptions" + index;
+      targetControl = '<div class="announcement-picker image-activity-picker" data-activity-image="' + index + '">' +
+        '<input class="long-input" type="search" id="imageActivitySearch' + index + '" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="' + listId + '" autocomplete="off" required aria-label="图片跳转的目标活动" placeholder="搜索并选择活动">' +
+        '<div class="announcement-options" id="' + listId + '" role="listbox" aria-label="活动名称" hidden></div></div>';
     } else if (isDirectCharge) {
       var directChargeActivity = resolveDirectChargeActivity(block);
       var directChargeOptions = getDirectChargeActivities().filter(function (activity) { return activity.status === "\u542f\u7528" || (directChargeActivity && activity.id === directChargeActivity.id); });
@@ -373,6 +376,10 @@
 
   function renderImageBlocks() {
     imageListEl.innerHTML = state.imageBlocks.map(function (block, index) { return imageBlockTemplate(block, index); }).join("");
+    imageActivityPickers = Array.prototype.map.call(imageListEl.querySelectorAll("[data-activity-image]"), function (root) {
+      var block = state.imageBlocks[Number(root.getAttribute("data-activity-image"))];
+      return window.PopupActivityPicker.mount(root, state.activityOptions, block.target, function (id) { block.target = id; });
+    });
   }
   function resetImageBlocks() {
     state.imageBlocks = cloneBlocks(DEFAULT_IMAGE_BLOCKS);
@@ -425,10 +432,14 @@
     gameChargeAmountModeEl.value = item ? (item.gameChargeAmountMode || "\u4e0d\u9650\u5236") : "\u4e0d\u9650\u5236";
     gameChargeAmountEl.value = item ? (item.gameChargeAmount || 1) : 1;
     renderGameChargeLimits();
-    setCheckedValue("contentMode", item ? (item.contentMode || "\u914d\u7f6e\u5f39\u7a97") : "\u914d\u7f6e\u5f39\u7a97");
+    var legacyActivityMode = item && item.contentMode === "活动";
+    var mode = legacyActivityMode ? "功能弹窗" : (item && item.contentMode || "配置弹窗");
+    var source = legacyActivityMode ? "活动" : (item && item.functionSource || "系统功能");
+    setCheckedValue("contentMode", mode);
+    setCheckedValue("functionSource", source);
     state.activityOptions = window.PopupActivityOptions.getAll();
-    popupActivityTargetEl.innerHTML = renderActivityOptions(item && item.contentMode === "活动" ? item.jumpLink : "");
-    setCheckedValue("functionSource", item ? (item.functionSource || "\u7cfb\u7edf\u529f\u80fd") : "\u7cfb\u7edf\u529f\u80fd");
+    state.popupActivityId = mode === "功能弹窗" && source === "活动" ? item.jumpLink : "";
+    popupActivityPicker = window.PopupActivityPicker.mount(popupActivityPickerEl, state.activityOptions, state.popupActivityId, function (id) { state.popupActivityId = id; });
     directSystemPopupEl.value = item && hasOption(SYSTEM_POPUP_OPTIONS, item.systemPopupTarget) ? item.systemPopupTarget : SYSTEM_POPUP_OPTIONS[0].value;
     selectedAnnouncementIdEl.value = item ? (item.announcementId || "") : "";
     announcementSearchEl.value = item ? (item.announcementTitle || "") : "";
@@ -504,9 +515,7 @@
       return;
     }
 
-    if (event.target.matches("[data-activity-target]")) {
-      block.target = event.target.value;
-    } else if (event.target.matches("[data-direct-charge-activity]")) {
+    if (event.target.matches("[data-direct-charge-activity]")) {
       block.directChargeActivityId = event.target.value;
       renderImageBlocks();
     } else if (event.target.matches("[data-target-select]")) {
@@ -573,23 +582,19 @@
     var primaryBlock = state.imageBlocks[0] || DEFAULT_IMAGE_BLOCKS[0];
     var contentMode = getCheckedValue("contentMode", "\u914d\u7f6e\u5f39\u7a97");
     var functionSource = getCheckedValue("functionSource", "\u7cfb\u7edf\u529f\u80fd");
-    var selectedAnnouncement = getSelectedAnnouncement();
+    var selectedAnnouncement = contentMode === "功能弹窗" && functionSource === "消息公告" ? getSelectedAnnouncement() : null;
     if (contentMode === "\u529f\u80fd\u5f39\u7a97" && functionSource === "\u6d88\u606f\u516c\u544a" && !selectedAnnouncement) {
       announcementSearchEl.focus();
       renderAnnouncementOptions(announcementSearchEl.value);
       return;
     }
     var jumpMeta;
-    if (contentMode === "活动") {
-      if (!popupActivityTargetEl.reportValidity()) return;
-      jumpMeta = { type: "活动", link: popupActivityTargetEl.value };
-    } else if (contentMode === "功能弹窗") {
-      jumpMeta = { type: functionSource, link: functionSource === "消息公告" ? selectedAnnouncement.id : directSystemPopupEl.value };
+    if (contentMode === "功能弹窗") {
+      if (functionSource === "活动" && !popupActivityPicker.validate()) return;
+      var target = functionSource === "活动" ? state.popupActivityId : selectedAnnouncement ? selectedAnnouncement.id : directSystemPopupEl.value;
+      jumpMeta = { type: functionSource, link: target };
     } else {
-      var activityTargets = imageListEl.querySelectorAll("[data-activity-target]");
-      for (var a = 0; a < activityTargets.length; a += 1) {
-        if (!activityTargets[a].reportValidity()) return;
-      }
+      if (!imageActivityPickers.every(function (picker) { return picker.validate(); })) return;
       jumpMeta = getRowJumpMeta(primaryBlock);
     }
     var previous = state.editingId ? getPopupById(state.editingId) : null;

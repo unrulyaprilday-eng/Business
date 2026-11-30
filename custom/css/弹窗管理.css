@@ -585,8 +585,9 @@ textarea {
   cursor: pointer;
 }
 
-.popup-activity-field {
-  max-width: 300px;
+.jump-link-picker .image-activity-picker {
+  width: 100%;
+  max-width: 360px;
 }
 
 #popupModal input[type="radio"] {

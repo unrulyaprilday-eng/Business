@@ -301,19 +301,9 @@
                 <div class="content-mode-options" role="radiogroup" aria-label="弹窗类型">
                   <label><input type="radio" name="contentMode" value="配置弹窗" checked>配置弹窗</label>
                   <label><input type="radio" name="contentMode" value="功能弹窗">功能弹窗</label>
-                  <label><input type="radio" name="contentMode" value="活动">活动</label>
                 </div>
               </div>
-              <p class="field-note content-mode-note">配置弹窗可设置图文及逐图跳转；功能弹窗打开系统功能或消息公告；活动直接打开所选活动。</p>
-            </div>
-
-            <div class="content-mode-panel" id="activityPopupSection" hidden>
-              <label class="form-field popup-activity-field">
-                <span>目标活动</span>
-                <select id="popupActivityTarget" required>
-                  <option value="">请选择活动</option>
-                </select>
-              </label>
+              <p class="field-note content-mode-note">配置弹窗可设置图文及逐图跳转；功能弹窗可打开系统功能、消息公告或活动。</p>
             </div>
 
             <div class="content-mode-panel system-popup-panel" id="systemPopupSection" hidden>
@@ -323,6 +313,7 @@
                   <div class="content-mode-options" role="radiogroup" aria-label="功能来源">
                     <label><input type="radio" name="functionSource" value="系统功能" checked>系统功能</label>
                     <label><input type="radio" name="functionSource" value="消息公告">消息公告</label>
+                    <label><input type="radio" name="functionSource" value="活动">活动</label>
                   </div>
                 </div>
                 <label class="form-field">
@@ -341,6 +332,13 @@
                   </label>
                   <div class="announcement-options" id="announcementOptions" role="listbox" hidden></div>
                   <input id="selectedAnnouncementId" type="hidden">
+                </div>
+                <div class="announcement-picker" id="popupActivityPicker" hidden>
+                  <label class="form-field" for="popupActivitySearch">
+                    <span>活动名称</span>
+                    <input id="popupActivitySearch" type="search" placeholder="搜索并选择活动" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="popupActivityOptions" required>
+                  </label>
+                  <div class="announcement-options" id="popupActivityOptions" role="listbox" aria-label="活动名称" hidden></div>
                 </div>
                 <p class="field-note" id="functionSourceNote">保存后触发该弹窗时，将直接打开所选系统功能。</p>
               </div>
@@ -450,10 +448,11 @@
       </div>
     </div>
 
-    <script src="custom/js/direct-charge-activity-store.js"></script>
-    <script src="custom/js/popup-activity-options.js"></script>
-    <script src="custom/js/弹窗管理.js"></script>
     <script src="custom/js/axure-custom-page-ready.js"></script>
     <script src="resources/scripts/axure/ios.js"></script>
+    <script src="custom/js/direct-charge-activity-store.js"></script>
+    <script src="custom/js/popup-activity-options.js"></script>
+    <script src="custom/js/popup-activity-picker.js"></script>
+    <script src="custom/js/弹窗管理.js"></script>
   </body>
 </html>
