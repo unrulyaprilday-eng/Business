@@ -19,7 +19,7 @@ const injection = `
   window.__coreTest = {
     makeSeed: makeSeed, clone: clone, checkDownload: checkDownload, loadState: loadState,
     validPackage: validPackage, scheduleBuilds: scheduleBuilds, retryLinkBuild: retryLinkBuild,
-    saveState: saveState, editor: editor, globalConfig: globalConfig, escape: esc,
+    saveState: saveState, editor: editor, dialog: dialog, globalConfig: globalConfig, escape: esc,
     packageBuildRequired: packageBuildRequired, packageDownloadType: packageDownloadType,
     mediaTrackingFor: mediaTrackingFor,
     newChannel: newChannel, closeModal: closeModal, csvDownload: csvDownload,
@@ -43,6 +43,7 @@ let lastBlob;
 let downloadAnchor;
 let writeCount = 0;
 let linkOpenCount = 0;
+let setupStarts = [];
 let fakeNow = 1900000000000, timerSerial = 0;
 const timers = new Map();
 const nodes = {
@@ -102,11 +103,17 @@ const linksSource = fs.readFileSync(path.join(projectRoot, 'custom/js/channel-ma
 vm.runInContext(linksSource, context);
 const core = context.window.__coreTest;
 context.window.CMLinks.open = function () { linkOpenCount++; };
+const startSetup = context.window.CMLinks.startSetup;
+context.window.CMLinks.startSetup = function (channelId) {
+  setupStarts.push({channelId, state: plain(core.snapshot()), stored: JSON.parse(saved.get(storageKey)), writes: writeCount});
+  assert.equal(typeof startSetup, 'function', 'Guided creation requires the real setup entry point');
+  return startSetup.apply(this, arguments);
+};
 context.window.CM = {
   getState: core.snapshot, saveState: core.saveState, escape: core.escape,
   packageBuildRequired: core.packageBuildRequired, packageDownloadType: core.packageDownloadType,
   mediaTrackingFor: core.mediaTrackingFor,
-  dialog(options) { capturedDialog = options; }, go() {}, toast() {}
+  dialog: core.dialog, go() {}, toast() {}
 };
 core.captureDialogs(options => { capturedDialog = options; return {}; });
 core.suppressRendering();
@@ -118,6 +125,7 @@ function reset() {
   capturedDialog = null;
   writeCount = 0;
   linkOpenCount = 0;
+  setupStarts = [];
   failStorage = false;
   timers.clear();
   nodes['cm-form-status'].textContent = '';
@@ -129,16 +137,16 @@ function fakeForm(values) {
     querySelectorAll() { return []; }
   };
 }
-function submit(options, form) {
+function submit(options, form, submitter) {
   let closed = false;
-  const result = options.onSubmit(form, () => { closed = true; });
+  const result = options.onSubmit(form, () => { closed = true; core.closeModal(); }, submitter);
   return {closed, result};
 }
 function channelValues(overrides) {
-  return Object.assign({name: 'Created channel', status: 'enabled', configureEntry: 'no', agent: '', remark: '', memberTag: '', phone: 'follow', email: 'follow', region: 'no', countries: ''}, overrides);
+  return Object.assign({name: 'Created channel', status: 'enabled', agent: '', remark: '', memberTag: ''}, overrides);
 }
 function linkValues(overrides) {
-  return Object.assign({media: 'Facebook', linkName: 'new-link', domain: 'm.play-demo.com', destination: 'lobby', type: 'link', packageId: 'PK1001', status: 'enabled', show: 'yes', popup: 'yes', force: 'none', days: '0', deposits: '0', withdrawals: '0', inGame: 'no', reward: 'no'}, overrides);
+  return Object.assign({media: 'Facebook', linkName: 'new-link', domain: 'm.play-demo.com', destination: 'lobby', type: 'link', packageId: 'PK1001', status: 'enabled'}, overrides);
 }
 function assertUniqueIdentities(snapshot) {
   assert.equal(new Set(snapshot.channels.map(channel => channel.id)).size, snapshot.channels.length, 'Channel IDs must be unique even when created in the same millisecond');
@@ -157,7 +165,7 @@ test('Static page keeps local assets, empty Axure base, unique IDs and fallback 
   assert.equal(new Set(ids).size, ids.length, 'HTML IDs must be unique');
   assert.match(html, /<div\b[^>]*\bid="base"[^>]*>\s*<\/div>/);
   assert.match(html, /<tbody\b[^>]*id="cm-channel-rows"[^>]*>\s*<tr>/);
-  for (const id of ['cm-packages', 'cm-reports', 'cm-modal', 'cm-toast', 'cm-advanced', 'cm-batch-bar']) {
+  for (const id of ['cm-packages', 'cm-reports', 'cm-modal', 'cm-toast', 'cm-batch-bar']) {
     const tag = [...html.matchAll(/<[a-z][^>]*>/gi)].map(match => match[0]).find(value => value.includes('id="' + id + '"'));
     assert.ok(tag && /\bhidden\b/.test(tag), id + ' must start hidden');
   }
@@ -170,6 +178,8 @@ test('Static page keeps local assets, empty Axure base, unique IDs and fallback 
   }
   assert.match(html, new RegExp('<title>' + pageName + '</title>'));
   assert.match(html, /data-axure-page-id="placement_channel_management"/);
+  assert.doesNotMatch(html, /充值引导|强制下载|下载弹窗|下载条件|下载入口|cm-advanced|batch-download|更多筛选/);
+  assert.match(html,/name="start"/);assert.match(html,/name="end"/);
 });
 
 test('Axure runtime order matches the stable report page and custom modules load last', () => {
@@ -429,19 +439,42 @@ test('An automatic build may synchronize unrelated spend while the open channel 
 });
 
 test('Public defaults apply to future channels without rewriting existing ones', () => {
+  const fixture = core.snapshot();
+  fixture.global.phone = 'required'; fixture.global.email = 'required';
+  Object.assign(fixture.global,{show:false,popup:true,rechargeApp:true,rechargeCount:7,force:'app',days:-1,deposits:'legacy'});
+  core.saveState(fixture);
   const before = core.snapshot();
   core.globalConfig();
-  assert.doesNotMatch(capturedDialog.html, /name="(?:currency|language)"/);
-  const result = submit(capturedDialog, fakeForm({domain: 'new.example.com', currency: 'USD', language: '简体中文', show: 'yes', popup: 'yes', phone: 'required', email: 'required', maskLinks: 'yes', rechargeApp: 'yes', rechargeCount: '4'}));
+  assert.doesNotMatch(capturedDialog.html, /name="(?:show|currency|language|phone|email|popup|rechargeApp|rechargeCount|force|days|deposits|withdrawals|inGame|reward)"|下载入口/);
+  assert.match(capturedDialog.html, /name="maskLinks"/);
+  const result = submit(capturedDialog, fakeForm({domain: 'new.example.com', currency: 'USD', language: '简体中文', show: 'yes', popup: 'yes', phone: 'follow', email: 'follow', maskLinks: 'yes', rechargeApp: 'yes', rechargeCount: '4'}));
   assert.equal(result.closed, true);
   assert.deepEqual(plain(core.snapshot().channels), plain(before.channels));
+  assert.equal(core.snapshot().global.phone, 'required', 'Removed verification inputs cannot overwrite historical defaults');
+  assert.equal(core.snapshot().global.email, 'required');
+  assert.deepEqual(plain(core.snapshot().global),Object.assign(plain(before.global),{domain:'new.example.com',maskLinks:true}),'Only domain and masking may change');
   const next = core.newChannel();
   assert.equal(next.domain, 'new.example.com');
   assert.equal('currency' in next, false);
   assert.equal('language' in next, false);
-  assert.equal(next.download.deposits, 4);
+  assert.equal('download' in next,false);
   assert.equal(next.restrictions.masked, true);
-  assert.equal(next.restrictions.phone, 'required');
+  assert.equal(next.restrictions.phone, 'follow', 'New channels always follow site verification');
+  assert.equal(next.restrictions.email, 'follow');
+});
+
+test('Seed and new channels omit download defaults while historical metadata cannot block enabling',()=>{
+  const seed=core.makeSeed();
+  for(const channel of seed.channels) assert.equal('download' in channel,false);
+  assert.equal('show' in seed.global,false);
+  assert.equal('download' in core.newChannel(),false);
+  const fixture=core.snapshot(),channel=fixture.channels[0];channel.status='disabled';
+  channel.download={show:false,types:[],force:'app'};
+  for(const link of channel.links) link.config.download={show:false,popup:true,force:'app',days:-1,deposits:'invalid',withdrawals:-3,inGame:true,reward:true};
+  core.saveState(fixture);const before=core.snapshot();
+  core.confirmStatus([channel.id],true);assert.equal(submit(capturedDialog,fakeForm({})).closed,true);
+  assert.equal(core.snapshot().channels[0].status,'enabled');
+  assert.deepEqual(plain(core.snapshot().channels[0].links),plain(before.channels[0].links));
 });
 
 test('Public-default storage failures preserve every saved channel and the submitted draft', () => {
@@ -461,15 +494,21 @@ test('Channels can be saved as profile-only drafts and promotion codes are gener
   for (const suppliedCode of ['', 'aaaa', '?invalid', 'USER_SUPPLIED']) {
     core.editor();
     assert.doesNotMatch(capturedDialog.html, /name="code"/);
-    for (const name of ['name', 'status', 'agent', 'memberTag', 'remark', 'phone', 'email', 'region', 'countries', 'configureEntry']) assert.ok(capturedDialog.html.includes('name="' + name + '"'), 'Channel form must retain profile field: ' + name);
-    assert.doesNotMatch(capturedDialog.html, /name="(?:currency|language)"/);
-    assert.equal(submit(capturedDialog, fakeForm(channelValues({code: suppliedCode, agent: 'agent-01', memberTag: 'video', remark: 'Saved profile', phone: 'required', region: 'yes', countries: 'in, us'}))).closed, true);
+    assert.equal(capturedDialog.title, '1 / 3 新增渠道');
+    assert.equal(capturedDialog.secondarySubmitLabel, '仅保存渠道');
+    for (const name of ['name', 'status', 'agent', 'memberTag', 'remark']) assert.ok(capturedDialog.html.includes('name="' + name + '"'), 'Channel form must retain profile field: ' + name);
+    assert.doesNotMatch(capturedDialog.html, /name="(?:currency|language|phone|email|region|countries|masked|memberLevel)"/);
+    const statusInput = capturedDialog.html.match(/<input\b[^>]*name="status"[^>]*>/);
+    assert.ok(statusInput); assert.match(statusInput[0], /type="checkbox"/); assert.match(statusInput[0], /role="switch"/); assert.match(statusInput[0], /value="enabled"/); assert.match(statusInput[0], /\bchecked\b/);
+    assert.equal(submit(capturedDialog, fakeForm(channelValues({code: suppliedCode, agent: 'agent-01', memberTag: 'video', remark: 'Saved profile', phone: 'required', email: 'required', region: 'yes', countries: 'INVALID', masked: 'yes', memberLevel: 'INJECTED'})), {value: 'finish'}).closed, true);
     const created = core.snapshot().channels[0];
     assert.notEqual(created.code, suppliedCode);
     assert.deepEqual(plain(created.links), []);
     assert.deepEqual(plain(created.mediaList), []);
     assert.equal(created.agent, 'agent-01'); assert.equal(created.memberTag, 'video'); assert.equal(created.remark, 'Saved profile');
-    assert.equal(created.restrictions.phone, 'required'); assert.equal(created.restrictions.region, true); assert.equal(created.restrictions.countries, 'IN, US');
+    assert.equal(created.restrictions.phone, 'follow'); assert.equal(created.restrictions.email, 'follow');
+    assert.equal(created.restrictions.region, false); assert.equal(created.restrictions.countries, ''); assert.equal(created.restrictions.masked, before.global.maskLinks);
+    assert.ok(!created.memberLevel, 'Removed member-level binding cannot be injected');
     assertUniqueIdentities(core.snapshot());
   }
   const after = core.snapshot();
@@ -477,42 +516,99 @@ test('Channels can be saved as profile-only drafts and promotion codes are gener
   assert.deepEqual(plain(after.spend), plain(before.spend));
   assert.deepEqual(plain(after.channelPackages), plain(before.channelPackages));
   assert.equal(linkOpenCount, 0, 'Creating profile-only channels returns to the list');
+  assert.equal(setupStarts.length, 0, 'Only-save must not enter media setup');
 });
 
-test('Channel creation can save the first configured entry in the same transaction', () => {
+test('Step one contains only channel fields and cancellation never writes a draft', () => {
+  const before = core.snapshot();
+  const entryForm = context.window.CMLinks.entryForm;
+  context.window.CMLinks.entryForm = function () { throw new Error('Step one constructed an entry form'); };
+  try { core.editor(); } finally { context.window.CMLinks.entryForm = entryForm; }
+  assert.equal(capturedDialog.title, '1 / 3 新增渠道');
+  assert.doesNotMatch(capturedDialog.html, /name="(?:configureEntry|selectedEntry|linkEntry_[^"]+|media|trackingMedia|customMedia|provider|pixel|registerEvent|firstPayEvent|repeatPayEvent|linkName|domain|destination|type|packageId)"/);
+  core.closeModal();
+  assert.deepEqual(plain(core.snapshot()), plain(before));
+  assert.equal(writeCount, 0); assert.equal(saved.has(storageKey), false);
+  assert.equal(timers.size, 0); assert.equal(setupStarts.length, 0);
+});
+
+test('Primary submission saves a unique channel independently before opening real media setup', () => {
   const before = core.snapshot();
   core.editor();
-  assert.match(capturedDialog.html, /name="configureEntry"[^>]*value="yes"[^>]*checked/);
-  assert.match(capturedDialog.html, /name="linkEntry_packageId"/);
-  assert.match(capturedDialog.html, /name="linkEntry_media"/);
-  assert.doesNotMatch(capturedDialog.html, /name="linkEntry_(?:provider|pixel|registerEvent|firstPayEvent|repeatPayEvent)"/);
   const dialog = capturedDialog;
-  const form = fakeForm({...channelValues({configureEntry: 'yes', code: 'IGNORED'}), ...entryValues({provider: 'Meta Pixel', pixel: 'IGNORED-LINK-PIXEL', days: '2', deposits: '3', inGame: 'yes', reward: 'yes'})});
+  const form = fakeForm({...channelValues({configureEntry: 'yes', code: 'IGNORED'}), ...entryValues({packageId: 'MISSING', pixel: 'IGNORED-LINK-PIXEL'})});
+  const submittedDraft = plain(form.values);
   failStorage = true;
   assert.throws(() => submit(dialog, form), /保存失败/);
   assert.deepEqual(plain(core.snapshot()), plain(before));
+  assert.deepEqual(plain(form.values), submittedDraft);
+  assert.equal(capturedDialog, dialog, 'A failed save keeps step one open');
+  assert.equal(setupStarts.length, 0, 'A failed save cannot enter media setup');
   assert.equal(writeCount, 0); assert.equal(timers.size, 0);
   failStorage = false;
   assert.equal(submit(dialog, form).closed, true);
-  const after = core.snapshot(), created = after.channels[0], link = created.links[0];
-  assert.equal(writeCount, 1, 'Channel and first entry save together');
-  assert.equal(created.links.length, 1); assert.notEqual(created.code, 'IGNORED');
-  assert.equal(link.media, 'Facebook'); assert.equal(link.packageId, 'PK1001');
-  assert.equal(Object.prototype.hasOwnProperty.call(link, 'tracking'), false, 'New links cannot own media pixel configuration');
-  assert.notEqual(core.mediaTrackingFor(created, 'Facebook').pixel, 'IGNORED-LINK-PIXEL');
-  assert.equal(link.config.download.days, 2); assert.equal(link.config.download.deposits, 3); assert.equal(link.config.download.inGame, true); assert.equal(link.config.download.reward, true);
-  assert.deepEqual(plain(created.mediaList), ['Facebook']);
-  assert.equal(after.channelPackages.filter(record => record.channelId === created.id && record.linkId === link.id).length, 1);
+  const after = core.snapshot(), created = after.channels[0];
+  assert.equal(writeCount, 1, 'The channel is saved without any media or link transaction');
+  assert.deepEqual(plain(created.links), []); assert.deepEqual(plain(created.mediaList), []);
+  assert.notEqual(created.code, 'IGNORED');
+  assert.equal(setupStarts.length, 1); assert.equal(setupStarts[0].channelId, created.id);
+  assert.equal(setupStarts[0].writes, 1);
+  assert.deepEqual(setupStarts[0].state, plain(after));
+  assert.deepEqual(setupStarts[0].stored.channels[0], plain(created), 'Media setup starts after the channel is persisted');
+  assert.match(capturedDialog.title, /^2 \/ 3 配置媒体/);
+  assert.notEqual(capturedDialog, dialog, 'The real setup entry point opens the second dialog');
+  assert.match(capturedDialog.html, /name="mediaName"/);
+  assert.match(capturedDialog.html, /name="mediaType"/);
+  assert.match(capturedDialog.html, /name="provider"/);
+  assert.doesNotMatch(capturedDialog.html, /name="(?:mediaMode|customMedia|trackingMedia)"/);
+  assert.doesNotMatch(capturedDialog.html, /name="(?:linkEntry_[^"]+|linkName|packageId)"/);
   assert.deepEqual(plain(after.channels.slice(1)), plain(before.channels));
   assert.deepEqual(plain(after.spend), plain(before.spend));
+  assert.deepEqual(plain(after.channelPackages), plain(before.channelPackages));
   assertUniqueIdentities(after);
-  assert.equal(linkOpenCount, 0, 'Creating a configured first link returns to the list');
+  core.closeModal();
+  assert.deepEqual(plain(core.snapshot()), plain(after), 'Cancelling setup preserves the independently saved channel');
+  assert.equal(writeCount, 1);
 });
 
-test('Invalid entry configuration cannot partially create its channel profile', () => {
+test('Invalid channel values keep step one open without writing or starting media setup', () => {
   const before = core.snapshot(); core.editor();
-  assert.throws(() => submit(capturedDialog, fakeForm({...channelValues({configureEntry: 'yes'}), ...entryValues({packageId: 'MISSING'})})), /母包/);
+  const dialog = capturedDialog;
+  assert.throws(() => submit(dialog, fakeForm(channelValues({name: ''}))), /渠道名称/);
   assert.equal(writeCount, 0); assert.deepEqual(plain(core.snapshot()), plain(before));
+  assert.equal(capturedDialog, dialog); assert.equal(setupStarts.length, 0);
+});
+
+test('Guided creation carries the saved channel and media into the real third step', () => {
+  const before = core.snapshot();
+  core.editor();
+  assert.equal(submit(capturedDialog, fakeForm(channelValues({name: 'Guided channel'}))).closed, true);
+  const channel = core.snapshot().channels[0], mediaDialog = capturedDialog;
+  assert.equal(mediaDialog.title, '2 / 3 配置媒体 · Guided channel');
+  const mediaDraft={mediaName: 'Ignored injected media', mediaType:'tiktok', provider: 'TikTok Pixel', pixel: 'guided-pixel', registerEvent: 'register', firstPayEvent: 'first-pay', repeatPayEvent: 'repeat-pay'};
+  const savedChannel=core.snapshot();
+  assert.throws(()=>submit(mediaDialog,fakeForm({...mediaDraft,mediaType:''})),/媒体|类型/);assert.deepEqual(plain(core.snapshot()),plain(savedChannel));assert.equal(writeCount,1);
+  failStorage=true;assert.throws(()=>submit(mediaDialog,fakeForm(mediaDraft)),/保存失败/);assert.deepEqual(plain(core.snapshot()),plain(savedChannel));assert.equal(capturedDialog,mediaDialog);assert.equal(writeCount,1);
+  failStorage=false;assert.equal(submit(mediaDialog, fakeForm(mediaDraft)).closed, true);
+  const after = core.snapshot(), configured = after.channels.find(item => item.id === channel.id);
+  assert.equal(writeCount, 2, 'Channel and media are independently persisted');
+  assert.equal(capturedDialog.title, '3 / 3 新增推广链接 · Guided channel');
+  assert.deepEqual(plain(configured.mediaList), ['TikTok']);
+  assert.equal(configured.mediaList.includes('Ignored injected media'),false);
+  assert.equal(configured.mediaTypes.TikTok,'tiktok');
+  assert.equal(core.mediaTrackingFor(configured, 'TikTok').pixel, 'guided-pixel');
+  assert.equal(configured.code, channel.code);
+  assert.deepEqual(plain(configured.links), [], 'Opening step three does not create a link draft');
+  assert.match(capturedDialog.html, /name="media"[^>]*value="TikTok"/);
+  assert.match(capturedDialog.html, /name="packageId"/);
+  assert.doesNotMatch(capturedDialog.html, /name="(?:trackingMedia|provider|pixel|registerEvent|firstPayEvent|repeatPayEvent)"/);
+  assert.deepEqual(plain(after.channels.slice(1)), plain(before.channels));
+  assert.deepEqual(plain(after.channelPackages), plain(before.channelPackages));
+  assert.deepEqual(plain(after.spend), plain(before.spend));
+  core.closeModal();
+  assert.deepEqual(plain(core.snapshot()), plain(after));
+  assert.deepEqual(JSON.parse(saved.get(storageKey)).channels[0], plain(configured));
+  assert.equal(writeCount, 2, 'Cancelling step three preserves the saved channel and media');
 });
 
 test('Editing retains legacy codes and profile-only changes do not modify any saved links', () => {
@@ -538,6 +634,60 @@ test('Profile editing never constructs a promotion-entry form', () => {
     core.editor(core.snapshot().channels[0].id);
     assert.match(capturedDialog.html, /name="name"/);
   } finally { context.window.CMLinks.entryForm = entryForm; }
+});
+
+test('Editing preserves legacy restrictions and member levels while ignoring removed form fields', () => {
+  const fixture = core.snapshot(), original = fixture.channels[0];
+  original.restrictions = {phone: 'required', email: 'required', region: true, countries: 'IN, US', masked: true, legacyRule: 'preserved'};
+  original.memberLevel = 'Legacy VIP';
+  core.saveState(fixture);
+  const before = core.snapshot();
+  core.editor(original.id);
+  assert.doesNotMatch(capturedDialog.html, /name="(?:phone|email|region|countries|masked|memberLevel)"/);
+  assert.equal(submit(capturedDialog, fakeForm(channelValues({name: 'Updated retained profile', phone: 'follow', email: 'follow', region: 'no', countries: 'INVALID', masked: 'no', memberLevel: 'INJECTED'}))).closed, true);
+  const edited = core.snapshot().channels[0];
+  assert.equal(edited.name, 'Updated retained profile');
+  assert.equal(edited.memberLevel, before.channels[0].memberLevel);
+  assert.deepEqual(plain(edited.restrictions), plain(before.channels[0].restrictions));
+  assert.deepEqual(plain(core.snapshot().channels.slice(1)), plain(before.channels.slice(1)));
+});
+
+test('Channel status switches save unchecked values as disabled and discard cancelled changes', () => {
+  const before = core.snapshot(), channel = before.channels[0];
+  assert.equal(channel.status, 'enabled');
+  core.editor(channel.id);
+  const cancelledDraft = channelValues({status: null});
+  core.closeModal();
+  assert.deepEqual(plain(core.snapshot()), plain(before));
+  assert.equal(writeCount, 0);
+  core.editor(channel.id);
+  assert.equal(submit(capturedDialog, fakeForm(cancelledDraft)).closed, true);
+  assert.equal(core.snapshot().channels[0].status, 'disabled', 'An unchecked checkbox is absent from FormData');
+  core.editor(channel.id);
+  const statusInput = capturedDialog.html.match(/<input\b[^>]*name="status"[^>]*>/);
+  assert.ok(statusInput); assert.match(statusInput[0], /role="switch"/); assert.doesNotMatch(statusInput[0], /\bchecked\b/);
+  assert.equal(submit(capturedDialog, fakeForm(channelValues({status: 'enabled'}))).closed, true);
+  assert.equal(core.snapshot().channels[0].status, 'enabled');
+  core.editor();
+  assert.equal(submit(capturedDialog, fakeForm(channelValues({status: null})), {value: 'finish'}).closed, true);
+  assert.equal(core.snapshot().channels[0].status, 'disabled', 'Unchecked new channels also save as disabled');
+  core.editor(core.snapshot().channels[0].id);
+  assert.equal(submit(capturedDialog, fakeForm(channelValues({status: 'disabled'}))).closed, true);
+  assert.equal(core.snapshot().channels[0].status, 'disabled', 'Legacy explicit disabled values remain supported');
+});
+
+test('List status confirmation changes nothing until confirmed and cancellation preserves saved status', () => {
+  const before = core.snapshot(), channel = before.channels[0];
+  core.onAction('toggle', channel.id);
+  assert.equal(capturedDialog.submitLabel, '确认停用');
+  assert.deepEqual(plain(core.snapshot()), plain(before));
+  assert.equal(writeCount, 0);
+  core.closeModal();
+  assert.deepEqual(plain(core.snapshot()), plain(before));
+  core.onAction('toggle', channel.id);
+  assert.equal(submit(capturedDialog, fakeForm({})).closed, true);
+  assert.equal(core.snapshot().channels[0].status, 'disabled');
+  assert.deepEqual(plain(core.snapshot().channels[0].links), plain(channel.links));
 });
 
 test('Profile-only channels keep their identity and ignore injected entry fields during profile editing', () => {
@@ -610,50 +760,23 @@ test('Obsolete APP-configuration flags do not prevent using an A-end published p
   assert.equal(core.snapshot().channelPackages.find(record => record.channelId === channel.id && record.linkId === channel.links[0].id).status, 'ready');
 });
 
-test('Batch download settings retain unspecified fields and affect only matching selected links', () => {
-  const fixture = core.snapshot(), channel = fixture.channels[0];
-  channel.links[0].config.download.show = false;
-  channel.links[0].config.download.popup = false;
-  channel.links[1].config.download.force = 'remind';
-  core.saveState(fixture);
-  const before = core.snapshot();
-  core.setFilters({media: 'Facebook', type: 'pwa'});
-  core.setSelected([channel.id]);
-  core.onAction('batch-download');
-  assert.match(capturedDialog.html, /name="show"[^>]*value="keep"[^>]*checked/);
-  assert.match(capturedDialog.html, /name="popup"[^>]*value="keep"[^>]*checked/);
-  const dialog = capturedDialog, form = fakeForm({show:'keep', popup:'no'});
-  const writes = writeCount;
-  failStorage = true;
-  assert.throws(() => submit(dialog, form), /保存失败/);
-  assert.deepEqual(plain(core.snapshot()), plain(before)); assert.equal(writeCount, writes);
-  failStorage = false;
-  assert.equal(submit(dialog, form).closed, true);
-  const after = core.snapshot(), changed = after.channels[0].links[1];
-  assert.equal(changed.config.download.show, true);
-  assert.equal(changed.config.download.popup, false);
-  assert.equal(changed.config.download.force, 'none');
-  assert.equal(changed.config.download.days, before.channels[0].links[1].config.download.days);
-  assert.deepEqual(plain(after.channels[0].links.filter(link => link.id !== changed.id)), plain(before.channels[0].links.filter(link => link.id !== changed.id)));
-  assert.deepEqual(plain(after.channels.slice(1)), plain(before.channels.slice(1)));
-  assert.deepEqual(plain(after.channelPackages), plain(before.channelPackages));
-  assert.deepEqual(plain(after.spend), plain(before.spend));
-});
-
-test('Batch hiding download entries closes popup and force while retaining trigger conditions', () => {
-  const fixture = core.snapshot(), channel = fixture.channels[0];
-  channel.links[0].config.download.force = 'remind';
-  channel.links[0].config.download.days = 12;
-  core.saveState(fixture);
-  core.setSelected([channel.id]);
-  core.onAction('batch-download');
-  assert.equal(submit(capturedDialog, fakeForm({show:'no', popup:'keep'})).closed, true);
-  for (const link of core.snapshot().channels[0].links) {
-    assert.equal(link.config.download.show, false);
-    assert.equal(link.config.download.popup, false);
-    assert.equal(link.config.download.force, 'none');
+test('Normalization preserves raw historical download metadata without creating new settings', () => {
+  const fixture=core.snapshot(),channel=fixture.channels[0],link=channel.links[0];
+  const history={show:false,types:['obsolete'],force:'app',days:-1,custom:{retain:true}};
+  channel.download=plain(history);link.config.download=plain(history);fixture.global.show=false;
+  const normalized=core.normalizeState(fixture);
+  assert.deepEqual(plain(normalized.channels[0].download),history);
+  assert.deepEqual(plain(normalized.channels[0].links[0].config.download),history);
+  assert.equal(normalized.global.show,false);
+  for(const other of normalized.channels.slice(1)) {
+    assert.equal('download' in other,false);
+    for(const item of other.links) assert.equal('download' in item.config,false);
   }
-  assert.equal(core.snapshot().channels[0].links[0].config.download.days, 12);
+  core.saveState(normalized);const before=core.snapshot();
+  core.editor(channel.id);
+  assert.equal(submit(capturedDialog,fakeForm(channelValues({name:'Updated profile',show:'yes',download:{show:true}}))).closed,true);
+  assert.deepEqual(plain(core.snapshot().channels[0].download),history);
+  assert.deepEqual(plain(core.snapshot().channels[0].links),plain(before.channels[0].links));
 });
 
 test('Channel export includes the matched media and entry type without unrelated sibling links', async () => {
@@ -666,6 +789,14 @@ test('Channel export includes the matched media and entry type without unrelated
   assert.ok(!csv.includes('retarget-pwa'));
   assert.ok(!csv.includes('feed-video-01'));
   assert.equal(csv.trim().split(/\r?\n/).length, 2);
+});
+
+test('Creation dates still filter channels with inclusive bounds after advanced download filters are removed',()=>{
+  core.setFilters({start:'2026-11-02',end:'2026-11-04'});
+  assert.deepEqual(plain(core.filteredChannels().map(channel=>channel.id)),['CH1002','CH1003','CH1004']);
+  core.setFilters({start:'2026-11-04',end:'2026-11-04'});
+  assert.deepEqual(plain(core.filteredChannels().map(channel=>channel.id)),['CH1004']);
+  core.setFilters({start:'2026-12-01'});assert.deepEqual(plain(core.filteredChannels()),[]);
 });
 
 test('Seed links have one mother package and one uniquely owned current channel package', () => {

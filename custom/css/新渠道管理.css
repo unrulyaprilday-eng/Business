@@ -56,7 +56,6 @@ body.cm-body {
 .cm-report-more { flex-basis: 100%; min-width: 0; }
 .cm-report-more > summary { width: fit-content; padding: 2px 0; color: #409eff; font-size: 13px; cursor: pointer; }
 .cm-report-more > .cm-filter { margin: 12px 0 0; }
-.cm-modal .cm-channel-rules { margin-top: 18px; border-top: 1px solid #e6ebf2; padding-top: 12px; }
 .cm-modal .cm-channel-editor { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .cm-channel-editor [hidden] { display: none !important; }
 .cm-channel-editor .cm-channel-section { min-width: 0; margin: 0; padding: 0 0 16px; border: 0; border-bottom: 1px solid #e7edf4; }
@@ -65,27 +64,18 @@ body.cm-body {
 .cm-channel-editor .cm-channel-section > summary { margin: 0 0 12px; color: #354761; font-size: 14px; font-weight: 600; }
 .cm-channel-editor .cm-channel-section > summary { cursor: pointer; }
 .cm-channel-editor .cm-channel-section .cm-form-grid { gap: 12px 18px; }
-.cm-channel-editor .cm-channel-section .cm-channel-rules { margin-top: 0; padding-top: 0; border-top: 0; }
 .cm-channel-editor .cm-channel-entry-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; margin-bottom: 12px; }
 .cm-channel-editor .cm-channel-entry-head h3 { margin: 0; color: #354761; font-size: 14px; font-weight: 600; }
 .cm-channel-editor .cm-channel-entry-head p { margin: 4px 0 0; color: #7d8796; font-size: 12px; line-height: 1.6; }
 .cm-channel-editor .cm-channel-entry-head > .cm-actions { flex-shrink: 0; }
-.cm-channel-editor .cm-channel-entry-box { min-width: 0; padding: 14px; border: 1px solid #e1e7ef; border-radius: 4px; background: #fbfcfe; }
-.cm-channel-editor .cm-channel-entry-box .cm-form-section { margin-bottom: 14px; padding-bottom: 14px; }
-.cm-channel-editor .cm-channel-entry-box .cm-form-section:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
-.cm-channel-editor .cm-channel-entry-box .cm-note { padding: 8px 10px; margin-bottom: 12px; }
-.cm-channel-editor .cm-channel-entry-box .cm-parent-package-list { gap: 8px; }
-.cm-channel-editor .cm-channel-entry-box .cm-parent-package-option { padding: 9px 10px; }
-.cm-channel-rules > summary { width: fit-content; color: #477cb9; cursor: pointer; }
-.cm-channel-rules[open] > summary { margin-bottom: 12px; }
 #cm-channels .cm-table-wrap { width: fit-content; max-width: 100%; }
-#cm-channels .cm-channel-more > summary { cursor: pointer; color: #357cc4; font-size: 13px; }
-#cm-channels .cm-channel-more[open] > div { display: grid; justify-items: start; gap: 5px; padding: 6px 0; }
+#cm-channels .cm-sticky-action .cm-actions { flex-wrap: wrap; max-width: 225px; gap: 4px 12px; }
 .cm-filter { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 14px; margin: 0 0 16px; }
 .cm-field { display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-width: 0; }
 .cm-field > span:first-child, .cm-field > label:first-child { color: #4a5668; font-size: 13px; }
 .cm-filter > .cm-field { flex: 0 1 164px; }
 .cm-filter > .cm-field.cm-wide { flex-basis: 230px; }
+#cm-channel-filter > .cm-channel-date-filter { flex-basis: min(100%, 292px); }
 .cm-input,
 .cm-field input:not([type="checkbox"]):not([type="radio"]),
 .cm-field select,
@@ -228,16 +218,26 @@ textarea.cm-input, .cm-field textarea { height: auto; min-height: 76px; resize: 
 .cm-field .cm-inline { min-height: 32px; }
 .cm-check, .cm-radio { display: inline-flex; align-items: center; gap: 6px; color: #5c6677; font-size: 13px; cursor: pointer; }
 .cm-option-list, .cm-checkbox-list { display: flex; flex-wrap: wrap; gap: 10px 18px; padding: 7px 0; }
-.cm-page input[type="checkbox"], .cm-modal input[type="checkbox"], .cm-page input[type="radio"], .cm-modal input[type="radio"] { appearance: none; -webkit-appearance: none; position: relative; display: inline-block; flex: 0 0 16px; width: 16px; height: 16px; min-height: 16px; margin: 0; padding: 0; border: 1px solid #c7d1df; border-radius: 3px; background: #fff; vertical-align: middle; box-shadow: none; cursor: pointer; }
+.cm-page input[type="checkbox"]:not(.cm-status-switch), .cm-modal input[type="checkbox"]:not(.cm-status-switch), .cm-page input[type="radio"], .cm-modal input[type="radio"] { appearance: none; -webkit-appearance: none; position: relative; display: inline-block; flex: 0 0 16px; width: 16px; height: 16px; min-height: 16px; margin: 0; padding: 0; border: 1px solid #c7d1df; border-radius: 3px; background: #fff; vertical-align: middle; box-shadow: none; cursor: pointer; }
 .cm-page input[type="radio"], .cm-modal input[type="radio"] { border-radius: 50%; }
-.cm-page input[type="checkbox"]:checked, .cm-modal input[type="checkbox"]:checked { border-color: #409eff; background: #409eff; }
-.cm-page input[type="checkbox"]:checked::after, .cm-modal input[type="checkbox"]:checked::after { content: ""; position: absolute; top: 2px; left: 5px; width: 4px; height: 8px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.cm-page input[type="checkbox"]:not(.cm-status-switch):checked, .cm-modal input[type="checkbox"]:not(.cm-status-switch):checked { border-color: #409eff; background: #409eff; }
+.cm-page input[type="checkbox"]:not(.cm-status-switch):checked::after, .cm-modal input[type="checkbox"]:not(.cm-status-switch):checked::after { content: ""; position: absolute; top: 2px; left: 5px; width: 4px; height: 8px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .cm-page input[type="checkbox"]:indeterminate, .cm-modal input[type="checkbox"]:indeterminate { border-color: #409eff; background: #409eff; }
 .cm-page input[type="checkbox"]:indeterminate::after, .cm-modal input[type="checkbox"]:indeterminate::after { content: ""; position: absolute; top: 6px; left: 3px; width: 8px; height: 2px; background: #fff; }
 .cm-page input[type="radio"]:checked, .cm-modal input[type="radio"]:checked { border-color: #409eff; background: #fff; }
 .cm-page input[type="radio"]:checked::after, .cm-modal input[type="radio"]:checked::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: #409eff; }
 .cm-page input[type="checkbox"]:focus-visible, .cm-modal input[type="checkbox"]:focus-visible, .cm-page input[type="radio"]:focus-visible, .cm-modal input[type="radio"]:focus-visible { outline: 2px solid #b3d8ff; outline-offset: 2px; box-shadow: none; }
 .cm-page input[type="checkbox"]:disabled, .cm-modal input[type="checkbox"]:disabled, .cm-page input[type="radio"]:disabled, .cm-modal input[type="radio"]:disabled { opacity: .5; cursor: not-allowed; }
+.cm-status-control { display: inline-flex; align-items: center; gap: 7px; color: #5c6677; white-space: nowrap; }
+.cm-form-status-row { display: flex; align-items: center; margin-top: 16px; padding-top: 12px; border-top: 1px solid #e7ecf3; }
+.cm-form-status-row .cm-status-control { gap: 10px; color: #4a5668; font-size: 13px; cursor: pointer; }
+.cm-status-switch { appearance: none; -webkit-appearance: none; position: relative; box-sizing: border-box; display: inline-block; flex: 0 0 auto; width: 34px; height: 20px; align-self: flex-start; margin: 0; padding: 0; border: 1px solid #8392a6; border-radius: 10px; background: #8392a6; vertical-align: middle; cursor: pointer; }
+.cm-status-control > .cm-status-switch { align-self: center; }
+.cm-status-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
+.cm-status-switch:is(:checked, [aria-checked="true"]) { border-color: #397ec5; background: #397ec5; }
+.cm-status-switch:is(:checked, [aria-checked="true"])::after { transform: translateX(14px); }
+.cm-status-switch:focus-visible { outline: 2px solid #b3d8ff; outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) { .cm-status-switch::after { transition: transform 120ms ease; } }
 .cm-link-box { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 9px 11px; border: 1px solid #e1e8f1; border-radius: 4px; background: #f8fafc; }
 .cm-link-box code, .cm-link-box a { flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere; color: #5c6677; font-size: 13px; }
 .cm-link-box a { color: #409eff; }

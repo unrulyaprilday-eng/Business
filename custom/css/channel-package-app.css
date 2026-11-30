@@ -10,9 +10,5 @@
 .cm-modal .cm-pkg-asset-preview small { display: block; color: #8a98a9; margin-top: 4px; }
 .cm-modal .cm-pkg-app-config input:disabled, .cm-modal .cm-pkg-app-config select:disabled, .cm-modal .cm-pkg-app-config textarea:disabled { color: #506176; opacity: 1; background: #f6f8fb; cursor: default; }
 .cm-modal .cm-pkg-url { min-width: 230px; }
-#cm-packages .cm-pkg-more { color: #4e709a; font-size: 12px; }
-#cm-packages .cm-pkg-more summary { width: fit-content; cursor: pointer; padding: 3px 0; }
-#cm-packages .cm-pkg-more summary:focus-visible { outline: 2px solid #c9dff8; outline-offset: 2px; }
-#cm-packages .cm-pkg-more > .cm-actions { display: flex; flex-wrap: wrap; gap: 6px 12px; max-width: 285px; padding: 5px 0 2px; }
-#cm-packages .cm-pkg-more .cm-link { color: #4e709a; font-size: 12px; }
+#cm-packages .cm-package-row-actions .cm-actions { flex-wrap: wrap; gap: 4px 12px; max-width: 285px; }
 @media (max-width: 600px) { .cm-modal .cm-pkg-assets { grid-template-columns: minmax(0, 1fr); } }

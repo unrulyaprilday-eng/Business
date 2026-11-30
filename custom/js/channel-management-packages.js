@@ -211,7 +211,7 @@
         '<td>' + badge(item.status) + '<span class="cm-cell-sub">' + (available(item) ? '当前版本可用' : item.status === 'published' ? '当前版本未发布' : '当前不可用') + '</span></td>' +
         '<td>' + (links.length ? '<span class="cm-cell-title">' + links.length + ' 条链接 / ' + channels.length + ' 个渠道</span>' : '<span class="cm-muted">暂无使用链接</span>') + '</td>' +
         '<td>' + esc(item.updatedAt || '—') + '</td><td>' + rewardSummary(item.installReward) + '</td>' +
-        '<td class="cm-sticky-action"><div class="cm-package-row-actions"><div class="cm-actions">' + primary + '</div><details class="cm-pkg-more"><summary>更多</summary><div class="cm-actions">' + secondary + '</div></details></div></td></tr>';
+        '<td class="cm-sticky-action"><div class="cm-package-row-actions"><div class="cm-actions">' + primary + secondary + '</div></div></td></tr>';
     }).join('');
     container.innerHTML = '<form class="cm-filter" data-pkg-filter>' + field('包名 / APP 名称 / ID', input('keyword', filters.keyword, ' placeholder="请输入包名、APP 名称或 ID" maxlength="80"')) + field('包类型', '<select class="cm-input" name="type">' + typeOptions(filters.type, true) + '</select>') + field('平台', '<select class="cm-input" name="platform">' + platformOptions(filters.platform, true) + '</select>') + field('状态', '<select class="cm-input" name="status">' + statusOptions(filters.status) + '</select>') + '<div class="cm-actions"><button class="cm-btn primary" type="submit">查询</button><button class="cm-btn" type="button" data-pkg-action="reset">重置</button></div></form>' +
       (channel ? '<p class="cm-note">当前查看渠道：' + esc(channel.name) + '（' + esc(channel.code) + '） ' + button('clear-channel', '查看全部包', '') + button('bind-context', '管理使用链接', channel.id) + '</p>' : '') +

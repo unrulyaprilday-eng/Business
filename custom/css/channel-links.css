@@ -21,17 +21,45 @@
 .cm-parent-package-option .cm-field-help { margin-top: 3px; font-size: 11px; }
 .cm-modal [data-link-package-summary] { margin-top: 10px; }
 .cm-modal [data-link-package-empty] { margin-top: 8px; }
-.cm-modal [data-link-download-details] { margin-top: 14px; }
-.cm-modal [data-link-download-triggers] { grid-column: 1 / -1; }
-.cm-media-settings-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 16px 0; }
-.cm-media-settings-head .cm-field { width: 280px; max-width: 100%; }
-.cm-media-settings-head > .cm-actions { margin-bottom: 1px; }
-.cm-media-tracking-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; margin: 12px 0 0; }
-.cm-media-tracking-summary > div { display: flex; align-items: baseline; gap: 10px; min-width: 0; font-size: 12px; }
-.cm-media-tracking-summary dt { flex: 0 0 126px; color: #718096; }
-.cm-media-tracking-summary dd { margin: 0; overflow-wrap: anywhere; color: #3e5069; }
+.cm-dialog:has(.cm-media-editor) { width: 620px; }
+.cm-media-settings .cm-toolbar { margin-bottom: 10px; }
+.cm-media-settings .cm-table { min-width: 410px; }
+.cm-media-settings .cm-table td:first-child { max-width: 240px; overflow-wrap: anywhere; }
+.cm-media-settings .cm-table td:not(:first-child) { white-space: nowrap; }
+.cm-media-editor .cm-form-grid { gap: 12px 16px; }
+.cm-media-editor-tracking { margin-top: 16px; padding-top: 14px; border-top: 1px solid #e7ecf3; }
+.cm-media-editor-tracking h3 { margin: 0; color: #3e5069; font-size: 14px; }
+.cm-media-editor-tracking > .cm-field-help { margin: 4px 0 10px; }
 .cm-media-conflicts { padding: 12px 14px; margin: 14px 0; border: 1px solid #ead8ad; border-radius: 6px; background: #fffcf4; }
 .cm-media-conflicts h3 { margin: 0 0 8px; font-size: 14px; color: #715b29; }
 .cm-media-conflicts .cm-check { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 12px; color: #715b29; }
 .cm-modal [hidden] { display: none !important; }
-@media (max-width: 680px) { .cm-parent-package-list, .cm-media-tracking-summary { grid-template-columns: 1fr; } }
+@media (max-width: 680px) { .cm-parent-package-list { grid-template-columns: 1fr; } }
+
+.cm-dialog:has([data-link-entry-form]) { width: 880px; }
+[data-link-entry-form] > .cm-link-editor-main { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); align-items: start; gap: 16px; }
+[data-link-entry-form] .cm-link-editor-primary { display: grid; min-width: 0; gap: 16px; }
+[data-link-entry-form] .cm-link-editor-section { box-sizing: border-box; min-width: 0; margin: 0; padding: 14px; border: 1px solid #e4eaf2; border-radius: 6px; background: #fff; }
+[data-link-entry-form] .cm-link-editor-section > h3 { margin: 0 0 13px; color: #3e5069; font-size: 14px; font-weight: 600; line-height: 1.5; }
+[data-link-entry-form] .cm-link-editor-fields { gap: 12px 14px; }
+[data-link-entry-form] .cm-link-editor-fields > .cm-field { min-width: 0; }
+[data-link-entry-form] .cm-input { box-sizing: border-box; min-width: 0; max-width: 100%; }
+[data-link-entry-form] .cm-link-tracking-inline { margin-top: 2px; color: #69788c; font-size: 12px; line-height: 1.6; }
+[data-link-entry-form] .cm-link-editor-packages .cm-parent-package-list { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+[data-link-entry-form] .cm-link-editor-packages .cm-parent-package-option { gap: 8px; padding: 9px 10px; }
+[data-link-entry-form] .cm-link-editor-packages .cm-parent-package-icon { flex-basis: 34px; width: 34px; height: 34px; }
+[data-link-entry-form] .cm-link-editor-packages .cm-parent-package-option strong { display: block; line-height: 1.5; }
+[data-link-entry-form] .cm-link-editor-packages [data-link-package-summary] { margin-top: 10px; overflow-wrap: anywhere; }
+.cm-dialog:has([data-link-entry-form]) .cm-link-editor-status { flex: 0 0 auto; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 12px 20px; border-top: 1px solid #e7ecf3; background: #fafcfe; }
+.cm-dialog:has([data-link-entry-form]) .cm-link-editor-status .cm-status-control { gap: 9px; color: #4a5b72; font-size: 13px; cursor: pointer; }
+.cm-dialog:has([data-link-entry-form]) .cm-link-editor-status small { color: #8793a3; font-size: 12px; line-height: 1.6; }
+.cm-dialog:has([data-link-entry-form]) .cm-link-editor-status + .cm-dialog-footer { min-height: 58px; padding-top: 11px; padding-bottom: 11px; }
+[data-link-entry-form] [hidden] { display: none !important; }
+@media (max-width: 800px) {
+  [data-link-entry-form] > .cm-link-editor-main { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  [data-link-entry-form] .cm-link-editor-primary { gap: 14px; }
+}
+@media (max-width: 600px) {
+  [data-link-entry-form] .cm-link-editor-section { padding: 12px; }
+  .cm-dialog:has([data-link-entry-form]) .cm-link-editor-status { gap: 6px 12px; padding: 10px 14px; }
+}
