@@ -585,11 +585,32 @@ textarea {
   cursor: pointer;
 }
 
-.content-mode-options input {
-  width: 15px;
-  height: 15px;
+.popup-activity-field {
+  max-width: 300px;
+}
+
+#popupModal input[type="radio"] {
+  appearance: none;
+  box-sizing: border-box;
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
   margin: 0;
-  accent-color: #2f8df6;
+  padding: 0;
+  border: 1px solid #bac6d4;
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+}
+
+#popupModal input[type="radio"]:checked {
+  border-color: #2f8df6;
+  background: radial-gradient(circle, #2f8df6 0 4px, #fff 4.5px);
+}
+
+#popupModal input[type="radio"]:focus-visible {
+  outline: 2px solid #a9d1ff;
+  outline-offset: 2px;
 }
 
 .check-options,

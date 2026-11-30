@@ -301,9 +301,19 @@
                 <div class="content-mode-options" role="radiogroup" aria-label="弹窗类型">
                   <label><input type="radio" name="contentMode" value="配置弹窗" checked>配置弹窗</label>
                   <label><input type="radio" name="contentMode" value="功能弹窗">功能弹窗</label>
+                  <label><input type="radio" name="contentMode" value="活动">活动</label>
                 </div>
               </div>
-              <p class="field-note content-mode-note">配置弹窗支持图片、文本及逐图跳转；功能弹窗直接拉起系统内置功能。</p>
+              <p class="field-note content-mode-note">配置弹窗可设置图文及逐图跳转；功能弹窗打开系统功能或消息公告；活动直接打开所选活动。</p>
+            </div>
+
+            <div class="content-mode-panel" id="activityPopupSection" hidden>
+              <label class="form-field popup-activity-field">
+                <span>目标活动</span>
+                <select id="popupActivityTarget" required>
+                  <option value="">请选择活动</option>
+                </select>
+              </label>
             </div>
 
             <div class="content-mode-panel system-popup-panel" id="systemPopupSection" hidden>
@@ -441,6 +451,7 @@
     </div>
 
     <script src="custom/js/direct-charge-activity-store.js"></script>
+    <script src="custom/js/popup-activity-options.js"></script>
     <script src="custom/js/弹窗管理.js"></script>
     <script src="custom/js/axure-custom-page-ready.js"></script>
     <script src="resources/scripts/axure/ios.js"></script>
