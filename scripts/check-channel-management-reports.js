@@ -264,8 +264,10 @@ rows = show('roi', { ...historyFilter, channel: 'CH1001', packageId: 'PK1001' })
 assert.equal(rows[1][9], '—', '渠道消耗无包归因时不得冒充包ROI');
 assert(section.innerHTML.includes('消耗未分包 / 版本'));
 for (const channel of state.channels.filter(channel => channel.id !== 'CH9999')) {
-  Object.assign(channel, { code: 'EDITED', type: 'pwa', media: 'changed-media', currency: 'EUR', createdAt: '2026-11-12', packageIds: ['PK9999'], linkName: 'changed-link' });
+  Object.assign(channel, { code: 'EDITED', type: 'pwa', media: 'changed-media', mediaList: ['NewMedia'], currency: 'EUR', createdAt: '2026-11-12', packageIds: ['PK9999'], linkName: 'changed-link', links: [{id: 'NEW-' + channel.id, linkName: 'new-package-link', media: 'NewMedia', packageId: 'PK9999', type: 'native', legacy: false}] });
 }
+state.channelPackages = state.channels.map(channel => ({id: 'CP-' + channel.id, channelId: channel.id, linkId: 'NEW-' + channel.id, packageId: 'PK9999', channelCode: 'EDITED', status: 'ready'}));
+state.channelPackageHistory = [{id: 'CP-RETIRED', channelId: 'CH1001', linkId: 'LK-CH1001-MAIN', packageId: 'PK1001', channelCode: 'AAAA', status: 'ready'}];
 for (const pkg of state.packages.filter(pkg => pkg.id !== 'PK9999')) {
   Object.assign(pkg, { type: 'pwa', platform: 'changed-platform', status: 'disabled', versions: [{ version: '9.9.9', status: 'published', publishedAt: '2026-11-01' }] });
 }

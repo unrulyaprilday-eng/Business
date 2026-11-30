@@ -53,7 +53,7 @@ for (const page of pages) {
     const role = roles[page.pageName];
     assert(html.includes('data-cm-page="' + role + '"'));
     assert.match(html, /<div id="base" class="">\s*<\/div>/);
-    const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
+    const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]);
     assert.equal(new Set(ids).size, ids.length, 'Unique DOM IDs: ' + page.url);
     assert.deepEqual([...html.matchAll(/data-cm-view="([^"]+)"/g)].map(match => match[1]), tabs[role]);
     assert.equal(data.page.packageId, dataIds[page.pageName]);

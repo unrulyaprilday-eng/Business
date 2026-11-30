@@ -56,6 +56,31 @@ body.cm-body {
 .cm-report-more { flex-basis: 100%; min-width: 0; }
 .cm-report-more > summary { width: fit-content; padding: 2px 0; color: #409eff; font-size: 13px; cursor: pointer; }
 .cm-report-more > .cm-filter { margin: 12px 0 0; }
+.cm-modal .cm-channel-rules { margin-top: 18px; border-top: 1px solid #e6ebf2; padding-top: 12px; }
+.cm-modal .cm-channel-editor { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.cm-channel-editor [hidden] { display: none !important; }
+.cm-channel-editor .cm-channel-section { min-width: 0; margin: 0; padding: 0 0 16px; border: 0; border-bottom: 1px solid #e7edf4; }
+.cm-channel-editor .cm-channel-section:last-child { padding-bottom: 0; border-bottom: 0; }
+.cm-channel-editor .cm-channel-section > h3,
+.cm-channel-editor .cm-channel-section > summary { margin: 0 0 12px; color: #354761; font-size: 14px; font-weight: 600; }
+.cm-channel-editor .cm-channel-section > summary { cursor: pointer; }
+.cm-channel-editor .cm-channel-section .cm-form-grid { gap: 12px 18px; }
+.cm-channel-editor .cm-channel-section .cm-channel-rules { margin-top: 0; padding-top: 0; border-top: 0; }
+.cm-channel-editor .cm-channel-entry-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; margin-bottom: 12px; }
+.cm-channel-editor .cm-channel-entry-head h3 { margin: 0; color: #354761; font-size: 14px; font-weight: 600; }
+.cm-channel-editor .cm-channel-entry-head p { margin: 4px 0 0; color: #7d8796; font-size: 12px; line-height: 1.6; }
+.cm-channel-editor .cm-channel-entry-head > .cm-actions { flex-shrink: 0; }
+.cm-channel-editor .cm-channel-entry-box { min-width: 0; padding: 14px; border: 1px solid #e1e7ef; border-radius: 4px; background: #fbfcfe; }
+.cm-channel-editor .cm-channel-entry-box .cm-form-section { margin-bottom: 14px; padding-bottom: 14px; }
+.cm-channel-editor .cm-channel-entry-box .cm-form-section:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
+.cm-channel-editor .cm-channel-entry-box .cm-note { padding: 8px 10px; margin-bottom: 12px; }
+.cm-channel-editor .cm-channel-entry-box .cm-parent-package-list { gap: 8px; }
+.cm-channel-editor .cm-channel-entry-box .cm-parent-package-option { padding: 9px 10px; }
+.cm-channel-rules > summary { width: fit-content; color: #477cb9; cursor: pointer; }
+.cm-channel-rules[open] > summary { margin-bottom: 12px; }
+#cm-channels .cm-table-wrap { width: fit-content; max-width: 100%; }
+#cm-channels .cm-channel-more > summary { cursor: pointer; color: #357cc4; font-size: 13px; }
+#cm-channels .cm-channel-more[open] > div { display: grid; justify-items: start; gap: 5px; padding: 6px 0; }
 .cm-filter { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 14px; margin: 0 0 16px; }
 .cm-field { display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-width: 0; }
 .cm-field > span:first-child, .cm-field > label:first-child { color: #4a5668; font-size: 13px; }

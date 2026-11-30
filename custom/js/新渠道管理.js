@@ -2,8 +2,6 @@
   'use strict';
   var STORAGE_KEY = 'business.channel-management.v1';
   var TYPE_NAMES = {link: '普通渠道链接', pwa: 'PWA 快捷 APP', trial: '游戏试玩链接', channel: '独立渠道包', native: '原生马甲包', download: '下载站'};
-  var DEST_NAMES = {lobby: '大厅', register: '注册页', activity: '活动页', trial: '试玩页', download: '下载站', landing: '落地中转页'};
-  var PACKAGE_TYPES = {pwa: 'PWA 快捷 APP', fast: '极速 APP', native: '原生 APP'};
   var state, currentView = 'channels', page = 1, pageSize = 10, selected = new Set(), modalOptions, modalOrigin, toastTimer;
   var filters = {}, fieldSerial = 0, silentFilterReset = false, viewContexts = {}, currentContext = {};
   var VIEW_PAGES = {channels: '新渠道管理.html', packages: '新渠道管理.html', updates: '新渠道管理.html', spend: '广告消耗数据.html', daily: '投放数据报表.html', roi: '投放数据报表.html', promotion: '渠道报表.html', conversion: '渠道报表.html', retention: '渠道报表.html', detail: '渠道报表明细.html'};
@@ -11,7 +9,6 @@
   var QUERY_KEYS = ['start', 'end', 'channel', 'media', 'link', 'currency', 'package', 'version', 'period', 'source', 'scene', 'promotionMetrics', 'classify', 'breakdown', 'metrics', 'category', 'group', 'returnView', 'returnUrl', 'entry'];
   function clone(value) { return JSON.parse(JSON.stringify(value)); }
   function esc(value) { return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]; }); }
-  function today() { return '2026-11-12'; }
   function seedVersion(version, build, url, date, status) { return {version: version, build: build, url: url, fileName: '', size: '', status: status || 'published', createdAt: date, publishedAt: status === 'draft' ? '' : date}; }
   function defaultDownload() { return {show: true, popup: true, types: ['pwa', 'native'], force: 'none', days: 0, deposits: 0, withdrawals: 0, inGame: false, reward: false}; }
   function defaultTracking(media) { return {provider: media === 'Facebook' ? 'Meta Pixel' : media === 'TikTok' ? 'TikTok Pixel' : media === 'Google' ? 'Google Tag' : '无', pixel: '', registerEvent: 'registration', firstPayEvent: 'first_deposit', repeatPayEvent: 'repeat_deposit'}; }
@@ -26,12 +23,20 @@
     ];
     var channels = specs.map(function (s, index) {
       var download = defaultDownload(); download.types = s[6]; download.popup = index !== 3; download.days = index === 1 ? 2 : 0;
-      return {id: s[0], code: s[1], name: s[2], media: s[3], type: s[4], status: index === 5 ? 'disabled' : 'enabled', createdAt: '2026-11-0' + (index + 1), domain: 'm.play-demo.com', landing: '仿应用商店落地页', destination: index === 4 ? 'trial' : index === 5 ? 'download' : 'lobby', linkName: s[7], packageIds: s[5], download: download, tracking: Object.assign(defaultTracking(s[3]), {pixel: ['129830401112233', 'TT-8A72F9', 'G-102938', '', '129830401114455', 'TT-9B83G0'][index]}), restrictions: {phone: 'follow', email: 'follow', region: false, countries: '', masked: false}, agent: '', memberTag: '', remark: index === 0 ? '主投放渠道，关联原生包及 PWA 入口' : ''};
+      return {id: s[0], code: s[1], name: s[2], media: s[3], type: s[4], status: index === 5 ? 'disabled' : 'enabled', createdAt: '2026-11-0' + (index + 1), domain: 'm.play-demo.com', landing: '仿应用商店落地页', destination: index === 4 ? 'trial' : index === 5 ? 'download' : 'lobby', linkName: s[7], packageIds: s[5], download: download, tracking: Object.assign(defaultTracking(s[3]), {pixel: ['129830401112233', 'TT-8A72F9', 'G-102938', '', '129830401114455', 'TT-9B83G0'][index]}), restrictions: {phone: 'follow', email: 'follow', region: false, countries: '', masked: false}, agent: '', memberTag: '', remark: ''};
+    });
+    channels.forEach(function (c, index) {
+      var primary = {id: 'LK-' + c.id + '-MAIN', legacy: true, linkName: c.linkName, media: c.media, type: c.type, packageId: c.packageIds[0], domain: c.domain, destination: c.destination, landing: c.landing, tracking: clone(c.tracking), status: 'enabled', createdAt: c.createdAt};
+      c.links = [primary];
+      if (index === 0) {
+        c.links.push(Object.assign(clone(primary), {legacy: false, id: 'LK-CH1001-RET', linkName: 'retarget-pwa', type: 'pwa', packageId: 'PK1002'}));
+        c.links.push(Object.assign(clone(primary), {legacy: false, id: 'LK-CH1001-TT', linkName: 'creator-feed', media: 'TikTok', tracking: defaultTracking('TikTok'), status: 'disabled'}));
+      }
     });
     return {schemaVersion: 1, channels: channels, packages: [
       {id: 'PK1001', name: 'Android 原生通用包', type: 'native', platform: 'Android', status: 'published', currentVersion: '2.4.0', updatedAt: '2026-11-01', versions: [seedVersion('2.4.0', '20400', 'https://download.play-demo.com/android/2.4.0.apk', '2026-11-01'), seedVersion('2.3.0', '20300', 'https://download.play-demo.com/android/2.3.0.apk', '2026-10-20')]},
       {id: 'PK1002', name: 'PWA 快捷入口', type: 'pwa', platform: 'PWA', status: 'published', currentVersion: '1.8.0', updatedAt: '2026-11-01', versions: [seedVersion('1.8.0', '10800', 'https://pwa.play-demo.com/', '2026-11-01'), seedVersion('1.7.0', '10700', 'https://pwa.play-demo.com/v1.7/', '2026-10-18')]},
-      {id: 'PK1003', name: 'TikTok 独立渠道包', type: 'channel', channelCode: 'CCCC', platform: 'Android', status: 'published', currentVersion: '2.4.1', updatedAt: '2026-11-08', versions: [seedVersion('2.4.1', '20401', 'https://download.play-demo.com/tiktok/2.4.1.apk', '2026-11-08'), seedVersion('2.4.0', '20400', 'https://download.play-demo.com/tiktok/2.4.0.apk', '2026-11-01')]},
+      {id: 'PK1003', name: 'Android 视频推广母包', type: 'native', platform: 'Android', status: 'published', currentVersion: '2.4.1', updatedAt: '2026-11-08', versions: [seedVersion('2.4.1', '20401', 'https://download.play-demo.com/tiktok/2.4.1.apk', '2026-11-08'), seedVersion('2.4.0', '20400', 'https://download.play-demo.com/tiktok/2.4.0.apk', '2026-11-01')]},
       {id: 'PK1004', name: 'Android 极速包', type: 'fast', platform: 'Android', status: 'published', currentVersion: '1.3.0', updatedAt: '2026-11-05', versions: [seedVersion('1.3.0', '10300', 'https://download.play-demo.com/fast/1.3.0.apk', '2026-11-05')]},
       {id: 'PK1005', name: 'iOS 原生包', type: 'native', platform: 'iOS', status: 'draft', currentVersion: '', updatedAt: '2026-11-11', versions: [seedVersion('1.0.0', '10000', 'https://download.play-demo.com/ios/1.0.0.ipa', '2026-11-11', 'draft')]}
     ], spend: [
@@ -42,38 +47,156 @@
       {id: 'SP1005', date: '2026-11-07', channelId: 'CH1005', media: 'Facebook', currency: 'INR', amount: 2600, note: '试玩素材投放'}
     ], global: {domain: 'm.play-demo.com', show: true, popup: true, phone: 'follow', email: 'follow', maskLinks: false, rechargeApp: false, rechargeCount: 3}};
   }
+  function packageDownloadType(pkg) {
+    return pkg && (pkg.type === 'pwa' || pkg.platform === 'PWA') ? 'pwa' : pkg && pkg.type === 'fast' ? 'fast' : 'native';
+  }
+  function packageBuildRequired(pkg) {
+    return Boolean(pkg && pkg.platform === 'Android' && packageDownloadType(pkg) !== 'pwa');
+  }
+  function mediaTrackingFor(channel, media) {
+    var configs = channel.mediaTracking || {};
+    return Object.prototype.hasOwnProperty.call(configs, media) ? clone(configs[media]) : defaultTracking('');
+  }
+  function migrateMediaTracking(c) {
+    var configs = Object.assign(Object.create(null), c.mediaTracking || {});
+    var conflicts = Object.assign(Object.create(null), c.mediaTrackingConflicts || {});
+    c.mediaList.forEach(function (media) {
+      if (Object.prototype.hasOwnProperty.call(configs, media)) return;
+      var candidates = [];
+      function add(source) {
+        if (!source) return;
+        var value = defaultTracking('');
+        Object.keys(value).forEach(function (k) { if (source[k] != null) value[k] = String(source[k]).trim(); });
+        // Legacy default tools without a pixel were never an active tracking configuration.
+        if (!value.pixel || value.provider === '无') value = defaultTracking('');
+        if (!candidates.some(function (item) { return JSON.stringify(item) === JSON.stringify(value); })) candidates.push(value);
+      }
+      c.links.filter(function (l) { return l.media === media; }).forEach(function (l) { add(l.tracking || (media === c.media && c.tracking)); });
+      if (!candidates.length && c.media === media) add(c.tracking);
+      configs[media] = candidates.length === 1 ? candidates[0] : defaultTracking('');
+      if (candidates.length > 1) conflicts[media] = candidates;
+    });
+    c.mediaTracking = configs; c.mediaTrackingConflicts = conflicts;
+    c.links.forEach(function (l) { delete l.tracking; });
+    delete c.tracking;
+  }
   function normalizeState(next) {
+    var migrating = next.channelModel !== 2, now = Date.now();
+    var old = next.channelPackages || [], active = [], retained = new Set();
+    next.channelPackageHistory = next.channelPackageHistory || [];
+    next.buildSequence = next.buildSequence || 0;
     delete next.global.currency;
     delete next.global.language;
-    next.channels.forEach(function (channel) {
-      delete channel.currency;
-      delete channel.language;
-      if (!Array.isArray(channel.links)) channel.links = [{id: 'LK-' + channel.id + '-MAIN', legacy: true, linkName: channel.linkName, media: channel.media, domain: channel.domain, landing: channel.landing, destination: channel.destination, tracking: clone(channel.tracking || defaultTracking(channel.media)), status: 'enabled', inheritConfig: true, createdAt: channel.createdAt}];
+    next.channels.forEach(function (c) {
+      delete c.currency; delete c.language;
+      if (!Array.isArray(c.links)) c.links = c.linkName ? [{id: 'LK-' + c.id + '-MAIN', legacy: true, linkName: c.linkName, media: c.media, domain: c.domain, landing: c.landing, destination: c.destination, tracking: clone(c.tracking || defaultTracking(c.media)), status: 'enabled', inheritConfig: true, createdAt: c.createdAt}] : [];
+      c.mediaList = Array.from(new Set((c.mediaList || (c.media ? [c.media] : [])).concat(c.links.map(function (l) { return l.media; })).filter(Boolean)));
+      migrateMediaTracking(c);
+      c.links.forEach(function (link) {
+        link.type = link.type || c.type || 'link';
+        var config = link.config || {}, ids = link.inheritConfig === false ? config.packageIds || [] : c.packageIds || [];
+        if (!link.packageId && migrating) {
+          var matches = Array.from(new Set(ids));
+          if (matches.length === 1) link.packageId = matches[0];
+          else { link.pendingPackageIds = matches; link.status = 'disabled'; }
+        }
+        var pkg = next.packages.find(function (p) { return p.id === link.packageId; });
+        if (!pkg) { link.status = 'disabled'; link.packageId = ''; }
+        else delete link.pendingPackageIds;
+        var dl = Object.assign(defaultDownload(), clone((link.inheritConfig === false && config.download) || c.download || {}));
+        dl.types = pkg && dl.show ? [packageDownloadType(pkg)] : [];
+        link.config = Object.assign({}, config, {download: dl, packageIds: pkg ? [pkg.id] : []});
+        link.inheritConfig = false;
+        if (!pkg) return;
+        var dynamic = packageBuildRequired(pkg, link.type);
+        var record = old.find(function (r) { return r.channelId === c.id && r.linkId === link.id && r.packageId === pkg.id && r.version === pkg.currentVersion && r.channelCode === c.code; });
+        if (!record) {
+          record = {id: 'CP-' + (++next.buildSequence), channelId: c.id, channelCode: c.code, linkId: link.id, packageId: pkg.id, version: pkg.currentVersion, dynamic: dynamic, status: dynamic && !migrating ? 'packing' : 'ready'};
+          if (record.status === 'packing') record.finishAt = now + 1500;
+        } else { retained.add(record); }
+        active.push(record);
+      });
+      // Derived compatibility fields for existing spend/report selectors; links remain authoritative.
+      c.packageIds = Array.from(new Set(c.links.map(function (l) { return l.packageId; }).filter(Boolean)));
     });
-    next.packages.forEach(function (pkg) {
-      if (pkg.type !== 'channel' || pkg.channelCode) return;
-      var codes = next.channels.filter(function (c) { return (c.packageIds || []).includes(pkg.id); }).map(function (c) { return c.code; }).filter(function (value, i, all) { return value && all.indexOf(value) === i; });
-      if (codes.length === 1) pkg.channelCode = codes[0];
-    });
+    old.forEach(function (r) { if (!retained.has(r)) next.channelPackageHistory.push(Object.assign({}, r, {retiredAt: now})); });
+    next.channelPackages = active;
+    next.channelModel = 2;
     return next;
+  }
+  function linkBuild(channelId, linkId) {
+    return (state.channelPackages || []).find(function (r) { return r.channelId === channelId && r.linkId === linkId; });
+  }
+  var buildTimer;
+  function scheduleBuilds() {
+    window.clearTimeout(buildTimer);
+    var pending = state.channelPackages.filter(function (r) { return r.status === 'packing'; });
+    if (!pending.length) return;
+    var soon = Math.min.apply(null, pending.map(function (r) { return r.finishAt || 0; }));
+    buildTimer = window.setTimeout(function () {
+      // A second open report or channel tab may already have changed the binding.
+      var next, baseline;
+      try {
+        var stored = localStorage.getItem(STORAGE_KEY);
+        if (!stored) return;
+        baseline = normalizeState(JSON.parse(stored)); next = clone(baseline);
+      } catch (error) { toast('无法读取打包记录，请刷新后重试。'); return; }
+      next.channelPackages.forEach(function (r) {
+        if (r.status !== 'packing' || r.finishAt > Date.now()) return;
+        var p = next.packages.find(function (pkg) { return pkg.id === r.packageId; });
+        r.status = p && validPackage(p) ? 'ready' : 'failed';
+        delete r.finishAt;
+      });
+      try { saveState(next, baseline); } catch (e) { toast(e.message); return; }
+      if (document.dispatchEvent) document.dispatchEvent(new Event('cm-build-updated'));
+    }, Math.max(0, soon - Date.now()) + 20);
+  }
+  function retryLinkBuild(channelId, linkId) {
+    var next = clone(state), record = next.channelPackages.find(function (r) { return r.channelId === channelId && r.linkId === linkId; });
+    if (!record || record.status !== 'failed') return;
+    record.status = 'packing'; record.finishAt = Date.now() + 1500; saveState(next);
   }
   function loadState() {
     try { var raw = localStorage.getItem(STORAGE_KEY); if (raw) { var parsed = JSON.parse(raw); if (parsed.schemaVersion === 1 && Array.isArray(parsed.channels) && Array.isArray(parsed.packages) && Array.isArray(parsed.spend) && parsed.global) return normalizeState(parsed); } }
     catch (error) { window.setTimeout(function () { toast('无法读取本机保存的数据，当前使用初始演示数据。'); }, 100); }
     return normalizeState(makeSeed());
   }
-  function saveState(next) {
-    var serialized = JSON.stringify(normalizeState(clone(next)));
+  var modalBaseline = null;
+  function saveState(next, baseOverride) {
+    var base = baseOverride || state, merged = clone(next), raw;
+    try { raw = localStorage.getItem(STORAGE_KEY); } catch (error) { throw new Error('无法读取当前数据，未保存修改。'); }
+    if (raw && base) {
+      var latest = normalizeState(JSON.parse(raw));
+      merged = clone(latest);
+      Object.keys(next).forEach(function (key) {
+        var before = JSON.stringify(base[key]), mine = JSON.stringify(next[key]), theirs = JSON.stringify(latest[key]);
+        if (mine === before) return;
+        if (!baseOverride && modalBaseline && JSON.stringify(modalBaseline[key]) !== theirs && mine !== theirs) throw new Error('打开表单后这组资料已更新。当前输入仍保留；请核对后关闭并刷新，再提交修改。');
+        if (theirs !== before && mine !== theirs) throw new Error('其他页面已更新同一组资料。当前输入仍保留；请核对后关闭并刷新，再提交修改。');
+        merged[key] = clone(next[key]);
+      });
+    }
+    var serialized = JSON.stringify(normalizeState(merged));
     try { localStorage.setItem(STORAGE_KEY, serialized); } catch (error) { throw new Error('保存失败，请检查浏览器存储权限；当前输入已保留。'); }
     state = JSON.parse(serialized);
+    scheduleBuilds();
   }
   function toast(message) { var box = document.getElementById('cm-toast'); if (!box) return; box.textContent = message; box.hidden = false; window.clearTimeout(toastTimer); toastTimer = window.setTimeout(function () { box.hidden = true; }, 3400); }
   function modalError(message) { var box = document.getElementById('cm-form-status'); box.textContent = message; }
-  function closeModal() { document.getElementById('cm-modal').hidden = true; document.getElementById('cm-app').inert = false; document.body.style.overflow = ''; modalOptions = null; if (modalOrigin && document.contains(modalOrigin)) modalOrigin.focus(); }
+  function closeModal() { document.getElementById('cm-modal').hidden = true; document.getElementById('cm-app').inert = false; document.body.style.overflow = ''; modalOptions = null; modalBaseline = null; if (modalOrigin && document.contains(modalOrigin)) modalOrigin.focus(); }
+  function cancelModal() {
+    var after = modalOptions && modalOptions.onCancel;
+    closeModal();
+    if (after) after();
+  }
   function dialog(options) {
+    modalBaseline = state;
+    return showDialog(options);
+  }
+  function showDialog(options) {
     var layer = document.getElementById('cm-modal'), previous = document.getElementById('cm-modal-form');
     var form = document.createElement('form'); form.id = 'cm-modal-form';
-    form.innerHTML = '<div id="cm-modal-content" class="cm-dialog-body"></div><footer class="cm-dialog-footer"><span id="cm-form-status" class="cm-form-status cm-error" role="alert"></span><button class="cm-btn" type="button" data-cm-close>' + (options.readonly ? '关闭' : '取消') + '</button><button class="cm-btn primary" type="submit" id="cm-modal-submit">保存</button></footer>';
+    form.innerHTML = '<div id="cm-modal-content" class="cm-dialog-body"></div><footer class="cm-dialog-footer"><span id="cm-form-status" class="cm-form-status cm-error" role="alert"></span><button class="cm-btn" type="button" data-cm-close>' + esc(options.cancelLabel || (options.readonly ? '关闭' : '取消')) + '</button><button class="cm-btn primary" type="submit" id="cm-modal-submit">保存</button></footer>';
     previous.replaceWith(form);
     modalOrigin = layer.hidden ? document.activeElement : modalOrigin;
     modalOptions = options;
@@ -82,7 +205,7 @@
     document.getElementById('cm-form-status').textContent = '';
     layer.querySelector('.cm-dialog').classList.toggle('is-wide', options.width === 'wide');
     var submit = document.getElementById('cm-modal-submit'); submit.textContent = options.submitLabel || '保存'; submit.hidden = options.readonly === true;
-    layer.querySelector('[data-cm-close]').title = '关闭并放弃未保存内容';
+    layer.querySelector('[data-cm-close]').title = options.readonly ? '关闭' : '关闭并放弃未保存内容';
     form.noValidate = true;
     form.addEventListener('submit', function (event) { event.preventDefault(); var active = modalOptions; if (!active || !active.onSubmit) return; modalError(''); try { active.onSubmit(form, closeModal); } catch (error) { modalError(error.message || '保存失败，请检查填写内容。'); } });
     layer.hidden = false; document.getElementById('cm-app').inert = true; document.body.style.overflow = 'hidden';
@@ -112,33 +235,44 @@
   function check(name, value, label, checked) { return '<label class="cm-check"><input type="checkbox" name="' + name + '" value="' + esc(value) + '"' + (checked ? ' checked' : '') + '><span>' + label + '</span></label>'; }
   function radios(name, items, value) { return '<div class="cm-option-list">' + items.map(function (p) { return '<label class="cm-radio"><input type="radio" name="' + name + '" value="' + p[0] + '"' + (value === p[0] ? ' checked' : '') + '><span>' + p[1] + '</span></label>'; }).join('') + '</div>'; }
   function channelById(id) { return state.channels.find(function (c) { return c.id === id; }); }
-  function validPackage(pkg) { return pkg.status === 'published' && pkg.versions.some(function (v) { return v.version === pkg.currentVersion && v.status === 'published'; }); }
+  function validPackage(pkg) { return pkg && pkg.status === 'published' && (pkg.versions || []).some(function (v) { return v.version === pkg.currentVersion && v.status === 'published'; }); }
   function checkDownload(channel, packageList) {
-    var source = {channels: state ? state.channels : [], packages: packageList};
-    var problem = window.CMPackages.validateBindings(channel, channel.packageIds, source);
-    return problem || (window.CMLinks ? window.CMLinks.validateChannel(channel, source) : '');
+    return window.CMLinks ? window.CMLinks.validateChannel(channel, {channels: state.channels, packages: packageList}) : '';
   }
-  function promotionUrl(channel) {
-    var paths = {lobby: '/', register: '/register', activity: '/promotions', trial: '/trial', download: '/download', landing: '/landing'};
-    var url = 'https://' + channel.domain + (paths[channel.destination] || '/') + '?channel=' + encodeURIComponent(channel.code) + '&media=' + encodeURIComponent(channel.media) + '&link=' + encodeURIComponent(channel.linkName);
-    if (channel.destination === 'landing') url += '&template=' + encodeURIComponent(channel.landing);
-    return url;
+  function filteringLinks() { return Boolean(filters.media || filters.type || filters.show || filters.popup); }
+  function matchingLinks(c) {
+    if (!filteringLinks()) return c.links;
+    return c.links.filter(function (l) {
+      var d = l.config.download;
+      return (!filters.media || l.media === filters.media) && (!filters.type || l.type === filters.type) && (!filters.show || (filters.show === 'yes') === d.show) && (!filters.popup || (filters.popup === 'yes') === d.popup);
+    });
   }
-  function mainLink(channel) { return (channel.links || []).find(function (link) { return link.legacy; }) || (channel.links || [])[0]; }
-  function channelPromotionUrl(channel) { var link = mainLink(channel); return link && window.CMLinks ? window.CMLinks.url(channel, link) : Array.isArray(channel.links) ? '' : promotionUrl(channel); }
   function filteredChannels() {
-    return state.channels.filter(function (c) { return (!filters.keyword || (c.name + ' ' + c.id + ' ' + c.code).toLowerCase().includes(filters.keyword.toLowerCase())) && (!filters.media || filters.media === c.media) && (!filters.type || filters.type === c.type) && (!filters.status || filters.status === c.status) && (!filters.show || (filters.show === 'yes') === c.download.show) && (!filters.popup || (filters.popup === 'yes') === c.download.popup) && (!filters.start || c.createdAt >= filters.start) && (!filters.end || c.createdAt <= filters.end); });
+    return state.channels.filter(function (c) {
+      var mediaOnly = filters.media && !(filters.type || filters.show || filters.popup);
+      return (!filters.keyword || (c.name + ' ' + c.id + ' ' + c.code).toLowerCase().includes(filters.keyword.toLowerCase())) &&
+        (!filters.status || filters.status === c.status) && (!filters.start || c.createdAt >= filters.start) && (!filters.end || c.createdAt <= filters.end) &&
+        (!filteringLinks() || (mediaOnly && c.mediaList.includes(filters.media)) || matchingLinks(c).length > 0);
+    });
   }
   function rowButton(action, label, id) { return '<button type="button" class="cm-link" data-cm-action="' + action + '" data-id="' + esc(id) + '">' + label + '</button>'; }
   function renderChannels() {
+    var mediaField = document.getElementById('cm-channel-filter').elements.media;
+    if (mediaField) {
+      var mediaValue = mediaField.value || '', mediaOptions = Array.from(new Set(['Facebook','TikTok','Google','自然流量'].concat(state.channels.reduce(function (all,c) { return all.concat(c.mediaList || []); }, []))));
+      mediaField.innerHTML = options([['','全部媒体']].concat(mediaOptions), mediaValue);
+    }
     var list = filteredChannels(); page = Math.max(1, Math.min(page, Math.ceil(list.length / pageSize) || 1));
     var visible = list.slice((page - 1) * pageSize, page * pageSize);
     document.getElementById('cm-channel-rows').innerHTML = visible.length ? visible.map(function (c) {
-      var primary = mainLink(c), count = (c.links || []).length;
-      var names = c.packageIds.map(function (id) { var p = state.packages.find(function (item) { return item.id === id; }); return p ? esc(p.name) + ' <span class="cm-muted">' + esc(p.currentVersion || '未发布') + '</span>' : ''; }).filter(Boolean);
-      var force = c.download.force === 'none' ? '不强制下载' : c.download.force === 'remind' ? '强制提醒 · 仍可使用网页' : '下载后仅允许 APP';
-      return '<tr><td><input class="cm-check" type="checkbox" data-cm-select="' + c.id + '" aria-label="选择' + esc(c.name) + '"' + (selected.has(c.id) ? ' checked' : '') + '></td><td><div class="cm-cell-title">' + rowButton('detail', esc(c.name), c.id) + '</div><div class="cm-cell-sub">' + esc(c.id + ' · ' + c.code) + '</div></td><td>' + esc(c.media) + '<div class="cm-cell-sub">' + TYPE_NAMES[c.type] + '</div></td><td><div class="cm-cell-title">' + count + ' 条推广链接 ' + (primary ? rowButton('copy-link', '复制主链接', c.id) : '') + '</div><div class="cm-cell-sub">' + esc(primary ? primary.linkName : '未配置链接') + '</div></td><td>' + (names.length ? names.join('<br>') : '<span class="cm-muted">未关联</span>') + '</td><td>' + (c.download.show ? '展示入口' : '隐藏入口') + ' · ' + (c.download.popup ? '开启提醒' : '关闭提醒') + '<div class="cm-cell-sub">' + force + '</div></td><td><span class="cm-badge ' + (c.status === 'enabled' ? 'green' : 'gray') + '">' + (c.status === 'enabled' ? '启用' : '停用') + '</span></td><td>' + esc(c.createdAt) + '</td><td class="cm-sticky-action"><div class="cm-actions">' + rowButton('edit', '编辑', c.id) + rowButton('links', '推广链接', c.id) + rowButton('bind', '包配置', c.id) + rowButton('report', '报表', c.id) + rowButton('toggle', c.status === 'enabled' ? '停用' : '启用', c.id) + '</div></td></tr>';
-    }).join('') : '<tr><td colspan="9"><div class="cm-empty">没有符合条件的渠道，请调整筛选条件或新增渠道。</div></td></tr>';
+      var links = matchingLinks(c), count = links.length, primary = links.find(function (l) { return l.legacy; }) || links[0];
+      var pkg = primary && state.packages.find(function (p) { return p.id === primary.packageId; }), dl = primary && primary.config.download;
+      var dest = {lobby:'游戏大厅',register:'注册页',activity:'活动页',trial:'试玩页',download:'下载站',landing:'落地中转页'};
+      function sub(value) { return '<div class="cm-cell-sub">' + esc(value) + '</div>'; }
+      var entry = primary ? esc((TYPE_NAMES[primary.type] || primary.type) + ' · ' + (dest[primary.destination] || primary.destination)) + sub(primary.linkName + (filteringLinks() ? ' · 匹配 ' : ' · 共 ') + count + ' 条链接') : '暂无相关链接';
+      var usage = primary ? esc(pkg ? pkg.name : '待选择母包') + sub((dl.show ? '展示下载' : '隐藏下载') + ' / ' + (dl.popup ? '开启提醒' : '关闭提醒')) : '—';
+      return '<tr><td><input class="cm-check" type="checkbox" data-cm-select="' + esc(c.id) + '" aria-label="选择' + esc(c.name) + '"' + (selected.has(c.id) ? ' checked' : '') + '></td><td><div class="cm-cell-title">' + rowButton('detail', esc(c.name), c.id) + '</div>' + sub(c.code + ' · ' + c.id) + '</td><td>' + esc(c.agent || '未绑定代理') + sub([c.memberLevel || '默认会员层级', c.memberTag].filter(Boolean).join(' · ')) + '</td><td>' + (c.mediaList.map(esc).join('、') || '—') + '</td><td>' + entry + '</td><td>' + usage + '</td><td><span class="cm-badge ' + (c.status === 'enabled' ? 'green' : 'gray') + '">' + (c.status === 'enabled' ? '启用' : '停用') + '</span></td><td>' + esc(c.createdAt) + '</td><td class="cm-sticky-action"><div class="cm-actions">' + rowButton('links', '推广链接', c.id) + rowButton('media-settings', '媒体配置', c.id) + '<details class="cm-channel-more"><summary>更多</summary><div>' + rowButton('edit', '编辑资料', c.id) + rowButton('report', '渠道报表', c.id) + rowButton('toggle', c.status === 'enabled' ? '停用渠道' : '启用渠道', c.id) + '</div></details>' + '</div></td></tr>';
+    }).join('') : '<tr><td colspan="9"><div class="cm-empty">没有符合条件的渠道。</div></td></tr>';
     document.getElementById('cm-channel-footer').innerHTML = '<span class="cm-muted">共 ' + list.length + ' 个渠道</span><div class="cm-pagination"><label>每页 <select class="cm-input" id="cm-page-size">' + options([10, 20, 50], pageSize) + '</select> 条</label><button type="button" class="cm-btn small" data-cm-action="prev"' + (page <= 1 ? ' disabled' : '') + '>上一页</button><span>' + page + ' / ' + Math.max(1, Math.ceil(list.length / pageSize)) + '</span><button type="button" class="cm-btn small" data-cm-action="next"' + (page * pageSize >= list.length ? ' disabled' : '') + '>下一页</button></div>';
     document.querySelectorAll('#cm-channel-rows .cm-cell-title, #cm-channel-rows .cm-cell-sub').forEach(function (node) { node.title = node.textContent; });
     var all = document.getElementById('cm-select-all'); all.checked = visible.length > 0 && visible.every(function (c) { return selected.has(c.id); }); all.indeterminate = visible.some(function (c) { return selected.has(c.id); }) && !all.checked;
@@ -147,106 +281,73 @@
   }
   function newChannel() {
     var g = state.global;
-    return {id: '', code: '', name: '', media: 'Facebook', type: 'link', status: 'enabled', createdAt: today(), domain: g.domain, landing: '仿应用商店落地页', destination: 'lobby', linkName: '', packageIds: ['PK1001', 'PK1002'].filter(function (id) { return state.packages.some(function (p) { return p.id === id && validPackage(p); }); }), download: Object.assign(defaultDownload(), {show: g.show, popup: g.popup, deposits: g.rechargeApp ? g.rechargeCount : 0}), tracking: defaultTracking('自然流量'), restrictions: {phone: g.phone, email: g.email, region: false, countries: '', masked: g.maskLinks}, agent: '', memberTag: '', remark: ''};
+    return {id: '', code: '', name: '', media: '', mediaList: [], links: [], type: 'link', status: 'enabled', createdAt: new Date().toLocaleDateString('sv-SE'), domain: g.domain, landing: '', destination: 'lobby', linkName: '', packageIds: [], download: Object.assign(defaultDownload(), {show: g.show, popup: g.popup, deposits: g.rechargeApp ? g.rechargeCount : 0}), tracking: defaultTracking(''), restrictions: {phone: g.phone, email: g.email, region: false, countries: '', masked: g.maskLinks}, agent: '', memberTag: '', remark: ''};
   }
-  function downloadForm(dl) {
-    return '<div class="cm-form-grid">' + field('展示下载入口', radios('dl_show', [['yes', '展示'], ['no', '隐藏']], dl.show ? 'yes' : 'no')) + field('APP 下载弹窗', radios('dl_popup', [['yes', '开启'], ['no', '关闭']], dl.popup ? 'yes' : 'no')) + '<div class="cm-field wide"><span>展示下载内容</span><div class="cm-option-list">' + Object.keys(PACKAGE_TYPES).map(function (k) { return check('dl_type', k, PACKAGE_TYPES[k], dl.types.includes(k)); }).join('') + '</div><small class="cm-field-help">可同时展示多种下载方式，每种方式需有关联的已发布包。</small></div>' + '<div class="cm-field wide"><span>下载要求</span>' + radios('dl_force', [['none', '不强制下载'], ['remind', '强制提醒，仍可用网页'], ['app', '强制下载，仅允许 APP 使用']], dl.force) + '</div>' + field('注册天数达到', input('dl_days', dl.days, 'type="number" min="0" max="3650" step="1"'), '0 表示不限制') + field('充值次数达到', input('dl_deposits', dl.deposits, 'type="number" min="0" max="9999" step="1"'), '0 表示不限制') + field('提现次数达到', input('dl_withdrawals', dl.withdrawals, 'type="number" min="0" max="9999" step="1"'), '开启弹窗后，满足任一有效条件时提醒') + '<div class="cm-field"><span>其他设置</span>' + check('dl_inGame', 'yes', '游戏内也展示下载提醒', dl.inGame) + check('dl_reward', 'yes', '展示下载奖励入口', dl.reward) + '<small class="cm-field-help">奖励内容沿用活动配置，不在这里设置发奖规则。</small></div></div>';
+  function allocateChannelIdentity(next) {
+    var id, code, sequence = next.channelSequence || 0;
+    do {
+      sequence++;
+      id = 'CH-' + sequence;
+      code = 'QD' + String(sequence).padStart(6, '0');
+    } while (next.channels.some(function (c) { return c.id === id || String(c.code).toUpperCase() === code; }));
+    next.channelSequence = sequence;
+    return {id:id, code:code};
   }
-  function parseDownload(form) {
-    var v = queryValues(form);
-    return {show: v.dl_show === 'yes', popup: v.dl_popup === 'yes', types: Array.from(form.querySelectorAll('[name=dl_type]:checked')).map(function (x) { return x.value; }), force: v.dl_force || 'none', days: Number(v.dl_days), deposits: Number(v.dl_deposits), withdrawals: Number(v.dl_withdrawals), inGame: v.dl_inGame === 'yes', reward: v.dl_reward === 'yes'};
-  }
-  function validateThresholds(dl) { return ['days', 'deposits', 'withdrawals'].every(function (k) { return Number.isInteger(dl[k]) && dl[k] >= 0 && dl[k] <= (k === 'days' ? 3650 : 9999); }); }
-  function syncEditor(form) {
-    var provider = form.elements.provider.value;
-    ['pixel', 'registerEvent', 'firstPayEvent', 'repeatPayEvent'].forEach(function (name) { form.elements[name].readOnly = provider === '无'; });
-    form.elements.countries.readOnly = form.querySelector('[name=region]:checked').value !== 'yes';
-    var landingField = form.elements.landing.closest('.cm-field');
-    landingField.hidden = form.elements.destination.value !== 'landing';
-    form.querySelectorAll('[data-cm-package-code]').forEach(function (node) {
-      var field = node.querySelector('input'), code = node.dataset.cmPackageCode;
-      var allowed = !code || code.toLowerCase() === form.elements.code.value.trim().toLowerCase();
-      field.disabled = !allowed;
-      if (!allowed) field.checked = false;
-      node.title = allowed ? '' : '专属渠道包只可用于渠道 ' + code;
-    });
-    var hint = form.querySelector('[data-cm-type-help]');
-    hint.hidden = form.elements.type.value !== 'channel';
-    hint.textContent = '独立渠道包需专属渠道码匹配。尚未制包时可先“停用”保存，准备并发布渠道包后再关联启用。';
-  }
-  function syncDownloadControls(form, changed) {
-    var show = form.querySelector('[name=dl_show]:checked').value === 'yes';
-    if (!show && changed === 'dl_show') {
-      form.querySelector('[name=dl_popup][value=no]').checked = true;
-      form.querySelector('[name=dl_force][value=none]').checked = true;
-    }
-    var popup = form.querySelector('[name=dl_popup]:checked').value === 'yes';
-    if (!popup && changed === 'dl_popup') form.querySelector('[name=dl_force][value=none]').checked = true;
-    var status = form.querySelector('[data-cm-download-help]');
-    if (status) status.textContent = !show ? '下载入口已隐藏，下载弹窗及强制下载保持关闭。' : !popup ? '弹窗已关闭，提醒条件暂不生效。' : '提醒条件：任一大于 0 的条件达到后提醒；全部为 0 时首次访问即提醒。';
-    ['dl_days', 'dl_deposits', 'dl_withdrawals'].forEach(function (name) { if (form.elements[name]) form.elements[name].readOnly = !show || !popup; });
-  }
-  function editor(id) {
-    var saved = id ? channelById(id) : null, draft = clone(saved || newChannel());
-    var packageChoices = state.packages.filter(validPackage).map(function (p) { var code = window.CMPackages.packageChannelCode(p, state); return '<div data-cm-package-code="' + esc(code) + '">' + check('packageIds', p.id, esc(p.name) + ' <span class="cm-muted">' + esc(p.platform + ' · ' + p.currentVersion) + (code ? ' · ' + esc(code) : '') + '</span>', draft.packageIds.includes(p.id)) + '</div>'; }).join('');
-    var html = '<nav class="cm-modal-tabs" aria-label="渠道配置分组">' + [['basic', '基本资料'], ['promotion', '推广与包'], ['download', '下载策略'], ['tracking', '埋点与限制']].map(function (p, i) { return '<button type="button" class="' + (i === 0 ? 'is-active' : '') + '" data-cm-form-tab="' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</nav>';
-    html += '<section class="cm-modal-pane" data-cm-form-pane="basic"><div class="cm-form-grid">' + field('渠道名称 *', input('name', draft.name, 'maxlength="60" placeholder="例如：Facebook 印度视频渠道"')) + field('渠道编码 *', input('code', draft.code, 'maxlength="32" pattern="[A-Za-z0-9_-]+"' + (saved ? ' readonly' : '')), '创建后不可修改，用于推广归因') + field('媒体', select('media', ['Facebook', 'TikTok', 'Google', '自然流量'], draft.media)) + field('推广类型', select('type', Object.keys(TYPE_NAMES).map(function (k) { return [k, TYPE_NAMES[k]]; }), draft.type)) + field('渠道状态', select('status', [['enabled', '启用'], ['disabled', '停用']], draft.status)) + field('绑定代理账号', input('agent', draft.agent, 'maxlength="40" placeholder="选填"')) + field('会员标签', input('memberTag', draft.memberTag, 'maxlength="40" placeholder="选填"')) + field('备注', '<textarea class="cm-input" name="remark" rows="2" maxlength="200">' + esc(draft.remark) + '</textarea>', '', true) + '</div></section>';
-    html += '<section class="cm-modal-pane" data-cm-form-pane="promotion" hidden><div class="cm-form-grid">' + field('推广域名 *', input('domain', draft.domain, 'placeholder="m.example.com"'), '填写域名，不含 https:// 和路径；<a class="cm-link" href="站点域名.html" target="_blank" rel="noopener">管理推广域名 ↗</a>') + field('直达位置', select('destination', Object.keys(DEST_NAMES).map(function (k) { return [k, DEST_NAMES[k]]; }), draft.destination)) + field('广告链接标识 *', input('linkName', draft.linkName, 'maxlength="60" placeholder="例如：feed-video-01"'), '用于区分同一渠道下的推广入口') + field('落地页模板', select('landing', ['仿应用商店落地页', '品牌介绍落地页', '下载引导落地页'], draft.landing), '<a class="cm-link" href="落地页管理.html" target="_blank" rel="noopener">管理落地页模板 ↗</a>') + '<div class="cm-field wide"><span>关联已发布包</span><div class="cm-checkbox-list">' + (packageChoices || '<span class="cm-muted">暂无已发布包，请先到包管理发布。</span>') + '</div><small class="cm-field-help">关联包发布新版本后，下载入口跟随当前版本；历史报表保留原包及版本。</small></div></div></section>';
-    html += '<section class="cm-modal-pane" data-cm-form-pane="download" hidden>' + downloadForm(draft.download) + '</section>';
-    html += '<section class="cm-modal-pane" data-cm-form-pane="tracking" hidden><div class="cm-form-grid">' + field('埋点 / 归因工具', select('provider', ['无', 'Meta Pixel', 'TikTok Pixel', 'Google Tag', 'Adjust'], draft.tracking.provider)) + field('像素 ID / App Token', input('pixel', draft.tracking.pixel, 'maxlength="100"')) + field('注册事件标识', input('registerEvent', draft.tracking.registerEvent, 'maxlength="80"')) + field('首充事件标识', input('firstPayEvent', draft.tracking.firstPayEvent, 'maxlength="80"')) + field('复充事件标识', input('repeatPayEvent', draft.tracking.repeatPayEvent, 'maxlength="80"')) + field('手机号验证', select('phone', [['follow', '跟随站点安全配置'], ['required', '强制验证']], draft.restrictions.phone)) + field('邮箱验证', select('email', [['follow', '跟随站点安全配置'], ['required', '强制验证']], draft.restrictions.email)) + field('投放地区限制', radios('region', [['no', '关闭'], ['yes', '开启']], draft.restrictions.region ? 'yes' : 'no')) + field('允许投放国家 / 地区', input('countries', draft.restrictions.countries, 'placeholder="例如：IN, US" maxlength="100"'), '开启限制时填写两位国家代码，多个以英文逗号分隔') + '<div class="cm-field"><span>链接展示</span>' + check('masked', 'yes', '复制时使用渠道短链接', draft.restrictions.masked) + '<small class="cm-field-help">短链接与完整链接指向同一渠道，原始归因信息不变。</small></div></div></section>';
-    dialog({title: saved ? '编辑渠道 · ' + saved.name : '新增渠道', html: html, width: 'wide', submitLabel: saved ? '保存修改' : '创建渠道', onOpen: function (form) {
-      form.querySelectorAll('[data-cm-form-tab]').forEach(function (b) { b.addEventListener('click', function () { showFormTab(form, b.dataset.cmFormTab); }); });
-      var typeHelp = document.createElement('p'); typeHelp.dataset.cmTypeHelp = ''; typeHelp.className = 'cm-note'; form.querySelector('[data-cm-form-pane=basic]').appendChild(typeHelp);
-      var dlHelp = document.createElement('p'); dlHelp.dataset.cmDownloadHelp = ''; dlHelp.className = 'cm-note'; form.querySelector('[data-cm-form-pane=download]').appendChild(dlHelp);
+  function editor(id, onReturn) {
+    var saved = id ? channelById(id) : null, draft = saved || newChannel(), limits = draft.restrictions;
+    var entry = saved ? null : window.CMLinks.entryForm(draft, state, null, {channelEditor:true});
+    var html = '<div class="cm-channel-editor"><section class="cm-channel-section"><h3>渠道资料</h3><div class="cm-form-grid">' +
+      field('渠道名称 *', input('name', draft.name, 'maxlength="60"')) + field('渠道推广码', '<output>' + (saved ? esc(saved.code) : '创建时由系统生成') + '</output>') +
+      field('状态', select('status', [['enabled','启用'],['disabled','停用']], draft.status)) + field('代理账号', input('agent', draft.agent, 'maxlength="40"')) +
+      field('绑定会员层级', input('memberLevel', draft.memberLevel, 'maxlength="40" placeholder="默认层级"')) + field('绑定会员标签', input('memberTag', draft.memberTag, 'maxlength="40"')) + field('备注', input('remark', draft.remark, 'maxlength="200"')) +
+      '</div></section><details class="cm-channel-rules"><summary>渠道规则 · 验证与投放限制</summary><div class="cm-form-grid">' +
+      field('手机号验证', select('phone', [['follow','跟随站点'],['required','强制验证']], limits.phone)) +
+      field('邮箱验证', select('email', [['follow','跟随站点'],['required','强制验证']], limits.email)) +
+      field('投放地区限制', radios('region', [['no','关闭'],['yes','开启']], limits.region ? 'yes' : 'no')) +
+      field('允许投放国家 / 地区', input('countries', limits.countries, 'maxlength="100" placeholder="IN, US"')) +
+      field('链接展示', check('masked', 'yes', '复制时使用短链接', limits.masked)) + '</div></details>' +
+      (entry ? '<section class="cm-channel-section"><div class="cm-channel-entry-head"><h3>首条推广链接</h3>' + radios('configureEntry', [['yes','现在配置'],['no','稍后配置']], 'yes') + '</div>' +
+      '<div data-channel-entry-area class="cm-channel-entry-box">' + entry.html + '</div></section>' : '') + '</div>';
+    dialog({title: saved ? '编辑渠道资料 · ' + saved.name : '新增渠道', width: saved ? 'normal' : 'wide', html: html, submitLabel: saved ? '保存资料' : '创建渠道', onCancel: onReturn, onOpen: function (form) {
+      function region() { form.elements.countries.closest('.cm-field').hidden = form.elements.region.value !== 'yes'; }
+      region();
+      if (entry) entry.mount(form);
       form.addEventListener('change', function (event) {
-        var name = event.target.name;
-        if (name === 'type') { var value = event.target.value; if (value === 'trial') form.elements.destination.value = 'trial'; else if (value === 'download') form.elements.destination.value = 'download'; }
-        if (['provider', 'region', 'destination', 'type', 'code'].includes(name)) syncEditor(form);
-        if (name === 'dl_show' || name === 'dl_popup') syncDownloadControls(form, name);
+        if (event.target.name === 'region') region();
+        if (entry && event.target.name === 'configureEntry') form.querySelector('[data-channel-entry-area]').hidden = event.target.value !== 'yes';
       });
-      form.elements.code.addEventListener('input', function () { syncEditor(form); });
-      syncEditor(form); syncDownloadControls(form);
     }, onSubmit: function (form, close) {
-      var values = queryValues(form), channel = clone(draft);
-      function invalid(message, pane, name) { showFormTab(form, pane); modalError(message); if (name && form.elements[name]) form.elements[name].focus(); return false; }
-      if (!values.name) return invalid('请输入渠道名称。', 'basic', 'name');
-      if (!/^[A-Za-z0-9_-]{2,32}$/.test(values.code || '')) return invalid('渠道编码需为 2–32 位字母、数字、下划线或短横线。', 'basic', 'code');
-      if (state.channels.some(function (c) { return c.id !== id && c.code.toLowerCase() === values.code.toLowerCase(); })) return invalid('渠道编码已存在，请更换。', 'basic', 'code');
-      if (!/^(?=.{3,253}$)(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}$/.test(values.domain || '')) return invalid('请输入有效的推广域名，不含协议、路径和空格。', 'promotion', 'domain');
-      if (!/^[A-Za-z0-9_-]{2,60}$/.test(values.linkName || '')) return invalid('广告链接标识需为 2–60 位字母、数字、下划线或短横线。', 'promotion', 'linkName');
-      ['name', 'code', 'media', 'type', 'status', 'domain', 'landing', 'destination', 'linkName', 'agent', 'memberTag', 'remark'].forEach(function (k) { channel[k] = values[k] || ''; });
-      if (saved) channel.code = saved.code;
-      channel.id = saved ? saved.id : 'CH' + Date.now().toString(36).toUpperCase();
-      channel.packageIds = Array.from(form.querySelectorAll('[name=packageIds]:checked')).map(function (x) { return x.value; });
-      if (channel.status !== 'disabled' && channel.packageIds.some(function (id) { var pkg = state.packages.find(function (item) { return item.id === id; }); return pkg && pkg.type === 'channel' && (!saved || saved.packageIds.indexOf(id) === -1); })) return invalid('绑定新的独立渠道包前，请先停用渠道；保存绑定后再启用。', 'promotion');
-      channel.download = parseDownload(form);
-      if (!validateThresholds(channel.download)) return invalid('下载提醒条件必须为有效的非负整数。', 'download', 'dl_days');
-      var dlError = checkDownload(channel, state.packages); if (dlError) return invalid(dlError, /关联|绑定|专属|生效包|缺少/.test(dlError) ? 'promotion' : 'download');
-      channel.tracking = {provider: values.provider, pixel: values.pixel, registerEvent: values.registerEvent, firstPayEvent: values.firstPayEvent, repeatPayEvent: values.repeatPayEvent};
-      if (channel.tracking.provider !== '无' && !values.pixel) return invalid('选择埋点工具后，请填写像素 ID 或 App Token。', 'tracking', 'pixel');
-      if (channel.tracking.provider !== '无' && (!values.registerEvent || !values.firstPayEvent || !values.repeatPayEvent)) return invalid('请补全注册、首充及复充事件标识。', 'tracking', 'registerEvent');
-      if (values.region === 'yes' && !/^[A-Za-z]{2}(?:\s*,\s*[A-Za-z]{2})*$/.test(values.countries || '')) return invalid('开启地区限制后，请填写两位国家代码，例如 IN, US。', 'tracking', 'countries');
-      channel.restrictions = {phone: values.phone, email: values.email, region: values.region === 'yes', countries: (values.countries || '').toUpperCase(), masked: values.masked === 'yes'};
-      var primary = mainLink(channel);
-      if (primary) {
-        ['media', 'domain', 'landing', 'destination', 'linkName'].forEach(function (key) { if (channel[key] !== draft[key]) { primary[key] = channel[key]; if (key === 'landing') delete primary.landingId; } });
-        if (JSON.stringify(channel.tracking) !== JSON.stringify(draft.tracking)) primary.tracking = clone(channel.tracking);
-        var linksProblem = window.CMLinks && window.CMLinks.validateChannel(channel, {channels: state.channels, packages: state.packages});
-        if (linksProblem) return invalid(linksProblem, 'promotion');
+      var v = queryValues(form), next = clone(state);
+      if (!v.name || v.name.length > 60) throw new Error('请填写 1–60 字的渠道名称。');
+      if (v.region === 'yes' && !/^[A-Za-z]{2}(?:\s*,\s*[A-Za-z]{2})*$/.test(v.countries || '')) throw new Error('请用英文逗号分隔两位国家代码，例如 IN, US。');
+      var channel = saved ? next.channels.find(function (c) { return c.id === id; }) : newChannel();
+      if (!saved) Object.assign(channel, allocateChannelIdentity(next));
+      Object.assign(channel, {name: v.name, status: v.status, agent: v.agent, remark: v.remark, memberLevel: v.memberLevel || '', memberTag: v.memberTag,
+        restrictions: {phone: v.phone, email: v.email, region: v.region === 'yes', countries: (v.countries || '').toUpperCase(), masked: v.masked === 'yes'}});
+      if (entry && v.configureEntry === 'yes') {
+        var edited = entry.read(form, channel, next);
+        channel.links.push(edited);
+        channel.mediaList = Array.from(new Set(channel.mediaList.concat(edited.media)));
       }
-      var next = clone(state); if (saved) next.channels = next.channels.map(function (c) { return c.id === id ? channel : c; }); else next.channels.unshift(channel);
-      saveState(next); close(); renderChannels(); toast(saved ? '渠道配置已保存' : '渠道已创建，尚无投放历史数据');
+      if (saved && saved.status !== 'enabled' && v.status === 'enabled') {
+        var problem = checkDownload(channel, next.packages); if (problem) throw new Error(problem);
+      }
+      if (!saved) next.channels.unshift(channel);
+      saveState(next); close(); if (!saved) page = 1; renderChannels();
+      if (onReturn) onReturn();
+      toast(saved ? '渠道资料已保存' : '渠道已创建 · 推广码 ' + channel.code);
     }});
   }
-  function showFormTab(form, tab) { form.querySelectorAll('[data-cm-form-pane]').forEach(function (p) { p.hidden = p.dataset.cmFormPane !== tab; }); form.querySelectorAll('[data-cm-form-tab]').forEach(function (b) { b.classList.toggle('is-active', b.dataset.cmFormTab === tab); }); }
   function channelDetail(id) {
     var c = channelById(id); if (!c) return;
-    var short = c.restrictions.masked ? 'https://' + c.domain + '/s/' + encodeURIComponent(c.id) : '';
-    var rows = [['渠道编码', c.code], ['推广类型', TYPE_NAMES[c.type]], ['媒体', c.media], ['投放状态', c.status === 'enabled' ? '启用' : '停用'], ['直达位置 / 落地页', DEST_NAMES[c.destination] + ' / ' + c.landing], ['关联包', c.packageIds.map(function (id) { var pkg = state.packages.find(function (p) { return p.id === id; }); return pkg ? pkg.name + ' ' + (pkg.currentVersion || '草稿') : id; }).join('、') || '未关联'], ['下载策略', (c.download.show ? '展示' : '隐藏') + ' · ' + (c.download.popup ? '开启弹窗' : '关闭弹窗') + ' · ' + (c.download.force === 'app' ? '仅APP' : c.download.force === 'remind' ? '强制提醒' : '不强制')], ['埋点 / 归因工具', c.tracking.provider], ['像素 ID / App Token', c.tracking.pixel || '—'], ['注册 / 首充 / 复充事件', [c.tracking.registerEvent, c.tracking.firstPayEvent, c.tracking.repeatPayEvent].join(' / ')], ['地区限制', c.restrictions.region ? c.restrictions.countries : '关闭'], ['创建时间', c.createdAt]];
-    dialog({title: '渠道预览 · ' + c.name, width: 'wide', readonly: true, html: '<div class="cm-form-grid">' + rows.map(function (r) { return field(r[0], '<div>' + esc(r[1]) + '</div>'); }).join('') + field('当前主推广链接', input('fullLink', channelPromotionUrl(c), 'readonly'), '此处显示当前主链接；可在“推广链接”中管理同一渠道的所有入口。', true) + (short ? field('渠道短链接', input('shortLink', short, 'readonly'), '本机演示的短链接样式，需在正式环境配置解析服务。', true) : '') + '</div><div class="cm-actions"><button type="button" class="cm-btn" data-detail-copy="full"' + (!mainLink(c) ? ' disabled' : '') + '>复制推广链接</button>' + (short ? '<button type="button" class="cm-btn" data-detail-copy="short">复制短链接</button>' : '') + '<button type="button" class="cm-btn primary" data-detail-target="edit">编辑渠道</button><button type="button" class="cm-btn" data-detail-target="links">推广链接</button><button type="button" class="cm-btn" data-detail-target="packages">关联包</button><button type="button" class="cm-btn" data-detail-target="conversion">转化统计</button></div>', onOpen: function (form) {
-      form.querySelectorAll('[data-detail-copy]').forEach(function (b) { b.addEventListener('click', function () { copy(b.dataset.detailCopy === 'short' ? short : channelPromotionUrl(c)); }); });
-      form.querySelectorAll('[data-detail-target]').forEach(function (b) { b.addEventListener('click', function () { closeModal(); if (b.dataset.detailTarget === 'edit') editor(id); else if (b.dataset.detailTarget === 'links' && window.CMLinks) window.CMLinks.open(id); else go(b.dataset.detailTarget, b.dataset.detailTarget === 'conversion' ? entityReportContext({channelId: id}) : {channelId: id}); }); });
-    }});
+    var r = c.restrictions || {};
+    var rows = [['渠道推广码', c.code], ['渠道 ID',c.id], ['渠道状态', c.status === 'enabled' ? '启用' : '停用'], ['创建时间',c.createdAt], ['投放媒体',c.mediaList.join('、')], ['绑定代理',c.agent || '未绑定'], ['绑定会员层级',c.memberLevel || '默认层级'], ['会员标签',c.memberTag], ['手机号 / 邮箱验证', [r.phone, r.email].map(function (v) { return v === 'required' ? '强制验证' : '跟随站点'; }).join(' / ')], ['允许投放地区',r.region ? r.countries : '不限'], ['备注',c.remark]];
+    var linkRows = c.links.map(function (l) {
+      var pkg = state.packages.find(function (p) { return p.id === l.packageId; }), dl = l.config.download;
+      return '<tr>' + [l.linkName, l.media, TYPE_NAMES[l.type], pkg ? pkg.name : '待选择', (dl.show ? '展示' : '隐藏') + ' / ' + (dl.popup ? '开启提醒' : '关闭提醒'), (c.mediaTrackingConflicts[l.media] || []).length ? '历史配置待确认' : mediaTrackingFor(c,l.media).provider].map(function (v) { return '<td>' + esc(v) + '</td>'; }).join('') + '</tr>';
+    }).join('');
+    var back = function () { channelDetail(id); }, nav = {onReturn:back,returnLabel:'返回渠道详情'};
+    dialog({title:'渠道详情 · ' + c.name,width:'wide',readonly:true,html:'<div class="cm-channel-editor"><section class="cm-channel-section"><div class="cm-channel-entry-head"><h3>渠道资料</h3><button type="button" class="cm-btn" data-detail-edit>编辑资料</button></div><div class="cm-form-grid">' + rows.map(function (row) { return field(row[0],'<output>' + esc(row[1] || '—') + '</output>'); }).join('') + '</div></section><section class="cm-channel-section"><div class="cm-channel-entry-head"><h3>推广链接（' + c.links.length + '）</h3><button type="button" class="cm-btn" data-manage-entries>管理推广链接</button><button type="button" class="cm-btn" data-channel-media>媒体配置</button></div><div class="cm-table-wrap"><table class="cm-table"><thead><tr><th>链接标识</th><th>媒体</th><th>推广类型</th><th>使用母包</th><th>下载入口 / 提醒</th><th>埋点工具</th></tr></thead><tbody>' + (linkRows || '<tr><td colspan="6">暂无推广链接</td></tr>') + '</tbody></table></div></section></div>', onOpen:function (form) { form.querySelector('[data-detail-edit]').addEventListener('click',function () { editor(id,back); }); form.querySelector('[data-channel-media]').addEventListener('click',function () { window.CMLinks.openMediaSettings(id,filters.media,false,nav); }); form.querySelector('[data-manage-entries]').addEventListener('click',function () { window.CMLinks.open(id,Object.assign({media:filters.media},nav)); }); }});
   }
   function confirmStatus(ids, enabled) {
     var items = state.channels.filter(function (c) { return ids.includes(c.id); });
@@ -255,7 +356,18 @@
   }
   function globalConfig() {
     var g = clone(state.global);
-    dialog({title: '渠道公共配置', width: 'normal', submitLabel: '保存公共配置', html: '<p class="cm-note">作为新建渠道的默认值；保存不会覆盖现有渠道。已有渠道请使用编辑或批量下载策略。</p><div class="cm-form-grid">' + field('默认推广域名', input('domain', g.domain)) + field('下载入口', radios('show', [['yes', '展示'], ['no', '隐藏']], g.show ? 'yes' : 'no')) + field('下载提醒弹窗', radios('popup', [['yes', '开启'], ['no', '关闭']], g.popup ? 'yes' : 'no')) + field('手机号验证', select('phone', [['follow', '跟随站点安全配置'], ['required', '强制验证']], g.phone)) + field('邮箱验证', select('email', [['follow', '跟随站点安全配置'], ['required', '强制验证']], g.email)) + '<div class="cm-field"><span>复制推广链接</span>' + check('maskLinks', 'yes', '默认使用渠道短链接', g.maskLinks) + '</div><div class="cm-field wide"><span>充值后引导 APP</span>' + check('rechargeApp', 'yes', '充值达到指定次数后引导安装 APP', g.rechargeApp) + input('rechargeCount', g.rechargeCount, 'type="number" min="1" max="999"') + '<small class="cm-field-help">作为新渠道下载提醒的默认充值次数；已有渠道不受影响。</small></div></div>', onSubmit: function (form, close) {
+    dialog({title: '新渠道默认配置', width: 'normal', submitLabel: '保存默认值', html: '<p class="cm-note">下列设置将带入今后新建的渠道。已创建的渠道和链接保持原有设置。</p><div class="cm-form-grid">' + field('默认推广域名', input('domain', g.domain)) + field('下载入口', radios('show', [['yes', '展示'], ['no', '隐藏']], g.show ? 'yes' : 'no')) + field('下载提醒弹窗', radios('popup', [['yes', '开启'], ['no', '关闭']], g.popup ? 'yes' : 'no')) + field('手机号验证', select('phone', [['follow', '跟随站点安全配置'], ['required', '强制验证']], g.phone)) + field('邮箱验证', select('email', [['follow', '跟随站点安全配置'], ['required', '强制验证']], g.email)) + '<div class="cm-field"><span>复制推广链接</span>' + check('maskLinks', 'yes', '默认使用渠道短链接', g.maskLinks) + '</div><div class="cm-field wide"><span>充值后引导 APP</span>' + check('rechargeApp', 'yes', '充值达到指定次数后引导安装 APP', g.rechargeApp) + input('rechargeCount', g.rechargeCount, 'type="number" min="1" max="999"') + '<small class="cm-field-help">作为新渠道下载提醒的默认充值次数；已有渠道不受影响。</small></div></div>', onOpen: function (form) {
+      function sync() {
+        var e = form.elements, visible = e.show.value === 'yes';
+        if (!visible) e.popup.value = 'no';
+        var canRemind = visible && e.popup.value === 'yes';
+        if (!canRemind) e.rechargeApp.checked = false;
+        form.querySelectorAll('[name=popup]').forEach(function (node) { node.disabled = !visible; });
+        e.rechargeApp.disabled = !canRemind;
+        e.rechargeCount.disabled = !canRemind || !e.rechargeApp.checked;
+      }
+      sync(); form.addEventListener('change', sync);
+    }, onSubmit: function (form, close) {
       var v = queryValues(form); if (!/^(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}$/.test(v.domain || '')) throw new Error('请填写有效的默认域名。');
       if (v.show === 'no' && v.popup === 'yes') throw new Error('隐藏下载入口时，请关闭下载提醒弹窗。');
       if (v.rechargeApp && (v.show !== 'yes' || v.popup !== 'yes')) throw new Error('充值后引导 APP 需要同时展示下载入口并开启下载提醒。');
@@ -264,38 +376,49 @@
     }});
   }
   function batchAdd() {
-    dialog({title: '批量新增渠道', width: 'wide', submitLabel: '创建渠道', html: '<p class="cm-note">每行一个渠道：渠道名称,渠道编码,广告链接标识。支持英文逗号或 Tab 分隔，最多 50 行；先校验全部内容，通过后统一创建。</p><div class="cm-form-grid">' + field('媒体', select('media', ['Facebook', 'TikTok', 'Google', '自然流量'], 'Facebook')) + field('推广类型', select('type', Object.keys(TYPE_NAMES).map(function (k) { return [k, TYPE_NAMES[k]]; }), 'link')) + field('批量内容 *', '<textarea class="cm-input" name="rows" rows="8" placeholder="Facebook 视频 A,FB_A,video-a&#10;Facebook 视频 B,FB_B,video-b"></textarea>', '', true) + '</div><p class="cm-muted">推广域名使用新渠道默认配置；下载入口默认关闭，不创建埋点配置。PWA、原生包和独立渠道包渠道先停用，关联匹配的已发布包后再启用。</p>', onSubmit: function (form, close) {
-      var v = queryValues(form), lines = (v.rows || '').split(/\r?\n/).filter(function (s) { return s.trim(); });
-      if (!lines.length || lines.length > 50) throw new Error('请输入 1–50 行渠道。');
-      var codes = new Set(state.channels.map(function (c) { return c.code.toLowerCase(); }));
-      var added = lines.map(function (line, index) {
-        var parts = line.split(/[,\t]/).map(function (x) { return x.trim(); });
-        if (parts.length !== 3 || !parts[0] || parts[0].length > 60 || !/^[A-Za-z0-9_-]{2,32}$/.test(parts[1]) || !/^[A-Za-z0-9_-]{2,60}$/.test(parts[2])) throw new Error('第 ' + (index + 1) + ' 行格式有误，请检查名称、编码和广告链接标识。');
-        if (codes.has(parts[1].toLowerCase())) throw new Error('第 ' + (index + 1) + ' 行渠道编码重复：' + parts[1]); codes.add(parts[1].toLowerCase());
-        var c = newChannel(); Object.assign(c, {id: 'CH' + Date.now().toString(36).toUpperCase() + index, name: parts[0], code: parts[1], linkName: parts[2], media: v.media, type: v.type, status: ['pwa', 'native', 'channel'].includes(v.type) ? 'disabled' : 'enabled', packageIds: [], tracking: defaultTracking('自然流量')}); c.download = Object.assign(defaultDownload(), {show: false, popup: false, types: []}); if (v.type === 'trial') c.destination = 'trial'; else if (v.type === 'download') c.destination = 'download'; return c;
+    dialog({title: '批量新增渠道', submitLabel: '创建渠道', html: field('渠道名称（每行一个）', '<textarea class="cm-input" name="rows" rows="8" placeholder="视频投放&#10;品牌搜索"></textarea>', '每个渠道自动分配独立推广码，最多 50 个。', true), onSubmit: function (form, close) {
+      var rows = (queryValues(form).rows || '').split(/\r?\n/).filter(function (line) { return line.trim(); });
+      if (!rows.length || rows.length > 50) throw new Error('请输入 1–50 行渠道资料。');
+      var next = clone(state);
+      var added = rows.map(function (line, i) {
+        var name = line.trim();
+        if (name.length > 60 || /[,\t]/.test(name)) throw new Error('第 ' + (i+1) + ' 行格式有误：每行只填一个渠道名称，最多 60 字。');
+        return Object.assign(newChannel(), allocateChannelIdentity(next), {name:name});
       });
-      added.forEach(function (channel) { var error = checkDownload(channel, state.packages); if (error) throw new Error(channel.name + '：' + error); });
-      var next = clone(state); next.channels = added.concat(next.channels); saveState(next); close(); filters = {}; document.getElementById('cm-channel-filter').reset(); renderChannels(); toast('已创建 ' + added.length + ' 个渠道');
+      next.channels = added.concat(next.channels); saveState(next); close(); document.getElementById('cm-channel-filter').reset(); renderChannels(); toast('已创建 ' + added.length + ' 个渠道');
     }});
   }
   function batchDownload() {
-    if (!selected.size) return toast('请先选择渠道。');
-    var ids = Array.from(selected);
-    dialog({title: '批量下载策略 · ' + ids.length + ' 个渠道', width: 'wide', html: '<p class="cm-note">仅修改选中渠道的下载策略。每个渠道须已关联对应的已发布包；全部校验通过才会保存。</p>' + downloadForm(defaultDownload()), onSubmit: function (form, close) {
-      var dl = parseDownload(form); if (!validateThresholds(dl)) throw new Error('提醒条件需为有效的非负整数。');
-      var next = clone(state); next.channels.forEach(function (c) { if (ids.includes(c.id)) { c.download = clone(dl); var error = checkDownload(c, next.packages); if (error) throw new Error(c.name + '：' + error); } }); saveState(next); close(); selected.clear(); renderChannels(); toast('下载策略已批量保存');
+    var scope = filteredChannels().filter(function (c) { return selected.has(c.id); }), targets = new Set();
+    scope.forEach(function (c) { matchingLinks(c).forEach(function (l) { if (l.packageId) targets.add(l.id); }); });
+    if (!targets.size) return toast('所选渠道在当前筛选范围内没有已选包的链接。');
+    dialog({title: '批量调整链接下载策略', html: '<p class="cm-note">本次范围：所选渠道中符合当前筛选的 ' + targets.size + ' 条已选包链接。隐藏入口会同时关闭弹窗和强制下载；关闭弹窗也会取消强制下载。已设的注册、充值、提现提醒条件保留。</p><div class="cm-form-grid">' + field('下载入口', radios('show',[['keep','保持原值'],['yes','展示'],['no','隐藏']],'keep')) + field('提醒弹窗', radios('popup',[['keep','保持原值'],['yes','开启'],['no','关闭']],'keep')) + '</div>', onSubmit: function (form, close) {
+      var v = queryValues(form), next = clone(state);
+      if (v.show === 'keep' && v.popup === 'keep') throw new Error('请至少选择一个需要调整的设置。');
+      next.channels.forEach(function (c) { c.links.forEach(function (l) {
+        if (!targets.has(l.id) || !l.packageId) return;
+        var dl = l.config.download;
+        if (v.show !== 'keep') dl.show = v.show === 'yes';
+        if (v.popup === 'yes' && !dl.show) throw new Error('链接 ' + l.linkName + ' 的下载入口隐藏；请先选择展示下载入口，再开启弹窗。');
+        if (v.popup !== 'keep') dl.popup = v.popup === 'yes';
+        if (!dl.show) dl.popup = false;
+        if (!dl.popup) dl.force = 'none';
+      }); });
+      saveState(next); close(); selected.clear(); renderChannels(); toast('已更新链接下载策略');
     }});
   }
   function exportChannels() {
-    var rows = [['渠道ID', '渠道名称', '编码', '链接ID', '链接标识', '媒体', '推广类型', '关联包', '下载入口', '渠道状态', '链接状态', '创建日期', '推广链接']];
+    var rows = [['渠道ID','渠道名称','推广码','媒体','链接ID','链接标识','推广类型','使用母包','渠道包ID','用包状态','渠道状态','链接状态','推广链接']];
     filteredChannels().forEach(function (c) {
-      var links = c.links || []; if (!links.length) links = [null];
-      links.forEach(function (link) { var effective = link && window.CMLinks ? window.CMLinks.effective(c, link) : c; rows.push([c.id, c.name, c.code, link ? link.id : '', link ? link.linkName : '', effective.media, TYPE_NAMES[c.type], effective.packageIds.join('|'), effective.download.show ? '展示' : '隐藏', c.status === 'enabled' ? '启用' : '停用', link ? link.status === 'disabled' ? '停用' : '启用' : '', link ? link.createdAt : c.createdAt, link && window.CMLinks ? window.CMLinks.url(c, link) : '']); });
-    });
-    csvDownload('渠道列表.csv', rows);
+      var links = matchingLinks(c);
+      (links.length || filteringLinks() ? links : [null]).forEach(function (l) {
+        var r = l && linkBuild(c.id,l.id), p = l && state.packages.find(function (pkg) { return pkg.id === l.packageId; });
+        rows.push([c.id,c.name,c.code,l ? l.media : '',l ? l.id : '',l ? l.linkName : '',l ? TYPE_NAMES[l.type] : '',p ? p.name : '',r ? r.id : '',r ? ({ready:'已就绪',packing:'打包中',failed:'失败'})[r.status] : '未选包',c.status === 'enabled' ? '启用' : '停用',l ? l.status === 'enabled' ? '启用' : '停用' : '',l && window.CMLinks.deliveryUrl ? window.CMLinks.deliveryUrl(c,l,state) : '']);
+      });
+    }); csvDownload('渠道列表.csv',rows);
   }
   function help() {
-    dialog({title: '渠道管理说明', width: 'wide', readonly: true, html: '<div class="cm-form-section"><h3>渠道与推广链接</h3><p>渠道管理配置渠道、包及 APP 更新统计；每个渠道可维护多条推广链接，分别选择媒体、广告标识、直达位置和落地页，可继承渠道包与下载策略，或独立配置。推广入口的语言和币种跟随站点设置。广告消耗在广告消耗数据页面维护，投放日报与 ROI 在投放数据报表查看，获客、包转化和留存在渠道报表查看。</p><p>独立渠道包先创建停用渠道，再在包管理选择专属渠道、发布版本，绑定完成后启用。同一下载类型和平台只允许一个生效包。</p><h3>历史与保存</h3><p>报表按事件发生时的渠道、链接、包和版本归因；编辑、停用或删除推广链接不会重写历史，新链接没有历史数据。配置保存在本机浏览器，取消不保存草稿，保存失败保留输入；包文件只记录文件名和大小，公开下载地址在包管理维护。</p></div>'});
+    dialog({title:'渠道管理说明',readonly:true,html:'<div class="cm-form-section"><h3>渠道与链接</h3><p>新建渠道时系统分配推广码。每条链接选择投放媒体和一个母包，并单独设置入口、下载提醒。「媒体配置」按渠道和媒体保存像素 ID、App Token 和转化事件，同一媒体下的链接共用。</p><h3>包管理</h3><p>包由 A 端提供。在包管理中为每个包分别配置 APP 名称、图标和展示信息。需动态打包的链接保存后自动写入渠道推广码；本静态原型演示打包状态，不生成安装文件。</p><p>报表保留历史归因，换包不改写过去的投放数据。</p></div>'});
   }
   function pageType() { return document.body.dataset && document.body.dataset.cmPage || 'channels'; }
   function normalizedContext(context) {
@@ -372,11 +495,10 @@
   function onAction(action, id) {
     var c = id ? channelById(id) : null;
     if (action === 'add') editor();
-    else if (action === 'edit') editor(id);
     else if (action === 'detail') channelDetail(id);
-    else if (action === 'bind') window.CMPackages.openBind(id);
-    else if (action === 'links' && window.CMLinks) window.CMLinks.open(id);
-    else if (action === 'copy-link' && c) copy(c.restrictions.masked ? 'https://' + c.domain + '/s/' + encodeURIComponent(c.id) : channelPromotionUrl(c));
+    else if (action === 'media-settings') window.CMLinks.openMediaSettings(id, filters.media);
+    else if (action === 'edit') editor(id);
+    else if (action === 'links' && window.CMLinks) window.CMLinks.open(id,{media:filters.media});
     else if (action === 'report') go('promotion', entityReportContext({channelId: id}));
     else if (action === 'toggle' && c) confirmStatus([id], c.status !== 'enabled');
     else if (action === 'global') globalConfig();
@@ -385,7 +507,7 @@
     else if (action === 'batch-enable' || action === 'batch-disable') confirmStatus(Array.from(selected), action === 'batch-enable');
     else if (action === 'clear-selection') { selected.clear(); renderChannels(); }
     else if (action === 'export') exportChannels();
-    else if (action === 'refresh') { renderChannels(); toast('已刷新渠道列表'); }
+    else if (action === 'refresh') { state = loadState(); scheduleBuilds(); renderChannels(); toast('已刷新渠道列表'); }
     else if (action === 'help') help();
     else if (action === 'prev' || action === 'next') { page += action === 'prev' ? -1 : 1; renderChannels(); }
     else if (action === 'advanced') { var area = document.getElementById('cm-advanced'); area.hidden = !area.hidden; var b = document.querySelector('[data-cm-action=advanced]'); b.textContent = area.hidden ? '更多筛选 ▾' : '收起筛选 ▴'; b.setAttribute('aria-expanded', String(!area.hidden)); }
@@ -394,6 +516,8 @@
     var app = document.getElementById('cm-app'); if (!app) return;
     state = loadState();
     window.CM = {getState: function () { return clone(state); }, saveState: saveState, escape: esc, toast: toast, dialog: dialog, download: csvDownload, copy: copy, go: go, navigateUrl: navigateUrl, urlFor: navigateUrl, navigate: go, navigateContext: navigateContext, entityReportContext: entityReportContext, currentContext: function () { return clone(currentContext); }, channelReport: function (channel) { return navigateUrl('detail', entityReportContext({channelId: channel.id})); }};
+    Object.assign(window.CM, {packageBuildRequired: packageBuildRequired, packageDownloadType: packageDownloadType, linkBuild: linkBuild, retryLinkBuild: retryLinkBuild, mediaTrackingFor: mediaTrackingFor});
+    scheduleBuilds();
     window.CMPackages.init(); window.CMReports.init(); if (window.CMLinks) window.CMLinks.init(); if (window.CMSpend) window.CMSpend.init();
     app.addEventListener('click', function (event) {
       var target = event.target.closest('[data-cm-target]');
@@ -411,10 +535,10 @@
       form.addEventListener('submit', function (event) { event.preventDefault(); var next = queryValues(form); if (next.start && next.end && next.start > next.end) return toast('开始日期不能晚于结束日期。'); filters = next; page = 1; selected.clear(); renderChannels(); });
       form.addEventListener('reset', function () { if (silentFilterReset) return; window.setTimeout(function () { filters = {}; page = 1; selected.clear(); renderChannels(); }, 0); });
     }
-    document.getElementById('cm-modal').addEventListener('click', function (event) { if (event.target.closest('[data-cm-close]')) closeModal(); });
+    document.getElementById('cm-modal').addEventListener('click', function (event) { if (event.target.closest('[data-cm-close]')) cancelModal(); });
     document.addEventListener('keydown', function (event) {
       var layer = document.getElementById('cm-modal');
-      if (!layer.hidden && event.key === 'Escape') { closeModal(); return; }
+      if (!layer.hidden && event.key === 'Escape') { cancelModal(); return; }
       if (!layer.hidden && event.key === 'Tab') { var nodes = Array.from(layer.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),a[href]')).filter(function (n) { return n.offsetParent !== null; }); var first = nodes[0], last = nodes[nodes.length - 1]; if (!layer.contains(document.activeElement)) { event.preventDefault(); first.focus(); } else if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); } else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); } }
       if (layer.hidden && event.target.matches('[data-cm-view]') && ['ArrowLeft', 'ArrowRight'].includes(event.key)) { var tabs = Array.from(document.querySelectorAll('[data-cm-view]')); var index = tabs.indexOf(event.target); var target = tabs[(index + (event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; event.preventDefault(); go(target.dataset.cmView); target.focus(); }
     });

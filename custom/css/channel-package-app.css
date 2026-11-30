@@ -1,0 +1,18 @@
+.cm-modal .cm-pkg-app-config [hidden] { display: none !important; }
+.cm-modal .cm-pkg-app-config { max-width: 760px; }
+.cm-modal .cm-pkg-app-config .cm-package-form-head { margin-bottom: 16px; }
+.cm-modal .cm-pkg-app-config textarea { min-height: 82px; resize: vertical; }
+.cm-modal .cm-pkg-assets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 18px; padding-top: 16px; border-top: 1px solid #e7edf4; }
+.cm-modal .cm-pkg-asset { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; font-size: 13px; }
+.cm-modal .cm-pkg-asset .cm-input { max-width: 330px; height: auto; padding: 7px; }
+.cm-modal .cm-pkg-asset-preview { display: flex; align-items: center; gap: 12px; min-height: 84px; width: 100%; padding: 10px; border: 1px solid #e0e6ef; border-radius: 4px; background: #fafbfd; overflow-wrap: anywhere; }
+.cm-modal .cm-pkg-asset-preview img { display: block; flex: 0 0 64px; width: 64px; height: 64px; border: 1px solid #e0e6ef; border-radius: 4px; object-fit: contain; background: #fff; }
+.cm-modal .cm-pkg-asset-preview small { display: block; color: #8a98a9; margin-top: 4px; }
+.cm-modal .cm-pkg-app-config input:disabled, .cm-modal .cm-pkg-app-config select:disabled, .cm-modal .cm-pkg-app-config textarea:disabled { color: #506176; opacity: 1; background: #f6f8fb; cursor: default; }
+.cm-modal .cm-pkg-url { min-width: 230px; }
+#cm-packages .cm-pkg-more { color: #4e709a; font-size: 12px; }
+#cm-packages .cm-pkg-more summary { width: fit-content; cursor: pointer; padding: 3px 0; }
+#cm-packages .cm-pkg-more summary:focus-visible { outline: 2px solid #c9dff8; outline-offset: 2px; }
+#cm-packages .cm-pkg-more > .cm-actions { display: flex; flex-wrap: wrap; gap: 6px 12px; max-width: 285px; padding: 5px 0 2px; }
+#cm-packages .cm-pkg-more .cm-link { color: #4e709a; font-size: 12px; }
+@media (max-width: 600px) { .cm-modal .cm-pkg-assets { grid-template-columns: minmax(0, 1fr); } }
