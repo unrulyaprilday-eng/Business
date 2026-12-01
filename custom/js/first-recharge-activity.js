@@ -134,7 +134,6 @@
     var heading = document.createElement("th");
     var depositCell = document.createElement("td");
     var rewardCell = document.createElement("td");
-    var limitCell = document.createElement("td");
     var actionCell = document.createElement("td");
     var deposit = document.createElement("input");
     var reward = document.createElement("input");
@@ -159,9 +158,8 @@
 
     depositCell.appendChild(deposit);
     rewardCell.appendChild(reward);
-    limitCell.textContent = "1 次";
     actionCell.appendChild(remove);
-    row.append(heading, depositCell, rewardCell, limitCell, actionCell);
+    row.append(heading, depositCell, rewardCell, actionCell);
     return row;
   }
 

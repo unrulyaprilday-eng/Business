@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  var filters = { keyword: '', type: '', platform: '', status: '', channelId: '' };
+  var filters = { keyword: '', type: '', platform: '', channelId: '' };
   var page = 1;
   var pageSize = 10;
   var initialized = false;
@@ -19,7 +19,7 @@
   function state() { return api().getState(); }
   function findPackage(id, source) { return (source || state()).packages.find(function (item) { return item.id === id; }); }
   function findChannel(id, source) { return (source || state()).channels.find(function (item) { return item.id === id; }); }
-  function currentVersion(item) { return (item.versions || []).find(function (version) { return version.version === item.currentVersion; }); }
+  function currentVersion(item) { return (item.versions || []).find(function (version) { return version.version === item.currentVersion && version.status === 'published'; }); }
   function available(item) { var version = item && currentVersion(item); return !!(item && item.status === 'published' && version && version.status === 'published'); }
   function isPwa(item) { return item.type === 'pwa' || item.platform === 'PWA'; }
   function usageLinks(id, source) {
@@ -36,9 +36,6 @@
   }
   function platformOptions(selected, all) {
     return (all ? option('', '全部平台', selected) : '') + ['Android', 'iOS', 'PWA'].map(function (value) { return option(value, value, selected); }).join('');
-  }
-  function statusOptions(selected) {
-    return option('', '全部状态', selected) + Object.keys(statuses).map(function (key) { return option(key, statuses[key], selected); }).join('');
   }
   function badge(status) { return '<span class="cm-badge ' + (status === 'published' ? 'green' : status === 'draft' ? 'orange' : 'gray') + '">' + esc(statuses[status] || status) + '</span>'; }
   function button(action, label, id, extra) {
@@ -183,16 +180,17 @@
     var container = document.getElementById('cm-packages');
     if (!container || !api()) return;
     if (context && Object.prototype.hasOwnProperty.call(context, 'channelId')) {
-      filters = { keyword: '', type: '', platform: '', status: '', channelId: context.channelId || '' };
+      filters = { keyword: '', type: '', platform: '', channelId: context.channelId || '' };
       page = 1;
     }
     var source = state();
     var channel = findChannel(filters.channelId, source);
     var keyword = filters.keyword.toLowerCase();
     var results = source.packages.filter(function (item) {
-      return (!keyword || (item.name + ' ' + item.id + ' ' + appConfig(item).appName).toLowerCase().indexOf(keyword) !== -1) &&
+      return !!currentVersion(item) &&
+        (!keyword || (item.name + ' ' + item.id + ' ' + appConfig(item).appName).toLowerCase().indexOf(keyword) !== -1) &&
         (!filters.type || item.type === filters.type) && (!filters.platform || item.platform === filters.platform) &&
-        (!filters.status || item.status === filters.status) && (!channel || relatedChannels(item.id, source).some(function (entry) { return entry.id === channel.id; }));
+        (!channel || relatedChannels(item.id, source).some(function (entry) { return entry.id === channel.id; }));
     });
     var pages = Math.max(1, Math.ceil(results.length / pageSize));
     page = Math.min(page, pages);
@@ -209,16 +207,16 @@
       return '<tr><td><strong class="cm-cell-title" title="' + esc(item.name) + '">' + esc(item.name) + '</strong><span class="cm-cell-sub">' + esc(item.id) + '</span>' +
         '<span class="cm-cell-sub" title="' + esc(app.appName) + '">APP：' + esc(app.appName) + '</span></td>' +
         '<td>' + esc(types[item.type] || item.type) + '<span class="cm-cell-sub">' + esc(item.platform) + '</span></td>' +
-        '<td>' + (version ? esc(version.version) + (version.build ? '<span class="cm-cell-sub">Build ' + esc(version.build) + '</span>' : '') : '<span class="cm-muted">尚未发布</span>') +
+        '<td>' + (version ? esc(version.version) + (version.build ? '<span class="cm-cell-sub">Build ' + esc(version.build) + '</span>' : '') : '<span class="cm-muted">—</span>') +
         (item.minCompatibleVersion ? '<span class="cm-cell-sub">最低兼容版本：' + esc(item.minCompatibleVersion) + '</span>' : '') + (affected.length ? '<span class="cm-badge red">' + affected.length + ' 条链接需重新打包</span>' : '') + '</td>' +
         '<td>' + (links.length ? '<span class="cm-cell-title">' + links.length + ' 条链接 / ' + channels.length + ' 个渠道</span>' : '<span class="cm-muted">暂无使用链接</span>') + '</td>' +
         '<td>' + esc(item.updatedAt || '—') + '</td><td>' + rewardSummary(item.installReward) + '</td>' +
         '<td class="cm-sticky-action"><div class="cm-package-row-actions"><div class="cm-actions">' + primary + secondary + '</div></div></td></tr>';
     }).join('');
-    container.innerHTML = '<form class="cm-filter" data-pkg-filter>' + field('包名 / APP 名称 / ID', input('keyword', filters.keyword, ' placeholder="请输入包名、APP 名称或 ID" maxlength="80"')) + field('包类型', '<select class="cm-input" name="type">' + typeOptions(filters.type, true) + '</select>') + field('平台', '<select class="cm-input" name="platform">' + platformOptions(filters.platform, true) + '</select>') + field('状态', '<select class="cm-input" name="status">' + statusOptions(filters.status) + '</select>') + '<div class="cm-actions"><button class="cm-btn primary" type="submit">查询</button><button class="cm-btn" type="button" data-pkg-action="reset">重置</button></div></form>' +
+    container.innerHTML = '<form class="cm-filter" data-pkg-filter>' + field('包名 / APP 名称 / ID', input('keyword', filters.keyword, ' placeholder="请输入包名、APP 名称或 ID" maxlength="80"')) + field('包类型', '<select class="cm-input" name="type">' + typeOptions(filters.type, true) + '</select>') + field('平台', '<select class="cm-input" name="platform">' + platformOptions(filters.platform, true) + '</select>') + '<div class="cm-actions"><button class="cm-btn primary" type="submit">查询</button><button class="cm-btn" type="button" data-pkg-action="reset">重置</button></div></form>' +
       (channel ? '<p class="cm-note">当前查看渠道：' + esc(channel.name) + '（' + esc(channel.code) + '） ' + button('clear-channel', '查看全部包', '') + button('bind-context', '管理使用链接', channel.id) + '</p>' : '') +
       '<div class="cm-toolbar cm-package-toolbar"><div><h2>包列表</h2><span class="cm-muted">共 ' + results.length + ' 个包 · 包和版本由 A 端维护；APP 资料未填写时使用基础包名</span></div></div>' +
-      '<div class="cm-table-wrap cm-package-table-wrap"><table class="cm-table cm-package-table" aria-label="包列表"><thead><tr><th scope="col">包名称 / ID</th><th scope="col">类型 / 平台</th><th scope="col">当前版本</th><th scope="col">使用链接</th><th scope="col">A 端更新时间</th><th scope="col">安装奖励</th><th scope="col" class="cm-sticky-action">操作</th></tr></thead><tbody>' + (rows || '<tr><td colspan="7" class="cm-empty">暂无符合条件的 A 端包，请调整查询条件。</td></tr>') + '</tbody></table></div>' +
+      '<div class="cm-table-wrap cm-package-table-wrap"><table class="cm-table cm-package-table" aria-label="包列表"><thead><tr><th scope="col">包名称 / ID</th><th scope="col">类型 / 平台</th><th scope="col">当前版本</th><th scope="col">使用链接</th><th scope="col">A 端更新时间</th><th scope="col">安装奖励</th><th scope="col" class="cm-sticky-action">操作</th></tr></thead><tbody>' + (rows || '<tr><td colspan="7" class="cm-empty">暂无已发布版本的包或没有符合条件的包。</td></tr>') + '</tbody></table></div>' +
       '<div class="cm-pagination"><span>共 ' + results.length + ' 条，第 ' + page + ' / ' + pages + ' 页</span><button type="button" class="cm-btn small" data-pkg-action="previous"' + (page <= 1 ? ' disabled' : '') + '>上一页</button><button type="button" class="cm-btn small" data-pkg-action="next"' + (page >= pages ? ' disabled' : '') + '>下一页</button></div>';
   }
 
@@ -394,7 +392,7 @@
     container.addEventListener('submit', function (event) {
       if (!event.target.matches('[data-pkg-filter]')) return;
       event.preventDefault();
-      ['keyword', 'type', 'platform', 'status'].forEach(function (key) { filters[key] = event.target.elements[key].value.trim(); });
+      ['keyword', 'type', 'platform'].forEach(function (key) { filters[key] = event.target.elements[key].value.trim(); });
       page = 1;
       render();
     });
@@ -403,7 +401,7 @@
       if (!target) return;
       var action = target.dataset.pkgAction;
       var id = target.dataset.pkgId;
-      if (action === 'reset') { filters = { keyword: '', type: '', platform: '', status: '', channelId: '' }; page = 1; render(); }
+      if (action === 'reset') { filters = { keyword: '', type: '', platform: '', channelId: '' }; page = 1; render(); }
       if (action === 'clear-channel') { filters.channelId = ''; page = 1; render(); }
       if (action === 'bind-context') openBind(id);
       if (action === 'app-config' || action === 'edit') openAppConfig(id);

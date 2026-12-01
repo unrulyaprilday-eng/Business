@@ -115,8 +115,8 @@
                   <div class="fr-grid">
                     <label class="fr-field"><span>活动名称</span><input id="firstRechargeName" maxlength="40" value="新客礼包" required></label>
                     <label class="fr-field"><span>活动标题</span><input id="firstRechargeTitle" maxlength="60" value="新客礼包" required></label>
-                    <label class="fr-field"><span>活动开始时间</span><input id="firstRechargeStartTime" type="datetime-local" required></label>
-                    <div class="fr-field"><span>活动结束时间</span><div class="fr-end-time"><input id="firstRechargeEndTime" type="datetime-local" required><label class="fr-check"><input id="firstRechargeLongTerm" type="checkbox"><b>长期有效</b></label></div></div>
+                    <label class="fr-field"><span>活动开始时间</span><input class="fr-date-input" id="firstRechargeStartTime" type="datetime-local" required></label>
+                    <div class="fr-field"><span>活动结束时间</span><div class="fr-end-time"><input class="fr-date-input" id="firstRechargeEndTime" type="datetime-local" required><label class="fr-check"><input id="firstRechargeLongTerm" type="checkbox"><b>长期有效</b></label></div></div>
                     <label class="fr-field"><span>活动排序</span><input id="firstRechargeSort" type="number" min="0" step="1" required></label>
                     <div class="fr-field"><span>启用状态</span><label class="fr-check"><input id="firstRechargeEnabled" type="checkbox" checked><b id="firstRechargeEnabledText">开启</b></label></div>
                   </div>
@@ -126,21 +126,15 @@
                   <div class="fr-grid">
                     <label class="fr-field"><span>活动奖励打码量倍数</span><div class="fr-inline"><input id="firstRechargeWagerMultiple" type="number" min="0" step="0.1" value="1" required><b>×</b></div></label>
                   </div>
-                  <p class="fr-hint">打码倍数统一应用于本活动发放的奖励。</p>
                 </section>
                 <section class="fr-section">
                   <div class="fr-section-head"><h3>充值奖励档位</h3><button class="fr-add-tier" id="firstRechargeAddTier" type="button"><span aria-hidden="true">＋</span> 添加档位</button></div>
-                  <p class="fr-hint">会员可完成多个不同档位；每个档位独立记录，完成后不可重复完成。</p>
-                  <div class="fr-table-wrap"><table class="fr-table"><thead><tr><th scope="col">档位</th><th scope="col">充值门槛（Rp）</th><th scope="col">奖励（Rp）</th><th scope="col">单档次数</th><th scope="col"><span class="fr-sr-only">删除档位</span></th></tr></thead><tbody id="firstRechargeTiers">
-                    <tr data-tier-id="tier-50000"><th scope="row">第 1 档</th><td><input class="fr-amount" type="number" min="1" step="1" value="50000" aria-label="第1档充值门槛" required></td><td><input class="fr-reward" type="number" min="1" step="1" value="10000" aria-label="第1档奖励金额" required></td><td>1 次</td><td><button class="fr-delete-tier" type="button" data-remove-tier aria-label="删除第1档" hidden>删除</button></td></tr>
-                    <tr data-tier-id="tier-100000"><th scope="row">第 2 档</th><td><input class="fr-amount" type="number" min="1" step="1" value="100000" aria-label="第2档充值门槛" required></td><td><input class="fr-reward" type="number" min="1" step="1" value="20000" aria-label="第2档奖励金额" required></td><td>1 次</td><td><button class="fr-delete-tier" type="button" data-remove-tier>删除</button></td></tr>
-                    <tr data-tier-id="tier-200000"><th scope="row">第 3 档</th><td><input class="fr-amount" type="number" min="1" step="1" value="200000" aria-label="第3档充值门槛" required></td><td><input class="fr-reward" type="number" min="1" step="1" value="50000" aria-label="第3档奖励金额" required></td><td>1 次</td><td><button class="fr-delete-tier" type="button" data-remove-tier>删除</button></td></tr>
+                  <p class="fr-hint">会员可分别完成多个档位，每档限一次；仅本活动面板发起的成功充值计入对应档位。</p>
+                  <div class="fr-table-wrap"><table class="fr-table"><thead><tr><th scope="col">档位</th><th scope="col">充值门槛（Rp）</th><th scope="col">奖励（Rp）</th><th scope="col"><span class="fr-sr-only">删除档位</span></th></tr></thead><tbody id="firstRechargeTiers">
+                    <tr data-tier-id="tier-50000"><th scope="row">第 1 档</th><td><input class="fr-amount" type="number" min="1" step="1" value="50000" aria-label="第1档充值门槛" required></td><td><input class="fr-reward" type="number" min="1" step="1" value="10000" aria-label="第1档奖励金额" required></td><td><button class="fr-delete-tier" type="button" data-remove-tier aria-label="删除第1档" hidden>删除</button></td></tr>
+                    <tr data-tier-id="tier-100000"><th scope="row">第 2 档</th><td><input class="fr-amount" type="number" min="1" step="1" value="100000" aria-label="第2档充值门槛" required></td><td><input class="fr-reward" type="number" min="1" step="1" value="20000" aria-label="第2档奖励金额" required></td><td><button class="fr-delete-tier" type="button" data-remove-tier>删除</button></td></tr>
+                    <tr data-tier-id="tier-200000"><th scope="row">第 3 档</th><td><input class="fr-amount" type="number" min="1" step="1" value="200000" aria-label="第3档充值门槛" required></td><td><input class="fr-reward" type="number" min="1" step="1" value="50000" aria-label="第3档奖励金额" required></td><td><button class="fr-delete-tier" type="button" data-remove-tier>删除</button></td></tr>
                   </tbody></table></div>
-                </section>
-                <section class="fr-section">
-                  <h3>充值计入规则</h3>
-                  <div class="fr-source-rule"><strong>仅限本活动面板充值</strong><span>只有从“新客礼包”面板选择档位并发起的成功充值，才会计入该档完成进度。其他页面或入口发起的充值不计入本活动。</span></div>
-                  <p class="fr-hint">每笔活动订单绑定一个档位；订单成功后完成对应档位，同一档位不可再次完成。</p>
                 </section>
                 <section class="fr-section">
                   <h3>活动展示与说明</h3>
