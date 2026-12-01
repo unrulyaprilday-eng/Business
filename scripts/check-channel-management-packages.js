@@ -135,7 +135,7 @@ test('Blank display names fall back to package names and legacy APP enable flags
 });
 test('Downloads recheck A-side package and current-version publication while history remains available',env=>{
   env.click('copy','PK1');assert.equal(env.copies.length,1);
-  env.find('PK1').versions[0].status='draft';env.click('copy','PK1');assert.equal(env.copies.length,1);env.module.render();assert(env.root.innerHTML.includes('当前版本未发布'));
+  env.find('PK1').versions[0].status='draft';env.click('copy','PK1');assert.equal(env.copies.length,1);env.module.render();assert(!env.root.innerHTML.includes('A 端状态 / 可用性'));assert(!env.root.innerHTML.includes('当前版本未发布'));
   env.find('PK1').versions[0].status='published';env.find('PK1').status='disabled';env.click('copy','PK1');assert.equal(env.copies.length,1);
   const before=JSON.stringify(env.data);env.click('versions','PK1');assert.equal(env.latest().options.readonly,true);assert(env.latest().options.html.includes('2026-11-01'));assert.equal(JSON.stringify(env.data),before);
 });
