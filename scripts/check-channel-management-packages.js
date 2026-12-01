@@ -34,6 +34,7 @@ function harness() {
   ],channels:[{id:'CH1',name:'One',code:'AAAA',status:'enabled',packageIds:['PK2'],links:[{id:'L1',linkName:'first',packageId:'PK1',type:'channel',media:'Facebook',status:'enabled'},{id:'L2',linkName:'second',packageId:'PK2',type:'pwa',media:'TikTok',status:'enabled'}]}], channelPackages:[{id:'CP1',channelId:'CH1',linkId:'L1',packageId:'PK1',channelCode:'AAAA',status:'ready'},{id:'FOREIGN',channelId:'OTHER',linkId:'L1',packageId:'PK1',channelCode:'OTHER',status:'ready'}],global:{},spend:[]}, dialogs:[],events:{},fail:false,saves:0,navigations:[]};
   env.root = {innerHTML:'',addEventListener: (name,fn) => (env.events[name] ||= []).push(fn)};
   const api = {getState:()=>copy(env.data),saveState(next) {if(env.fail) throw new Error('Storage denied');env.data=copy(next);env.saves++;},escape,toast(){},copy(){return Promise.resolve(true);},go(view,context){env.navigations.push({view,context});},dialog(options){const record={options,form:fakeForm(options.html)};env.dialogs.push(record);if(options.onOpen)options.onOpen(record.form);return record.form;}};
+  env.api=api;
   env.documentEvents={};env.dimensions=[512,512];env.deliverable=true;env.copies=[];
   api.copy=value=>{env.copies.push(value);return Promise.resolve(true);};
   const context={window:{CM:api,localStorage:{getItem(){return null;}},CMLinks:{deliveryUrl(channel,link){return env.deliverable && channel.status==='enabled' && link.status==='enabled' ? 'https://entry.example.test/?linkId='+link.id:'';},open(id,options){env.opened=id;env.openOptions=options;}}},document:{addEventListener(name,fn){env.documentEvents[name]=fn;},getElementById(id){if(id==='cm-packages')return env.root;if(id==='cm-modal')return {hidden:false,querySelector(){const found=env.latest().options.html.match(/data-pkg-usage="([^"]+)"/);return found?{getAttribute(){return found[1];}}:null;}};return null;}},URL,Promise,console,
@@ -56,11 +57,21 @@ test('A-side package catalog excludes B-side creation, uploads and lifecycle mut
   for(const action of ['app-config','usage-links','install-reward','versions'])assert(env.root.innerHTML.includes('data-pkg-action="'+action+'"'));
   const before=JSON.stringify(env.data);env.click('create');env.click('disable','PK1');env.click('new-version','PK1');assert.equal(JSON.stringify(env.data),before);assert.equal(env.dialogs.length,0);
 });
+test('A-side minimum compatible version is optional read-only metadata beside the current version',env=>{
+  assert(!env.root.innerHTML.includes('最低兼容版本：'));
+  env.find('PK1').minCompatibleVersion='1.0<beta>';const before=JSON.stringify(env.data);env.module.render();
+  assert(env.root.innerHTML.includes('<span class="cm-cell-sub">最低兼容版本：1.0&lt;beta&gt;</span></td>'));
+  assert(!env.root.innerHTML.includes('name="minCompatibleVersion"'));assert.equal(JSON.stringify(env.data),before);
+});
 test('Usage comes only from each link and preserves exact channel-package ownership',env=>{
   assert.deepEqual(copy(env.module.usageLinks('PK1',env.data)).map(item=>item.link.id),['L1']);
   assert.deepEqual(copy(env.module.usageLinks('PK2',env.data)).map(item=>item.link.id),['L2']);
   env.module.showUsageLinks('PK1');const options=env.latest().options;
   assert.equal(options.readonly,true);assert(options.html.includes('CP1'));assert(!options.html.includes('FOREIGN'));assert(!options.html.includes('second'));
+  env.api.buildCompatibility=()=>({version:'0.9',minimum:'1.0'});
+  env.module.showUsageLinks('PK1');assert.match(env.latest().options.html,/AAAA · 需重新打包/);
+  env.data.channelPackages[0].status='packing';
+  env.module.showUsageLinks('PK1');assert.match(env.latest().options.html,/AAAA · 重新打包中/);
   env.module.openBind('CH1');assert.equal(env.opened,'CH1');
 });
 test('APP configuration starts read-only and unsaved edits stay isolated',env=>{

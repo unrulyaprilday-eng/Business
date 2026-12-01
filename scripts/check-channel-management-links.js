@@ -6,7 +6,7 @@ const vm = require('node:vm');
 const root = path.join(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, 'custom', 'js', file), 'utf8');
 const clone = value => JSON.parse(JSON.stringify(value));
-let data, captured, failStorage = false, writes = 0;
+let data, captured, failStorage = false, writes = 0, buildRequests = 0;
 const dialogs = [], notices = [], navigations = [];
 const context = {window: {}, document: {readyState: 'loading', addEventListener() {}}, FormData: class {
   constructor(form) { this.values = form.values; }
@@ -14,16 +14,25 @@ const context = {window: {}, document: {readyState: 'loading', addEventListener(
 }, console};
 vm.createContext(context);
 const coreSource = read('新渠道管理.js');
-vm.runInContext(coreSource.replace("  if (document.readyState === 'loading')", "  window.__seed = function () { return normalizeState(makeSeed()); }; window.__normalize=normalizeState;window.__mediaTrackingFor=mediaTrackingFor;window.__buildRequired=packageBuildRequired;window.__downloadType=packageDownloadType;\n  if (document.readyState === 'loading')"), context);
+vm.runInContext(coreSource.replace("  if (document.readyState === 'loading')", "  window.__seed = function () { return normalizeState(makeSeed()); }; window.__normalize=normalizeState;window.__mediaTrackingFor=mediaTrackingFor;window.__buildRequired=packageBuildRequired;window.__downloadType=packageDownloadType;window.__compatibility=buildCompatibility;window.__below=isVersionBelow;\n  if (document.readyState === 'loading')"), context);
 const packageSource = read('channel-management-packages.js');
 vm.runInContext(packageSource, context);
 const linksSource = read('channel-management-links.js');
-vm.runInContext(linksSource.replace('  window.CMLinks =', '  window.__links = {edit: edit, action: action, addMedia:addMedia};\n  window.CMLinks ='), context);
+vm.runInContext(linksSource.replace('  window.CMLinks =', '  window.__links = {edit: edit, action: action};\n  window.CMLinks ='), context);
 context.window.CM = {
   getState: () => clone(data),
   saveState(next) { if (failStorage) throw new Error('Storage denied'); data = clone(context.window.__normalize(clone(next))); writes++; },
   packageBuildRequired: context.window.__buildRequired, packageDownloadType: context.window.__downloadType,
   mediaTrackingFor: context.window.__mediaTrackingFor,
+  buildCompatibility: context.window.__compatibility, isVersionBelow: context.window.__below,
+  requestLinkBuild(channelId, linkId) {
+    if (failStorage) throw new Error('Storage denied');
+    const record=data.channelPackages.find(item=>item.channelId===channelId&&item.linkId===linkId);
+    assert(record&&record.dynamic);assert.notEqual(record.status,'packing');
+    const pkg=data.packages.find(item=>item.id===record.packageId);
+    if(record.status==='ready') {record.previousVersion=record.version;record.previousDownloadUrl=record.downloadUrl;}
+    record.status='packing';record.version=pkg.currentVersion;delete record.downloadUrl;buildRequests++;
+  },
   escape: value => String(value == null ? '' : value).replace(/[&<>"']/g, char => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[char])),
   dialog(options) { captured = options; dialogs.push(options); return {}; },
   toast(value) { notices.push(value); },
@@ -31,17 +40,19 @@ context.window.CM = {
   copy(value) { notices.push(value); return Promise.resolve(true); }
 };
 const links = context.window.CMLinks, hooks = context.window.__links;
-function reset() { data = clone(context.window.__seed());data.channels[0].links=data.channels[0].links.slice(0,1);data=clone(context.window.__normalize(data)); captured = null; failStorage = false; writes = 0; dialogs.length = 0; notices.length = 0; navigations.length = 0; context.window.CMLanding = {list() { return []; }}; }
+function reset() { data = clone(context.window.__seed());data.channels[0].links=data.channels[0].links.slice(0,1);data=clone(context.window.__normalize(data)); captured = null; failStorage = false; writes = 0; buildRequests=0; dialogs.length = 0; notices.length = 0; navigations.length = 0; context.window.CMLanding = {list() { return []; }}; }
 function channel() { return data.channels[0]; }
 function primary() { return channel().links[0]; }
-function clearChannelMedia(target = channel()) { target.media = ''; target.mediaList = []; target.mediaTypes = {}; target.mediaTracking = {}; target.mediaTrackingConflicts = {}; target.links = []; }
+function clearChannelMedia(target = channel()) { target.media = ''; target.mediaList = []; target.mediaProfiles = []; target.mediaTypes = {}; target.mediaTracking = {}; target.mediaTrackingConflicts = {}; target.links = []; }
 function form(values) { return {values: clone(values), elements: Object.fromEntries(Object.entries(values).map(([key,value])=>[key,{value}])), querySelectorAll() { return []; }, querySelector() { return {hidden: true, textContent: ''}; }}; }
 function values(link, overrides) {
-  const effective = links.effective(channel(), link || primary());
-  return Object.assign({linkName: link ? link.linkName : 'new-entry', media: effective.media, domain: effective.domain, packageId: effective.packageId, status: 'enabled'}, overrides);
+  const effective = links.effective(channel(), link || primary() || {type:'link',domain:channel().domain,packageId:'PK1001'});
+  const result = Object.assign({linkName: link ? link.linkName : 'new-entry', mediaMode: 'existing', media: link && link.mediaConfigId || 'legacy:' + effective.media, domain: effective.domain, packageId: effective.packageId, status: 'enabled'}, overrides);
+  if (result.mediaMode === 'existing' && result.media && !result.media.startsWith('legacy:') && !(channel().mediaProfiles || []).some(profile => profile.id === result.media)) result.media = 'legacy:' + result.media;
+  return result;
 }
 function trackingValues(overrides) { return Object.assign({provider: 'Meta Pixel', pixel: 'shared-pixel', registerEvent: 'media-register', firstPayEvent: 'media-first-pay', repeatPayEvent: 'media-repeat-pay'}, overrides); }
-function mediaValues(mediaName, mediaType = 'other', overrides) { return Object.assign({mediaName, mediaType, provider: '无'}, overrides); }
+function newMediaValues(overrides) { return values(null, Object.assign({mediaMode: 'new', mediaType: 'other', mediaName: 'Inline Partner', provider: '无'}, overrides)); }
 function submit(value, submitter) { let closed = false; captured.onSubmit(form(value), () => { closed = true; }, submitter); return closed; }
 const tests = [];
 function test(name, run) { tests.push({name, run}); }
@@ -225,7 +236,7 @@ test('A dynamic Android mother package can be selected without stopping other li
   hooks.edit(channel().id);
   const existing=clone(primary());assert.equal(submit(values(null,{packageId:'PK1003'})),true);
   assert.equal(channel().status,'enabled');assert.deepEqual(primary(),existing);
-  const record=data.channelPackages.find(item=>item.linkId===channel().links[1].id);assert.equal(record.packageId,'PK1003');assert.equal(record.channelCode,channel().code);assert.equal(record.status,'packing');
+  const record=data.channelPackages.find(item=>item.linkId===channel().links[1].id);assert.equal(record.packageId,'PK1003');assert.equal(record.channelCode,channel().code);assert.equal(record.status,'pending');
 });
 
 test('Entry forms omit routing controls and new links ignore injected routing values without reading the landing catalog', () => {
@@ -305,153 +316,82 @@ test('Replacing a link package affects one owned build only and preserves other 
   failStorage=true;assert.throws(()=>submit(draft),/Storage denied/);assert.deepEqual(data,before);assert.equal(captured,options);
   failStorage=false;assert.equal(submit(draft),true);assert.equal(primary().packageId,'PK1003');assert.deepEqual(channel().links[1],other);
   assert.deepEqual(data.channelPackages.find(record=>record.id===otherBuild.id),otherBuild);
-  const records=data.channelPackages.filter(record=>record.channelId===channel().id&&record.linkId===primary().id);assert.equal(records.length,1);assert.equal(records[0].packageId,'PK1003');assert.equal(records[0].status,'packing');
+  const records=data.channelPackages.filter(record=>record.channelId===channel().id&&record.linkId===primary().id);assert.equal(records.length,1);assert.equal(records[0].packageId,'PK1003');assert.equal(records[0].status,'pending');
   assert.deepEqual(data.spend,before.spend);assert(data.channelPackageHistory.some(record=>record.packageId==='PK1001'&&record.linkId===primary().id));
 });
 
-test('Links select only channel-bound media and reject presets or custom names that were never added',()=>{
-  channel().mediaList = ['Facebook'];channel().mediaTracking = {Facebook: channel().mediaTracking.Facebook};channel().mediaTrackingConflicts = {};
+test('Inline media creation is atomic with its link and cancellation creates no profile',()=>{
   hooks.edit(channel().id);
-  assert.doesNotMatch(captured.html,/value="(?:Google|TikTok|__custom__)"|name="customMedia"/);
-  const before=clone(data), options=captured;
-  for(const media of ['Google','TikTok','MissingMedia','__custom__']){
-    assert.throws(()=>submit(values(null,{linkName:'bad-group',media,customMedia:'Implicit Partner'})),/媒体/);
-    assert.deepEqual(data,before);assert.equal(captured,options);assert.equal(writes,0);
-  }
-  hooks.addMedia(channel().id);const adding=captured;
-  assert.match(captured.html,/name="mediaName"/);assert.match(captured.html,/name="mediaType"/);assert.doesNotMatch(captured.html,/name="(?:mediaMode|customMedia|trackingMedia)"/);
-  failStorage=true;assert.throws(()=>submit(mediaValues('Affiliate')),/Storage denied/);assert.deepEqual(data,before);assert.equal(captured,adding);
-  failStorage=false;assert.equal(submit(mediaValues('Affiliate')),true);assert(channel().mediaList.includes('Affiliate'));assert.equal(channel().mediaTypes.Affiliate,'other');assert.deepEqual(channel().links,before.channels[0].links);
-  hooks.addMedia(channel().id);assert.throws(()=>submit(mediaValues('affiliate')),/已存在/);
-  hooks.edit(channel().id,undefined,false,'Affiliate');assert.equal(submit(values(null,{media:'Affiliate',linkName:'affiliate-entry'})),true);assert.equal(channel().links[1].media,'Affiliate');
-});
-
-test('Independent media derive standard names and require valid custom names with one atomic save',()=>{
-  hooks.addMedia(channel().id);const before=clone(data),editing=captured;
-  assert.doesNotMatch(captured.html,/name="(?:mediaMode|customMedia|trackingMedia)"/);
-  for(const draft of [mediaValues(''),mediaValues('   '),mediaValues('Partner',''),mediaValues('Partner','invalid'),{mediaName:'Partner',provider:'无'},mediaValues('facebook'),mediaValues('Partner','google',trackingValues({pixel:''}))]){
-    assert.throws(()=>submit(draft),/媒体|类型|已存在|补全|像素/);assert.deepEqual(data,before);assert.equal(captured,editing);assert.equal(writes,0);
-  }
-  if(captured.onCancel)captured.onCancel();assert.deepEqual(data,before);assert.equal(writes,0);
-  for(const name of ['Google','TikTok','自然流量']) { assert.throws(()=>submit(mediaValues(name,'other')),/媒体|类型|选择/);assert.deepEqual(data,before); }
-  hooks.addMedia(channel().id);assert.equal(submit(mediaValues('Injected Partner','google',trackingValues())),true);
-  assert(channel().mediaList.includes('Google'));assert(!channel().mediaList.includes('Injected Partner'));assert.equal(channel().mediaTypes.Google,'google');assert.deepEqual(channel().mediaTracking.Google,trackingValues());assert.equal(writes,1);
-  assert.deepEqual(channel().links,before.channels[0].links);assert.deepEqual(data.spend,before.spend);assert.deepEqual(data.channelPackages,before.channelPackages);
-  hooks.addMedia(channel().id);assert.throws(()=>submit(mediaValues('GOOGLE','google')),/已存在/);assert.equal(writes,1);
-  hooks.addMedia(channel().id);assert.equal(submit(mediaValues('Partner custom')),true);assert.equal(channel().mediaTypes['Partner custom'],'other');
-  for(const type of ['facebook','tiktok','google']) { hooks.addMedia(channel().id);const option=captured.html.match(new RegExp('<option[^>]*value="'+type+'"[^>]*>'));assert(option);assert.match(option[0],/\bdisabled\b/);assert.throws(()=>submit(mediaValues('Bypass duplicate',type)),/已存在/); }
-  hooks.addMedia(channel().id);assert.equal(submit(mediaValues('Ignored organic name','organic')),true);assert.equal(channel().mediaTypes['自然流量'],'organic');
-  assert.deepEqual(channel().links,before.channels[0].links);
-});
-
-test('Every standard type creates its canonical media name even when submitted names are missing or injected',()=>{
-  clearChannelMedia();data=clone(context.window.__normalize(data));const before=clone(data);
-  for(const [type,name] of [['facebook','Facebook'],['tiktok','TikTok'],['google','Google'],['organic','自然流量']]) {
-    hooks.addMedia(channel().id);const draft={mediaType:type,provider:'无'};if(type==='facebook'||type==='google')draft.mediaName='Injected '+type;assert.equal(submit(draft),true);
-    assert(channel().mediaList.includes(name));assert.equal(channel().mediaTypes[name],type);assert(!channel().mediaList.includes('Injected '+type));
-  }
-  assert.equal(writes,4);assert.deepEqual(channel().links,[]);assert.deepEqual(data.spend,before.spend);assert.deepEqual(data.channelPackages,before.channelPackages);
-});
-
-test('Type changes autofill standard names and restore the custom name draft while editing keeps its saved name',()=>{
-  function mount(dialog,type='',name='') {
-    const listeners={};const typeControl={value:type,addEventListener(event,handler){listeners[event]=handler;}};
-    const nameControl={value:name,readOnly:true,required:false};const provider={value:'无',addEventListener(){}};
-    dialog.onOpen({elements:{mediaType:typeControl,mediaName:nameControl,provider},querySelectorAll(){return [];}});
-    return {name:nameControl,change(value){typeControl.value=value;if(listeners.change)listeners.change();}};
-  }
-  hooks.addMedia(channel().id);assert.match(captured.html,/<input[^>]*name="mediaName"[^>]*readonly/);
-  const before=clone(data),editor=mount(captured);assert.equal(editor.name.value,'');assert.equal(editor.name.readOnly,true);
-  editor.change('google');assert.equal(editor.name.value,'Google');assert.equal(editor.name.readOnly,true);assert.equal(editor.name.required,false);
-  editor.change('other');assert.equal(editor.name.value,'');assert.equal(editor.name.readOnly,false);assert.equal(editor.name.required,true);
-  editor.name.value='My custom draft';editor.change('organic');assert.equal(editor.name.value,'自然流量');assert.equal(editor.name.readOnly,true);
-  editor.change('other');assert.equal(editor.name.value,'My custom draft');editor.change('');assert.equal(editor.name.value,'');assert.equal(editor.name.readOnly,true);
-  editor.change('other');assert.equal(editor.name.value,'My custom draft');assert.deepEqual(data,before);assert.equal(writes,0);
-  links.openMediaSettings(channel().id,'Facebook',true);const existing=mount(captured,'facebook','Facebook');existing.change('google');assert.equal(existing.name.value,'Facebook');assert.equal(existing.name.readOnly,true);
-});
-
-test('Link media availability is scoped to the current channel and includes saved tracking and linked media',()=>{
-  channel().mediaList=['Facebook'];channel().mediaTracking={Facebook:channel().mediaTracking.Facebook,'Tracking Partner':trackingValues()};channel().mediaTrackingConflicts={};
-  data.channels[1].mediaList.push('Other Channel Partner');
-  hooks.edit(channel().id);assert.match(captured.html,/<option value="Tracking Partner"/);assert.doesNotMatch(captured.html,/<option value="Other Channel Partner"/);
-  const before=clone(data);assert.throws(()=>submit(values(null,{media:'Other Channel Partner'})),/媒体/);assert.deepEqual(data,before);
-  delete channel().mediaTracking['Tracking Partner'];const removed=clone(data);
-  assert.throws(()=>submit(values(null,{media:'Tracking Partner'})),/媒体/);assert.deepEqual(data,removed,'Media removed while the editor was open cannot be reintroduced implicitly');
-  channel().mediaTracking['Tracking Partner']=trackingValues();
-  assert.equal(submit(values(null,{media:'Tracking Partner'})),true);
-  channel().mediaList=['Facebook'];delete channel().mediaTracking['Tracking Partner'];
-  hooks.edit(channel().id);assert.match(captured.html,/<option value="Tracking Partner"/);
-  links.openMediaSettings(channel().id);assert.doesNotMatch(captured.html,/<option value="(?:Google|自然流量|Other Channel Partner)"/);
-});
-
-test('Link forms omit media pixel fields and creating or editing links cannot overwrite media settings', () => {
-  const before = clone(data), media = clone(channel().mediaTracking);
-  hooks.edit(channel().id);
-  assert.doesNotMatch(captured.html, /name="(?:provider|pixel|registerEvent|firstPayEvent|repeatPayEvent)"/);
-  assert.equal(submit(values(null, {provider: 'Meta Pixel', pixel: 'UNTRUSTED-LINK-PIXEL'})), true);
-  const created = channel().links[1];
-  assert.equal(Object.prototype.hasOwnProperty.call(created, 'tracking'), false);
-  assert.deepEqual(channel().mediaTracking, media);
-  hooks.edit(channel().id, created.id);
-  assert.equal(submit(values(created, {provider: 'TikTok Pixel', pixel: 'ANOTHER-UNTRUSTED-PIXEL'})), true);
-  assert.deepEqual(channel().mediaTracking, media);
-  assert.equal(Object.prototype.hasOwnProperty.call(channel().links[1], 'tracking'), false);
-  assert.deepEqual(data.channels.slice(1), before.channels.slice(1));
-  assert.deepEqual(data.spend, before.spend);
-});
-
-test('Legacy media infer their type from their name without changing saved attribution',()=>{
-  const target=channel();target.mediaList=['Facebook','TikTok','Google','自然流量','Legacy Partner'];delete target.mediaTypes;
   const before=clone(data);
-  links.openMediaSettings(target.id);
-  for(const [name,label] of [['Facebook','Facebook'],['TikTok','TikTok'],['Google','Google'],['自然流量','自然流量'],['Legacy Partner','其他']]) {
-    assert(captured.html.includes('<td>'+name+'</td><td>'+label+'</td>'));
-  }
-  links.openMediaSettings(target.id,'Legacy Partner',true);assert.match(captured.html,/<option value="other" selected>/);
+  for(const name of ['mediaMode','media','mediaType','mediaName','provider','pixel','registerEvent','firstPayEvent','repeatPayEvent']) assert(captured.html.includes('name="'+name+'"'),name);
+  if(captured.onCancel) captured.onCancel();
   assert.deepEqual(data,before);assert.equal(writes,0);
+  hooks.edit(channel().id);const current=captured;
+  for(const draft of [newMediaValues({mediaType:''}),newMediaValues({mediaType:'invalid'}),newMediaValues({mediaName:''}),newMediaValues({mediaType:'facebook',...trackingValues({pixel:''})}),newMediaValues({packageId:'MISSING'})]) {
+    assert.throws(()=>submit(draft),/媒体|类型|名称|补全|像素|母包/);assert.deepEqual(data,before);assert.equal(captured,current);assert.equal(writes,0);
+  }
+  failStorage=true;assert.throws(()=>submit(newMediaValues()),/Storage denied/);assert.deepEqual(data,before);assert.equal(captured,current);
+  failStorage=false;assert.equal(submit(newMediaValues()),true);assert.equal(writes,1);
+  const created=channel().links[1],profile=channel().mediaProfiles.find(item=>item.id===created.mediaConfigId);
+  assert(profile);assert.equal(profile.name,'Inline Partner');assert.equal(profile.type,'other');assert.equal(created.media,'Inline Partner');
+  assert.deepEqual(profile.tracking,{provider:'无',pixel:'',registerEvent:'',firstPayEvent:'',repeatPayEvent:''});
+  assert.deepEqual(data.channels.slice(1),before.channels.slice(1));assert.deepEqual(data.spend,before.spend);
 });
 
-test('One media configuration updates every same-media link without affecting other media, channels or history', () => {
-  hooks.edit(channel().id); assert.equal(submit(values(null, {linkName: 'second-facebook'})), true);
-  hooks.edit(channel().id); assert.equal(submit(values(null, {linkName: 'separate-tiktok', media: 'TikTok'})), true);
-  const before = clone(data), id = channel().id;
-  links.openMediaSettings(id, 'Facebook'); assert.equal(captured.readonly, true); assert.equal(captured.onSubmit, undefined); assert.equal(writes, 2);
-  for(const heading of ['媒体名称','媒体类型','埋点工具','操作']) assert(captured.html.includes(heading));
-  assert.equal((captured.html.match(/<table\b/g)||[]).length,1);
-  links.openMediaSettings(id, 'Facebook', true);
-  assert.match(captured.html,/<input[^>]*name="mediaName"[^>]*readonly/);
-  assert.match(captured.html,/<select[^>]*name="mediaType"/);
-  assert.doesNotMatch(captured.html,/name="(?:mediaMode|customMedia|trackingMedia)"/);
-  for (const name of ['provider', 'pixel', 'registerEvent', 'firstPayEvent', 'repeatPayEvent']) assert.ok(captured.html.includes('name="' + name + '"'));
-  const editing = captured;
-  const draft=mediaValues('Injected name','google',trackingValues());
-  failStorage = true; assert.throws(() => submit(draft), /Storage denied/); assert.deepEqual(data, before); assert.equal(captured, editing);
-  failStorage = false; assert.equal(submit(draft), true);
-  assert.equal(writes, 3, 'All same-media entries share one configuration write');
-  assert.equal(channel().mediaTypes.Facebook,'google');assert(!channel().mediaList.includes('Injected name'));assert.equal(captured.readonly,true);assert.match(captured.html,/<table\b/);
-  for (const link of channel().links.filter(item => item.media === 'Facebook')) assert.deepEqual(clone(links.effective(channel(), link).tracking), trackingValues());
-  const other = channel().links.find(item => item.media === 'TikTok');
-  assert.deepEqual(clone(links.effective(channel(), other).tracking), clone(links.effective(before.channels[0], before.channels[0].links.find(item => item.id === other.id)).tracking));
-  assert.deepEqual(channel().links, before.channels[0].links);
-  assert.deepEqual(data.channels.slice(1), before.channels.slice(1)); assert.deepEqual(data.spend, before.spend);
-  assert.deepEqual(data.channelPackages, before.channelPackages); assert.deepEqual(data.channelPackageHistory, before.channelPackageHistory);
+test('Standard media names derive from type and each Pixel owns a reusable configuration',()=>{
+  const before=clone(data);
+  for(const [type,name] of [['facebook','Facebook'],['tiktok','TikTok'],['google','Google'],['organic','自然流量']]) {
+    hooks.edit(channel().id);assert.equal(submit(newMediaValues({linkName:'standard-'+type,mediaType:type,mediaName:'Injected name'})),true);
+    const created=channel().links[channel().links.length-1],profile=channel().mediaProfiles.find(item=>item.id===created.mediaConfigId);
+    assert.equal(profile.name,name);assert.equal(profile.type,type);assert.equal(created.media,name);
+  }
+  const ids=[];
+  for(const pixel of ['pixel-one','pixel-two']) {
+    hooks.edit(channel().id);assert.equal(submit(newMediaValues({linkName:pixel,mediaType:'facebook',...trackingValues({pixel})})),true);
+    ids.push(channel().links[channel().links.length-1].mediaConfigId);
+  }
+  assert.notEqual(ids[0],ids[1]);assert.deepEqual(ids.map(id=>channel().mediaProfiles.find(profile=>profile.id===id).tracking.pixel),['pixel-one','pixel-two']);
+  hooks.action(channel().id,'create',undefined,'Facebook');
+  assert.match(captured.html, /<option value="" selected>请选择已保存的媒体<\/option>/);
+  assert.match(captured.html, /Facebook · Meta Pixel · pixel-one/);
+  assert.match(captured.html, /Facebook · Meta Pixel · pixel-two/);
+  const profileCount=channel().mediaProfiles.length;
+  hooks.edit(channel().id);assert.equal(submit(newMediaValues({linkName:'exact-profile-reuse',mediaType:'facebook',...trackingValues({pixel:'pixel-one'})})),true);
+  assert.equal(channel().mediaProfiles.length,profileCount);assert.equal(channel().links[channel().links.length-1].mediaConfigId,ids[0]);
+  const savedProfiles=clone(channel().mediaProfiles);
+  hooks.edit(channel().id);assert.equal(submit(values(null,{linkName:'reuse-first-pixel',media:ids[0],pixel:'INJECTED',provider:'Adjust'})),true);
+  const reused=channel().links[channel().links.length-1];assert.equal(reused.mediaConfigId,ids[0]);assert.equal(links.effective(channel(),reused).tracking.pixel,'pixel-one');assert.deepEqual(channel().mediaProfiles,savedProfiles);
+  const oldLink=clone(channel().links[channel().links.length-2]),historic=clone(primary());
+  hooks.edit(channel().id,reused.id);assert.equal(submit(values(reused,{mediaMode:'new',mediaType:'facebook',...trackingValues({pixel:'replacement-pixel'})})),true);
+  assert.deepEqual(channel().mediaProfiles.slice(0,savedProfiles.length),savedProfiles);assert.deepEqual(channel().links[channel().links.length-2],oldLink);assert.deepEqual(primary(),historic);
+  assert.equal(channel().links[channel().links.length-1].id,reused.id);assert.equal(channel().links[channel().links.length-1].media,'Facebook');assert.deepEqual(data.spend,before.spend);
 });
 
-test('Invalid or cancelled media edits preserve saved settings and confirmed editing resolves migrated conflicts', () => {
-  const before = clone(data), id = channel().id;
-  links.openMediaSettings(id, 'Facebook', true);
-  assert.throws(() => submit(mediaValues('Facebook','facebook',trackingValues({pixel: ''}))), /补全|像素/); assert.deepEqual(data, before);
-  assert.throws(() => submit(mediaValues('Facebook','',trackingValues())), /媒体|类型/);assert.deepEqual(data,before);
-  if (captured.onCancel) captured.onCancel(); assert.deepEqual(data, before);
-  channel().mediaTrackingConflicts = {Facebook: [trackingValues({pixel: 'historic-one'}), trackingValues({pixel: 'historic-two'})]};
-  const conflicted = clone(data);
-  links.openMediaSettings(id, 'Facebook', true);
-  assert.match(captured.html, /name="trackingConfirm"/);
-  assert.throws(()=>submit(mediaValues('Facebook','facebook',trackingValues())),/确认/);assert.deepEqual(data,conflicted);
-  assert.equal(submit(mediaValues('Facebook','facebook',{...trackingValues(),trackingConfirm:'yes',trackingConflict:'-1'})), true);
-  assert.ok(!channel().mediaTrackingConflicts || !channel().mediaTrackingConflicts.Facebook);
-  assert.deepEqual(channel().mediaTracking.Facebook, trackingValues());
-  assert.deepEqual(channel().links, conflicted.channels[0].links); assert.deepEqual(data.spend, conflicted.spend);
+test('Existing media selections remain scoped to the channel and preserve legacy configuration',()=>{
+  const before=clone(data),legacyTracking=clone(channel().mediaTracking);
+  hooks.edit(channel().id);const editing=captured;
+  for(const media of ['legacy:Missing Partner','missing-profile-id']) {
+    assert.throws(()=>submit(values(null,{media})),/媒体/);assert.deepEqual(data,before);assert.equal(captured,editing);
+  }
+  assert.equal(submit(values(null,{media:'Facebook',provider:'Adjust',pixel:'INJECTED'})),true);
+  assert.equal(channel().links[1].media,'Facebook');assert.deepEqual(channel().mediaTracking,legacyTracking);assert.deepEqual(primary(),before.channels[0].links[0]);
+  hooks.edit(channel().id);assert.equal(submit(newMediaValues({linkName:'private-profile'})),true);
+  const privateId=channel().links[channel().links.length-1].mediaConfigId;
+  hooks.edit(data.channels[1].id);const scoped=clone(data);
+  assert.throws(()=>submit({...newMediaValues(),mediaMode:'existing',media:privateId}),/媒体/);assert.deepEqual(data,scoped);
+});
+
+test('Two-step setup opens the complete link form directly and an empty channel stays atomic',()=>{
+  const id=channel().id;clearChannelMedia();const before=clone(data);
+  links.startSetup(id);assert.match(captured.title,/2 \/ 2 新增推广链接/);assert.equal(captured.secondarySubmitLabel,undefined);
+  assert.match(captured.html,/name="mediaMode"/);assert.match(captured.html,/name="linkName"/);assert.match(captured.html,/name="packageId"/);
+  assert.match(captured.html,/<input[^>]*name="mediaMode"[^>]*value="new"/);
+  if(captured.onCancel)captured.onCancel();assert.deepEqual(data,before);assert.equal(writes,0);
+  links.startSetup(id);failStorage=true;assert.throws(()=>submit(newMediaValues()),/Storage denied/);assert.deepEqual(data,before);
+  failStorage=false;assert.equal(submit(newMediaValues()),true);assert.equal(writes,1);assert.equal(channel().links.length,1);assert.equal(channel().mediaProfiles.length,1);
+  assert.equal(primary().mediaConfigId,channel().mediaProfiles[0].id);assert.match(captured.title,/^推广链接/);
+  assert.deepEqual(data.spend,before.spend);assert.deepEqual(data.channels.slice(1),before.channels.slice(1));
+  assert.equal(links.openMediaSettings,undefined);assert.doesNotMatch(linksSource,/data-link-action="(?:add-media|media-settings)"/);
 });
 
 test('Unselected migrated links never borrow another link package',()=>{
@@ -461,6 +401,7 @@ test('Unselected migrated links never borrow another link package',()=>{
 
 test('Delivery URLs require an enabled link and usable package with its own ready build',()=>{
   const link=primary(),record=data.channelPackages.find(item=>item.channelId===channel().id&&item.linkId===link.id);
+  record.status='ready';
   assert(links.deliveryUrl(channel(),link,data).includes('linkId='+link.id));
   for(const status of ['packing','failed']){record.status=status;assert.equal(links.deliveryUrl(channel(),link,data),'');}
   record.status='ready';link.status='disabled';assert.equal(links.deliveryUrl(channel(),link,data),'');link.status='enabled';
@@ -481,8 +422,7 @@ test('Channel link list has one table and create action with a media column and 
   assert(captured.html.includes(channel().links[1].id));assert(!captured.html.includes(primary().id));
   assert(!captured.html.includes('data-link-action="add-media"'));
   captured.onCancel();assert.equal(returned,1);
-  hooks.action(channel().id,'media-settings',undefined,'TikTok');
-  captured.onCancel();assert.match(captured.html,/name="linkMediaFilter"/);assert(captured.html.includes('value="TikTok" selected'));
+  assert(!captured.html.includes('data-link-action="media-settings"'));
   hooks.action(channel().id,'edit',channel().links[1].id);captured.onCancel();assert(captured.html.includes('value="TikTok" selected'));
 });
 
@@ -491,76 +431,23 @@ test('All new link paths generate distinct aliases, while edits retain the saved
   hooks.edit(channel().id);const first=alias(captured.html);assert.match(first,/^entry-/);assert.equal(captured.submitLabel,'创建链接');
   assert.equal(submit(values(null,{linkName:first})),true);
   hooks.action(channel().id,'duplicate',primary().id);const duplicate=alias(captured.html);assert.match(duplicate,/^entry-/);assert.notEqual(duplicate,first);assert.notEqual(duplicate,primary().linkName);
-  links.startSetup(channel().id);assert.equal(submit(mediaValues('Alias Partner')),true);const setupName=alias(captured.html);assert.match(setupName,/^entry-/);assert.notEqual(setupName,duplicate);assert.doesNotMatch(captured.html,/linkEntry_/);
+  links.startSetup(channel().id);const setupName=alias(captured.html);assert.match(setupName,/^entry-/);assert.notEqual(setupName,duplicate);assert.doesNotMatch(captured.html,/linkEntry_/);
   hooks.edit(channel().id,primary().id);assert.equal(alias(captured.html),primary().linkName);assert.equal(captured.submitLabel,'保存修改');
 });
 
-test('Setup saves media independently, keeps failures editable and can finish without creating a link',()=>{
-  const before=clone(data),id=channel().id;
-  links.startSetup(id);assert.match(captured.title,/2 \/ 3 配置媒体/);assert.equal(captured.submitLabel,'保存并继续');assert.equal(captured.secondarySubmitLabel,'仅保存媒体');assert.equal(captured.onCancel,undefined);
-  const editing=captured,draft=mediaValues('Setup Partner','other',{pixel:'ignored-draft'});
-  failStorage=true;assert.throws(()=>submit(draft,{value:'finish'}),/Storage denied/);assert.equal(captured,editing);assert.deepEqual(data,before);
-  failStorage=false;assert.equal(submit(draft,{value:'finish'}),true);assert.equal(captured,editing,'Finishing media must not open another dialog');assert.equal(writes,1);assert(channel().mediaList.includes('Setup Partner'));assert.equal(channel().mediaTypes['Setup Partner'],'other');assert.deepEqual(channel().mediaTracking['Setup Partner'],{provider:'无',pixel:'',registerEvent:'',firstPayEvent:'',repeatPayEvent:''});assert.deepEqual(channel().links,before.channels[0].links);assert.deepEqual(data.channels.slice(1),before.channels.slice(1));assert.deepEqual(data.spend,before.spend);
-});
-
-test('Setup carries its saved media into a fixed link form and opens a clean current-channel list',()=>{
-  let returned=0;
-  links.open(data.channels[1].id,{media:'TikTok',onReturn(){returned++;}});
-  const id=channel().id,before=clone(data);
-  links.startSetup(id);assert.equal(submit(mediaValues('New Setup Media','other',trackingValues())),true);
-  assert.match(captured.title,/3 \/ 3 新增推广链接/);assert.match(captured.html,/name="media" value="New Setup Media" readonly/);assert.equal(captured.onCancel,undefined);assert.equal(writes,1);assert.deepEqual(channel().links,before.channels[0].links);
-  const step3=captured,savedMedia=clone(data);
-  assert.throws(()=>submit(values(null,{media:'Facebook'})),/上一步/);assert.deepEqual(data,savedMedia);assert.equal(captured,step3);
-  failStorage=true;assert.throws(()=>submit(values(null,{media:'New Setup Media'})),/Storage denied/);assert.deepEqual(data,savedMedia);assert.equal(captured,step3);
-  failStorage=false;assert.equal(submit(values(null,{media:'New Setup Media'})),true);assert.equal(channel().links[1].media,'New Setup Media');assert.deepEqual(channel().mediaTracking['New Setup Media'],trackingValues());assert.match(captured.title,/^推广链接/);assert.equal(captured.onCancel,undefined);assert.match(captured.html,/value="" selected>全部媒体/);assert.equal(returned,0);assert.deepEqual(data.channels.slice(1),before.channels.slice(1));assert.deepEqual(data.spend,before.spend);
-});
-
-test('An empty channel adds and persists a media before opening the link editor',()=>{
-  const linkDraft=values(null,{media:'Direct Partner',linkName:'direct-partner'}),id=channel().id;clearChannelMedia();const before=clone(data);
-  hooks.edit(id);assert.match(captured.title,/添加媒体/);const adding=captured;
-  if(captured.onCancel)captured.onCancel();assert.deepEqual(data,before);assert.equal(writes,0);
-  hooks.edit(id);failStorage=true;assert.throws(()=>submit(mediaValues('Direct Partner')),/Storage denied/);assert.deepEqual(data,before);assert.match(captured.title,/添加媒体/);
-  failStorage=false;assert.equal(submit(mediaValues('Direct Partner')),true);assert.notEqual(captured,adding);assert.equal(writes,1);assert.equal(channel().links.length,0);
-  assert.match(captured.html,/value="Direct Partner" selected/);assert.doesNotMatch(captured.html,/name="customMedia"|value="__custom__"/);
-  const savedMedia=clone(data);
-  if(captured.onCancel)captured.onCancel();assert.deepEqual(data,savedMedia);
-  hooks.edit(id);failStorage=true;assert.throws(()=>submit(linkDraft),/Storage denied/);assert.deepEqual(data,savedMedia);
-  failStorage=false;assert.equal(submit(linkDraft),true);assert.equal(channel().links.length,1);assert.equal(primary().media,'Direct Partner');
-  assert.deepEqual(data.channels.slice(1),before.channels.slice(1));assert.deepEqual(data.spend,before.spend);
-});
-
-test('Empty media configuration offers adding a media without exposing unbound presets',()=>{
-  const id=channel().id;clearChannelMedia();const before=clone(data);
-  links.openMediaSettings(id);assert.match(captured.html,/data-media-add/);assert.doesNotMatch(captured.html,/<option value="(?:Facebook|TikTok|Google|自然流量)"/);assert.equal(captured.onSubmit,undefined);assert.deepEqual(data,before);
-});
-
-test('Setup adds only new media with mandatory fields and one atomic save',()=>{
-  const before=clone(data);links.startSetup(channel().id);assert.match(captured.html,/name="mediaName"/);assert.match(captured.html,/name="mediaType"/);assert.doesNotMatch(captured.html,/name="(?:mediaMode|customMedia|trackingMedia)"/);const editing=captured;
-  for(const draft of [mediaValues(''),mediaValues('Setup Partner',''),mediaValues('Setup Partner','invalid'),{mediaName:'Setup Partner',provider:'无'},mediaValues('facebook'),mediaValues('Setup Partner','facebook',trackingValues({pixel:''}))]){
-    assert.throws(()=>submit(draft),/媒体|类型|已存在|补全|像素/);assert.deepEqual(data,before);assert.equal(captured,editing);assert.equal(writes,0);
-  }
-  assert.equal(submit(mediaValues('Injected Setup Name','google',trackingValues()),{value:'finish'}),true);assert(channel().mediaList.includes('Google'));assert(!channel().mediaList.includes('Injected Setup Name'));assert.equal(channel().mediaTypes.Google,'google');assert.deepEqual(channel().mediaTracking.Google,trackingValues());assert.equal(writes,1);
-  assert.deepEqual(channel().links,before.channels[0].links);assert.deepEqual(data.spend,before.spend);assert.deepEqual(data.channelPackages,before.channelPackages);
-  links.startSetup(channel().id);const saved=clone(data);assert.throws(()=>submit(mediaValues('GOOGLE','other'),{value:'finish'}),/已存在/);assert.deepEqual(data,saved);assert.equal(writes,1);
-  channel().mediaTrackingConflicts={Facebook:[trackingValues({pixel:'historic-one'}),trackingValues({pixel:'historic-two'})]};
-  const conflicted=clone(data);links.startSetup(channel().id);assert.throws(()=>submit(mediaValues('Facebook','facebook',trackingValues()),{value:'finish'}),/已存在/);assert.deepEqual(data,conflicted);
-  links.openMediaSettings(channel().id,'Facebook',true);assert.equal(submit(mediaValues('Facebook','facebook',{...trackingValues(),trackingConfirm:'yes',trackingConflict:'-1'})),true);assert(!channel().mediaTrackingConflicts.Facebook);
-});
-
-test('Media configuration returns directly to its origin and cancellation of edits restores its saved view',()=>{
-  let returned=0;const origin={onReturn(){returned++;}};
-  links.openMediaSettings(channel().id,'Facebook',false,origin);captured.onCancel();assert.equal(returned,1);
-  links.openMediaSettings(channel().id,'Facebook',true,origin);const before=clone(data);captured.onCancel();assert.equal(captured.readonly,true);assert.deepEqual(data,before);captured.onCancel();assert.equal(returned,2);
-  links.openMediaSettings(channel().id,'Facebook');assert.equal(captured.onCancel,undefined,'An independent media entry closes without opening another detail modal');
-});
-
 test('Entry form mounts package and media summaries without download controls',()=>{
-  const markers=Object.fromEntries(['tracking-summary','package-empty','package-summary'].map(key=>['[data-link-'+key+']',{hidden:false,innerHTML:'',textContent:''}]));
+  const markers=Object.fromEntries(['tracking-summary','package-empty','package-summary','media-existing','media-new'].map(key=>['[data-link-'+key+']',{hidden:false,innerHTML:'',textContent:''}]));
   const controls={};
   function radios(name,all,selected){controls[name]=all.map(value=>({type:'radio',value,checked:value===selected,disabled:false}));}
   function set(name,value){controls[name].forEach(node=>node.type==='radio'?node.checked=node.value===value:node.value=value);}
   radios('packageId',['PK1001','PK1002'],'PK1001');
-  controls.media=[{value:'Facebook'}];
+  radios('mediaMode',['existing','new'],'existing');
+  for(const [name,value] of Object.entries({media:'legacy:Facebook',mediaType:'',mediaName:'',provider:'无',pixel:'',registerEvent:'',firstPayEvent:'',repeatPayEvent:''})) controls[name]=[{value,disabled:false}];
+  const nameBox={hidden:true,querySelector(){return controls.mediaName[0];}};
+  const details=['pixel','registerEvent','firstPayEvent','repeatPayEvent'].map(name=>({hidden:true,querySelector(){return controls[name][0];}}));
+  markers['[data-link-media-existing]'].querySelector=()=>controls.media[0];
+  markers['[data-link-media-new]'].querySelector=selector=>selector==='[data-link-media-name]'?nameBox:controls[selector.match(/name="([^"]+)"/)[1]][0];
+  markers['[data-link-media-new]'].querySelectorAll=()=>details;
   const packages=controls.packageId.map(input=>({dataset:{linkPackage:input.value},hidden:false,querySelector(){return input;}}));
   let sync;
   const root={dataset:{},querySelector(selector){assert.doesNotMatch(selector,/data-link-(?:landing|download-details|download-triggers)/);return markers[selector];},querySelectorAll(selector){assert.doesNotMatch(selector,/name="(?:type|destination|landingId|show|popup|force|days|deposits|withdrawals|inGame|reward)"/);if(selector==='[data-link-package]')return packages;const match=selector.match(/^\[name="([^"]+)"\]$/);return match?controls[match[1]]||[]:[];},addEventListener(name,listener){if(name==='change')sync=listener;}};
@@ -570,8 +457,12 @@ test('Entry form mounts package and media summaries without download controls',(
   for(const marker of Object.keys(markers)) assert(entry.html.includes(marker.slice(1,-1)),marker+' must remain mounted');
   entry.mount({querySelector(){return root;}});
   assert.equal(packages[0].hidden,false);assert.equal(packages[1].hidden,false);assert.equal(markers['[data-link-package-empty]'].hidden,true);
-  assert.match(markers['[data-link-package-summary]'].textContent,/自动生成/);
-  set('media','TikTok');sync();assert.match(markers['[data-link-tracking-summary]'].innerHTML,/媒体埋点/);
+  assert.match(markers['[data-link-package-summary]'].textContent,/列表点击「打包」/);
+  set('media','legacy:TikTok');sync();assert.match(markers['[data-link-tracking-summary]'].innerHTML,/Pixel|无埋点/);
+  set('mediaMode','new');set('mediaType','other');set('provider','Meta Pixel');sync();
+  assert.equal(markers['[data-link-media-existing]'].hidden,true);assert.equal(markers['[data-link-media-new]'].hidden,false);assert.equal(controls.media[0].disabled,true);assert.equal(nameBox.hidden,false);assert.equal(controls.mediaName[0].disabled,false);assert(details.every(row=>!row.hidden));assert.equal(controls.pixel[0].disabled,false);
+  set('mediaType','facebook');set('provider','无');sync();assert.equal(nameBox.hidden,true);assert.equal(controls.mediaName[0].disabled,true);assert(details.every(row=>row.hidden));assert.equal(controls.pixel[0].disabled,true);
+  set('mediaMode','existing');sync();assert.equal(controls.media[0].disabled,false);assert.equal(controls.mediaType[0].disabled,true);assert.equal(controls.provider[0].disabled,true);
   set('packageId','PK1002');sync();
   assert.match(markers['[data-link-package-summary]'].textContent,/直接使用已选母包/);
   const historical=clone(primary());historical.type='pwa';historical.packageId='PK1002';
@@ -596,9 +487,67 @@ test('Media filter updates the shared link table and remains applied when build 
 
 test('Saving a newly selected media reveals its link rather than leaving it behind an old media filter',()=>{
   links.open(channel().id,{media:'Facebook'});
-  hooks.action(channel().id,'create',undefined,'Facebook');assert(captured.html.includes('value="Facebook" selected'));
+  hooks.action(channel().id,'create',undefined,'Facebook');assert(captured.html.includes('value="legacy:Facebook" selected'));
   assert.equal(submit(values(null,{media:'TikTok'})),true);
   const created=channel().links[1];assert(captured.html.includes(created.id));assert(captured.html.includes('value="TikTok" selected'));
+});
+
+test('Manual row action starts a saved link once and provides a separate copyable artifact address',()=>{
+  context.document.getElementById=()=>null;
+  const id=primary().id, record=data.channelPackages.find(item=>item.linkId===id);
+  links.open(channel().id);assert.match(captured.html,/data-link-action="build"[^>]*>打包<\/button>/);
+  assert.equal(record.status,'pending');assert.equal(buildRequests,0);assert.equal(links.deliveryUrl(channel(),primary(),data),'');
+  failStorage=true;hooks.action(channel().id,'build',id);assert.equal(record.status,'pending');assert.match(notices.at(-1),/Storage denied/);
+  failStorage=false;hooks.action(channel().id,'build',id);assert.equal(buildRequests,1);assert.equal(record.status,'packing');
+  hooks.action(channel().id,'build',id);assert.equal(buildRequests,1);
+  record.status='ready';data=clone(context.window.__normalize(data));
+  const ready=data.channelPackages.find(item=>item.linkId===id);assert(ready.downloadUrl);
+  links.open(channel().id);assert.match(captured.html,/成品包下载地址/);assert.match(captured.html,/class="cm-link" data-link-action="build"[^>]*>重新打包<\/button>/);
+  hooks.action(channel().id,'download-address',id);assert(captured.html.includes(ready.downloadUrl));
+  let copy;captured.onOpen({querySelector(){return {addEventListener(event,listener){copy=listener;}};}});copy();assert.equal(notices.at(-1),ready.downloadUrl);
+  assert.notEqual(ready.downloadUrl,links.deliveryUrl(channel(),primary(),data));
+  hooks.action(channel().id,'build',id);assert.equal(buildRequests,2);
+  links.open(channel().id);assert.match(captured.html,/打包中/);assert.match(captured.html,/沿用上次成功的成品包/);assert.doesNotMatch(captured.html,/data-link-action="build"/);
+  copy();assert.equal(notices.at(-1),ready.previousDownloadUrl);
+  ready.status='failed';links.open(channel().id);assert.match(captured.html,/打包失败/);assert.match(captured.html,/重新打包/);assert.match(captured.html,/成品包下载地址/);assert.ok(links.deliveryUrl(channel(),primary(),data));
+  data.packages.find(pkg=>pkg.id===ready.packageId).minCompatibleVersion='9.0.0';copy();assert.notEqual(notices.at(-1),ready.previousDownloadUrl);
+});
+
+test('Incompatible artifacts keep a red rebuild warning through packing and failure and block stale addresses',()=>{
+  context.document.getElementById=()=>null;
+  const target=data.channels.find(item=>item.id==='CH1003'), link=target.links[0], pkg=data.packages.find(item=>item.id===link.packageId);
+  const record=data.channelPackages.find(item=>item.linkId===link.id), enabled=link.status;
+  links.open(target.id,{media:link.media,focusLinkId:link.id});
+  assert.match(captured.html,/cm-link-warning-icon/);assert.match(captured.html,/成品包 2\.3\.0 低于最低兼容版本 2\.4\.0/);
+  assert.match(captured.html,/class="cm-link cm-link-rebuild"[^>]*>重新打包/);
+  assert.doesNotMatch(captured.html,/data-link-action="download-address"/);
+  assert.match(captured.html,/role="switch"[^>]*aria-checked="true"/);
+  assert.equal(links.deliveryUrl(target,link,data),'');
+  hooks.action(target.id,'download-address',link.id);assert.match(notices.at(-1),/尚无可用/);
+  hooks.action(target.id,'copy-url',link.id);assert.doesNotMatch(notices.at(-1),/linkId=/);
+  pkg.status='draft';links.open(target.id);assert.match(captured.html,/cm-link-rebuild[^>]*disabled/);hooks.action(target.id,'build',link.id);assert.equal(buildRequests,0);pkg.status='published';
+  pkg.currentVersion='2.3.0';links.open(target.id);assert.match(captured.html,/cm-link-rebuild[^>]*disabled/);assert.match(captured.html,/A 端当前版本低于最低兼容版本/);pkg.currentVersion='2.4.0';
+  hooks.action(target.id,'build',link.id);assert.equal(buildRequests,1);assert.equal(record.status,'packing');
+  links.open(target.id);assert.match(captured.html,/cm-link-warning-icon/);assert.match(captured.html,/打包中/);assert.doesNotMatch(captured.html,/data-link-action="build"/);
+  hooks.action(target.id,'build',link.id);assert.equal(buildRequests,1);
+  record.status='failed';links.open(target.id);assert.match(captured.html,/cm-link-rebuild/);assert.match(captured.html,/成品包 2\.3\.0/);assert.equal(link.status,enabled);
+  record.status='ready';data=clone(context.window.__normalize(data));
+  const current=data.channels.find(item=>item.id===target.id);links.open(current.id);assert.doesNotMatch(captured.html,/cm-link-warning-icon/);assert.match(captured.html,/成品包下载地址/);
+});
+
+test('Compatible older artifacts stay usable and PWA retains direct delivery without packaging',()=>{
+  const record=data.channelPackages.find(item=>item.linkId===primary().id),pkg=data.packages.find(item=>item.id===primary().packageId);
+  record.status='ready';record.version='2.3.0';pkg.minCompatibleVersion='2.2.0';data=clone(context.window.__normalize(data));
+  assert(links.deliveryUrl(channel(),primary(),data));links.open(channel().id);assert.match(captured.html,/成品包下载地址/);assert.doesNotMatch(captured.html,/cm-link-warning-icon/);
+  primary().packageId='PK1002';data=clone(context.window.__normalize(data));links.open(channel().id);
+  assert.match(captured.html,/无需打包/);assert.doesNotMatch(captured.html,/data-link-action="build"|成品包下载地址/);assert(links.deliveryUrl(channel(),primary(),data));
+});
+
+test('Focused link moves first within its retained media filter',()=>{
+  hooks.edit(channel().id);assert.equal(submit(values(null,{linkName:'focus-target'})),true);
+  const focused=channel().links[1];links.open(channel().id,{media:focused.media,focusLinkId:focused.id});
+  const rows=captured.html.split('<tbody data-link-rows>')[1];assert(rows.indexOf(focused.id)<rows.indexOf(primary().id));assert(captured.html.includes('value="'+focused.media+'" selected'));
+  focused.media='TikTok';links.open(channel().id,{media:primary().media,focusLinkId:focused.id});assert(!captured.html.includes(focused.id));
 });
 
 for (const item of tests) { reset(); item.run(); console.log('PASS ' + item.name); }

@@ -18,7 +18,8 @@ assert.equal(source.split(startup).length, 2, 'Expected one startup hook locatio
 const injection = `
   window.__coreTest = {
     makeSeed: makeSeed, clone: clone, checkDownload: checkDownload, loadState: loadState,
-    validPackage: validPackage, scheduleBuilds: scheduleBuilds, retryLinkBuild: retryLinkBuild,
+    validPackage: validPackage, scheduleBuilds: scheduleBuilds, requestLinkBuild: requestLinkBuild,
+    buildCompatibility: buildCompatibility, isVersionBelow: isVersionBelow, showBuildWarnings: showBuildWarnings,
     saveState: saveState, editor: editor, dialog: dialog, globalConfig: globalConfig, escape: esc,
     packageBuildRequired: packageBuildRequired, packageDownloadType: packageDownloadType,
     mediaTrackingFor: mediaTrackingFor,
@@ -30,8 +31,8 @@ const injection = `
     go: go, navigateUrl: navigateUrl, safeReturnUrl: safeReturnUrl, normalizedContext: normalizedContext, init: init, navigateContext: navigateContext,
     currentContext: function () { return clone(currentContext); },
     snapshot: function () { return clone(state); },
-    reset: function () { state = normalizeState(makeSeed()); modalBaseline = null; selected.clear(); filters = {}; currentView = 'channels'; currentContext = {}; viewContexts = {}; },
-    captureDialogs: function (capture) { showDialog = capture; },
+    reset: function () { state = normalizeState(makeSeed()); modalOptions = null; modalBaseline = null; selected.clear(); filters = {}; currentView = 'channels'; currentContext = {}; viewContexts = {}; shownBuildWarnings = new Set(); },
+    captureDialogs: function (capture) { showDialog = function (options) { modalOptions = options; return capture(options); }; },
     suppressRendering: function () { renderChannels = function () {}; toast = function () {}; }
   };
 `;
@@ -43,6 +44,7 @@ let lastBlob;
 let downloadAnchor;
 let writeCount = 0;
 let linkOpenCount = 0;
+let lastLinkOpen;
 let setupStarts = [];
 let fakeNow = 1900000000000, timerSerial = 0;
 const timers = new Map();
@@ -102,7 +104,7 @@ vm.runInContext(source.replace(startup, injection + startup), context, {filename
 const linksSource = fs.readFileSync(path.join(projectRoot, 'custom/js/channel-management-links.js'), 'utf8');
 vm.runInContext(linksSource, context);
 const core = context.window.__coreTest;
-context.window.CMLinks.open = function () { linkOpenCount++; };
+context.window.CMLinks.open = function (channelId, options) { linkOpenCount++; lastLinkOpen = {channelId, options}; };
 const startSetup = context.window.CMLinks.startSetup;
 context.window.CMLinks.startSetup = function (channelId) {
   setupStarts.push({channelId, state: plain(core.snapshot()), stored: JSON.parse(saved.get(storageKey)), writes: writeCount});
@@ -112,6 +114,7 @@ context.window.CMLinks.startSetup = function (channelId) {
 context.window.CM = {
   getState: core.snapshot, saveState: core.saveState, escape: core.escape,
   packageBuildRequired: core.packageBuildRequired, packageDownloadType: core.packageDownloadType,
+  requestLinkBuild: core.requestLinkBuild, buildCompatibility: core.buildCompatibility, isVersionBelow: core.isVersionBelow,
   mediaTrackingFor: core.mediaTrackingFor,
   dialog: core.dialog, go() {}, toast() {}
 };
@@ -125,6 +128,7 @@ function reset() {
   capturedDialog = null;
   writeCount = 0;
   linkOpenCount = 0;
+  lastLinkOpen = null;
   setupStarts = [];
   failStorage = false;
   timers.clear();
@@ -141,6 +145,15 @@ function submit(options, form, submitter) {
   let closed = false;
   const result = options.onSubmit(form, () => { closed = true; core.closeModal(); }, submitter);
   return {closed, result};
+}
+function finishBuild() {
+  fakeNow += 1600;
+  const timer = [...timers.values()].find(item => item.at <= fakeNow);
+  assert.ok(timer, 'A requested build should schedule its completion');
+  timer.callback();
+}
+function buildFor(snapshot, channelId, linkId) {
+  return snapshot.channelPackages.find(record => record.channelId === channelId && record.linkId === linkId);
 }
 function channelValues(overrides) {
   return Object.assign({name: 'Created channel', status: 'enabled', agent: '', remark: '', memberTag: ''}, overrides);
@@ -193,7 +206,7 @@ test('Axure runtime order matches the stable report page and custom modules load
   }
   const scripts = scriptTags(html).map(match => match[2]);
   assert.ok(scripts.indexOf('data/document.js') < scripts.indexOf('files/' + pageName + '/data.js'));
-  const requiredTail = ['custom/js/axure-custom-page-ready.js', 'resources/scripts/axure/ios.js', 'custom/js/placement-landing-catalog.js', 'custom/js/channel-management-packages.js', 'custom/js/channel-management-links.js', 'custom/js/channel-management-reports.js', 'custom/js/placement-spend.js', 'custom/js/' + pageName + '.js'];
+  const requiredTail = ['custom/js/axure-custom-page-ready.js', 'resources/scripts/axure/ios.js', 'custom/js/placement-landing-catalog.js', 'custom/js/channel-management-packages.js', 'custom/js/channel-management-links.js', 'custom/js/channel-management-reports.js', 'custom/js/placement-spend.js', 'custom/js/' + pageName + '.js', 'custom/js/channel-package-policy-alert.js'];
   assert.deepEqual(scripts.slice(-requiredTail.length), requiredTail);
   assert.ok(html.indexOf('id="cm-modal"') < html.indexOf('src="custom/js/axure-custom-page-ready.js"'));
 });
@@ -312,6 +325,8 @@ test('Entity drill-ins clear conflicting remembered filters while preserving the
     vm.runInContext(linksSource.replace('  window.CMLinks =', '  window.__entityLinkAction = action;\n  window.CMLinks ='), context);
     vm.runInContext(packagesSource.replace('  window.CMPackages =', '  window.__entityPackageReport = packageReport;\n  window.__entityPackageChannel = function (id) { filters.channelId = id; };\n  window.CMPackages ='), context);
     core.init();
+    assert.equal(capturedDialog.title, '渠道包版本不兼容', 'Entering channels shows the B-side warning');
+    core.closeModal();
     const dirty = {channelId: 'CH1003', media: 'Google', currency: 'USD', link: 'search-brand-03', packageId: 'PK1001', version: '2.4.0', source: 'native', scene: 'app', category: 'native'};
     function assertRoute(view, channelId, linkId, packageId) {
       const params = new URLSearchParams(context.window.location.href.split('?')[1]);
@@ -403,16 +418,16 @@ test('Conflicting channel saves reject atomically and preserve the external vers
   assert.equal(writeCount, 0);
 });
 
-test('An automatic build cannot let an old channel form overwrite a newer external profile', () => {
+test('Finishing a requested build cannot let an old channel form overwrite a newer external profile', () => {
   const fixture = core.snapshot();
   fixture.channels[0].links[0].packageId = 'PK1003';
   core.saveState(fixture);
+  core.requestLinkBuild(fixture.channels[0].id, fixture.channels[0].links[0].id);
   core.editor(fixture.channels[0].id);
   const dialog = capturedDialog, newer = core.snapshot();
   newer.channels[0].name = 'External profile while form open';
   saved.set(storageKey, JSON.stringify(newer));
-  fakeNow += 1600;
-  [...timers.values()].find(item => item.at <= fakeNow).callback();
+  finishBuild();
   const synchronized = core.snapshot(), previousWrites = writeCount;
   assert.equal(synchronized.channels[0].name, 'External profile while form open');
   const form = fakeForm(channelValues({name:'Old form draft'})), draft = plain(form.values);
@@ -423,16 +438,16 @@ test('An automatic build cannot let an old channel form overwrite a newer extern
   assert.equal(writeCount, previousWrites);
 });
 
-test('An automatic build may synchronize unrelated spend while the open channel form still saves', () => {
+test('Finishing a requested build may synchronize unrelated spend while the open channel form still saves', () => {
   const fixture = core.snapshot();
   fixture.channels[0].links[0].packageId = 'PK1003';
   core.saveState(fixture);
+  core.requestLinkBuild(fixture.channels[0].id, fixture.channels[0].links[0].id);
   core.editor(fixture.channels[0].id);
   const dialog = capturedDialog, newer = core.snapshot();
   newer.spend.push({id:'SP-DURING-EDIT',date:'2026-11-10',channelId:'CH1001',media:'Facebook',currency:'INR',amount:45,note:'External spend'});
   saved.set(storageKey, JSON.stringify(newer));
-  fakeNow += 1600;
-  [...timers.values()].find(item => item.at <= fakeNow).callback();
+  finishBuild();
   assert.equal(submit(dialog, fakeForm(channelValues({name:'Profile after background build'}))).closed, true);
   assert.equal(core.snapshot().channels[0].name, 'Profile after background build');
   assert.deepEqual(plain(core.snapshot().spend), plain(newer.spend));
@@ -494,7 +509,7 @@ test('Channels can be saved as profile-only drafts and promotion codes are gener
   for (const suppliedCode of ['', 'aaaa', '?invalid', 'USER_SUPPLIED']) {
     core.editor();
     assert.doesNotMatch(capturedDialog.html, /name="code"/);
-    assert.equal(capturedDialog.title, '1 / 3 新增渠道');
+    assert.equal(capturedDialog.title, '1 / 2 新增渠道');
     assert.equal(capturedDialog.secondarySubmitLabel, '仅保存渠道');
     for (const name of ['name', 'status', 'agent', 'memberTag', 'remark']) assert.ok(capturedDialog.html.includes('name="' + name + '"'), 'Channel form must retain profile field: ' + name);
     assert.doesNotMatch(capturedDialog.html, /name="(?:currency|language|phone|email|region|countries|masked|memberLevel)"/);
@@ -524,7 +539,8 @@ test('Step one contains only channel fields and cancellation never writes a draf
   const entryForm = context.window.CMLinks.entryForm;
   context.window.CMLinks.entryForm = function () { throw new Error('Step one constructed an entry form'); };
   try { core.editor(); } finally { context.window.CMLinks.entryForm = entryForm; }
-  assert.equal(capturedDialog.title, '1 / 3 新增渠道');
+  assert.equal(capturedDialog.title, '1 / 2 新增渠道');
+  assert.equal(capturedDialog.submitLabel, '保存并新增链接');
   assert.doesNotMatch(capturedDialog.html, /name="(?:configureEntry|selectedEntry|linkEntry_[^"]+|media|trackingMedia|customMedia|provider|pixel|registerEvent|firstPayEvent|repeatPayEvent|linkName|domain|destination|type|packageId)"/);
   core.closeModal();
   assert.deepEqual(plain(core.snapshot()), plain(before));
@@ -532,7 +548,7 @@ test('Step one contains only channel fields and cancellation never writes a draf
   assert.equal(timers.size, 0); assert.equal(setupStarts.length, 0);
 });
 
-test('Primary submission saves a unique channel independently before opening real media setup', () => {
+test('Primary submission saves a unique channel independently before opening its complete link editor', () => {
   const before = core.snapshot();
   core.editor();
   const dialog = capturedDialog;
@@ -555,13 +571,15 @@ test('Primary submission saves a unique channel independently before opening rea
   assert.equal(setupStarts[0].writes, 1);
   assert.deepEqual(setupStarts[0].state, plain(after));
   assert.deepEqual(setupStarts[0].stored.channels[0], plain(created), 'Media setup starts after the channel is persisted');
-  assert.match(capturedDialog.title, /^2 \/ 3 配置媒体/);
+  assert.match(capturedDialog.title, /^2 \/ 2 新增推广链接/);
   assert.notEqual(capturedDialog, dialog, 'The real setup entry point opens the second dialog');
   assert.match(capturedDialog.html, /name="mediaName"/);
   assert.match(capturedDialog.html, /name="mediaType"/);
   assert.match(capturedDialog.html, /name="provider"/);
-  assert.doesNotMatch(capturedDialog.html, /name="(?:mediaMode|customMedia|trackingMedia)"/);
-  assert.doesNotMatch(capturedDialog.html, /name="(?:linkEntry_[^"]+|linkName|packageId)"/);
+  assert.match(capturedDialog.html, /name="mediaMode"/);
+  assert.match(capturedDialog.html, /name="linkName"/);
+  assert.match(capturedDialog.html, /name="packageId"/);
+  assert.doesNotMatch(capturedDialog.html, /name="(?:customMedia|trackingMedia|linkEntry_[^"]+)"/);
   assert.deepEqual(plain(after.channels.slice(1)), plain(before.channels));
   assert.deepEqual(plain(after.spend), plain(before.spend));
   assert.deepEqual(plain(after.channelPackages), plain(before.channelPackages));
@@ -579,36 +597,43 @@ test('Invalid channel values keep step one open without writing or starting medi
   assert.equal(capturedDialog, dialog); assert.equal(setupStarts.length, 0);
 });
 
-test('Guided creation carries the saved channel and media into the real third step', () => {
+test('Guided creation saves link and inline media together in the second step', () => {
   const before = core.snapshot();
   core.editor();
   assert.equal(submit(capturedDialog, fakeForm(channelValues({name: 'Guided channel'}))).closed, true);
   const channel = core.snapshot().channels[0], mediaDialog = capturedDialog;
-  assert.equal(mediaDialog.title, '2 / 3 配置媒体 · Guided channel');
-  const mediaDraft={mediaName: 'Ignored injected media', mediaType:'tiktok', provider: 'TikTok Pixel', pixel: 'guided-pixel', registerEvent: 'register', firstPayEvent: 'first-pay', repeatPayEvent: 'repeat-pay'};
+  assert.equal(mediaDialog.title, '2 / 2 新增推广链接 · Guided channel');
+  const mediaDraft={...linkValues(),mediaMode:'new',mediaName: 'Ignored injected media', mediaType:'tiktok', provider: 'TikTok Pixel', pixel: 'guided-pixel', registerEvent: 'register', firstPayEvent: 'first-pay', repeatPayEvent: 'repeat-pay'};
   const savedChannel=core.snapshot();
   assert.throws(()=>submit(mediaDialog,fakeForm({...mediaDraft,mediaType:''})),/媒体|类型/);assert.deepEqual(plain(core.snapshot()),plain(savedChannel));assert.equal(writeCount,1);
   failStorage=true;assert.throws(()=>submit(mediaDialog,fakeForm(mediaDraft)),/保存失败/);assert.deepEqual(plain(core.snapshot()),plain(savedChannel));assert.equal(capturedDialog,mediaDialog);assert.equal(writeCount,1);
   failStorage=false;assert.equal(submit(mediaDialog, fakeForm(mediaDraft)).closed, true);
   const after = core.snapshot(), configured = after.channels.find(item => item.id === channel.id);
-  assert.equal(writeCount, 2, 'Channel and media are independently persisted');
-  assert.equal(capturedDialog.title, '3 / 3 新增推广链接 · Guided channel');
-  assert.deepEqual(plain(configured.mediaList), ['TikTok']);
-  assert.equal(configured.mediaList.includes('Ignored injected media'),false);
-  assert.equal(configured.mediaTypes.TikTok,'tiktok');
-  assert.equal(core.mediaTrackingFor(configured, 'TikTok').pixel, 'guided-pixel');
+  assert.equal(writeCount, 2, 'Channel is saved first, then link and media are persisted atomically');
+  assert.match(capturedDialog.title,/^推广链接/);
+  assert.equal(configured.mediaProfiles.length,1);
+  const profile=configured.mediaProfiles[0];
+  assert.equal(profile.name,'TikTok');assert.equal(profile.type,'tiktok');assert.equal(profile.tracking.pixel,'guided-pixel');
+  assert.equal(configured.links[0].mediaConfigId,profile.id);assert.equal(configured.links[0].media,'TikTok');
   assert.equal(configured.code, channel.code);
-  assert.deepEqual(plain(configured.links), [], 'Opening step three does not create a link draft');
-  assert.match(capturedDialog.html, /name="media"[^>]*value="TikTok"/);
-  assert.match(capturedDialog.html, /name="packageId"/);
-  assert.doesNotMatch(capturedDialog.html, /name="(?:trackingMedia|provider|pixel|registerEvent|firstPayEvent|repeatPayEvent)"/);
+  assert.equal(configured.links.length,1);
   assert.deepEqual(plain(after.channels.slice(1)), plain(before.channels));
-  assert.deepEqual(plain(after.channelPackages), plain(before.channelPackages));
+  assert.equal(after.channelPackages.length,before.channelPackages.length+1);
+  assert.equal(buildFor(after, channel.id, configured.links[0].id).status, 'pending');
+  assert.equal(timers.size, 0, 'Saving the link must not launch a build');
+  assert.deepEqual(plain(after.channelPackages.filter(record=>record.channelId!==channel.id)),plain(before.channelPackages));
   assert.deepEqual(plain(after.spend), plain(before.spend));
   core.closeModal();
   assert.deepEqual(plain(core.snapshot()), plain(after));
   assert.deepEqual(JSON.parse(saved.get(storageKey)).channels[0], plain(configured));
-  assert.equal(writeCount, 2, 'Cancelling step three preserves the saved channel and media');
+  assert.equal(writeCount, 2, 'Closing the link list preserves its saved link and media');
+  const next = core.snapshot();
+  next.channels[0].links = [];
+  core.saveState(next);
+  const mediaOnly = core.snapshot().channels[0];
+  assert.deepEqual(plain(mediaOnly.mediaProfiles), plain(configured.mediaProfiles));
+  const markup = context.window.CMLinks.entryForm(mediaOnly).html;
+  assert.ok(markup.includes(profile.id) && !markup.includes('legacy:TikTok'), 'Deleting the last link keeps its reusable profile without adding a fake legacy option');
 });
 
 test('Editing retains legacy codes and profile-only changes do not modify any saved links', () => {
@@ -754,9 +779,8 @@ test('Obsolete APP-configuration flags do not prevent using an A-end published p
   core.confirmStatus([channel.id], true);
   assert.equal(submit(capturedDialog, fakeForm({})).closed, true);
   assert.equal(core.snapshot().channels[0].status, 'enabled');
-  fakeNow += 1600;
-  const timer = [...timers.values()].find(item => item.at <= fakeNow);
-  assert.ok(timer); timer.callback();
+  core.requestLinkBuild(channel.id, channel.links[0].id);
+  finishBuild();
   assert.equal(core.snapshot().channelPackages.find(record => record.channelId === channel.id && record.linkId === channel.links[0].id).status, 'ready');
 });
 
@@ -799,7 +823,7 @@ test('Creation dates still filter channels with inclusive bounds after advanced 
   core.setFilters({start:'2026-12-01'});assert.deepEqual(plain(core.filteredChannels()),[]);
 });
 
-test('Seed links have one mother package and one uniquely owned current channel package', () => {
+test('Seed links have one mother package and their own build state, with no automatic jobs', () => {
   const snapshot = core.snapshot(), ids = new Set();
   for (const channel of snapshot.channels) for (const link of channel.links) {
     assert.ok(channel.mediaList.includes(link.media));
@@ -809,8 +833,9 @@ test('Seed links have one mother package and one uniquely owned current channel 
     const records = snapshot.channelPackages.filter(record => record.channelId === channel.id && record.linkId === link.id);
     assert.equal(records.length, 1);
     assert.equal(records[0].packageId, link.packageId);assert.equal(records[0].channelCode, channel.code);
-    assert.equal(records[0].status, 'ready');assert.ok(!ids.has(records[0].id));ids.add(records[0].id);
+    assert.equal(records[0].status, !records[0].dynamic || link.id === 'LK-CH1003-MAIN' ? 'ready' : 'pending');assert.ok(!ids.has(records[0].id));ids.add(records[0].id);
   }
+  core.scheduleBuilds();assert.equal(timers.size, 0);
 });
 
 test('Legacy one-package migration is stable while ambiguous multi-package links require selection', () => {
@@ -863,29 +888,112 @@ test('Legacy link tracking migrates by channel and media without overwriting con
   assert.ok(!matching.channels[0].mediaTrackingConflicts.Facebook, 'Identical same-media values merge without an invented conflict');
 });
 
-test('Changing one link builds only its owned channel package and preserves all other links and history', () => {
+test('Changing one link waits for a manual request and saves a separate address only on success', () => {
   const before=core.snapshot(), next=core.snapshot(), channel=next.channels[0], link=channel.links[0];
-  const old=next.channelPackages.find(record=>record.channelId===channel.id&&record.linkId===link.id);
+  const old=buildFor(next, channel.id, link.id);
   link.packageId='PK1003';core.saveState(next);
-  const after=core.snapshot(), changed=after.channelPackages.find(record=>record.channelId===channel.id&&record.linkId===link.id);
-  assert.equal(changed.status,'packing');assert.equal(changed.packageId,'PK1003');assert.notEqual(changed.id,old.id);
+  const after=core.snapshot(), changed=buildFor(after, channel.id, link.id);
+  assert.equal(changed.status,'pending');assert.equal(changed.packageId,'PK1003');assert.notEqual(changed.id,old.id);
+  assert.equal(changed.downloadUrl,undefined);assert.equal(timers.size,0);
   assert(after.channelPackageHistory.some(record=>record.id===old.id));
   assert.deepEqual(plain(after.channelPackages.filter(record=>record.linkId!==link.id)),plain(before.channelPackages.filter(record=>record.linkId!==link.id)));
   assert.deepEqual(plain(after.channels[0].links.slice(1)),plain(before.channels[0].links.slice(1)));assert.deepEqual(plain(after.spend),plain(before.spend));
-  fakeNow+=1600;const timer=[...timers.values()].find(item=>item.at<=fakeNow);assert(timer);timer.callback();
-  assert.equal(core.snapshot().channelPackages.find(record=>record.id===changed.id).status,'ready');
+  failStorage=true;assert.throws(()=>core.requestLinkBuild(channel.id,link.id),/保存失败/);assert.deepEqual(plain(core.snapshot()),plain(after));assert.equal(timers.size,0);
+  failStorage=false;core.requestLinkBuild(channel.id,link.id);
+  const packing=buildFor(core.snapshot(),channel.id,link.id);
+  assert.equal(packing.status,'packing');assert.equal(packing.downloadUrl,undefined);
+  assert.throws(()=>core.requestLinkBuild(channel.id,link.id),/正在打包/);
+  finishBuild();
+  const result=buildFor(core.snapshot(),channel.id,link.id);
+  assert.equal(result.status,'ready');assert.match(result.downloadUrl,/^https:\/\/[^/]+\/channel-packages\/.+\.apk$/);
+  assert.ok(result.downloadUrl.includes(link.id) && result.downloadUrl.includes(result.id));
+  assert.equal(buildFor(core.loadState(),channel.id,link.id).downloadUrl,result.downloadUrl);
   assert.equal(core.snapshot().channelPackages.filter(record=>record.channelId===channel.id&&record.linkId===link.id).length,1);
 });
 
-test('A failed automatic build can retry without replacing another link package', () => {
-  const next=core.snapshot(), link=next.channels[0].links[0];link.packageId='PK1003';
-  next.packages.find(pkg=>pkg.id==='PK1003').status='draft';core.saveState(next);
-  fakeNow+=1600;[...timers.values()].find(item=>item.at<=fakeNow).callback();
-  const failed=core.snapshot(), record=failed.channelPackages.find(item=>item.channelId===failed.channels[0].id&&item.linkId===link.id);assert.equal(record.status,'failed');
-  const retry=core.snapshot();retry.packages.find(pkg=>pkg.id==='PK1003').status='published';core.saveState(retry);core.retryLinkBuild(failed.channels[0].id,link.id);
+test('A manual build fails if its version is withdrawn and can be retried once published', () => {
+  const next=core.snapshot(), channel=next.channels[0], link=channel.links[0];link.packageId='PK1003';
+  core.saveState(next);core.requestLinkBuild(channel.id,link.id);
+  const withdrawn=core.snapshot();withdrawn.packages.find(pkg=>pkg.id==='PK1003').status='draft';core.saveState(withdrawn);
+  finishBuild();
+  const failed=core.snapshot(), record=buildFor(failed,channel.id,link.id);assert.equal(record.status,'failed');assert.equal(record.downloadUrl,undefined);
+  assert.throws(()=>core.requestLinkBuild(channel.id,link.id),/母包/);
+  const retry=core.snapshot();retry.packages.find(pkg=>pkg.id==='PK1003').status='published';core.saveState(retry);core.requestLinkBuild(channel.id,link.id);
   assert.equal(core.snapshot().channelPackages.find(item=>item.id===record.id).status,'packing');
-  fakeNow+=1600;[...timers.values()].find(item=>item.at<=fakeNow).callback();assert.equal(core.snapshot().channelPackages.find(item=>item.id===record.id).status,'ready');
+  finishBuild();assert.equal(core.snapshot().channelPackages.find(item=>item.id===record.id).status,'ready');
   assert.deepEqual(plain(core.snapshot().channelPackages.filter(item=>item.id!==record.id)),plain(failed.channelPackages.filter(item=>item.id!==record.id)));
+});
+
+test('An A-end update keeps a compatible older artifact and prompts only below the configured floor', () => {
+  assert.equal(core.isVersionBelow('2.9.0', '2.10.0'), true);
+  assert.equal(core.isVersionBelow('v2.10.0+build.1', '2.9.0'), false);
+  assert.equal(core.isVersionBelow('2.4.0-rc.2', '2.4.0'), true);
+  assert.equal(core.isVersionBelow('2.4.0', '2.4.0'), false);
+  const next = core.snapshot(), channel = next.channels.find(item => item.id === 'CH1003'), link = channel.links[0];
+  const pkg = next.packages.find(item => item.id === link.packageId), old = buildFor(next, channel.id, link.id);
+  pkg.minCompatibleVersion = '2.3.0'; core.saveState(next);
+  assert.equal(core.buildCompatibility(pkg, old), null);
+  assert.equal(buildFor(core.loadState(), channel.id, link.id).downloadUrl, old.downloadUrl);
+  core.showBuildWarnings(); assert.equal(capturedDialog, null);
+  const incoming = core.snapshot(); incoming.packages.find(item => item.id === pkg.id).minCompatibleVersion = '2.4.0';
+  saved.set(storageKey, JSON.stringify(incoming)); core.onAction('refresh');
+  const notice = capturedDialog;
+  assert.equal(notice.title, '渠道包版本不兼容');
+  assert.match(notice.html, /search-brand-03[\s\S]*成品包 2\.3\.0 · 最低兼容版本 2\.4\.0/);
+  let click;
+  notice.onOpen({addEventListener(name, callback) { assert.equal(name, 'click'); click = callback; }});
+  click({target: {closest() { return {dataset: {cmReviewBuild: '0'}}; }}});
+  assert.deepEqual(plain(lastLinkOpen), {channelId: channel.id, options: {media: link.media, focusLinkId: link.id}});
+  core.closeModal(); capturedDialog = null; core.onAction('refresh');
+  assert.equal(capturedDialog, null, 'Dismissed notices do not repeat during the same visit');
+  assert.equal(timers.size, 0, 'Changing a version floor must not start a job');
+});
+
+test('A compatible ready link can rebuild the same version and keep running until the new result succeeds', () => {
+  const channel = core.snapshot().channels[0], link = channel.links[0];
+  core.requestLinkBuild(channel.id, link.id); finishBuild();
+  const before = core.snapshot(), old = buildFor(before, channel.id, link.id);
+
+  core.requestLinkBuild(channel.id, link.id);
+  const running = core.loadState(), job = buildFor(running, channel.id, link.id);
+  assert.equal(job.status, 'packing');
+  assert.equal(job.version, old.version); assert.notEqual(job.id, old.id);
+  assert.equal(job.previousDownloadUrl, old.downloadUrl);
+  assert.equal(core.buildCompatibility(running.packages.find(pkg => pkg.id === link.packageId), job), null);
+  assert.ok(context.window.CMLinks.deliveryUrl(channel, link, running));
+  assert.throws(() => core.requestLinkBuild(channel.id, link.id), /正在打包/);
+
+  finishBuild();
+  const after = core.snapshot(), result = buildFor(after, channel.id, link.id);
+  assert.equal(result.status, 'ready'); assert.ok(result.downloadUrl); assert.notEqual(result.downloadUrl, old.downloadUrl);
+  assert.equal(result.previousDownloadUrl, undefined);
+  assert.deepEqual(plain(after.channels), plain(before.channels));
+  assert.deepEqual(plain(after.channelPackages.filter(item => item.linkId !== link.id)), plain(before.channelPackages.filter(item => item.linkId !== link.id)));
+});
+
+test('An incompatible artifact stays flagged until an explicitly requested compatible build succeeds', () => {
+  const before = core.snapshot(), channel = before.channels.find(item => item.id === 'CH1003'), link = channel.links[0];
+  const old = buildFor(before, channel.id, link.id);
+  core.requestLinkBuild(channel.id, link.id);
+  const running = core.snapshot(), task = buildFor(running, channel.id, link.id), pkg = running.packages.find(item => item.id === link.packageId);
+  assert.equal(task.status, 'packing'); assert.equal(task.version, pkg.currentVersion); assert.notEqual(task.id, old.id);
+  assert.deepEqual(plain(core.buildCompatibility(pkg, task)), {version: old.version, minimum: '2.4.0'});
+  assert.ok(running.channelPackageHistory.some(record => record.id === old.id && record.downloadUrl === old.downloadUrl));
+  pkg.minCompatibleVersion = '2.4.1'; core.saveState(running);
+  finishBuild();
+  const failed = core.snapshot(), failure = buildFor(failed, channel.id, link.id);
+  assert.equal(failure.status, 'failed'); assert.equal(failure.downloadUrl, undefined);
+  assert.deepEqual(plain(core.buildCompatibility(pkg, failure)), {version: old.version, minimum: '2.4.1'});
+  assert.throws(() => core.requestLinkBuild(channel.id, link.id), /A 端发布.*最低兼容版本/);
+  const published = core.snapshot(), latest = published.packages.find(item => item.id === pkg.id);
+  latest.currentVersion = '2.4.1'; latest.versions.push({version: latest.currentVersion, status: 'published'}); core.saveState(published);
+  assert.equal(timers.size, 0);
+  core.requestLinkBuild(channel.id, link.id); finishBuild();
+  const after = core.snapshot(), result = buildFor(after, channel.id, link.id);
+  assert.equal(result.status, 'ready'); assert.equal(result.version, '2.4.1');
+  assert.notEqual(result.downloadUrl, old.downloadUrl); assert.ok(result.downloadUrl);
+  assert.equal(core.buildCompatibility(latest, result), null);
+  assert.deepEqual(plain(after.channels), plain(before.channels), 'Repackaging preserves the promotion link and its saved switch state');
 });
 
 test('CSV preserves UTF-8 BOM, quoted newlines and formula-injection protection', async () => {

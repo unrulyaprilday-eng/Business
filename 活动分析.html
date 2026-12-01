@@ -7,6 +7,7 @@
     <link href="resources/css/axure_rp_page.css" type="text/css" rel="stylesheet"/>
     <link href="data/styles.css" type="text/css" rel="stylesheet"/>
     <link href="files/活动分析/styles.css" type="text/css" rel="stylesheet"/>
+    <link href="custom/css/活动分析.css" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com" rel="preconnect"/>
     <link href="https://fonts.gstatic.com" rel="preconnect"/>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet"/>
@@ -43,6 +44,7 @@
     <script src="resources/scripts/axure/jquery.nicescroll.min.js"></script>
     <script src="data/document.js"></script>
     <script src="files/活动分析/data.js"></script>
+    <script src="custom/js/axure-custom-page-ready.js"></script>
     <script type="text/javascript">
       $axure.utils.getTransparentGifPath = function() { return 'resources/images/transparent.gif'; };
       $axure.utils.getOtherPath = function() { return 'resources/Other.html'; };
@@ -50,6 +52,75 @@
     </script>
   </head>
   <body>
+    <header class="at-switchbar">
+      <strong class="at-context">活动分析</strong>
+      <div class="at-tabs" role="tablist" aria-label="活动分析视图">
+        <button type="button" id="atLegacyTab" role="tab" aria-selected="true" aria-controls="base">活动概况</button>
+        <button type="button" id="atTrackingTab" role="tab" aria-selected="false" aria-controls="atPanel" tabindex="-1">曝光与点击</button>
+      </div>
+    </header>
+    <main class="at-panel" id="atPanel" role="tabpanel" aria-labelledby="atTrackingTab" hidden>
+      <div class="at-heading">
+        <div>
+          <h1>曝光与点击</h1>
+          <p>按活动和展示入口添加统计任务，只统计所选时段。</p>
+        </div>
+        <button class="at-btn at-primary" id="atCreate" type="button"><span aria-hidden="true">＋</span> 添加统计任务</button>
+      </div>
+      <section class="at-list" aria-labelledby="atListTitle">
+        <div class="at-toolbar">
+          <div class="at-list-title"><h2 id="atListTitle">统计任务</h2><span id="atCount"></span></div>
+          <div class="at-filters">
+            <label>活动 <select id="atFilterActivity"><option value="all">全部活动</option></select></label>
+            <label>状态 <select id="atFilterState"><option value="all">全部状态</option><option value="upcoming">待开始</option><option value="active">统计中</option><option value="ended">已结束</option><option value="stopped">提前结束</option><option value="cancelled">已取消</option></select></label>
+          </div>
+        </div>
+        <div class="at-table-wrap" tabindex="0" role="region" aria-label="各入口统计数据">
+          <table>
+            <thead><tr><th scope="col">活动</th><th scope="col">展示入口</th><th scope="col">统计时段</th><th scope="col">状态</th><th scope="col" class="at-num">曝光人数</th><th scope="col" class="at-num">点击人数</th><th scope="col" class="at-num">点击率</th><th scope="col">操作</th></tr></thead>
+            <tbody id="atRows">
+              <tr><td>首充礼包 <small class="at-demo">示例数据</small></td><td>首页首充弹窗</td><td>2026-11-16 至 2026-11-22</td><td><span class="at-badge" data-state="ended">已结束</span></td><td class="at-num">1,000</td><td class="at-num">180</td><td class="at-num">18.00%</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="at-notes">
+          <strong>统计口径</strong>
+          <p>每个入口在任务期内按账号去重。点击率 = 曝光后点击该入口主按钮的人数 ÷ 曝光人数；关闭弹窗不算点击。</p>
+          <p>无曝光或未跟踪点击时，点击率显示「—」。示例行仅供预览，新任务不回填历史数据。</p>
+        </div>
+      </section>
+      <p id="atMessage" class="at-feedback" role="status"></p>
+      <dialog class="at-dialog" id="atCreateDialog" aria-labelledby="atCreateTitle" hidden>
+        <form id="atForm">
+          <header class="at-dialog-head">
+            <h2 id="atCreateTitle">添加统计任务</h2>
+            <button type="button" class="at-x" id="atCreateClose" aria-label="关闭">×</button>
+          </header>
+          <div class="at-dialog-body">
+            <label class="at-field" for="atActivity">活动<select id="atActivity" required><option value="">请选择活动</option></select></label>
+            <fieldset class="at-fieldset" id="atEntries">
+              <legend>展示入口 <span>可多选</span></legend>
+              <div class="at-entry-options" id="atEntryOptions">请先选择活动</div>
+            </fieldset>
+            <div class="at-field">
+              <span>统计时段</span>
+              <div class="at-dates"><input id="atStart" type="date" aria-label="开始日期" required> 至 <input id="atEnd" type="date" aria-label="结束日期" required></div>
+              <small>含结束当日。选择今天开始时，从创建任务起统计。</small>
+            </div>
+            <p id="atError" class="at-error" role="alert"></p>
+          </div>
+          <footer class="at-dialog-foot">
+            <button class="at-btn" id="atCreateCancel" type="button">取消</button>
+            <button class="at-btn at-primary" type="submit">创建任务</button>
+          </footer>
+        </form>
+      </dialog>
+      <dialog class="at-dialog at-confirm" id="atStopDialog" aria-labelledby="atStopTitle" aria-describedby="atStopText" hidden>
+        <header class="at-dialog-head"><h2 id="atStopTitle">停止统计</h2><button type="button" class="at-x" id="atStopClose" aria-label="关闭">×</button></header>
+        <p class="at-confirm-text" id="atStopText">停止后保留已统计的数据。</p>
+        <footer class="at-dialog-foot"><button class="at-btn" id="atStopCancel" type="button">返回</button><button class="at-btn at-primary" id="atStopConfirm" type="button">确认停止</button></footer>
+      </dialog>
+    </main>
     <div id="base" class="">
 
       <!-- Unnamed (矩形) -->
@@ -3372,5 +3443,6 @@
       </div>
     </div>
     <script src="resources/scripts/axure/ios.js"></script>
+    <script src="custom/js/活动分析.js"></script>
   </body>
 </html>

@@ -198,6 +198,7 @@
     var rows = results.slice((page - 1) * pageSize, page * pageSize).map(function (item) {
       var version = currentVersion(item);
       var channels = relatedChannels(item.id, source);
+      var affected = api().affectedPackages ? api().affectedPackages().filter(function (row) { return row.package.id === item.id; }) : [];
       var links = usageLinks(item.id, source);
       var app = appConfig(item);
       var primary = button('app-config', 'APP 资料', item.id) + button('usage-links', '查看使用链接（' + links.length + '）', item.id);
@@ -207,7 +208,8 @@
       return '<tr><td><strong class="cm-cell-title" title="' + esc(item.name) + '">' + esc(item.name) + '</strong><span class="cm-cell-sub">' + esc(item.id) + '</span>' +
         '<span class="cm-cell-sub" title="' + esc(app.appName) + '">APP：' + esc(app.appName) + '</span></td>' +
         '<td>' + esc(types[item.type] || item.type) + '<span class="cm-cell-sub">' + esc(item.platform) + '</span></td>' +
-        '<td>' + (version ? esc(version.version) + (version.build ? '<span class="cm-cell-sub">Build ' + esc(version.build) + '</span>' : '') : '<span class="cm-muted">尚未发布</span>') + '</td>' +
+        '<td>' + (version ? esc(version.version) + (version.build ? '<span class="cm-cell-sub">Build ' + esc(version.build) + '</span>' : '') : '<span class="cm-muted">尚未发布</span>') +
+        (item.minCompatibleVersion ? '<span class="cm-cell-sub">最低兼容版本：' + esc(item.minCompatibleVersion) + '</span>' : '') + (affected.length ? '<span class="cm-badge red">' + affected.length + ' \u6761\u94fe\u63a5\u5fc5\u987b\u91cd\u65b0\u6253\u5305</span>' : '') + '</td>' +
         '<td>' + badge(item.status) + '<span class="cm-cell-sub">' + (available(item) ? '当前版本可用' : item.status === 'published' ? '当前版本未发布' : '当前不可用') + '</span></td>' +
         '<td>' + (links.length ? '<span class="cm-cell-title">' + links.length + ' 条链接 / ' + channels.length + ' 个渠道</span>' : '<span class="cm-muted">暂无使用链接</span>') + '</td>' +
         '<td>' + esc(item.updatedAt || '—') + '</td><td>' + rewardSummary(item.installReward) + '</td>' +
@@ -328,16 +330,22 @@
       var records = (source.channelPackages || []).filter(function (record) { return record.packageId === id && record.channelId === channel.id && record.linkId === link.id; });
       var url = deliveryUrl(channel, link, source);
       var needsBuild = api().packageBuildRequired ? api().packageBuildRequired(item, link.type || channel.type) : null;
-      var recordHtml = records.length ? records.map(function (record) { return esc(record.id) + '<span class="cm-cell-sub">' + esc(record.channelCode || channel.code) + ' · ' + esc(({pending:'待打包',packing:'打包中',building:'打包中',ready:'已完成',success:'已完成',published:'已完成',failed:'失败',disabled:'已停用'}[record.status] || '状态待确认')) + '</span>'; }).join('<br>') : '<span class="cm-muted">' + (needsBuild === false ? '直接使用' : '等待打包') + '</span>';
+      var affected = records.some(function (record) { return api().requiresRebuild && api().requiresRebuild(record, item); });
+      var recordHtml = records.length ? records.map(function (record) {
+        var warning = api().buildCompatibility && api().buildCompatibility(item, record);
+        var buildStatus = warning ? record.status === 'packing' ? '重新打包中' : '需重新打包' : ({pending:'待打包',packing:'打包中',building:'打包中',ready:'已完成',success:'已完成',published:'已完成',failed:'失败',disabled:'已停用'}[record.status] || '状态待确认');
+        return esc(record.id) + '<span class="cm-cell-sub' + (warning ? ' cm-error' : '') + '">' + esc(record.channelCode || channel.code) + ' · ' + esc(buildStatus) + '</span>';
+      }).join('<br>') : '<span class="cm-muted">' + (needsBuild === false ? '直接使用' : '等待打包') + '</span>';
       var status = channel.status !== 'enabled' || link.status === 'disabled' ? '停用' : url ? '可投放' : '待就绪';
+      if (affected) { status = '<span class="cm-badge red">必须重新打包</span>'; recordHtml += '<span class="cm-cell-sub">实际成品：' + esc(records[0].previousVersion || records[0].version) + ' / 最低：' + esc(item.minCompatibleVersion) + '</span>'; }
       return '<tr><td>' + esc(channel.name) + '<span class="cm-cell-sub">' + esc(channel.id + ' / ' + channel.code) + '</span></td><td>' + esc(link.linkName || link.name || link.id) + '<span class="cm-cell-sub">' + esc(link.id) + '</span></td><td>' + status + '</td><td>' + recordHtml + '</td><td><input class="cm-input cm-pkg-url" readonly aria-label="推广链接地址" value="' + esc(url) + '"' + (url ? '' : ' placeholder="停用或未就绪，暂无可用地址"') + '></td><td><div class="cm-actions"><button type="button" class="cm-link" data-pkg-usage-copy="' + index + '"' + (url ? '' : ' disabled') + '>复制链接</button><button type="button" class="cm-link" data-pkg-usage-open="' + esc(channel.id) + '">管理链接</button></div></td></tr>';
     }).join('');
     api().dialog({
       title: '使用链接 · ' + item.name, width: 'wide', readonly: true,
-      html: '<div data-pkg-usage="' + esc(id) + '"><p class="cm-note">按推广链接所选母包统计，共 ' + entries.length + ' 条链接。渠道包为关联打包记录，不作为母包替换。</p><div class="cm-table-wrap"><table class="cm-table"><thead><tr><th>渠道 / 渠道码</th><th>链接名称 / ID</th><th>状态</th><th>关联渠道包</th><th>推广链接地址</th><th>操作</th></tr></thead><tbody>' + (rows || '<tr><td colspan="6" class="cm-empty">暂无推广链接使用此包。</td></tr>') + '</tbody></table></div></div>',
+      html: '<div data-pkg-usage="' + esc(id) + '"><p class="cm-note">最低兼容版本：' + esc(item.minCompatibleVersion || '未设置') + '。低于最低版本的成品包必须重新打包，请点击「管理链接」进入打包入口。共 ' + entries.length + ' 条使用链接。</p><div class="cm-table-wrap"><table class="cm-table"><thead><tr><th>渠道 / 渠道码</th><th>链接名称 / ID</th><th>状态</th><th>关联渠道包</th><th>推广链接地址</th><th>操作</th></tr></thead><tbody>' + (rows || '<tr><td colspan="6" class="cm-empty">暂无推广链接使用此包。</td></tr>') + '</tbody></table></div></div>',
       onOpen: function (form) { form.addEventListener('click', function (event) {
         var target = event.target.closest('[data-pkg-usage-copy], [data-pkg-usage-open]'); if (!target) return;
-        if (target.hasAttribute('data-pkg-usage-open')) { openBind(target.dataset.pkgUsageOpen, id); return; }
+        if (target.hasAttribute('data-pkg-usage-open')) { var row = target.closest && target.closest('tr'); var copy = row && row.querySelector('[data-pkg-usage-copy]'); openBind(target.dataset.pkgUsageOpen, id, copy ? copy.getAttribute('data-pkg-usage-copy') : undefined); return; }
         var entry = entries[Number(target.dataset.pkgUsageCopy)], latest = state();
         var channel = entry && findChannel(entry.channel.id, latest);
         var link = channel && (channel.links || []).find(function (value) { return value.id === entry.link.id && value.packageId === id; });
@@ -363,9 +371,10 @@
     }).join('');
     api().dialog({title: '版本历史 · ' + item.name, readonly: true, html: '<p class="cm-note">版本与发布状态由 A 端维护。历史版本仅供查看，下载使用已发布的当前版本。</p><div class="cm-table-wrap"><table class="cm-table"><thead><tr><th>版本</th><th>Build</th><th>状态</th><th>发布时间</th></tr></thead><tbody>' + (rows || '<tr><td colspan="4" class="cm-empty">暂无版本记录。</td></tr>') + '</tbody></table></div>'});
   }
-  function openBind(channelId, packageId) {
+  function openBind(channelId, packageId, entryIndex) {
     if (!findChannel(channelId)) { api().toast('渠道不存在'); return; }
-    if (window.CMLinks && window.CMLinks.open) window.CMLinks.open(channelId, packageId ? {onReturn: function () { showUsageLinks(packageId); }} : undefined);
+    var entries = packageId ? usageLinks(packageId) : [], entry = entryIndex !== undefined && entries[Number(entryIndex)];
+    if (window.CMLinks && window.CMLinks.open) window.CMLinks.open(channelId, packageId ? {onReturn: function () { showUsageLinks(packageId); }, focusLinkId: entry ? entry.link.id : '', media: entry ? entry.link.media : ''} : undefined);
     else api().go('channels', {channelId: channelId});
   }
   function init() {
