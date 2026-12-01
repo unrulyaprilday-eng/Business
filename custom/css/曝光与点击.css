@@ -54,6 +54,13 @@ body.at-page { margin: 0; background: #f5f7fa; color: #26394b; font: 14px/1.5 -a
 .at-table-wrap th { background: #f4f7fa; font-weight: 600; color: #516476; }
 .at-table-wrap td { border-top: 1px solid #e7edf2; }
 .at-table-wrap tr:hover td { background: #fafcfe; }
+.at-table-wrap .at-activity-group td { padding: 0; border-top: 1px solid #dce4eb; background: #f4f7fa; }
+.at-group-toggle { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 38px; padding: 7px 10px; border: 0; background: transparent; color: var(--at-ink); cursor: pointer; font: inherit; text-align: left; }
+.at-group-toggle:hover { background: #edf3f8; }
+.at-group-caret { width: 0; height: 0; border-top: 4px solid transparent; border-bottom: 4px solid transparent; border-left: 5px solid currentColor; transition: transform .12s ease; }
+.at-group-toggle[aria-expanded="true"] .at-group-caret { transform: rotate(90deg); }
+.at-group-name { font-weight: 600; }
+.at-group-count { color: var(--at-muted); font-size: 12px; }
 .at-table-wrap .at-num { text-align: right; }
 .at-period-note { display: block; color: var(--at-muted); font-size: 11px; }
 .at-table-wrap td[colspan] { text-align: center; padding: 26px 12px; color: var(--at-muted); }

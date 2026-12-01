@@ -22,7 +22,7 @@
     "快乐砸金蛋",
     "幸运转盘",
     "签到送好礼",
-    "首充活动"
+    "新客礼包"
   ];
 
   var typeFilter = document.getElementById("typeFilter");

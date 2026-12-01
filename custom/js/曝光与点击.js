@@ -5,14 +5,14 @@
     var ui = {};
     if (!ids.every(function (id) { ui[id] = document.getElementById(id); return !!ui[id]; })) return;
     var storageKey = 'business.activity-tracking.v1';
-    var welcomeId = 'activity:legacy:welcome-bonus', welcomeName = 'Welcome Bonus 新手礼包';
+    var welcomeId = 'activity:legacy:welcome-bonus', welcomeName = '新客礼包';
     var stateNames = { upcoming: '待开始', active: '统计中', ended: '已结束', stopped: '提前结束', cancelled: '已取消' };
     var records = [], activities = [], activityIndex = new Map(), writable = true, sourceError = '';
-    var page = 1, pageSize = 10, mutationBusy = false;
+    var page = 1, pageSize = 10, mutationBusy = false, collapsedActivities = Object.create(null);
     var pendingStop = null, createTrigger = null, stopTrigger = null, repeatUnavailable = '';
     // Existing v1 records are retained as historical snapshots, never offered as new bindings.
     var legacyActivities = {
-      'first-deposit': { name: '首充礼包', entries: [
+      'first-deposit': { name: '新客礼包', entries: [
         { id: 'home-popup', name: '首页首充弹窗', kind: 'entry', target: '充值页' },
         { id: 'new-user-card', name: '新人列表首充卡', kind: 'entry', target: '首充详情页' },
         { id: 'activity-detail', name: '首充详情页 · 页面到达', kind: 'page', exposureOnly: true },
@@ -43,12 +43,18 @@
     }
     function message(text) { ui.atMessage.textContent = text; }
     function error(text) { ui.atError.textContent = text; ui.atError.hidden = !text; }
-    function snapshot(activity, entry) { return { activitySnapshot: { id: activity.id, name: activity.name }, objectSnapshot: Object.assign({}, entry) }; }
+    function snapshot(activity, entry) { return { eventKind: entry.eventKind === 'close' ? 'close' : 'click', activitySnapshot: { id: activity.id, name: activity.name }, objectSnapshot: Object.assign({}, entry) }; }
     function taskActivity(task) { return task.activitySnapshot; }
     function taskEntry(task) { return task.objectSnapshot; }
     function targetFor(entry, activity) {
       if (entry.exposureOnly) return entry.source || '全部来源';
+      if (entry.eventKind === 'close' && entry.closeType === 'popup') return '推广弹窗 · ' + entry.name;
       return entry.kind === 'entry' ? entry.target : activity.name;
+    }
+    function denominatorName(entry) { return entry.eventKind === 'close' ? '关闭控件可见人数' : entry.kind === 'entry' ? '入口可见人数' : entry.exposureOnly ? '页面到达人数' : '页面按钮可见人数'; }
+    function objectLabel(entry) {
+      if (entry.eventKind === 'close') return entry.closeType === 'popup' ? '弹窗关闭 · ' + entry.name : '活动页关闭';
+      return entry.kind === 'entry' ? '入口点击 · ' + entry.name : entry.exposureOnly ? '页面到达' : '页面按钮 · ' + entry.button;
     }
     function sample(id, entry, exposure, clicks, start, end) {
       start = start || '2026-11-16'; end = end || '2026-11-22';
@@ -56,14 +62,15 @@
     }
     // Immutable historical results survive unbinding, deletion and configuration renaming.
     var samples = [
-      sample('demo-welcome-home', { id: 'home:welcome-bonus', name: '首页快捷图标 · 首充礼包', kind: 'entry', target: welcomeName }, 800, 96),
-      sample('demo-welcome-promo', { id: 'popup:welcome-promo', name: '推广弹窗 · 新手礼包推广图', kind: 'entry', target: welcomeName }, 1000, 180),
+      sample('demo-welcome-home', { id: 'home:welcome-bonus', name: '首页快捷图标 · 新客礼包', kind: 'entry', target: welcomeName }, 800, 96),
+      sample('demo-welcome-promo', { id: 'popup:welcome-promo', name: '推广弹窗 · 新客礼包推广图', kind: 'entry', target: welcomeName }, 1000, 180),
       sample('demo-welcome-arrival', { id: 'page:all', name: '活动页 · 页面到达', kind: 'page', exposureOnly: true }, 420, null),
-      sample('demo-welcome-arrival-home', { id: 'page:source:home:welcome-bonus', name: '活动页 · 首页快捷图标', kind: 'page', exposureOnly: true, source: '首页快捷图标 · 首充礼包' }, 96, null),
-      sample('demo-welcome-arrival-promo', { id: 'page:source:popup:welcome-promo', name: '活动页 · 推广弹窗', kind: 'page', exposureOnly: true, source: '推广弹窗 · 新手礼包推广图' }, 180, null),
-      sample('demo-welcome-arrival-direct', { id: 'page:source:direct:welcome-direct', name: '活动页 · 直接弹出', kind: 'page', exposureOnly: true, source: '直接弹出 · 新手礼包活动页' }, 160, null),
+      sample('demo-welcome-arrival-home', { id: 'page:source:home:welcome-bonus', name: '活动页 · 首页快捷图标', kind: 'page', exposureOnly: true, source: '首页快捷图标 · 新客礼包' }, 96, null),
+      sample('demo-welcome-arrival-promo', { id: 'page:source:popup:welcome-promo', name: '活动页 · 推广弹窗', kind: 'page', exposureOnly: true, source: '推广弹窗 · 新客礼包推广图' }, 180, null),
+      sample('demo-welcome-arrival-direct', { id: 'page:source:direct:welcome-direct', name: '活动页 · 直接弹出', kind: 'page', exposureOnly: true, source: '直接弹出 · 新客礼包活动页' }, 160, null),
       sample('demo-welcome-recharge', { id: 'page:button:recharge', name: '活动页 · 去充值', kind: 'page', button: '去充值' }, 300, 75),
-      sample('demo-welcome-home-prior', { id: 'home:welcome-bonus', name: '首页快捷图标 · 首充礼包', kind: 'entry', target: welcomeName }, 100, 15, '2026-11-09', '2026-11-15')
+      sample('demo-welcome-home-prior', { id: 'home:welcome-bonus', name: '首页快捷图标 · 新客礼包', kind: 'entry', target: welcomeName }, 100, 15, '2026-11-09', '2026-11-15'),
+      sample('demo-welcome-close-promo', { id: 'page:close:popup:welcome-promo', name: '新客礼包推广图弹窗', kind: 'page', eventKind: 'close', closeType: 'popup', sourceId: 'popup:welcome-promo' }, 360, 54)
     ];
     function queryRange() {
       var start = ui.atQueryStart.value, end = ui.atQueryEnd.value, text = '';
@@ -118,6 +125,12 @@
           if (priorAccount <= 15 && inside(priorTime + 60000)) prior.clicks.add(priorAccount);
         }
       }
+      var closeSample = sets['demo-welcome-close-promo'];
+      for (var closeAccount = 1; closeAccount <= 360; closeAccount++) {
+        var closeDay = (closeAccount - 1) % 7, closeTime = dateTime('2026-11-16', false) + closeDay * 86400000 + 11 * 3600000;
+        if (inside(closeTime)) closeSample.exposure.add(closeAccount);
+        if (closeAccount <= 54 && inside(closeTime + 120000)) closeSample.clicks.add(closeAccount);
+      }
       samples.forEach(function (task) {
         var accounts = sets[task.id], clicks = 0;
         accounts.clicks.forEach(function (account) { if (accounts.exposure.has(account)) clicks++; });
@@ -129,7 +142,7 @@
       if (!task || typeof task.id !== 'string' || !task.id || typeof task.activity !== 'string' || !task.activity || typeof task.entry !== 'string' || !task.entry || !validDate(task.start) || !validDate(task.end) || task.start > task.end || task.demo !== false || task.exposure !== 0 || (task.clicks !== 0 && task.clicks !== null) || !Number.isFinite(task.collectionStart) || task.collectionStart < dateTime(task.start, false) || task.collectionStart >= dateTime(task.end, true) || (task.createdAt !== undefined && !Number.isFinite(task.createdAt)) || (task.closedState && ['stopped', 'cancelled'].indexOf(task.closedState) === -1) || (task.closedAt !== undefined && !Number.isFinite(task.closedAt)) || (task.closedState === 'stopped' && Number.isFinite(task.closedAt) && task.closedAt < task.collectionStart)) throw new Error('Invalid task');
       var activity = task.activitySnapshot, entry = task.objectSnapshot;
       if (activity || entry) {
-        if (!activity || activity.id !== task.activity || typeof activity.name !== 'string' || !activity.name || !entry || entry.id !== task.entry || typeof entry.name !== 'string' || !entry.name || ['entry', 'page'].indexOf(entry.kind) === -1 || (entry.kind === 'entry' && typeof entry.target !== 'string') || (entry.kind === 'page' && !entry.exposureOnly && typeof entry.button !== 'string') || task.clicks !== (entry.exposureOnly ? null : 0)) throw new Error('Invalid snapshot');
+        if (!activity || activity.id !== task.activity || typeof activity.name !== 'string' || !activity.name || !entry || entry.id !== task.entry || typeof entry.name !== 'string' || !entry.name || ['entry', 'page'].indexOf(entry.kind) === -1 || (entry.kind === 'entry' && typeof entry.target !== 'string') || (entry.kind === 'page' && !entry.exposureOnly && entry.eventKind !== 'close' && typeof entry.button !== 'string') || (entry.eventKind === 'close' && (!/^page:close:/.test(entry.id) || typeof entry.sourceId !== 'string' || !entry.sourceId || ['popup', 'page'].indexOf(entry.closeType) === -1)) || task.eventKind !== undefined && task.eventKind !== 'click' && task.eventKind !== 'close' || task.eventKind === 'close' !== (entry.eventKind === 'close') || task.clicks !== (entry.exposureOnly ? null : 0)) throw new Error('Invalid snapshot');
         return task;
       }
       var old = legacyActivities[task.activity], oldEntry = old && entryFor(old, task.entry);
@@ -177,8 +190,9 @@
       }
       function entry(activity, item) { if (activity && !entryFor(activity, item.id)) activity.entries.push(item); }
       function source(activity, id, name) { entry(activity, { id: 'page:source:' + id, name: '活动页 · ' + name, kind: 'page', exposureOnly: true, source: name }); }
+      function closeSource(activity, id, name, closeType) { entry(activity, { id: 'page:close:' + id, name: name, kind: 'page', eventKind: 'close', closeType: closeType, sourceId: id }); }
       // Map only documented activity shortcuts; account/security, wallet and other general features are excluded.
-      var homeMappings = [['welcome-bonus', welcomeId, '首充礼包']];
+      var homeMappings = [['welcome-bonus', welcomeId, '新客礼包']];
       // A generic shortcut can only be attributed to an individual activity when its destination is unique.
       [['carnival', 'activity.carnival', '嘉年华'], ['weekly-card', 'activity.weekCard', '周卡'],
        ['check-in', 'activity.dailySign', '每日签到'], ['rank', 'activity.rank', '排行榜'],
@@ -211,14 +225,15 @@
         var activity = ensure(binding.activityId); if (!activity) return;
         if (binding.mode === 'entry') {
           var name = '推广弹窗 · ' + binding.name;
-          entry(activity, { id: 'popup:' + binding.popupId, name: name, kind: 'entry', target: activity.name }); source(activity, 'popup:' + binding.popupId, name);
-        } else source(activity, 'direct:' + binding.popupId, '直接弹出 · ' + binding.name);
+          entry(activity, { id: 'popup:' + binding.popupId, name: name, kind: 'entry', target: activity.name }); source(activity, 'popup:' + binding.popupId, name); closeSource(activity, 'popup:' + binding.popupId, binding.name, 'popup');
+        } else { var directName = '直接弹出 · ' + binding.name; source(activity, 'direct:' + binding.popupId, directName); }
       });
       // An activity page can be measured independently of any configured delivery entrance.
       options.forEach(function (option) { ensure(option.value); });
       activities.forEach(function (activity) {
         entry(activity, { id: 'page:all', name: '活动页 · 页面到达（全部来源）', kind: 'page', exposureOnly: true });
-        // Only the known Welcome Bonus recharge button is provided; no arbitrary buttons are invented.
+        entry(activity, { id: 'page:close:activity', name: '活动页关闭', kind: 'page', eventKind: 'close', closeType: 'page', sourceId: 'activity' });
+        // Only the known New Customer Gift recharge button is provided; no arbitrary buttons are invented.
         if (activity.id === welcomeId) entry(activity, { id: 'page:button:recharge', name: '活动页 · 去充值', kind: 'page', button: '去充值' });
         activity.entries.sort(function (a, b) { return a.kind === b.kind ? (a.id === 'page:all' ? -1 : b.id === 'page:all' ? 1 : 0) : a.kind === 'entry' ? -1 : 1; });
       });
@@ -244,7 +259,7 @@
         items.forEach(function (item) {
           var label = document.createElement('label'); label.className = 'at-entry-option';
           var input = document.createElement('input'); input.type = 'checkbox'; input.name = 'entries'; input.value = item.id; input.checked = checked.has(item.id);
-          var text = document.createElement('span'); text.className = 'at-option-name'; text.textContent = item.name;
+          var text = document.createElement('span'); text.className = 'at-option-name'; text.textContent = item.eventKind === 'close' ? objectLabel(item) : item.name;
           label.append(input, text); group.appendChild(label);
         }); ui.atEntryOptions.appendChild(group);
       });
@@ -254,8 +269,8 @@
     function renderTask(task, parent, metrics) {
       var item = taskEntry(task), state = stateOf(task), row = document.createElement('tr');
       var measured = task.demo ? metrics[task.id] : null;
-      var name = item.kind === 'page' ? (item.exposureOnly ? '页面到达' : '功能按钮 · ' + item.button) : item.name;
-      row.dataset.taskId = task.id;
+      var name = objectLabel(item);
+      row.dataset.taskId = task.id; row.dataset.activityId = task.activity; row.hidden = !!collapsedActivities[task.activity];
       var activityCell = cell(row, taskActivity(task).name); if (task.demo) note(activityCell, '示例', 'at-demo');
       cell(row, name);
       cell(row, targetFor(item, taskActivity(task)));
@@ -264,7 +279,7 @@
       cell(row, measured ? measured.exposure.toLocaleString('zh-CN') : '—', true);
       cell(row, !measured || item.exposureOnly ? '—' : measured.clicks.toLocaleString('zh-CN'), true);
       var rate = cell(row, !measured || item.exposureOnly || measured.exposure === 0 ? '—' : (measured.clicks / measured.exposure * 100).toFixed(2) + '%', true);
-      rate.title = item.exposureOnly ? '页面到达按账号去重，不计算曝光、点击或点击率' : '有效点击人数 ÷ 实际看到该入口或按钮的人数';
+      rate.title = item.eventKind === 'close' ? '明确关闭人数 ÷ 实际看到关闭控件的人数；空白点击不计入' : item.exposureOnly ? '页面到达按账号去重，不计算点击或点击率' : '有效点击人数 ÷ ' + denominatorName(item);
       var stateCell = cell(row, ''), badge = document.createElement('span'); badge.className = 'at-badge'; badge.dataset.state = state; badge.textContent = stateNames[state]; stateCell.appendChild(badge);
       var actions = cell(row, '');
       var history = document.createElement('button'); history.type = 'button'; history.className = 'at-link'; history.dataset.historyId = task.id; history.textContent = '记录'; actions.appendChild(history);
@@ -272,6 +287,18 @@
         var button = document.createElement('button'); button.type = 'button'; button.className = 'at-link'; button.dataset.taskId = task.id; button.textContent = state === 'upcoming' ? '取消任务' : '提前结束'; actions.appendChild(button);
       }
       parent.appendChild(row);
+    }
+    function renderActivityGroup(activityId, tasks, totalCount, parent) {
+      var row = document.createElement('tr'), heading = document.createElement('td');
+      row.className = 'at-activity-group'; row.dataset.activityGroup = activityId; row.hidden = false; heading.colSpan = 9;
+      var toggle = document.createElement('button'), caret = document.createElement('span'), name = document.createElement('span'), count = document.createElement('span');
+      var collapsed = !!collapsedActivities[activityId];
+      toggle.type = 'button'; toggle.className = 'at-group-toggle'; toggle.dataset.activityId = activityId;
+      toggle.setAttribute('aria-expanded', String(!collapsed)); toggle.title = collapsed ? '展开活动任务' : '收起活动任务';
+      caret.className = 'at-group-caret'; caret.setAttribute('aria-hidden', 'true');
+      name.className = 'at-group-name'; name.textContent = taskActivity(tasks[0]).name;
+      count.className = 'at-group-count'; count.textContent = totalCount + ' 个统计任务';
+      toggle.append(caret, name, count); heading.appendChild(toggle); row.appendChild(heading); parent.appendChild(row);
     }
     function render() {
       var range = queryRange();
@@ -284,12 +311,22 @@
         var state = stateOf(task);
         return (ui.atFilterActivity.value === 'all' || ui.atFilterActivity.value === task.activity) && (ui.atFilterState.value === 'all' || ui.atFilterState.value === state) && overlapsQuery(task, range);
       });
-      visible.sort(function (a, b) { return (Number.isFinite(b.createdAt) ? b.createdAt : b.collectionStart) - (Number.isFinite(a.createdAt) ? a.createdAt : a.collectionStart) || b.id.localeCompare(a.id); });
+      function compareTasks(a, b) {
+        return (Number.isFinite(b.createdAt) ? b.createdAt : b.collectionStart) - (Number.isFinite(a.createdAt) ? a.createdAt : a.collectionStart) ||
+          dateTime(b.start, false) - dateTime(a.start, false) || b.id.localeCompare(a.id);
+      }
+      visible.sort(compareTasks);
       var count = visible.length, pages = Math.max(1, Math.ceil(count / pageSize)); page = Math.max(1, Math.min(page, pages));
       var fragment = document.createDocumentFragment();
-      visible.slice((page - 1) * pageSize, page * pageSize).forEach(function (task) { renderTask(task, fragment, metrics); });
+      var pageTasks = visible.slice((page - 1) * pageSize, page * pageSize), groups = new Map(), groupCounts = new Map();
+      visible.forEach(function (task) { groupCounts.set(task.activity, (groupCounts.get(task.activity) || 0) + 1); });
+      pageTasks.forEach(function (task) { if (!groups.has(task.activity)) groups.set(task.activity, []); groups.get(task.activity).push(task); });
+      Array.from(groups.keys()).forEach(function (id) {
+        var tasks = groups.get(id); renderActivityGroup(id, tasks, groupCounts.get(id), fragment);
+        tasks.forEach(function (task) { renderTask(task, fragment, metrics); });
+      });
       if (!count) { var row = document.createElement('tr'), empty = cell(row, '暂无符合条件的统计任务'); empty.colSpan = 9; empty.className = 'at-empty'; fragment.appendChild(row); }
-      ui.atRows.replaceChildren(fragment); ui.atCount.textContent = '共 ' + count + ' 个统计任务'; ui.atPageText.textContent = page + ' / ' + pages + ' 页'; ui.atPrev.disabled = page <= 1; ui.atNext.disabled = page >= pages;
+      ui.atRows.replaceChildren(fragment); ui.atCount.textContent = '共 ' + count + ' 个统计任务，' + new Set(visible.map(function (task) { return task.activity; })).size + ' 个活动'; ui.atPageText.textContent = page + ' / ' + pages + ' 页'; ui.atPrev.disabled = page <= 1; ui.atNext.disabled = page >= pages;
     }
     function show(dialog) { dialog.hidden = false; try { dialog.showModal(); } catch (exception) { dialog.hidden = true; throw exception; } }
     function setBusy(value) {
@@ -371,6 +408,15 @@
       }).then(function () { setBusy(false); });
     });
     ui.atRows.addEventListener('click', function (event) {
+      var groupButton = event.target.closest('button[data-activity-id]');
+      if (groupButton) {
+        var activityId = groupButton.dataset.activityId;
+        collapsedActivities[activityId] = !collapsedActivities[activityId];
+        var collapsed = !!collapsedActivities[activityId];
+        groupButton.setAttribute('aria-expanded', String(!collapsed)); groupButton.title = collapsed ? '展开活动任务' : '收起活动任务';
+        Array.from(ui.atRows.children).forEach(function (row) { if (row.dataset.activityId === activityId) row.hidden = collapsed; });
+        return;
+      }
       var historyButton = event.target.closest('button[data-history-id]');
       if (historyButton) {
         try { records = readStored().tasks; }

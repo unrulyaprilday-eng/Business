@@ -9,6 +9,7 @@
     <link href="files/新增活动/styles.css" type="text/css" rel="stylesheet"/>
     <link href="custom/css/新增活动.css" type="text/css" rel="stylesheet"/>
     <link href="custom/css/recharge-gift-activity.css" type="text/css" rel="stylesheet"/>
+    <link href="custom/css/first-recharge-activity.css" type="text/css" rel="stylesheet"/>
     <link href="custom/css/weekly-card-activity.css" type="text/css" rel="stylesheet"/>
     <link href="custom/css/lucky-wheel-activity.css" type="text/css" rel="stylesheet"/>
     <link href="custom/css/reward-wheel-activity.css" type="text/css" rel="stylesheet"/>
@@ -106,6 +107,52 @@
       <div id="u6" class="ax_default" data-label="内容容器">
         <div id="u6_state0" class="panel_state" data-label="打码" style="visibility: hidden; display: none;" aria-hidden="true">
           <div id="u6_state0_content" class="panel_state_content">
+            <section id="firstRechargeEditor" class="fr-form" hidden>
+              <form id="firstRechargeForm" class="fr-scroll" novalidate>
+                <p id="firstRechargeError" class="fr-error" role="alert" hidden></p>
+                <section class="fr-section">
+                  <h3>基础配置</h3>
+                  <div class="fr-grid">
+                    <label class="fr-field"><span>活动名称</span><input id="firstRechargeName" maxlength="40" value="新客礼包" required></label>
+                    <label class="fr-field"><span>活动标题</span><input id="firstRechargeTitle" maxlength="60" value="新客礼包" required></label>
+                    <label class="fr-field"><span>活动开始时间</span><input id="firstRechargeStartTime" type="datetime-local" required></label>
+                    <label class="fr-field"><span>活动结束时间</span><input id="firstRechargeEndTime" type="datetime-local" required></label>
+                    <label class="fr-check"><input id="firstRechargeLongTerm" type="checkbox"><b>长期有效</b></label>
+                    <label class="fr-field"><span>活动排序</span><input id="firstRechargeSort" type="number" min="0" step="1" required></label>
+                    <div class="fr-field"><span>启用状态</span><label class="fr-check"><input id="firstRechargeEnabled" type="checkbox" checked><b id="firstRechargeEnabledText">开启</b></label></div>
+                  </div>
+                </section>
+                <section class="fr-section">
+                  <h3>奖励通用设置</h3>
+                  <div class="fr-grid">
+                    <label class="fr-field"><span>活动奖励打码量倍数</span><div class="fr-inline"><input id="firstRechargeWagerMultiple" type="number" min="0" step="0.1" value="1" required><b>×</b></div></label>
+                  </div>
+                  <p class="fr-hint">打码倍数统一应用于本活动发放的奖励。</p>
+                </section>
+                <section class="fr-section">
+                  <div class="fr-section-head"><h3>充值奖励档位</h3><button class="fr-add-tier" id="firstRechargeAddTier" type="button"><span aria-hidden="true">＋</span> 添加档位</button></div>
+                  <p class="fr-hint">会员可完成多个不同档位；每个档位独立记录，完成后不可重复完成。</p>
+                  <div class="fr-table-wrap"><table class="fr-table"><thead><tr><th scope="col">档位</th><th scope="col">充值门槛（Rp）</th><th scope="col">奖励（Rp）</th><th scope="col">单档次数</th><th scope="col"><span class="fr-sr-only">删除档位</span></th></tr></thead><tbody id="firstRechargeTiers">
+                    <tr data-tier-id="tier-50000"><th scope="row">第 1 档</th><td><input class="fr-amount" type="number" min="1" step="1" value="50000" aria-label="第1档充值门槛" required></td><td><input class="fr-reward" type="number" min="1" step="1" value="10000" aria-label="第1档奖励金额" required></td><td>1 次</td><td><button class="fr-delete-tier" type="button" data-remove-tier aria-label="删除第1档" hidden>删除</button></td></tr>
+                    <tr data-tier-id="tier-100000"><th scope="row">第 2 档</th><td><input class="fr-amount" type="number" min="1" step="1" value="100000" aria-label="第2档充值门槛" required></td><td><input class="fr-reward" type="number" min="1" step="1" value="20000" aria-label="第2档奖励金额" required></td><td>1 次</td><td><button class="fr-delete-tier" type="button" data-remove-tier>删除</button></td></tr>
+                    <tr data-tier-id="tier-200000"><th scope="row">第 3 档</th><td><input class="fr-amount" type="number" min="1" step="1" value="200000" aria-label="第3档充值门槛" required></td><td><input class="fr-reward" type="number" min="1" step="1" value="50000" aria-label="第3档奖励金额" required></td><td>1 次</td><td><button class="fr-delete-tier" type="button" data-remove-tier>删除</button></td></tr>
+                  </tbody></table></div>
+                </section>
+                <section class="fr-section">
+                  <h3>充值计入规则</h3>
+                  <div class="fr-source-rule"><strong>仅限本活动面板充值</strong><span>只有从“新客礼包”面板选择档位并发起的成功充值，才会计入该档完成进度。其他页面或入口发起的充值不计入本活动。</span></div>
+                  <p class="fr-hint">每笔活动订单绑定一个档位；订单成功后完成对应档位，同一档位不可再次完成。</p>
+                </section>
+                <section class="fr-section">
+                  <h3>活动展示与说明</h3>
+                  <div class="fr-display-grid">
+                    <div class="fr-upload"><span>活动 Banner</span><div><input id="firstRechargeBannerFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><button class="fr-upload-button" type="button" data-fr-upload="Banner">＋ 点击上传 Banner</button><img id="firstRechargeBannerPreview" alt="活动 Banner 预览" hidden><button class="fr-link" type="button" data-fr-remove-image="Banner" hidden>移除图片</button><p class="fr-hint">建议尺寸 800 × 400，支持 JPG、PNG、WebP，最大 500KB。</p></div></div>
+                    <div class="fr-upload"><span>活动内页图</span><div><input id="firstRechargeDetailFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><button class="fr-upload-button" type="button" data-fr-upload="Detail">＋ 点击上传内页图</button><img id="firstRechargeDetailPreview" alt="活动内页图预览" hidden><button class="fr-link" type="button" data-fr-remove-image="Detail" hidden>移除图片</button><p class="fr-hint">支持 JPG、PNG、WebP，最大 1MB。</p></div></div>
+                    <div class="fr-field fr-description-field"><span id="firstRechargeDescriptionLabel">活动文本</span><div class="fr-editor"><div class="fr-editor-toolbar" role="toolbar" aria-label="活动文本格式"><button type="button" data-fr-command="bold" title="加粗"><b>B</b></button><button type="button" data-fr-command="italic" title="斜体"><i>I</i></button><button type="button" data-fr-command="underline" title="下划线"><u>U</u></button><button type="button" data-fr-command="insertUnorderedList" title="项目符号列表">•</button><button type="button" data-fr-command="insertOrderedList" title="编号列表">1.</button><button type="button" data-fr-command="undo" title="撤销">↶</button><button type="button" data-fr-command="redo" title="重做">↷</button></div><div id="firstRechargeDescription" class="fr-editor-body" contenteditable="true" role="textbox" aria-labelledby="firstRechargeDescriptionLabel" aria-multiline="true"><p>活动期间完成首充档位，即可领取对应奖励。</p></div><div class="fr-editor-foot" id="firstRechargeDescriptionCount">Character Count: 0</div></div></div>
+                  </div>
+                </section>
+              </form>
+            </section>
 
             <!-- Unnamed (矩形) -->
             <div id="u7" class="ax_default _默认样式 transition notrs">
@@ -25949,7 +25996,7 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
         <div id="u3012_div" class=""></div>
         <select id="u3012_input" class="u3012_input">
           <option class="u3012_input_option" value="">请选择活动模板</option>
-          <option class="u3012_input_option" value="首充奖励">首充奖励</option>
+          <option class="u3012_input_option" value="首充奖励">新客礼包</option>
           <option class="u3012_input_option" value="充值送金">充值送金</option>
           <option class="u3012_input_option" value="拉新返金">拉新返金</option>
           <option class="u3012_input_option" value="签到奖励">签到奖励</option>
@@ -26015,6 +26062,7 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
     </div>
     <script src="custom/js/og-shared-data.js"></script>
     <script src="custom/js/新增活动.js"></script>
+    <script src="custom/js/first-recharge-activity.js"></script>
     <script src="custom/js/recharge-gift-activity.js"></script>
     <script src="custom/js/weekly-card-activity.js"></script>
     <script src="custom/js/lucky-wheel-activity.js"></script>

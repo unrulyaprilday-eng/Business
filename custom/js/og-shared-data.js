@@ -50,10 +50,10 @@
         rowType: "activity",
         typeLabel: "活动分享",
         bizType: "活动",
-        name: "首充活动OG",
+        name: "新客礼包OG",
         path: "/promotion/first-deposit",
-        title: "首充送金已开启，注册后即可参与",
-        description: "首充活动分享卡片展示活动利益点、参与入口与封面图。",
+        title: "新客礼包已开启，注册后即可参与",
+        description: "新客礼包分享卡片展示活动奖励、参与入口与封面图。",
         image: "1ST",
         status: "on",
         updatedAt: "2026-06-29 14:50:00",
@@ -194,7 +194,7 @@
       {
         value: "first-deposit-og",
         key: "first-deposit-og",
-        label: "首充活动OG"
+        label: "新客礼包OG"
       }
     ]
   };

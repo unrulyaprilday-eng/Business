@@ -1,5 +1,6 @@
 (function () {
   var TEMPLATE_TO_STATE = {
+    "\u9996\u5145\u5956\u52b1": 0,
     "\u6253\u7801\u8fd4\u6c34": 0,
     "\u62fc\u591a\u591a": 1,
     "\u5206\u4eab\u6d3b\u52a8": 3,

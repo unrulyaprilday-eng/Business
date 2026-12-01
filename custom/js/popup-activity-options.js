@@ -18,7 +18,7 @@
   // Legacy client positions are separate from the stable instance references.
   // The two newcomer gifts and the two monthly sign-in destinations are distinct.
   var LEGACY_ACTIVITIES = [
-    { id: "welcome-bonus", name: "Welcome Bonus 新手礼包", jumpPosition: "pay.first" },
+    { id: "welcome-bonus", name: "新客礼包", jumpPosition: "pay.first" },
     { id: "daily-recharge", name: "每日累充", jumpPosition: "activity.dailyRecharge" },
     { id: "carnival", name: "狂欢活动", jumpPosition: "activity.carnival" },
     { id: "independent", name: "独立日活动", jumpPosition: "activity.independent" },
