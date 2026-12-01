@@ -197,7 +197,6 @@
     var rows = results.slice((page - 1) * pageSize, page * pageSize).map(function (item) {
       var version = currentVersion(item);
       var channels = relatedChannels(item.id, source);
-      var affected = api().affectedPackages ? api().affectedPackages().filter(function (row) { return row.package.id === item.id; }) : [];
       var links = usageLinks(item.id, source);
       var app = appConfig(item);
       var primary = button('app-config', 'APP 资料', item.id) + button('usage-links', '查看使用链接（' + links.length + '）', item.id);
@@ -207,8 +206,8 @@
       return '<tr><td><strong class="cm-cell-title" title="' + esc(item.name) + '">' + esc(item.name) + '</strong><span class="cm-cell-sub">' + esc(item.id) + '</span>' +
         '<span class="cm-cell-sub" title="' + esc(app.appName) + '">APP：' + esc(app.appName) + '</span></td>' +
         '<td>' + esc(types[item.type] || item.type) + '<span class="cm-cell-sub">' + esc(item.platform) + '</span></td>' +
-        '<td>' + (version ? esc(version.version) + (version.build ? '<span class="cm-cell-sub">Build ' + esc(version.build) + '</span>' : '') : '<span class="cm-muted">—</span>') +
-        (item.minCompatibleVersion ? '<span class="cm-cell-sub">最低兼容版本：' + esc(item.minCompatibleVersion) + '</span>' : '') + (affected.length ? '<span class="cm-badge red">' + affected.length + ' 条链接需重新打包</span>' : '') + '</td>' +
+        '<td>' + (version ? esc(version.version) : '<span class="cm-muted">—</span>') +
+        (item.minCompatibleVersion ? '<span class="cm-cell-sub">最低兼容版本：' + esc(item.minCompatibleVersion) + '</span>' : '') + '</td>' +
         '<td>' + (links.length ? '<span class="cm-cell-title">' + links.length + ' 条链接 / ' + channels.length + ' 个渠道</span>' : '<span class="cm-muted">暂无使用链接</span>') + '</td>' +
         '<td>' + esc(item.updatedAt || '—') + '</td><td>' + rewardSummary(item.installReward) + '</td>' +
         '<td class="cm-sticky-action"><div class="cm-package-row-actions"><div class="cm-actions">' + primary + secondary + '</div></div></td></tr>';
@@ -370,9 +369,9 @@
     var item = findPackage(id);
     if (!item) return;
     var rows = (item.versions || []).map(function (version) {
-      return '<tr><td>' + esc(version.version) + (version.version === item.currentVersion ? '<span class="cm-cell-sub">当前版本</span>' : '') + '</td><td>' + esc(version.build || '—') + '</td><td>' + badge(version.status) + '</td><td>' + esc(version.publishedAt || '—') + '</td></tr>';
+      return '<tr><td>' + esc(version.version) + (version.version === item.currentVersion ? '<span class="cm-cell-sub">当前版本</span>' : '') + '</td><td>' + badge(version.status) + '</td><td>' + esc(version.publishedAt || '—') + '</td></tr>';
     }).join('');
-    api().dialog({title: '版本历史 · ' + item.name, readonly: true, html: '<p class="cm-note">版本与发布状态由 A 端维护。历史版本仅供查看，下载使用已发布的当前版本。</p><div class="cm-table-wrap"><table class="cm-table"><thead><tr><th>版本</th><th>Build</th><th>状态</th><th>发布时间</th></tr></thead><tbody>' + (rows || '<tr><td colspan="4" class="cm-empty">暂无版本记录。</td></tr>') + '</tbody></table></div>'});
+    api().dialog({title: '版本历史 · ' + item.name, readonly: true, html: '<p class="cm-note">版本与发布状态由 A 端维护。历史版本仅供查看，下载使用已发布的当前版本。</p><div class="cm-table-wrap"><table class="cm-table"><thead><tr><th>版本</th><th>状态</th><th>发布时间</th></tr></thead><tbody>' + (rows || '<tr><td colspan="3" class="cm-empty">暂无版本记录。</td></tr>') + '</tbody></table></div>'});
   }
   function openBind(channelId, packageId, entryIndex) {
     if (!findChannel(channelId)) { api().toast('渠道不存在'); return; }
