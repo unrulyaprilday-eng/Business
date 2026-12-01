@@ -55,11 +55,30 @@
   ];
 
   var SYSTEM_POPUP_OPTIONS = [
-    { value: "\u5145\u503c", label: "\u5145\u503c" },
-    { value: "\u63d0\u73b0", label: "\u63d0\u73b0" },
-    { value: "\u5b89\u88c5PWA", label: "\u5b89\u88c5 PWA" },
-    { value: "\u5151\u6362\u7801", label: "\u5151\u6362\u7801" }
+    { value: "充值", label: "充值", jumpPosition: "store.shop" },
+    { value: "提现", label: "提现", jumpPosition: "activity.withdrawal" },
+    { value: "安装PWA", label: "安装 PWA", jumpPosition: "" },
+    { value: "兑换码", label: "兑换码", jumpPosition: "activity.giftCode" },
+    { value: "vip", label: "VIP" },
+    { value: "customer", label: "客服" },
+    { value: "mail", label: "邮件" },
+    { value: "bind.phone", label: "账号认证" },
+    { value: "agent", label: "代理中心" },
+    { value: "activity.activity", label: "活动中心" },
+    { value: "activity.eventList", label: "活动总览" },
+    { value: "store.coupon", label: "优惠券" },
+    { value: "activity.joinUs", label: "Join Us 官方频道" }
   ];
+  var SYSTEM_CLICK_OPTIONS = SYSTEM_POPUP_OPTIONS.concat([
+    { value: "userCenter", label: "个人中心" },
+    { value: "setting", label: "设置" },
+    { value: "activity.bank", label: "银行" },
+    { value: "rebate", label: "打码返利" },
+    { value: "official.web", label: "官网落地页" },
+    { value: "official.pkg", label: "下载官网包" },
+    { value: "official.pkg.seamless", label: "下载官网包并免密登录" },
+    { value: "store.guide", label: "外部充值引导" }
+  ]);
 
   var ENABLED_ANNOUNCEMENTS = [
     { id: "aae327c9-6a27-49ee-9010-7eec062013c9", title: "\u6d4b\u8bd5", endTime: "2026-11-08 00:00" },
@@ -131,6 +150,19 @@
   function esc(v) { return String(v).replace(/[&<>\"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]; }); }
   function renderOptions(options, selected) { return options.map(function (option) { return '<option value="' + esc(option.value) + '"' + (String(selected) === String(option.value) ? " selected" : "") + '>' + esc(option.label) + "</option>"; }).join(""); }
   function hasOption(options, value) { return options.some(function (option) { return option.value === value; }); }
+  function systemPosition(target) {
+    var option = SYSTEM_CLICK_OPTIONS.find(function (entry) { return entry.value === target; });
+    return option ? (option.jumpPosition === undefined ? option.value : option.jumpPosition) : "";
+  }
+  function activityPosition(options, value) {
+    var activity = options.find(function (entry) { return entry.value === value; });
+    return activity && activity.jumpPosition || "";
+  }
+  function imagePosition(block) {
+    if (block.jumpType === "功能弹窗") return systemPosition(block.target);
+    if (block.jumpType === "活动") return activityPosition(state.clickActivities, block.target);
+    return "";
+  }
   function getDirectChargeActivities() {
     return window.DirectChargeActivityStore ? window.DirectChargeActivityStore.getAll() : [];
   }
@@ -272,7 +304,7 @@
       functionSourceNoteEl.textContent = "弹窗触发时打开所选活动。";
       return;
     }
-    functionSourceNoteEl.textContent = isAnnouncement ? "\u4ec5\u53ef\u9009\u62e9\u5df2\u53d1\u9001\u4e14\u672a\u64a4\u56de\u7684\u6d88\u606f\u516c\u544a\uff1b\u5f39\u7a97\u5185\u5bb9\u8ddf\u968f\u516c\u544a\u66f4\u65b0\u3002" : "\u4fdd\u5b58\u540e\u89e6\u53d1\u8be5\u5f39\u7a97\u65f6\uff0c\u5c06\u76f4\u63a5\u6253\u5f00\u6240\u9009\u7cfb\u7edf\u529f\u80fd\u3002";
+    functionSourceNoteEl.textContent = isAnnouncement ? "仅可选择已发送且未撤回的消息公告；弹窗内容跟随公告更新。" : "保存后触发该弹窗时，将直接打开所选系统功能。";
   }
   function renderGameChargeLimits() {
     var balanceCountLimited = balanceChargeCountModeEl.value !== "\u4e0d\u9650\u5236";
@@ -321,7 +353,7 @@
     } else if (isInternal) {
       targetControl = '<select class="link-select" data-target-select aria-label="\u56fa\u5b9a\u5185\u94fe">' + renderOptions(INTERNAL_LINK_OPTIONS, internalSelected) + '</select><input class="long-input" data-target-input type="text" value="' + esc(block.target || "") + '" placeholder="\u8bf7\u8f93\u5165\u7ad9\u5185\u8def\u5f84">';
     } else if (isSystemPopup) {
-      targetControl = '<select class="link-select" data-target-select aria-label="\u7cfb\u7edf\u529f\u80fd\u5f39\u7a97">' + renderOptions(SYSTEM_POPUP_OPTIONS, block.target || SYSTEM_POPUP_OPTIONS[0].value) + '</select>';
+      targetControl = '<select class="link-select" data-target-select aria-label="系统功能弹窗">' + renderOptions(SYSTEM_CLICK_OPTIONS, block.target || SYSTEM_CLICK_OPTIONS[0].value) + '</select>';
     } else if (isActivity) {
       targetLabel = "目标活动";
       var listId = "imageActivityOptions" + index;
@@ -378,7 +410,7 @@
     imageListEl.innerHTML = state.imageBlocks.map(function (block, index) { return imageBlockTemplate(block, index); }).join("");
     imageActivityPickers = Array.prototype.map.call(imageListEl.querySelectorAll("[data-activity-image]"), function (root) {
       var block = state.imageBlocks[Number(root.getAttribute("data-activity-image"))];
-      return window.PopupActivityPicker.mount(root, state.activityOptions, block.target, function (id) { block.target = id; });
+      return window.PopupActivityPicker.mount(root, state.clickActivities, block.target, function (id) { block.target = id; });
     });
   }
   function resetImageBlocks() {
@@ -395,7 +427,7 @@
       return { type: "活动", link: block.target };
     }
     if (block.jumpType === "\u529f\u80fd\u5f39\u7a97") {
-      return { type: "\u529f\u80fd\u5f39\u7a97", link: block.target || SYSTEM_POPUP_OPTIONS[0].value };
+      return { type: "功能弹窗", link: block.target || SYSTEM_CLICK_OPTIONS[0].value };
     }
     if (block.jumpType === "\u76f4\u5145") {
       var activity = resolveDirectChargeActivity(block);
@@ -437,10 +469,11 @@
     var source = legacyActivityMode ? "活动" : (item && item.functionSource || "系统功能");
     setCheckedValue("contentMode", mode);
     setCheckedValue("functionSource", source);
-    state.activityOptions = window.PopupActivityOptions.getAll();
     state.popupActivityId = mode === "功能弹窗" && source === "活动" ? item.jumpLink : "";
+    state.activityOptions = window.PopupActivityOptions.getAll("popup", [state.popupActivityId]);
     popupActivityPicker = window.PopupActivityPicker.mount(popupActivityPickerEl, state.activityOptions, state.popupActivityId, function (id) { state.popupActivityId = id; });
-    directSystemPopupEl.value = item && hasOption(SYSTEM_POPUP_OPTIONS, item.systemPopupTarget) ? item.systemPopupTarget : SYSTEM_POPUP_OPTIONS[0].value;
+    var savedSystem = item && hasOption(SYSTEM_POPUP_OPTIONS, item.systemPopupTarget) ? item.systemPopupTarget : SYSTEM_POPUP_OPTIONS[0].value;
+    directSystemPopupEl.innerHTML = renderOptions(SYSTEM_POPUP_OPTIONS, savedSystem);
     selectedAnnouncementIdEl.value = item ? (item.announcementId || "") : "";
     announcementSearchEl.value = item ? (item.announcementTitle || "") : "";
     setSwitch(statusSwitchEl, !item || item.status === T.on);
@@ -450,10 +483,11 @@
       if (item.popupAction && state.imageBlocks.length === 1 && !state.imageBlocks[0].jumpType) {
         state.imageBlocks[0] = Object.assign({}, item.popupAction);
       }
-    } else if (item) {
+    } else if (item && mode === "配置弹窗") {
       state.imageBlocks[0].jumpType = ["外链", "功能弹窗", "活动", "直充", "无"].indexOf(item.jumpType) !== -1 ? item.jumpType : "内链";
       state.imageBlocks[0].target = item.jumpLink === "-" ? "" : item.jumpLink;
     }
+    state.clickActivities = window.PopupActivityOptions.getAll("click", state.imageBlocks.map(function (block) { return block.target; }));
     renderImageBlocks(); renderTips(formTriggerEl.value); renderChannelState(); renderButtonTextState(); renderConditions(formTriggerEl.value); renderContentMode();
     modalEl.hidden = false;
   }
@@ -501,10 +535,8 @@
       if (block.jumpType === "\u5916\u94fe" && (!block.target || block.target.indexOf("http") !== 0)) {
         block.target = "https://promo.example.com";
       }
-      if (block.jumpType === "\u529f\u80fd\u5f39\u7a97" && !hasOption(SYSTEM_POPUP_OPTIONS, block.target)) {
-        block.target = SYSTEM_POPUP_OPTIONS[0].value;
-      }
-      if (block.jumpType === "\u5185\u94fe" && (!block.target || block.target.indexOf("http") === 0 || hasOption(SYSTEM_POPUP_OPTIONS, block.target))) {
+      if (block.jumpType === "功能弹窗" && !hasOption(SYSTEM_CLICK_OPTIONS, block.target)) block.target = SYSTEM_CLICK_OPTIONS[0].value;
+      if (block.jumpType === "\u5185\u94fe" && (!block.target || block.target.indexOf("http") === 0 || hasOption(SYSTEM_CLICK_OPTIONS, block.target))) {
         block.target = "/activity";
       }
       if (block.jumpType === "\u76f4\u5145") {
@@ -592,11 +624,14 @@
     if (contentMode === "功能弹窗") {
       if (functionSource === "活动" && !popupActivityPicker.validate()) return;
       var target = functionSource === "活动" ? state.popupActivityId : selectedAnnouncement ? selectedAnnouncement.id : directSystemPopupEl.value;
-      jumpMeta = { type: functionSource, link: target };
+      var position = functionSource === "活动" ? activityPosition(state.activityOptions, target) : selectedAnnouncement ? "announcement" : systemPosition(target);
+      jumpMeta = { type: functionSource, link: target, position: position };
     } else {
       if (!imageActivityPickers.every(function (picker) { return picker.validate(); })) return;
       jumpMeta = getRowJumpMeta(primaryBlock);
+      jumpMeta.position = imagePosition(primaryBlock);
     }
+    state.imageBlocks.forEach(function (block) { block.jumpPosition = imagePosition(block); });
     var previous = state.editingId ? getPopupById(state.editingId) : null;
     var item = {
       id: state.editingId || String(Date.now()).slice(-9),
@@ -630,6 +665,7 @@
       gameChargeAmount: Number(document.getElementById("gameChargeAmount").value) || 0,
       jumpType: jumpMeta.type,
       jumpLink: jumpMeta.link,
+      jumpPosition: jumpMeta.position,
       language: previous ? previous.language : "\u8bed\u8a001",
       status: statusSwitchEl.classList.contains("on") ? T.on : T.off,
       startTime: document.getElementById("startTime").value,
