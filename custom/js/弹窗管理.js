@@ -47,12 +47,10 @@
   TIP[T.firstPay] = { p: "\u9996\u5145\u6210\u529f\u5e38\u7528\u4e8e\u4e8c\u5145\u5f15\u5bfc\u3001\u6210\u957f\u793c\u5305\u6216\u798f\u5229\u5347\u7ea7\u63d0\u793a\u3002", s: "\u53ef\u642d\u914d\u5f39\u7a97\u6309\u94ae\u548c\u5185\u94fe\u8df3\u8f6c\uff0c\u627f\u63a5\u540e\u7eed\u8f6c\u5316\u52a8\u4f5c\u3002" };
   TIP[T.marketing] = { p: "\u7531\u81ea\u52a8\u8425\u9500\u7b56\u7565\u547d\u4e2d\u73a9\u5bb6\u540e\u8c03\u7528\u5f39\u7a97\u89e6\u53d1\u63a5\u53e3\u3002", s: "\u89e6\u53d1\u65f6\u4f7f\u7528\u5f39\u7a97 ID \u548c\u6807\u51c6\u89e6\u53d1\u7f16\u7801\uff0c\u5c55\u793a\u4ecd\u6267\u884c\u672c\u5f39\u7a97\u7684\u6709\u6548\u671f\u548c\u72b6\u6001\u89c4\u5219\u3002" };
 
-  var POPUPS = [
-    { id: "202610001", name: "\u65b0\u4eba\u9996\u767b\u793c\u5305", refs: "2\u4e2a\u65b9\u6848", planRefs: "\u65b0\u4eba\u9996\u5145\u8f6c\u5316 v6\u3001\u6ce8\u518c\u672a\u9996\u5145\u81ea\u52a8\u57f9\u80b2 v2", todayExposure: 8642, todayClicks: 1286, sortOrder: 1, imageTheme: "light", platform: "APP", trigger: T.reg, jumpType: "\u5916\u94fe", jumpLink: "https://gift.example.com", language: "\u8bed\u8a001", status: T.on, startTime: "2026-06-30 00:00:00", endTime: "2026-07-30 23:59:59", createdTime: "2026-06-28 10:21:16" },
-    { id: "202610004", name: "\u6bcf\u65e5\u9996\u767b\u7b7e\u5230\u63d0\u9192", todayExposure: 0, todayClicks: 0, sortOrder: 2, imageTheme: "purple", platform: "H5", trigger: T.daily, jumpType: "\u5185\u94fe", jumpLink: "\u7b7e\u5230\u4e2d\u5fc3", language: "\u8bed\u8a002", status: T.on, startTime: "2026-06-29 00:00:00", endTime: "2026-09-30 23:59:59", createdTime: "2026-06-24 09:16:31" },
-    { id: "202610002", name: "\u4f59\u989d\u8865\u8d34\u63d0\u793a", todayExposure: 0, todayClicks: 0, sortOrder: 3, imageTheme: "purple", platform: "H5", trigger: T.low, jumpType: "\u5185\u94fe", jumpLink: "\u5145\u503c\u4e2d\u5fc3", language: "\u8bed\u8a001", status: T.on, startTime: "2026-06-30 00:00:00", endTime: "2026-08-31 23:59:59", createdTime: "2026-06-27 16:35:22" },
-    { id: "202610003", name: "\u56de\u5385\u518d\u51b2\u793c\u5305", todayExposure: 0, todayClicks: 0, sortOrder: 4, imageTheme: "light", platform: "APP,H5", trigger: T.back, jumpType: "\u5185\u94fe", jumpLink: "\u5145\u503c\u4e2d\u5fc3", language: "\u8bed\u8a001", status: T.off, startTime: "2026-06-26 12:00:00", endTime: "2026-12-31 23:59:59", createdTime: "2026-06-25 14:08:53" }
-  ];
+  var POPUPS = [];
+  var initialStorageError = null;
+  try { POPUPS = window.PopupTrackingSource.list(); }
+  catch (error) { initialStorageError = error; }
 
   var SYSTEM_POPUP_OPTIONS = [
     { value: "充值", label: "充值", jumpPosition: "store.shop" },
@@ -215,6 +213,8 @@
   }
 
   function applyFilters() {
+    try { POPUPS = window.PopupTrackingSource.list(); }
+    catch (error) { window.alert(error.message); return; }
     var keyword = document.getElementById("popupKeyword").value.trim();
     var trigger = document.getElementById("popupTrigger").value;
     var platform = document.getElementById("popupTerminal").value;
@@ -256,7 +256,8 @@
   function submitStatusConfirm() {
     var item = getPopupById(state.pendingStatusId);
     if (item && state.pendingStatusNext) {
-      item.status = state.pendingStatusNext;
+      try { POPUPS = window.PopupTrackingSource.setStatus(item.id, state.pendingStatusNext); }
+      catch (error) { window.alert(error.message); return; }
       applyFilters();
     }
     closeStatusConfirm();
@@ -495,7 +496,7 @@
   function closeModal() { modalEl.hidden = true; }
 
   document.getElementById("searchBtn").addEventListener("click", applyFilters);
-  document.getElementById("resetBtn").addEventListener("click", function () { ["popupKeyword","popupTrigger","popupTerminal","popupStatus"].forEach(function (id) { document.getElementById(id).value = ""; }); state.rows = POPUPS.slice(); renderTable(state.rows); });
+  document.getElementById("resetBtn").addEventListener("click", function () { ["popupKeyword","popupTrigger","popupTerminal","popupStatus"].forEach(function (id) { document.getElementById(id).value = ""; }); applyFilters(); });
   document.getElementById("addBtn").addEventListener("click", function () { openModal(null); });
 
   rowsEl.addEventListener("click", function (event) {
@@ -509,7 +510,11 @@
       return;
     }
     if (e) { openModal(getPopupById(e.getAttribute("data-edit"))); return; }
-    if (d) { var id = d.getAttribute("data-delete"); var next = POPUPS.filter(function (item) { return item.id !== id; }); POPUPS.length = 0; Array.prototype.push.apply(POPUPS, next); applyFilters(); }
+    if (d) {
+      try { POPUPS = window.PopupTrackingSource.remove(d.getAttribute("data-delete")); }
+      catch (error) { window.alert(error.message); return; }
+      applyFilters();
+    }
   });
 
   imageListEl.addEventListener("click", function (event) {
@@ -672,9 +677,14 @@
       endTime: longTermEl.checked ? "2026-12-31 23:59:59" : endTimeEl.value,
       createdTime: previous ? previous.createdTime : "2026-06-30 14:30:00"
     };
-    if (state.editingId) { for (var i = 0; i < POPUPS.length; i += 1) { if (POPUPS[i].id === state.editingId) { POPUPS[i] = item; break; } } } else { POPUPS.unshift(item); }
+    try { POPUPS = window.PopupTrackingSource.upsert(item, !!state.editingId); }
+    catch (error) { window.alert(error.message); return; }
     applyFilters(); closeModal();
   });
 
   renderTable(state.rows); renderImageBlocks(); renderTips(formTriggerEl.value); renderChannelState(); renderButtonTextState(); renderConditions(formTriggerEl.value); renderGameChargeLimits(); renderContentMode();
+  window.addEventListener("storage", function (event) {
+    if (event.key === window.PopupTrackingSource.storageKey || event.key === null) applyFilters();
+  });
+  if (initialStorageError) window.alert(initialStorageError.message);
 })();

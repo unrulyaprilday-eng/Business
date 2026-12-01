@@ -506,6 +506,13 @@ $axure.loadDocument({
                 "type": "Wireframe",
                 "url": "玩家活动报表.html",
                 "children": []
+              },
+              {
+                "id": "activity_exposure_clicks",
+                "pageName": "曝光与点击",
+                "type": "Wireframe",
+                "url": "曝光与点击.html",
+                "children": []
               }
             ]
           },
