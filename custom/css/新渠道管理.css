@@ -70,6 +70,10 @@ body.cm-body {
 .cm-channel-editor .cm-channel-entry-head > .cm-actions { flex-shrink: 0; }
 #cm-channels .cm-table-wrap { width: fit-content; max-width: 100%; }
 #cm-channels .cm-sticky-action .cm-actions { flex-wrap: wrap; max-width: 225px; gap: 4px 12px; }
+#cm-channels .cm-channel-repack { display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; padding: 3px 6px; border: 1px solid #eaa8a2; border-radius: 4px; background: #fff1f0; color: #a7211b; font: inherit; font-size: 12px; font-weight: 600; line-height: 1.4; white-space: nowrap; cursor: pointer; }
+#cm-channels .cm-channel-repack:hover { border-color: #c52b24; background: #ffe4e1; }
+#cm-channels .cm-channel-repack:focus-visible { outline: 2px solid #cc5c54; outline-offset: 2px; }
+#cm-channels .cm-channel-repack .cm-link-warning-icon { flex-basis: 14px; width: 14px; height: 14px; font-size: 11px; }
 .cm-filter { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 14px; margin: 0 0 16px; }
 .cm-field { display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-width: 0; }
 .cm-field > span:first-child, .cm-field > label:first-child { color: #4a5668; font-size: 13px; }

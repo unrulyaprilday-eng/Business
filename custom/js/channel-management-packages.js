@@ -21,6 +21,7 @@
   function findChannel(id, source) { return (source || state()).channels.find(function (item) { return item.id === id; }); }
   function currentVersion(item) { return (item.versions || []).find(function (version) { return version.version === item.currentVersion; }); }
   function available(item) { var version = item && currentVersion(item); return !!(item && item.status === 'published' && version && version.status === 'published'); }
+  function isPwa(item) { return item.type === 'pwa' || item.platform === 'PWA'; }
   function usageLinks(id, source) {
     var rows = [];
     (source || state()).channels.forEach(function (channel) {
@@ -209,7 +210,7 @@
         '<span class="cm-cell-sub" title="' + esc(app.appName) + '">APP：' + esc(app.appName) + '</span></td>' +
         '<td>' + esc(types[item.type] || item.type) + '<span class="cm-cell-sub">' + esc(item.platform) + '</span></td>' +
         '<td>' + (version ? esc(version.version) + (version.build ? '<span class="cm-cell-sub">Build ' + esc(version.build) + '</span>' : '') : '<span class="cm-muted">尚未发布</span>') +
-        (item.minCompatibleVersion ? '<span class="cm-cell-sub">最低兼容版本：' + esc(item.minCompatibleVersion) + '</span>' : '') + (affected.length ? '<span class="cm-badge red">' + affected.length + ' \u6761\u94fe\u63a5\u5fc5\u987b\u91cd\u65b0\u6253\u5305</span>' : '') + '</td>' +
+        (item.minCompatibleVersion ? '<span class="cm-cell-sub">最低兼容版本：' + esc(item.minCompatibleVersion) + '</span>' : '') + (affected.length ? '<span class="cm-badge red">' + affected.length + ' 条链接需重新打包</span>' : '') + '</td>' +
         '<td>' + badge(item.status) + '<span class="cm-cell-sub">' + (available(item) ? '当前版本可用' : item.status === 'published' ? '当前版本未发布' : '当前不可用') + '</span></td>' +
         '<td>' + (links.length ? '<span class="cm-cell-title">' + links.length + ' 条链接 / ' + channels.length + ' 个渠道</span>' : '<span class="cm-muted">暂无使用链接</span>') + '</td>' +
         '<td>' + esc(item.updatedAt || '—') + '</td><td>' + rewardSummary(item.installReward) + '</td>' +
@@ -224,15 +225,16 @@
 
   function appConfig(item) {
     var value = item.appConfig || {};
-    return {
+    var config = {
       appName: value.appName == null || !String(value.appName).trim() ? item.name : String(value.appName).trim(),
       desktopName: value.desktopName == null || !String(value.desktopName).trim() ? item.name : String(value.desktopName).trim(),
       description: value.description == null ? '' : String(value.description),
       displayMode: displayModes[value.displayMode] ? value.displayMode : 'standalone',
-      orientation: orientations[value.orientation] ? value.orientation : 'portrait',
       icon: value.icon || null,
       splash: value.splash || null
     };
+    if (isPwa(item)) config.orientation = orientations[value.orientation] ? value.orientation : 'portrait';
+    return config;
   }
   function enumOptions(values, selected) { return Object.keys(values).map(function (key) { return option(key, values[key], selected); }).join(''); }
   function imageMarkup(image) {
@@ -242,7 +244,7 @@
     return '<section class="cm-pkg-asset"><span>' + label + '</span><div class="cm-pkg-asset-preview" data-pkg-preview="' + key + '">' + imageMarkup(image) + '</div>' +
       (editing ? '<input class="cm-input" name="' + key + 'File" type="file" accept="image/png,image/jpeg,image/webp"><small class="cm-field-help">PNG / JPEG / WebP，不超过 2 MB；' + (key === 'splash' ? '尺寸必须为 512 × 512。' : '请使用正方形图片。') + '</small><button class="cm-link" type="button" data-pkg-remove-asset="' + key + '">清除图片</button>' : '') + '</section>';
   }
-  function appFields(value, editing) {
+  function appFields(value, editing, pwa) {
     var disabled = editing ? '' : ' disabled';
     return '<div class="cm-pkg-app-config"><div class="cm-package-form-head"><h3>APP 展示资料</h3>' + (!editing ? '<button class="cm-btn" type="button" data-pkg-edit-app>编辑</button>' : '<span class="cm-muted">编辑中，保存后生效</span>') + '</div>' +
       '<div class="cm-form-grid">' +
@@ -250,7 +252,7 @@
       field('桌面显示名称', input('desktopName', value.desktopName, ' maxlength="30" placeholder="未填写时使用基础包名"' + disabled)) +
       '<label class="cm-field wide"><span>描述</span><textarea class="cm-input" name="description" rows="3" maxlength="500"' + disabled + '>' + esc(value.description) + '</textarea></label>' +
       field('显示模式', '<select class="cm-input" name="displayMode"' + disabled + '>' + enumOptions(displayModes, value.displayMode) + '</select>') +
-      field('屏幕方向', '<select class="cm-input" name="orientation"' + disabled + '>' + enumOptions(orientations, value.orientation) + '</select>') + '</div>' +
+      (pwa ? field('屏幕方向', '<select class="cm-input" name="orientation"' + disabled + '>' + enumOptions(orientations, value.orientation) + '</select>') : '') + '</div>' +
       '<div class="cm-pkg-assets">' + assetField('icon', '桌面图标', value.icon, editing) + assetField('splash', '启动图（512 × 512）', value.splash, editing) + '</div></div>';
   }
   function setupAssets(form, draft) {
@@ -300,7 +302,7 @@
     api().dialog({
       title: 'APP 资料 · ' + item.name + '（' + id + '）', width: 'wide', readonly: !editing,
       onCancel: editing ? function () { openAppConfig(id); } : null,
-      html: errorHtml() + '<p class="cm-note">仅维护此包的 APP 展示资料。名称未填写时使用基础包名；配置资料不改变包状态、已发布版本或已有链接和下载的可用性。</p>' + appFields(draft, editing),
+      html: errorHtml() + '<p class="cm-note">仅维护此包的 APP 展示资料。名称未填写时使用基础包名；配置资料不改变包状态、已发布版本或已有链接和下载的可用性。</p>' + appFields(draft, editing, isPwa(item)),
       onOpen: function (form) {
         if (editing) checkAssets = setupAssets(form, draft);
         else form.querySelector('[data-pkg-edit-app]').addEventListener('click', function () { openAppConfig(id, true); });
@@ -314,8 +316,10 @@
         if (name.length > 60) return error(form, '应用名称不得超过 60 个字符。');
         if (desktopName.length > 30) return error(form, '桌面显示名称不得超过 30 个字符。');
         if (description.length > 500) return error(form, '描述不得超过 500 个字符。');
-        if (!displayModes[form.elements.displayMode.value] || !orientations[form.elements.orientation.value]) return error(form, '请选择有效的显示模式和屏幕方向。');
-        target.appConfig = {appName: name, desktopName: desktopName, description: description, displayMode: form.elements.displayMode.value, orientation: form.elements.orientation.value, icon: clone(draft.icon), splash: clone(draft.splash)};
+        if (!displayModes[form.elements.displayMode.value]) return error(form, '请选择有效的显示模式。');
+        if (isPwa(target) && (!form.elements.orientation || !orientations[form.elements.orientation.value])) return error(form, '请选择有效的屏幕方向。');
+        target.appConfig = {appName: name, desktopName: desktopName, description: description, displayMode: form.elements.displayMode.value, icon: clone(draft.icon), splash: clone(draft.splash)};
+        if (isPwa(target)) target.appConfig.orientation = form.elements.orientation.value;
         if (save(next, form, close, 'APP 资料已保存')) { openAppConfig(id); return true; }
         return false;
       }
@@ -330,19 +334,21 @@
       var records = (source.channelPackages || []).filter(function (record) { return record.packageId === id && record.channelId === channel.id && record.linkId === link.id; });
       var url = deliveryUrl(channel, link, source);
       var needsBuild = api().packageBuildRequired ? api().packageBuildRequired(item, link.type || channel.type) : null;
-      var affected = records.some(function (record) { return api().requiresRebuild && api().requiresRebuild(record, item); });
       var recordHtml = records.length ? records.map(function (record) {
         var warning = api().buildCompatibility && api().buildCompatibility(item, record);
-        var buildStatus = warning ? record.status === 'packing' ? '重新打包中' : '需重新打包' : ({pending:'待打包',packing:'打包中',building:'打包中',ready:'已完成',success:'已完成',published:'已完成',failed:'失败',disabled:'已停用'}[record.status] || '状态待确认');
-        return esc(record.id) + '<span class="cm-cell-sub' + (warning ? ' cm-error' : '') + '">' + esc(record.channelCode || channel.code) + ' · ' + esc(buildStatus) + '</span>';
+        var buildStatus = ({pending:'待打包',packing:'打包中',building:'打包中',ready:'已完成',success:'已完成',published:'已完成',failed:'打包失败',disabled:'已停用'}[record.status] || '状态待确认');
+        if (warning) {
+          var progress = record.status === 'packing' || record.status === 'failed' ? ' · ' + esc(buildStatus) : '';
+          return esc(record.id) + '<span class="cm-cell-sub cm-error">成品包 ' + esc(warning.version) + ' 低于最低兼容版本' + progress + '</span>';
+        }
+        return esc(record.id) + '<span class="cm-cell-sub">' + esc(buildStatus) + '</span>';
       }).join('<br>') : '<span class="cm-muted">' + (needsBuild === false ? '直接使用' : '等待打包') + '</span>';
       var status = channel.status !== 'enabled' || link.status === 'disabled' ? '停用' : url ? '可投放' : '待就绪';
-      if (affected) { status = '<span class="cm-badge red">必须重新打包</span>'; recordHtml += '<span class="cm-cell-sub">实际成品：' + esc(records[0].previousVersion || records[0].version) + ' / 最低：' + esc(item.minCompatibleVersion) + '</span>'; }
       return '<tr><td>' + esc(channel.name) + '<span class="cm-cell-sub">' + esc(channel.id + ' / ' + channel.code) + '</span></td><td>' + esc(link.linkName || link.name || link.id) + '<span class="cm-cell-sub">' + esc(link.id) + '</span></td><td>' + status + '</td><td>' + recordHtml + '</td><td><input class="cm-input cm-pkg-url" readonly aria-label="推广链接地址" value="' + esc(url) + '"' + (url ? '' : ' placeholder="停用或未就绪，暂无可用地址"') + '></td><td><div class="cm-actions"><button type="button" class="cm-link" data-pkg-usage-copy="' + index + '"' + (url ? '' : ' disabled') + '>复制链接</button><button type="button" class="cm-link" data-pkg-usage-open="' + esc(channel.id) + '">管理链接</button></div></td></tr>';
     }).join('');
     api().dialog({
       title: '使用链接 · ' + item.name, width: 'wide', readonly: true,
-      html: '<div data-pkg-usage="' + esc(id) + '"><p class="cm-note">最低兼容版本：' + esc(item.minCompatibleVersion || '未设置') + '。低于最低版本的成品包必须重新打包，请点击「管理链接」进入打包入口。共 ' + entries.length + ' 条使用链接。</p><div class="cm-table-wrap"><table class="cm-table"><thead><tr><th>渠道 / 渠道码</th><th>链接名称 / ID</th><th>状态</th><th>关联渠道包</th><th>推广链接地址</th><th>操作</th></tr></thead><tbody>' + (rows || '<tr><td colspan="6" class="cm-empty">暂无推广链接使用此包。</td></tr>') + '</tbody></table></div></div>',
+      html: '<div data-pkg-usage="' + esc(id) + '"><p class="cm-note">最低兼容版本：' + esc(item.minCompatibleVersion || '未设置') + ' · 共 ' + entries.length + ' 条使用链接</p><div class="cm-table-wrap"><table class="cm-table"><thead><tr><th>渠道 / 渠道码</th><th>链接名称 / ID</th><th>投放状态</th><th>关联渠道包</th><th>推广链接地址</th><th>操作</th></tr></thead><tbody>' + (rows || '<tr><td colspan="6" class="cm-empty">暂无推广链接使用此包。</td></tr>') + '</tbody></table></div></div>',
       onOpen: function (form) { form.addEventListener('click', function (event) {
         var target = event.target.closest('[data-pkg-usage-copy], [data-pkg-usage-open]'); if (!target) return;
         if (target.hasAttribute('data-pkg-usage-open')) { var row = target.closest && target.closest('tr'); var copy = row && row.querySelector('[data-pkg-usage-copy]'); openBind(target.dataset.pkgUsageOpen, id, copy ? copy.getAttribute('data-pkg-usage-copy') : undefined); return; }

@@ -1,5 +1,4 @@
 .cm-link-detail-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-bottom: 12px; }
-.cm-link-detail-meta > strong { color: #33455d; font-size: 15px; }
 .cm-link-list-filter { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
 .cm-link-list-filter .cm-field { display: flex; flex-direction: row; align-items: center; gap: 10px; }
 .cm-link-list-filter .cm-input { width: 190px; }
@@ -12,8 +11,9 @@
 .cm-link-build-action { margin-top: 6px; }
 .cm-link-table .cm-link-build-action { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
 .cm-link-warning-icon { display: inline-flex; flex: 0 0 18px; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #d92d20; color: #fff; font-size: 13px; font-weight: 700; line-height: 1; }
-.cm-link-version-warning { display: flex; align-items: flex-start; gap: 6px; max-width: 265px; margin-top: 7px; color: #c52b24; font-size: 12px; line-height: 1.6; white-space: normal; }
+.cm-link-version-warning { display: flex; align-items: flex-start; gap: 6px; max-width: 265px; color: #c52b24; font-size: 12px; line-height: 1.6; white-space: normal; }
 .cm-link-version-warning .cm-link-warning-icon { margin-top: 1px; }
+.cm-link-version-warning + .cm-badge { margin-top: 5px; }
 .cm-link-table .cm-link.cm-link-rebuild, .cm-link-warning-item .cm-btn.danger { padding: 5px 10px; border: 1px solid #d92d20; border-radius: 4px; background: #fff1f0; color: #c52b24; font-weight: 600; }
 .cm-link-table .cm-link.cm-link-rebuild:hover:not(:disabled), .cm-link-warning-item .cm-btn.danger:hover:not(:disabled) { border-color: #b42318; background: #ffe4e1; color: #b42318; }
 .cm-link-table .cm-link.cm-link-rebuild:not(:disabled) { border-color: #c52b24; background: #c52b24; color: #fff; }

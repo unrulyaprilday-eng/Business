@@ -25,7 +25,7 @@ const injection = `
     mediaTrackingFor: mediaTrackingFor,
     newChannel: newChannel, closeModal: closeModal, csvDownload: csvDownload,
     onAction: onAction, confirmStatus: confirmStatus, normalizeState: normalizeState,
-    filteredChannels: filteredChannels,
+    filteredChannels: filteredChannels, renderChannels: renderChannels,
     setFilters: function (value) { filters = clone(value); },
     setSelected: function (ids) { selected = new Set(ids); },
     go: go, navigateUrl: navigateUrl, safeReturnUrl: safeReturnUrl, normalizedContext: normalizedContext, init: init, navigateContext: navigateContext,
@@ -833,7 +833,7 @@ test('Seed links have one mother package and their own build state, with no auto
     const records = snapshot.channelPackages.filter(record => record.channelId === channel.id && record.linkId === link.id);
     assert.equal(records.length, 1);
     assert.equal(records[0].packageId, link.packageId);assert.equal(records[0].channelCode, channel.code);
-    assert.equal(records[0].status, !records[0].dynamic || link.id === 'LK-CH1003-MAIN' ? 'ready' : 'pending');assert.ok(!ids.has(records[0].id));ids.add(records[0].id);
+    assert.equal(records[0].status, !records[0].dynamic || ['LK-CH1002-MAIN', 'LK-CH1003-MAIN'].includes(link.id) ? 'ready' : 'pending');assert.ok(!ids.has(records[0].id));ids.add(records[0].id);
   }
   core.scheduleBuilds();assert.equal(timers.size, 0);
 });
@@ -931,6 +931,7 @@ test('An A-end update keeps a compatible older artifact and prompts only below t
   assert.equal(core.isVersionBelow('2.4.0', '2.4.0'), false);
   const next = core.snapshot(), channel = next.channels.find(item => item.id === 'CH1003'), link = channel.links[0];
   const pkg = next.packages.find(item => item.id === link.packageId), old = buildFor(next, channel.id, link.id);
+  next.packages.find(item => item.id === 'PK1003').minCompatibleVersion = '2.3.9';
   pkg.minCompatibleVersion = '2.3.0'; core.saveState(next);
   assert.equal(core.buildCompatibility(pkg, old), null);
   assert.equal(buildFor(core.loadState(), channel.id, link.id).downloadUrl, old.downloadUrl);
@@ -971,28 +972,41 @@ test('A compatible ready link can rebuild the same version and keep running unti
   assert.deepEqual(plain(after.channelPackages.filter(item => item.linkId !== link.id)), plain(before.channelPackages.filter(item => item.linkId !== link.id)));
 });
 
-test('An incompatible artifact stays flagged until an explicitly requested compatible build succeeds', () => {
+test('The channel table keeps an actionable version warning until a compatible rebuild succeeds', () => {
+  nodes['cm-channel-filter'].elements ||= {};
+  for (const id of ['cm-channel-rows', 'cm-channel-footer', 'cm-select-all', 'cm-batch-bar', 'cm-selected-count']) nodes[id] ||= {};
+  function rows() { core.renderChannels(); return nodes['cm-channel-rows'].innerHTML; }
   const before = core.snapshot(), channel = before.channels.find(item => item.id === 'CH1003'), link = channel.links[0];
   const old = buildFor(before, channel.id, link.id);
+  const affectedRow = rows().split('</tr>').find(row => row.includes('data-cm-select="' + channel.id + '"'));
+  assert.match(affectedRow, /DDDD · CH1003[\s\S]*data-cm-action="repack-links" data-id="CH1003"[^>]*><span class="cm-link-warning-icon"[^>]*>!<\/span>1 条链接需重新打包/);
+  assert.equal((rows().match(/data-cm-action="repack-links"/g) || []).length, 2);
+  core.setFilters({media: 'Facebook'});
+  core.onAction('repack-links', channel.id);
+  assert.deepEqual(plain(lastLinkOpen), {channelId: channel.id, options: {focusLinkIds: [link.id]}}, 'Warning opens the affected link without carrying over the main table media filter');
+  core.setFilters({});
   core.requestLinkBuild(channel.id, link.id);
   const running = core.snapshot(), task = buildFor(running, channel.id, link.id), pkg = running.packages.find(item => item.id === link.packageId);
   assert.equal(task.status, 'packing'); assert.equal(task.version, pkg.currentVersion); assert.notEqual(task.id, old.id);
   assert.deepEqual(plain(core.buildCompatibility(pkg, task)), {version: old.version, minimum: '2.4.0'});
+  assert.match(rows(), /1 条链接需重新打包/);
   assert.ok(running.channelPackageHistory.some(record => record.id === old.id && record.downloadUrl === old.downloadUrl));
-  pkg.minCompatibleVersion = '2.4.1'; core.saveState(running);
+  pkg.currentVersion = '2.4.1';
+  pkg.versions.push({version: pkg.currentVersion, status: 'published'});
+  pkg.minCompatibleVersion = pkg.currentVersion; core.saveState(running);
   finishBuild();
   const failed = core.snapshot(), failure = buildFor(failed, channel.id, link.id);
   assert.equal(failure.status, 'failed'); assert.equal(failure.downloadUrl, undefined);
   assert.deepEqual(plain(core.buildCompatibility(pkg, failure)), {version: old.version, minimum: '2.4.1'});
-  assert.throws(() => core.requestLinkBuild(channel.id, link.id), /A 端发布.*最低兼容版本/);
-  const published = core.snapshot(), latest = published.packages.find(item => item.id === pkg.id);
-  latest.currentVersion = '2.4.1'; latest.versions.push({version: latest.currentVersion, status: 'published'}); core.saveState(published);
+  assert.match(rows(), /1 条链接需重新打包/);
   assert.equal(timers.size, 0);
   core.requestLinkBuild(channel.id, link.id); finishBuild();
   const after = core.snapshot(), result = buildFor(after, channel.id, link.id);
   assert.equal(result.status, 'ready'); assert.equal(result.version, '2.4.1');
   assert.notEqual(result.downloadUrl, old.downloadUrl); assert.ok(result.downloadUrl);
-  assert.equal(core.buildCompatibility(latest, result), null);
+  assert.equal(core.buildCompatibility(pkg, result), null);
+  assert.doesNotMatch(rows(), /data-cm-action="repack-links" data-id="CH1003"/);
+  assert.match(rows(), /data-cm-action="repack-links" data-id="CH1002"/);
   assert.deepEqual(plain(after.channels), plain(before.channels), 'Repackaging preserves the promotion link and its saved switch state');
 });
 

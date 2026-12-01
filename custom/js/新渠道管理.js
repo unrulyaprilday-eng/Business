@@ -12,6 +12,12 @@
   function esc(value) { return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]; }); }
   function seedVersion(version, build, url, date, status) { return {version: version, build: build, url: url, fileName: '', size: '', status: status || 'published', createdAt: date, publishedAt: status === 'draft' ? '' : date}; }
   function defaultTracking(media) { return {provider: media === 'Facebook' ? 'Meta Pixel' : media === 'TikTok' ? 'TikTok Pixel' : media === 'Google' ? 'Google Tag' : '无', pixel: '', registerEvent: 'registration', firstPayEvent: 'first_deposit', repeatPayEvent: 'repeat_deposit'}; }
+  function repackDemoBuilds() {
+    return [
+      {id: 'CP-1', channelId: 'CH1003', linkId: 'LK-CH1003-MAIN', packageId: 'PK1001', channelCode: 'DDDD', version: '2.3.0', dynamic: true, status: 'ready'},
+      {id: 'CP-2', channelId: 'CH1002', linkId: 'LK-CH1002-MAIN', packageId: 'PK1003', channelCode: 'CCCC', version: '2.3.9', dynamic: true, status: 'ready'}
+    ];
+  }
   function makeSeed() {
     var specs = [
       ['CH1001', 'AAAA', 'Facebook 印度主渠道', 'Facebook', 'link', ['PK1001', 'PK1002'], 'homepageads'],
@@ -32,9 +38,7 @@
         c.links.push(Object.assign(clone(primary), {legacy: false, id: 'LK-CH1001-TT', linkName: 'creator-feed', media: 'TikTok', tracking: defaultTracking('TikTok'), status: 'disabled'}));
       }
     });
-    return {schemaVersion: 1, channels: channels, buildSequence: 1, channelPackages: [
-      {id: 'CP-1', channelId: 'CH1003', linkId: 'LK-CH1003-MAIN', packageId: 'PK1001', channelCode: 'DDDD', version: '2.3.0', dynamic: true, status: 'ready'}
-    ], packages: [
+    return {schemaVersion: 1, channels: channels, buildSequence: 2, channelPackages: repackDemoBuilds(), repackDemosSeeded: true, packages: [
       {id: 'PK1001', name: 'Android 原生通用包', type: 'native', platform: 'Android', status: 'published', currentVersion: '2.4.0', minCompatibleVersion: '2.4.0', updatedAt: '2026-11-01', versions: [seedVersion('2.4.0', '20400', 'https://download.play-demo.com/android/2.4.0.apk', '2026-11-01'), seedVersion('2.3.0', '20300', 'https://download.play-demo.com/android/2.3.0.apk', '2026-10-20')]},
       {id: 'PK1002', name: 'PWA 快捷入口', type: 'pwa', platform: 'PWA', status: 'published', currentVersion: '1.8.0', updatedAt: '2026-11-01', versions: [seedVersion('1.8.0', '10800', 'https://pwa.play-demo.com/', '2026-11-01'), seedVersion('1.7.0', '10700', 'https://pwa.play-demo.com/v1.7/', '2026-10-18')]},
       {id: 'PK1003', name: 'Android 视频推广母包', type: 'native', platform: 'Android', status: 'published', currentVersion: '2.4.1', minCompatibleVersion: '2.4.0', updatedAt: '2026-11-08', versions: [seedVersion('2.4.1', '20401', 'https://download.play-demo.com/tiktok/2.4.1.apk', '2026-11-08'), seedVersion('2.4.0', '20400', 'https://download.play-demo.com/tiktok/2.4.0.apk', '2026-11-01')]},
@@ -124,6 +128,30 @@
   function resultDownloadAddress(record) {
     return 'https://downloads.example.com/channel-packages/' + [record.channelCode, record.linkId, record.id].map(encodeURIComponent).join('/') + '.apk';
   }
+  function addMissingRepackDemos(next) {
+    if (next.repackDemosSeeded) return;
+    next.repackDemosSeeded = true;
+    repackDemoBuilds().forEach(function (demo) {
+      var pkg = next.packages.find(function (p) { return p.id === demo.packageId; });
+      if (!validPackage(pkg) || !requiresRebuild(demo, pkg)) return;
+      var channel = next.channels.find(function (c) { return c.id === demo.channelId; });
+      var link = channel && Array.isArray(channel.links) && channel.links.find(function (l) { return l.id === demo.linkId && l.packageId === pkg.id; });
+      var existing = link && next.channelPackages.find(function (record) { return isBuildBinding(record, channel, link, pkg) && record.dynamic; });
+      if (existing && requiresRebuild(existing, pkg)) return;
+      if (existing && existing.status === 'pending' && existing.requestedAt == null && !existing.previousVersion) {
+        Object.assign(existing, {version: demo.version, status: 'ready'});
+        return;
+      }
+
+      // Keep saved jobs and packages intact; give the added sample its own link and build.
+      var media = demo.channelId === 'CH1002' ? 'TikTok' : 'Google';
+      if (!channel || !Array.isArray(channel.links)) return;
+      var entry = {id: 'LK-' + channel.id + '-REPACK-DEMO', linkName: media.toLowerCase() + '-repack-demo', media: media, type: 'link', domain: channel.domain || next.global.domain, destination: 'lobby', packageId: pkg.id, status: 'enabled', createdAt: channel.createdAt};
+      if (channel.links.some(function (l) { return l.id === entry.id || l.linkName === entry.linkName; })) return;
+      channel.links.push(entry);
+      next.channelPackages.push(Object.assign(newBuildRecord(next, channel, entry, pkg, true), {version: demo.version, status: 'ready'}));
+    });
+  }
   function mediaTrackingFor(channel, media) {
     var configs = channel.mediaTracking || {};
     return Object.prototype.hasOwnProperty.call(configs, media) ? clone(configs[media]) : defaultTracking('');
@@ -160,9 +188,11 @@
     next.packages.forEach(function (p) { if (p.minCompatibleVersion === undefined) p.minCompatibleVersion = minimumDefaults[p.id] || ''; });
     mergePackagePolicy(next);
     var migrating = next.channelModel !== 2, now = Date.now();
-    var old = next.channelPackages || [], active = [], retained = new Set();
+    next.channelPackages = next.channelPackages || [];
     next.channelPackageHistory = next.channelPackageHistory || [];
     next.buildSequence = next.buildSequence || 0;
+    addMissingRepackDemos(next);
+    var old = next.channelPackages, active = [], retained = new Set();
     delete next.global.currency;
     delete next.global.language;
     next.channels.forEach(function (c) {
@@ -245,7 +275,6 @@
     if (!validPackage(pkg)) throw new Error('请选择已发布且当前版本有效的母包。');
     var record = next.channelPackages.find(function (r) { return isBuildBinding(r, channel, link, pkg); });
     if (!record || !record.dynamic || !packageBuildRequired(pkg)) throw new Error('此链接无需打包，或所选母包已变更。');
-    if (isVersionBelow(pkg.currentVersion, pkg.minCompatibleVersion)) throw new Error('请等待 A 端发布达到最低兼容版本的母包。');
     if (record.status === 'ready') {
       var replacement = newBuildRecord(next, channel, link, pkg, true);
       replacement.previousVersion = record.version;
@@ -363,6 +392,9 @@
     });
   }
   function rowButton(action, label, id) { return '<button type="button" class="cm-link" data-cm-action="' + action + '" data-id="' + esc(id) + '">' + label + '</button>'; }
+  function channelRepackButton(channel, count) {
+    return '<button type="button" class="cm-channel-repack" data-cm-action="repack-links" data-id="' + esc(channel.id) + '" title="查看成品包低于最低兼容版本的链接"><span class="cm-link-warning-icon" aria-hidden="true">!</span>' + count + ' 条链接需重新打包</button>';
+  }
   function channelStatus(c) {
     var enabled = c.status === 'enabled';
     return '<div class="cm-status-control"><button type="button" class="cm-status-switch" role="switch" aria-label="启用渠道 ' + esc(c.name) + '" aria-checked="' + enabled + '" data-cm-action="toggle" data-id="' + esc(c.id) + '"></button><span>' + (enabled ? '启用' : '停用') + '</span></div>';
@@ -391,7 +423,7 @@
     var items = issues.map(function (item, index) {
       return '<li class="cm-link-warning-item"><div class="cm-link-warning-copy"><strong>' + esc(item.channel.name + ' / ' + item.link.linkName) + '</strong><div>成品包 ' + esc(item.compatibility.version) + ' · 最低兼容版本 ' + esc(item.compatibility.minimum) + '</div></div><button type="button" class="cm-btn small danger" data-cm-review-build="' + index + '">查看链接</button></li>';
     }).join('');
-    dialog({title:'渠道包版本不兼容',readonly:true,cancelLabel:'稍后处理',html:'<div class="cm-link-alert-intro"><span class="cm-link-warning-icon" aria-hidden="true">!</span><div><strong>' + issues.length + ' 条链接的成品包低于最低兼容版本</strong><div>请在对应链接上点击「重新打包」，成功后使用新的成品包下载地址。</div></div></div><ul class="cm-link-warning-list">' + items + '</ul>', onOpen:function (form) {
+    dialog({title:'渠道包版本不兼容',readonly:true,cancelLabel:'稍后处理',html:'<div class="cm-link-alert-intro"><span class="cm-link-warning-icon" aria-hidden="true">!</span><strong>共影响 ' + issues.length + ' 条推广链接</strong></div><ul class="cm-link-warning-list">' + items + '</ul>', onOpen:function (form) {
       form.addEventListener('click', function (event) {
         var target = event.target.closest('[data-cm-review-build]');
         var item = target && issues[Number(target.dataset.cmReviewBuild)];
@@ -417,8 +449,8 @@
       var entry = primary ? esc((TYPE_NAMES[primary.type] || primary.type) + ' · ' + (dest[primary.destination] || primary.destination)) + sub(primary.linkName + (filteringLinks() ? ' · 匹配 ' : ' · 共 ') + count + ' 条链接') : '暂无相关链接';
       var usage = primary ? esc(pkg ? pkg.name : '待选择母包') : '—';
       var warningCount = warningsByChannel.get(c.id);
-      if (warningCount) usage += '<div class="cm-link-warning-copy cm-link-build-action"><span class="cm-link-warning-icon" aria-hidden="true">!</span> ' + warningCount + ' 条链接需重新打包</div>';
-      return '<tr><td><input class="cm-check" type="checkbox" data-cm-select="' + esc(c.id) + '" aria-label="选择' + esc(c.name) + '"' + (selected.has(c.id) ? ' checked' : '') + '></td><td><div class="cm-cell-title">' + rowButton('detail', esc(c.name), c.id) + '</div>' + sub(c.code + ' · ' + c.id) + '</td><td>' + esc(c.agent || '未绑定代理') + (c.memberTag ? sub(c.memberTag) : '') + '</td><td>' + (c.mediaList.map(esc).join('、') || '—') + '</td><td>' + entry + '</td><td>' + usage + '</td><td>' + esc(c.createdAt) + '</td><td>' + channelStatus(c) + '</td><td class="cm-sticky-action"><div class="cm-actions">' + rowButton('links', '推广链接', c.id) + rowButton('edit', '编辑资料', c.id) + rowButton('report', '渠道报表', c.id) + '</div></td></tr>';
+      var identity = '<div class="cm-cell-title">' + rowButton('detail', esc(c.name), c.id) + '</div>' + sub(c.code + ' · ' + c.id) + (warningCount ? channelRepackButton(c, warningCount) : '');
+      return '<tr><td><input class="cm-check" type="checkbox" data-cm-select="' + esc(c.id) + '" aria-label="选择' + esc(c.name) + '"' + (selected.has(c.id) ? ' checked' : '') + '></td><td>' + identity + '</td><td>' + esc(c.agent || '未绑定代理') + (c.memberTag ? sub(c.memberTag) : '') + '</td><td>' + (c.mediaList.map(esc).join('、') || '—') + '</td><td>' + entry + '</td><td>' + usage + '</td><td>' + esc(c.createdAt) + '</td><td>' + channelStatus(c) + '</td><td class="cm-sticky-action"><div class="cm-actions">' + rowButton('links', '推广链接', c.id) + rowButton('edit', '编辑资料', c.id) + rowButton('report', '渠道报表', c.id) + '</div></td></tr>';
     }).join('') : '<tr><td colspan="9"><div class="cm-empty">没有符合条件的渠道。</div></td></tr>';
     document.getElementById('cm-channel-footer').innerHTML = '<span class="cm-muted">共 ' + list.length + ' 个渠道</span><div class="cm-pagination"><label>每页 <select class="cm-input" id="cm-page-size">' + options([10, 20, 50], pageSize) + '</select> 条</label><button type="button" class="cm-btn small" data-cm-action="prev"' + (page <= 1 ? ' disabled' : '') + '>上一页</button><span>' + page + ' / ' + Math.max(1, Math.ceil(list.length / pageSize)) + '</span><button type="button" class="cm-btn small" data-cm-action="next"' + (page * pageSize >= list.length ? ' disabled' : '') + '>下一页</button></div>';
     document.querySelectorAll('#cm-channel-rows .cm-cell-title, #cm-channel-rows .cm-cell-sub').forEach(function (node) { node.title = node.textContent; });
@@ -592,6 +624,10 @@
     else if (action === 'detail') channelDetail(id);
     else if (action === 'edit') editor(id);
     else if (action === 'links' && window.CMLinks) window.CMLinks.open(id,{media:filters.media});
+    else if (action === 'repack-links' && c && window.CMLinks) {
+      var linkIds = buildWarningItems().filter(function (item) { return item.channel.id === id; }).map(function (item) { return item.link.id; });
+      window.CMLinks.open(id, {focusLinkIds: linkIds});
+    }
     else if (action === 'report') go('promotion', entityReportContext({channelId: id}));
     else if (action === 'toggle' && c) confirmStatus([id], c.status !== 'enabled');
     else if (action === 'global') globalConfig();
@@ -618,7 +654,7 @@
       if (document.dispatchEvent) document.dispatchEvent(new Event('cm-build-updated'));
       return true;
     };
-    Object.assign(window.CM, {packageBuildRequired: packageBuildRequired, packageDownloadType: packageDownloadType, linkBuild: linkBuild, requestLinkBuild: requestLinkBuild, buildCompatibility: buildCompatibility, isVersionBelow: isVersionBelow, mediaTrackingFor: mediaTrackingFor, refreshChannelList: renderChannels});
+    Object.assign(window.CM, {packageBuildRequired: packageBuildRequired, packageDownloadType: packageDownloadType, linkBuild: linkBuild, requestLinkBuild: requestLinkBuild, buildCompatibility: buildCompatibility, mediaTrackingFor: mediaTrackingFor, refreshChannelList: renderChannels});
     scheduleBuilds();
     window.CMPackages.init(); window.CMReports.init(); if (window.CMLinks) window.CMLinks.init(); if (window.CMSpend) window.CMSpend.init();
     app.addEventListener('click', function (event) {

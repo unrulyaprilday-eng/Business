@@ -14,7 +14,7 @@ const context = {window: {}, document: {readyState: 'loading', addEventListener(
 }, console};
 vm.createContext(context);
 const coreSource = read('新渠道管理.js');
-vm.runInContext(coreSource.replace("  if (document.readyState === 'loading')", "  window.__seed = function () { return normalizeState(makeSeed()); }; window.__normalize=normalizeState;window.__mediaTrackingFor=mediaTrackingFor;window.__buildRequired=packageBuildRequired;window.__downloadType=packageDownloadType;window.__compatibility=buildCompatibility;window.__below=isVersionBelow;\n  if (document.readyState === 'loading')"), context);
+vm.runInContext(coreSource.replace("  if (document.readyState === 'loading')", "  window.__seed = function () { return normalizeState(makeSeed()); }; window.__normalize=normalizeState;window.__mediaTrackingFor=mediaTrackingFor;window.__buildRequired=packageBuildRequired;window.__downloadType=packageDownloadType;window.__compatibility=buildCompatibility;\n  if (document.readyState === 'loading')"), context);
 const packageSource = read('channel-management-packages.js');
 vm.runInContext(packageSource, context);
 const linksSource = read('channel-management-links.js');
@@ -24,7 +24,7 @@ context.window.CM = {
   saveState(next) { if (failStorage) throw new Error('Storage denied'); data = clone(context.window.__normalize(clone(next))); writes++; },
   packageBuildRequired: context.window.__buildRequired, packageDownloadType: context.window.__downloadType,
   mediaTrackingFor: context.window.__mediaTrackingFor,
-  buildCompatibility: context.window.__compatibility, isVersionBelow: context.window.__below,
+  buildCompatibility: context.window.__compatibility,
   requestLinkBuild(channelId, linkId) {
     if (failStorage) throw new Error('Storage denied');
     const record=data.channelPackages.find(item=>item.channelId===channelId&&item.linkId===linkId);
@@ -518,7 +518,8 @@ test('Incompatible artifacts keep a red rebuild warning through packing and fail
   const target=data.channels.find(item=>item.id==='CH1003'), link=target.links[0], pkg=data.packages.find(item=>item.id===link.packageId);
   const record=data.channelPackages.find(item=>item.linkId===link.id), enabled=link.status;
   links.open(target.id,{media:link.media,focusLinkId:link.id});
-  assert.match(captured.html,/cm-link-warning-icon/);assert.match(captured.html,/成品包 2\.3\.0 低于最低兼容版本 2\.4\.0/);
+  assert.match(captured.html,/cm-link-warning-icon/);assert.match(captured.html,/成品包 2\.3\.0 低于最低兼容版本 2\.4\.0<\/span>/);
+  assert.doesNotMatch(captured.html,/需重新打包|请重新打包|cm-badge red/);
   assert.match(captured.html,/class="cm-link cm-link-rebuild"[^>]*>重新打包/);
   assert.doesNotMatch(captured.html,/data-link-action="download-address"/);
   assert.match(captured.html,/role="switch"[^>]*aria-checked="true"/);
@@ -526,11 +527,11 @@ test('Incompatible artifacts keep a red rebuild warning through packing and fail
   hooks.action(target.id,'download-address',link.id);assert.match(notices.at(-1),/尚无可用/);
   hooks.action(target.id,'copy-url',link.id);assert.doesNotMatch(notices.at(-1),/linkId=/);
   pkg.status='draft';links.open(target.id);assert.match(captured.html,/cm-link-rebuild[^>]*disabled/);hooks.action(target.id,'build',link.id);assert.equal(buildRequests,0);pkg.status='published';
-  pkg.currentVersion='2.3.0';links.open(target.id);assert.match(captured.html,/cm-link-rebuild[^>]*disabled/);assert.match(captured.html,/A 端当前版本低于最低兼容版本/);pkg.currentVersion='2.4.0';
+  links.open(target.id);assert.doesNotMatch(captured.html,/cm-link-rebuild[^>]*disabled/);
   hooks.action(target.id,'build',link.id);assert.equal(buildRequests,1);assert.equal(record.status,'packing');
   links.open(target.id);assert.match(captured.html,/cm-link-warning-icon/);assert.match(captured.html,/打包中/);assert.doesNotMatch(captured.html,/data-link-action="build"/);
   hooks.action(target.id,'build',link.id);assert.equal(buildRequests,1);
-  record.status='failed';links.open(target.id);assert.match(captured.html,/cm-link-rebuild/);assert.match(captured.html,/成品包 2\.3\.0/);assert.equal(link.status,enabled);
+  record.status='failed';links.open(target.id);assert.match(captured.html,/cm-link-rebuild/);assert.match(captured.html,/成品包 2\.3\.0/);assert.match(captured.html,/cm-badge red">打包失败<\/span>/);assert.equal(link.status,enabled);
   record.status='ready';data=clone(context.window.__normalize(data));
   const current=data.channels.find(item=>item.id===target.id);links.open(current.id);assert.doesNotMatch(captured.html,/cm-link-warning-icon/);assert.match(captured.html,/成品包下载地址/);
 });
@@ -548,6 +549,12 @@ test('Focused link moves first within its retained media filter',()=>{
   const focused=channel().links[1];links.open(channel().id,{media:focused.media,focusLinkId:focused.id});
   const rows=captured.html.split('<tbody data-link-rows>')[1];assert(rows.indexOf(focused.id)<rows.indexOf(primary().id));assert(captured.html.includes('value="'+focused.media+'" selected'));
   focused.media='TikTok';links.open(channel().id,{media:primary().media,focusLinkId:focused.id});assert(!captured.html.includes(focused.id));
+  const targets=[focused];
+  hooks.edit(channel().id);assert.equal(submit(values(null,{linkName:'second-target'})),true);
+  targets.push(channel().links[2]);
+  links.open(channel().id,{focusLinkIds:targets.map(link=>link.id)});
+  const allRows=captured.html.split('<tbody data-link-rows>')[1];
+  for(const target of targets) assert(allRows.indexOf(target.id)>=0 && allRows.indexOf(target.id)<allRows.indexOf(primary().id));
 });
 
 for (const item of tests) { reset(); item.run(); console.log('PASS ' + item.name); }

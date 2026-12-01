@@ -69,14 +69,15 @@ test('Usage comes only from each link and preserves exact channel-package owners
   env.module.showUsageLinks('PK1');const options=env.latest().options;
   assert.equal(options.readonly,true);assert(options.html.includes('CP1'));assert(!options.html.includes('FOREIGN'));assert(!options.html.includes('second'));
   env.api.buildCompatibility=()=>({version:'0.9',minimum:'1.0'});
-  env.module.showUsageLinks('PK1');assert.match(env.latest().options.html,/AAAA · 需重新打包/);
+  env.module.showUsageLinks('PK1');assert.match(env.latest().options.html,/成品包 0\.9 低于最低兼容版本<\/span>/);assert.doesNotMatch(env.latest().options.html,/重新打包/);
   env.data.channelPackages[0].status='packing';
-  env.module.showUsageLinks('PK1');assert.match(env.latest().options.html,/AAAA · 重新打包中/);
+  env.module.showUsageLinks('PK1');assert.match(env.latest().options.html,/成品包 0\.9 低于最低兼容版本 · 打包中<\/span>/);
   env.module.openBind('CH1');assert.equal(env.opened,'CH1');
 });
 test('APP configuration starts read-only and unsaved edits stay isolated',env=>{
   env.click('app-config','PK1');assert.equal(env.latest().options.readonly,true);
-  for(const name of ['appName','desktopName','description','displayMode','orientation'])assert.equal(env.latest().form.elements[name].disabled,true,name);
+  for(const name of ['appName','desktopName','description','displayMode'])assert.equal(env.latest().form.elements[name].disabled,true,name);
+  assert.equal(env.latest().form.elements.orientation,undefined);
   assert.equal(env.latest().form.elements.appEnabled,undefined);
   const before=JSON.stringify(env.data);assert.equal(env.submit(),false);
   env.latest().form.querySelector('[data-pkg-edit-app]').events.click();assert.equal(env.latest().options.readonly,false);
@@ -86,12 +87,44 @@ test('APP configuration starts read-only and unsaved edits stay isolated',env=>{
 test('APP saves validate fields, retry persistence failures and change one package only',env=>{
   const before=copy(env.data);env.module.openAppConfig('PK1',true);const edit=env.latest();
   env.set({appName:'x'.repeat(61)});assert.equal(env.submit(),false);assert.equal(env.saves,0);
-  env.set({appName:'App One',desktopName:'Desktop One',description:'Saved description',displayMode:'fullscreen',orientation:'landscape'});
+  env.set({appName:'App One',desktopName:'Desktop One',description:'Saved description',displayMode:'fullscreen'});
   env.fail=true;assert.equal(env.submit(),false);assert.equal(edit.form.closed,false);assert.equal(env.latest(),edit);assert.deepEqual(env.data,before);
   env.fail=false;assert.equal(env.submit(),true);assert.equal(env.latest().options.readonly,true);
-  assert.deepEqual(env.find('PK1').appConfig,{appName:'App One',desktopName:'Desktop One',description:'Saved description',displayMode:'fullscreen',orientation:'landscape',icon:null,splash:null});
+  assert.deepEqual(env.find('PK1').appConfig,{appName:'App One',desktopName:'Desktop One',description:'Saved description',displayMode:'fullscreen',icon:null,splash:null});
   assert.deepEqual(env.find('PK2'),before.packages[1]);assert.deepEqual(env.data.channels,before.channels);assert.deepEqual(env.data.channelPackages,before.channelPackages);
   for(const key of ['name','type','platform','status','currentVersion','versions','updatedAt'])assert.deepEqual(env.find('PK1')[key],before.packages[0][key]);
+});
+test('Only PWA APP settings expose, validate and save screen orientation',env=>{
+  env.module.openAppConfig('PK2');
+  assert.equal(env.latest().form.elements.orientation.disabled,true);
+  assert.equal(env.latest().form.elements.orientation.value,'portrait');
+  env.latest().form.querySelector('[data-pkg-edit-app]').events.click();
+  assert.equal(env.latest().form.elements.orientation.disabled,false);
+  env.set({orientation:'invalid'});assert.equal(env.submit(),false);assert.equal(env.saves,0);
+  assert.equal(env.latest().form.querySelector('[data-pkg-error]').textContent,'请选择有效的屏幕方向。');
+  for(const orientation of ['landscape','portrait','any']){
+    env.module.openAppConfig('PK2',true);env.set({orientation});assert.equal(env.submit(),true);
+    assert.equal(env.find('PK2').appConfig.orientation,orientation);
+    assert.equal(env.latest().form.elements.orientation.value,orientation);
+  }
+  assert.equal(env.find('PK1').appConfig,undefined);
+});
+test('Non-PWA APP settings ignore legacy orientation and omit it on save for every other type',env=>{
+  for(const type of ['native','channel','fast']){
+    const item=env.find('PK1');item.type=type;item.appConfig={orientation:'landscape',appName:'Existing',desktopName:'Existing',displayMode:'fullscreen'};
+    const before=JSON.stringify(env.data);assert.equal(env.module.appConfig(item).orientation,undefined);
+    env.module.openAppConfig('PK1');assert.equal(env.latest().form.elements.orientation,undefined);
+    assert(!env.latest().options.html.includes('屏幕方向'));assert.equal(JSON.stringify(env.data),before);
+    env.module.openAppConfig('PK1',true);assert.equal(env.latest().form.elements.orientation,undefined);
+    env.set({appName:'Updated'});assert.equal(env.submit(),true);
+    assert.equal(env.find('PK1').appConfig.orientation,undefined);assert.equal(env.find('PK1').appConfig.appName,'Updated');
+    assert.equal(env.find('PK1').appConfig.displayMode,'fullscreen');
+  }
+});
+test('PWA platform packages follow the existing package classification for orientation',env=>{
+  env.find('PK1').platform='PWA';env.module.openAppConfig('PK1',true);
+  env.set({orientation:'landscape'});assert.equal(env.submit(),true);
+  assert.equal(env.find('PK1').appConfig.orientation,'landscape');
 });
 test('Blank display names fall back to package names and legacy APP enable flags have no UI effect',env=>{
   env.find('PK1').appConfig={appName:' ',desktopName:'',enabled:false};env.module.render();

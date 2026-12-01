@@ -166,13 +166,12 @@
     });
   }
   function buildRequired(pkg, type) { return !!(pkg && api().packageBuildRequired && api().packageBuildRequired(pkg, type)); }
-  function currentVersionBelowMinimum(pkg) { return !!(pkg && api().isVersionBelow && api().isVersionBelow(pkg.currentVersion, pkg.minCompatibleVersion)); }
   function buildSummary(channel, link, pkg, source) {
     var type = link.type || channel.type, required = buildRequired(pkg, type), build = required ? buildFor(channel, link, pkg, source) : null;
     var warning = build && api().buildCompatibility ? api().buildCompatibility(pkg, build) : null;
     var available = availablePackage(pkg), matches = matchesType(pkg, type);
-    var reason = !available ? 'A 端当前版本不可用，请先发布有效版本。' : !matches ? '请先为链接选择兼容的母包。' : currentVersionBelowMinimum(pkg) ? 'A 端当前版本低于最低兼容版本，请先发布兼容版本。' : '';
-    if (warning) return {text: '\u5fc5\u987b\u91cd\u65b0\u6253\u5305' + (build.status === 'packing' ? ' \u00b7 \u6253\u5305\u4e2d' : build.status === 'failed' ? ' \u00b7 \u6253\u5305\u5931\u8d25' : ''), color: 'red', ready: false, id: build.id, warning: warning, request: build.status === 'packing' ? '' : '重新打包', requestDisabled: reason};
+    var reason = !available ? 'A 端当前版本不可用，请先发布有效版本。' : !matches ? '请先为链接选择兼容的母包。' : '';
+    if (warning) return {text: build.status === 'packing' ? '打包中' : build.status === 'failed' ? '打包失败' : '', color: 'red', ready: false, id: build.id, warning: warning, request: build.status === 'packing' ? '' : '重新打包', requestDisabled: reason};
     if (!available) return {text: pkg ? '母包不可用' : '待选母包', color: 'gray', ready: false};
     if (!matches) return {text: '母包与入口不匹配', color: 'gray', ready: false};
     if (!required) return {text: '无需打包', color: 'green', ready: true};
@@ -195,7 +194,7 @@
     if (!address) return api().toast('当前链接尚无可用的成品包下载地址。');
     var settings = Object.assign({}, listOptions);
     api().dialog({title: '成品包下载地址 · ' + link.linkName, readonly: true, cancelLabel: '返回链接列表', onCancel: function () { open(channel.id, settings); },
-      html: '<div class="cm-field"><label for="cm-link-build-address">下载地址</label>' + input('buildAddress', address, 'id="cm-link-build-address" readonly') + '<span class="cm-field-help">此地址用于下载本链接的成品包。原型提供演示地址。</span></div><div class="cm-link-build-action"><button type="button" class="cm-btn" data-link-build-copy>复制下载地址</button></div>',
+      html: '<div class="cm-field"><label for="cm-link-build-address">演示地址</label>' + input('buildAddress', address, 'id="cm-link-build-address" readonly') + '</div><div class="cm-link-build-action"><button type="button" class="cm-btn" data-link-build-copy>复制地址</button></div>',
       onOpen: function (form) {
         form.querySelector('[data-link-build-copy]').addEventListener('click', function () {
           var next = api().getState(), current = findChannel(channel.id, next);
@@ -225,17 +224,19 @@
     var disabled = channel.status === 'disabled' || link.status === 'disabled', status = disabled ? channel.status === 'disabled' ? '渠道已停用' : '链接已停用' : build.ready ? '可投放' : '待就绪';
     var pending = pendingSummary(link, source);
     var buildActions = (build.downloadUrl ? button('download-address', '成品包下载地址', link.id) : '') + (build.request ? button('build', build.request, link.id, build.requestDisabled, build.warning ? 'cm-link-rebuild' : '') : '');
-    var warning = build.warning ? '<div class="cm-link-version-warning"><span class="cm-link-warning-icon" aria-hidden="true">!</span><span>成品包 ' + esc(build.warning.version) + ' 低于最低兼容版本 ' + esc(build.warning.minimum) + (build.request ? '，请重新打包。' : '，正在重新打包。') + '</span></div>' : '';
-    var buildDetail = (build.id ? '<div class="cm-cell-sub">' + esc(build.id) + '</div>' : '') + warning + (build.servingPrevious ? '<div class="cm-cell-sub">沿用上次成功的成品包</div>' : '') + (buildActions ? '<div class="cm-link-build-action">' + buildActions + '</div>' : '') + (build.request && build.requestDisabled ? '<div class="cm-cell-sub">' + esc(build.requestDisabled) + '</div>' : '');
+    var warning = build.warning ? '<div class="cm-link-version-warning"><span class="cm-link-warning-icon" aria-hidden="true">!</span><span>成品包 ' + esc(build.warning.version) + ' 低于最低兼容版本 ' + esc(build.warning.minimum) + '</span></div>' : '';
+    var buildStatus = build.text ? '<span class="cm-badge ' + build.color + '">' + build.text + '</span>' : '';
+    var buildDetail = warning + buildStatus + (build.id ? '<div class="cm-cell-sub">' + esc(build.id) + '</div>' : '') + (build.servingPrevious ? '<div class="cm-cell-sub">沿用上次成功的成品包</div>' : '') + (buildActions ? '<div class="cm-link-build-action">' + buildActions + '</div>' : '') + (build.request && build.requestDisabled ? '<div class="cm-cell-sub">' + esc(build.requestDisabled) + '</div>' : '');
     var statusSwitch = '<button type="button" class="cm-status-switch" role="switch" aria-label="启用推广链接 ' + esc(link.linkName) + '" aria-checked="' + (link.status !== 'disabled') + '" data-link-action="toggle" data-link-id="' + esc(link.id) + '"></button>';
     var statusControl = '<div class="cm-status-control">' + statusSwitch + '<span class="cm-badge ' + (disabled ? 'gray' : build.ready ? 'green' : 'orange') + '">' + status + '</span></div>';
     var tracking = trackingLabel(item.tracking);
-    var copyDisabled = disabled ? status : build.warning ? '成品包低于最低兼容版本，请先重新打包' : !build.ready ? '当前母包或成品包尚未就绪' : '';
-    return '<tr><td><strong>' + esc(link.linkName) + '</strong><div class="cm-cell-sub">' + esc(link.id) + '</div></td><td>' + esc(link.media || '—') + (link.media ? '<div class="cm-cell-sub cm-link-media-tracking" title="' + esc(tracking) + '">' + esc(tracking) + '</div>' : '') + '</td><td><div class="cm-link-package-cell">' + (pkg ? iconHtml(pkg) : '') + '<div><strong>' + esc(pkg ? packageName(pkg) : '待选母包') + '</strong><div class="cm-cell-sub">' + esc(item.packageId || '—') + (pkg && pkg.currentVersion ? ' · ' + esc(pkg.currentVersion) : '') + '</div></div></div>' + (!pkg && pending ? '<div class="cm-cell-sub">历史候选：' + esc(pending) + '，请编辑确认一个母包。</div>' : '') + '</td><td><span class="cm-badge ' + build.color + '">' + build.text + '</span>' + buildDetail + '</td><td>' + statusControl + '</td><td><div class="cm-actions">' + button('edit', '编辑', link.id) + button('copy-url', '复制推广地址', link.id, copyDisabled) + button('duplicate', '复制新增', link.id) + button('report', '报表', link.id) + button('delete', '删除', link.id) + '</div></td></tr>';
+    var copyDisabled = disabled ? status : build.warning ? '成品包不兼容' : !build.ready ? '当前母包或成品包尚未就绪' : '';
+    return '<tr><td><strong>' + esc(link.linkName) + '</strong><div class="cm-cell-sub">' + esc(link.id) + '</div></td><td>' + esc(link.media || '—') + (link.media ? '<div class="cm-cell-sub cm-link-media-tracking" title="' + esc(tracking) + '">' + esc(tracking) + '</div>' : '') + '</td><td><div class="cm-link-package-cell">' + (pkg ? iconHtml(pkg) : '') + '<div><strong>' + esc(pkg ? packageName(pkg) : '待选母包') + '</strong><div class="cm-cell-sub">' + esc(item.packageId || '—') + (pkg && pkg.currentVersion ? ' · ' + esc(pkg.currentVersion) : '') + '</div></div></div>' + (!pkg && pending ? '<div class="cm-cell-sub">历史候选：' + esc(pending) + '，请编辑确认一个母包。</div>' : '') + '</td><td>' + buildDetail + '</td><td>' + statusControl + '</td><td><div class="cm-actions">' + button('edit', '编辑', link.id) + button('copy-url', '复制推广地址', link.id, copyDisabled) + button('duplicate', '复制新增', link.id) + button('report', '报表', link.id) + button('delete', '删除', link.id) + '</div></td></tr>';
   }
   function filteredRows(channel, source, media) {
     var links = (channel.links || []).filter(function (link) { return !media || link.media === media; });
-    if (listOptions.focusLinkId) links.sort(function (a, b) { return (a.id === listOptions.focusLinkId ? -1 : 0) - (b.id === listOptions.focusLinkId ? -1 : 0); });
+    var focus = new Set(listOptions.focusLinkIds || (listOptions.focusLinkId ? [listOptions.focusLinkId] : []));
+    if (focus.size) links.sort(function (a, b) { return Number(focus.has(b.id)) - Number(focus.has(a.id)); });
     return links.map(function (link) { return linkRow(channel, link, source); }).join('') || '<tr><td colspan="6" class="cm-empty">暂无符合条件的推广链接，可切换媒体或新增推广链接。</td></tr>';
   }
   function open(channelId, settings) {
@@ -243,7 +244,7 @@
     var links = channel.links || [], groups = mediaList(channel); activeList = channelId; listOptions = Object.assign({}, settings || {});
     var selectedMedia = groups.indexOf(listOptions.media) !== -1 ? listOptions.media : ''; listOptions.media = selectedMedia;
     api().dialog({title: '推广链接 · ' + channel.name, width: 'wide', readonly: true, onCancel: listOptions.onReturn, cancelLabel: listOptions.onReturn ? listOptions.returnLabel || '返回' : '关闭',
-      html: '<div class="cm-link-detail-meta" data-link-list="' + esc(channelId) + '"><strong>' + esc(channel.name) + '</strong><span class="cm-muted">渠道推广码 ' + esc(channel.code) + ' · ' + (channel.status === 'disabled' ? '已停用' : '已启用') + '</span></div><p class="cm-note">新建链接时，可复用本渠道的媒体配置，或为同一平台新建一份独立的埋点。</p><div class="cm-toolbar"><div class="cm-link-list-filter">' + field('投放媒体', select('linkMediaFilter', [['', '全部媒体']].concat(groups), selectedMedia)) + '<span class="cm-muted">共 ' + links.length + ' 条推广链接</span></div><div class="cm-actions"><button type="button" class="cm-btn primary" data-link-action="create">新增推广链接</button></div></div><div class="cm-table-wrap"><table class="cm-table cm-link-table"><thead><tr><th>链接标识 / ID</th><th>媒体</th><th>已选母包</th><th>打包状态</th><th>投放状态</th><th>操作</th></tr></thead><tbody data-link-rows>' + filteredRows(channel, source, selectedMedia) + '</tbody></table></div>',
+      html: '<div class="cm-link-detail-meta" data-link-list="' + esc(channelId) + '"><span class="cm-muted">渠道推广码 ' + esc(channel.code) + ' · ' + (channel.status === 'disabled' ? '已停用' : '已启用') + '</span></div><div class="cm-toolbar"><div class="cm-link-list-filter">' + field('投放媒体', select('linkMediaFilter', [['', '全部媒体']].concat(groups), selectedMedia)) + '<span class="cm-muted">共 ' + links.length + ' 条推广链接</span></div><div class="cm-actions"><button type="button" class="cm-btn primary" data-link-action="create">新增推广链接</button></div></div><div class="cm-table-wrap"><table class="cm-table cm-link-table"><thead><tr><th>链接标识 / ID</th><th>媒体</th><th>已选母包</th><th>打包状态</th><th>投放状态</th><th>操作</th></tr></thead><tbody data-link-rows>' + filteredRows(channel, source, selectedMedia) + '</tbody></table></div>',
       onOpen: function (form) {
         form.elements.linkMediaFilter.addEventListener('change', function () { listOptions.media = form.elements.linkMediaFilter.value; refreshBuilds(); });
         form.addEventListener('click', function (event) { var target = event.target.closest('[data-link-action]'); if (target && !target.disabled) action(channelId, target.dataset.linkAction, target.dataset.linkId, listOptions.media); });
@@ -325,7 +326,7 @@
           var pkg = findPackage(value(root, 'packageId'), source), summary = root.querySelector('[data-link-package-summary]');
           summary.hidden = !visible;
           var build = pkg && saved && config.packageId === pkg.id ? buildFor(channel, saved, pkg, source) : null;
-          var buildHint = currentVersionBelowMinimum(pkg) ? '当前母包版本低于最低兼容版本，需等 A 端发布兼容版本后打包。' : build && build.status !== 'pending' ? '请在推广链接列表查看打包状态和结果。' : '保存后，在推广链接列表点击「打包」。';
+          var buildHint = build && build.status !== 'pending' ? '请在推广链接列表查看打包状态和结果。' : '保存后，在推广链接列表点击「打包」。';
           summary.textContent = pkg ? '下载内容：' + (downloadTypes[packageDownloadType(pkg)] || 'APP') + '。' + (buildRequired(pkg, entryType) ? buildHint : '直接使用已选母包。') : '请选择一个母包。';
         }
         sync(); root.addEventListener('change', sync);
