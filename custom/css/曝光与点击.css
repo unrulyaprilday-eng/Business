@@ -121,6 +121,8 @@ body.at-page { margin: 0; background: #f5f7fa; color: #26394b; font: 14px/1.5 -a
 .at-history-body #atHistoryScope { color: var(--at-muted); font-size: 13px; }
 .at-history-body .at-history-current > td { background: #f1f6fc; }
 .at-history-body .at-table-wrap { max-height: 240px; }
+.at-history-body td:first-child { max-width: 285px; white-space: normal; }
+.at-history-task { overflow-wrap: anywhere; }
 .at-history-body thead th { position: sticky; top: 0; }
 .at-history-body small { display: block; color: var(--at-muted); }
 .at-object-note, .at-option-note { display: block; font-size: 12px; font-weight: 400; color: var(--at-muted); }

@@ -50,7 +50,7 @@
     var start = Number.isFinite(task.collectionStart) ? timeText(task.collectionStart) : '起点未记录';
     var planEnd = dayTime(task.end, true);
     if (task.closedState === 'stopped') return start + ' 至 ' + timeText(task.closedAt);
-    if (Number.isFinite(planEnd) && Date.now() >= planEnd) return start + ' 至 ' + timeText(planEnd);
+    if (Number.isFinite(planEnd) && Date.now() >= planEnd) return start + ' 至 ' + timeText(planEnd - 1000);
     return start + ' 至 ' + task.end + '（计划含当日）';
   }
 
@@ -113,7 +113,7 @@
     related = related.filter(function (task) { if (seen.has(task.id)) return false; seen.add(task.id); return true; });
     var activity = selected.activitySnapshot || {}, object = selected.objectSnapshot || {};
     ui.atHistoryTitle.textContent = '任务历史 · ' + (object.name || selected.entry);
-    ui.atHistoryScope.textContent = (activity.name || selected.activity) + ' · 同一统计对象的 ' + related.length + ' 个独立任务 · 当前任务 ' + selected.id + (related.some(function (task) { return task.demo; }) ? ' · 含示例记录' : '');
+    ui.atHistoryScope.textContent = (activity.name || selected.activity) + ' · 共 ' + related.length + ' 期 · 按完整采集时段展示';
     var runs = document.createDocumentFragment();
     related.slice().sort(function (a, b) {
       if (a.id === selected.id) return -1;

@@ -50,8 +50,9 @@
       if (entry.exposureOnly) return entry.source || '全部来源';
       return entry.kind === 'entry' ? entry.target : activity.name;
     }
-    function sample(id, entry, exposure, clicks) {
-      return Object.assign({ id: id, activity: welcomeId, entry: entry.id, start: '2026-11-16', end: '2026-11-22', exposure: exposure, clicks: clicks, demo: true, collectionStart: dateTime('2026-11-16', false), closedState: null }, snapshot({ id: welcomeId, name: welcomeName }, entry));
+    function sample(id, entry, exposure, clicks, start, end) {
+      start = start || '2026-11-16'; end = end || '2026-11-22';
+      return Object.assign({ id: id, activity: welcomeId, entry: entry.id, start: start, end: end, exposure: exposure, clicks: clicks, demo: true, collectionStart: dateTime(start, false), closedState: null }, snapshot({ id: welcomeId, name: welcomeName }, entry));
     }
     // Immutable historical results survive unbinding, deletion and configuration renaming.
     var samples = [
@@ -61,7 +62,8 @@
       sample('demo-welcome-arrival-home', { id: 'page:source:home:welcome-bonus', name: '活动页 · 首页快捷图标', kind: 'page', exposureOnly: true, source: '首页快捷图标 · 首充礼包' }, 96, null),
       sample('demo-welcome-arrival-promo', { id: 'page:source:popup:welcome-promo', name: '活动页 · 推广弹窗', kind: 'page', exposureOnly: true, source: '推广弹窗 · 新手礼包推广图' }, 180, null),
       sample('demo-welcome-arrival-direct', { id: 'page:source:direct:welcome-direct', name: '活动页 · 直接弹出', kind: 'page', exposureOnly: true, source: '直接弹出 · 新手礼包活动页' }, 160, null),
-      sample('demo-welcome-recharge', { id: 'page:button:recharge', name: '活动页 · 去充值', kind: 'page', button: '去充值' }, 300, 75)
+      sample('demo-welcome-recharge', { id: 'page:button:recharge', name: '活动页 · 去充值', kind: 'page', button: '去充值' }, 300, 75),
+      sample('demo-welcome-home-prior', { id: 'home:welcome-bonus', name: '首页快捷图标 · 首充礼包', kind: 'entry', target: welcomeName }, 100, 15, '2026-11-09', '2026-11-15')
     ];
     function queryRange() {
       var start = ui.atQueryStart.value, end = ui.atQueryEnd.value, text = '';
@@ -107,6 +109,15 @@
       visits(1, 800, 96, 9, 'demo-welcome-home', 'demo-welcome-arrival-home');
       visits(81, 1080, 260, 10, 'demo-welcome-promo', 'demo-welcome-arrival-promo');
       visits(261, 420, 420, 11, null, 'demo-welcome-arrival-direct');
+      var prior = sets['demo-welcome-home-prior'];
+      for (var priorAccount = 1; priorAccount <= 100; priorAccount++) {
+        var priorFirstDay = (priorAccount - 1) % 7;
+        for (var priorVisit = 0; priorVisit < 2; priorVisit++) {
+          var priorTime = dateTime('2026-11-09', false) + ((priorFirstDay + priorVisit * 2) % 7) * 86400000 + 9 * 3600000;
+          if (inside(priorTime)) prior.exposure.add(priorAccount);
+          if (priorAccount <= 15 && inside(priorTime + 60000)) prior.clicks.add(priorAccount);
+        }
+      }
       samples.forEach(function (task) {
         var accounts = sets[task.id], clicks = 0;
         accounts.clicks.forEach(function (account) { if (accounts.exposure.has(account)) clicks++; });
@@ -115,7 +126,7 @@
       return result;
     }
     function readTask(task) {
-      if (!task || typeof task.id !== 'string' || !task.id || typeof task.activity !== 'string' || !task.activity || typeof task.entry !== 'string' || !task.entry || !validDate(task.start) || !validDate(task.end) || task.start > task.end || task.demo !== false || task.exposure !== 0 || (task.clicks !== 0 && task.clicks !== null) || !Number.isFinite(task.collectionStart) || task.collectionStart < dateTime(task.start, false) || task.collectionStart >= dateTime(task.end, true) || (task.createdAt !== undefined && !Number.isFinite(task.createdAt)) || (task.closedState && ['stopped', 'cancelled'].indexOf(task.closedState) === -1) || (task.closedAt !== undefined && !Number.isFinite(task.closedAt)) || (task.closedState && !Number.isFinite(task.closedAt)) || (task.closedState === 'stopped' && task.closedAt < task.collectionStart)) throw new Error('Invalid task');
+      if (!task || typeof task.id !== 'string' || !task.id || typeof task.activity !== 'string' || !task.activity || typeof task.entry !== 'string' || !task.entry || !validDate(task.start) || !validDate(task.end) || task.start > task.end || task.demo !== false || task.exposure !== 0 || (task.clicks !== 0 && task.clicks !== null) || !Number.isFinite(task.collectionStart) || task.collectionStart < dateTime(task.start, false) || task.collectionStart >= dateTime(task.end, true) || (task.createdAt !== undefined && !Number.isFinite(task.createdAt)) || (task.closedState && ['stopped', 'cancelled'].indexOf(task.closedState) === -1) || (task.closedAt !== undefined && !Number.isFinite(task.closedAt)) || (task.closedState === 'stopped' && Number.isFinite(task.closedAt) && task.closedAt < task.collectionStart)) throw new Error('Invalid task');
       var activity = task.activitySnapshot, entry = task.objectSnapshot;
       if (activity || entry) {
         if (!activity || activity.id !== task.activity || typeof activity.name !== 'string' || !activity.name || !entry || entry.id !== task.entry || typeof entry.name !== 'string' || !entry.name || ['entry', 'page'].indexOf(entry.kind) === -1 || (entry.kind === 'entry' && typeof entry.target !== 'string') || (entry.kind === 'page' && !entry.exposureOnly && typeof entry.button !== 'string') || task.clicks !== (entry.exposureOnly ? null : 0)) throw new Error('Invalid snapshot');
@@ -281,8 +292,16 @@
       ui.atRows.replaceChildren(fragment); ui.atCount.textContent = '共 ' + count + ' 个统计任务'; ui.atPageText.textContent = page + ' / ' + pages + ' 页'; ui.atPrev.disabled = page <= 1; ui.atNext.disabled = page >= pages;
     }
     function show(dialog) { dialog.hidden = false; try { dialog.showModal(); } catch (exception) { dialog.hidden = true; throw exception; } }
-    function closeCreate() { ui.atCreateDialog.close(); } function closeStop() { ui.atStopDialog.close(); }
+    function setBusy(value) {
+      mutationBusy = value; ui.atCreate.disabled = value;
+      Array.from(ui.atForm.elements).forEach(function (element) { element.disabled = value; });
+      ui.atCreateClose.disabled = value; ui.atCreateCancel.disabled = value; ui.atStopConfirm.disabled = value; ui.atStopClose.disabled = value; ui.atStopCancel.disabled = value;
+    }
+    function closeCreate(force) { if (!mutationBusy || force === true) ui.atCreateDialog.close(); }
+    function closeStop(force) { if (!mutationBusy || force === true) ui.atStopDialog.close(); }
+    [ui.atCreateDialog, ui.atStopDialog].forEach(function (dialog) { dialog.addEventListener('cancel', function (event) { if (mutationBusy) event.preventDefault(); }); });
     function openCreate(repeated) {
+      if (mutationBusy) return;
       createTrigger = document.activeElement; ui.atForm.reset(); repeatUnavailable = '';
       ui.atStart.min = localDate(new Date()); ui.atEnd.min = ui.atStart.min; ui.atStart.value = ui.atStart.min; ui.atEnd.value = ui.atStart.min;
       if (repeated) {
@@ -311,7 +330,7 @@
     ui.atForm.addEventListener('submit', function (event) {
       event.preventDefault(); if (mutationBusy) return; error(''); var activity = activityFor(ui.atActivity.value);
       var entries = Array.from(ui.atEntryOptions.querySelectorAll('input:checked')).map(function (input) { return input.value; });
-      var start = ui.atStart.value, end = ui.atEnd.value, now = Date.now();
+      var start = ui.atStart.value, end = ui.atEnd.value;
       if (sourceError || repeatUnavailable) { error(sourceError || repeatUnavailable); return; } if (!activity) { error('请选择活动。'); return; }
       if (!entries.length) { error('请至少选择一个统计对象。'); return; }
       if (!entries.every(function (id) { return !!entryFor(activity, id); })) { error('统计对象已变化，请重新选择活动。'); return; }
@@ -322,7 +341,7 @@
       var chosen = entries.map(function (id) { return JSON.stringify(entryFor(activity, id)); });
       refreshActivities(); var current = activityFor(activity.id);
       if (sourceError || !current || current.name !== activity.name || entries.some(function (id, index) { return JSON.stringify(entryFor(current, id)) !== chosen[index]; })) { error(sourceError || '活动配置已变化，请重新选择活动和统计对象。'); return; }
-      mutationBusy = true;
+      setBusy(true);
       transaction(function (latest) {
         // The lock may have waited behind another tab: dates and source bindings are validated again at commit time.
         var commitTime = Date.now();
@@ -337,21 +356,34 @@
           conflict.detail = '未创建任何任务，以下对象已存在重叠任务：' + overlaps.map(function (task) { return taskEntry(task).name + '（' + task.start + ' 至 ' + task.end + (task.closedState === 'stopped' ? '，提前结束于 ' + new Date(task.closedAt).toLocaleString('zh-CN', { hour12: false }) : '') + '）'; }).join('；') + '。请调整对象或日期。';
           throw conflict;
         }
-        var next = entries.map(function (entryId, index) { var item = entryFor(live, entryId); return Object.assign({ id: 'task-' + commitTime + '-' + index + '-' + Math.random().toString(36).slice(2, 9), activity: live.id, entry: entryId, start: start, end: end, exposure: 0, clicks: item.exposureOnly ? null : 0, demo: false, createdAt: commitTime, collectionStart: collectionStart, closedState: null }, snapshot(live, item)); });
+        var usedIds = new Set(latest.concat(samples).map(function (task) { return task.id; }));
+        var next = entries.map(function (entryId, index) {
+          var item = entryFor(live, entryId), id = 'task-' + commitTime + '-' + index + '-' + Math.random().toString(36).slice(2, 9), suffix = 0;
+          while (usedIds.has(id)) id = 'task-' + commitTime + '-' + index + '-' + (++suffix);
+          usedIds.add(id);
+          return Object.assign({ id: id, activity: live.id, entry: entryId, start: start, end: end, exposure: 0, clicks: item.exposureOnly ? null : 0, demo: false, createdAt: commitTime, collectionStart: collectionStart, closedState: null }, snapshot(live, item));
+        });
         return { tasks: next.concat(latest), count: next.length };
       }).then(function (result) {
-        page = 1; renderFilterOptions(); ui.atFilterActivity.value = 'all'; ui.atFilterState.value = 'all'; ui.atQueryStart.value = ''; ui.atQueryEnd.value = ''; render(); closeCreate(); message('已创建 ' + result.count + ' 个独立统计任务。');
+        page = 1; renderFilterOptions(); ui.atFilterActivity.value = 'all'; ui.atFilterState.value = 'all'; ui.atQueryStart.value = ''; ui.atQueryEnd.value = ''; render(); closeCreate(true); message('已创建 ' + result.count + ' 个独立统计任务。');
       }).catch(function (exception) {
         error(exception.detail || (exception.message === 'Bindings changed' ? '活动配置已变化，草稿已保留。请重新确认活动和统计对象。' : exception.message === 'Draft expired' ? '开始日期已过期，草稿已保留，请调整日期。' : '保存失败，草稿已保留。请检查本地任务数据和浏览器存储后重试。'));
-      }).then(function () { mutationBusy = false; });
+      }).then(function () { setBusy(false); });
     });
     ui.atRows.addEventListener('click', function (event) {
-      var toggle = event.target.closest('button[data-activity-id]');
-      if (toggle) {
-        var id = toggle.dataset.activityId; collapsed[id] = toggle.getAttribute('aria-expanded') === 'true'; render();
-        Array.from(ui.atRows.querySelectorAll('button[data-activity-id]')).some(function (item) { if (item.dataset.activityId !== id) return false; item.focus(); return true; }); return;
+      var historyButton = event.target.closest('button[data-history-id]');
+      if (historyButton) {
+        try { records = readStored().tasks; }
+        catch (exception) { message('本地任务读取失败，当前记录按已读取快照展示，原存储已保留。'); }
+        try {
+          var historical = records.concat(samples).find(function (item) { return item.id === historyButton.dataset.historyId; });
+          if (!historical) { render(); message('该任务已在其他页面变化，请重新选择记录。'); return; }
+          window.ActivityTrackingHistory.open({ task: historical, tasks: records.concat(samples), trigger: historyButton, onRepeat: openCreate });
+        } catch (exception) { message('无法读取任务记录，原存储已保留。请检查本地任务数据后重试。'); }
+        return;
       }
       var button = event.target.closest('button[data-task-id]'); if (!button) return;
+      try { records = readStored().tasks; } catch (exception) { message('本地任务读取失败，原存储已保留，暂不可操作。'); return; }
       var task = records.find(function (item) { return item.id === button.dataset.taskId; }); if (!task) return;
       var state = stateOf(task); if (state !== 'upcoming' && state !== 'active') { render(); return; }
       pendingStop = task.id; stopTrigger = button; ui.atStopTitle.textContent = state === 'upcoming' ? '取消统计任务' : '提前结束统计'; ui.atStopConfirm.textContent = state === 'upcoming' ? '确认取消任务' : '确认提前结束';
@@ -361,15 +393,31 @@
     ui.atStopCancel.addEventListener('click', closeStop); ui.atStopClose.addEventListener('click', closeStop);
     ui.atStopDialog.addEventListener('close', function () { ui.atStopDialog.hidden = true; pendingStop = null; if (stopTrigger && stopTrigger.isConnected) stopTrigger.focus(); else ui.atCreate.focus(); });
     ui.atStopConfirm.addEventListener('click', function () {
-      var task = records.find(function (item) { return item.id === pendingStop; }); if (!task) { closeStop(); return; } var state = stateOf(task);
-      if (state !== 'upcoming' && state !== 'active') { closeStop(); render(); message('该任务已经结束，无需再次操作。'); return; }
-      var closedState = state === 'upcoming' ? 'cancelled' : 'stopped'; var next = records.map(function (item) { return item.id === task.id ? Object.assign({}, item, { closedState: closedState, closedAt: Date.now() }) : item; });
-      try { persist(next); } catch (exception) { ui.atStopText.textContent = '保存失败，任务仍保持原状态。请检查浏览器本地存储后重试，或取消本次操作。'; return; }
-      closeStop(); render(); message(closedState === 'cancelled' ? '已取消待开始任务，记录已保留。' : '已提前结束统计，现有数据已保留。'); ui.atCreate.focus();
+      if (mutationBusy || !pendingStop) return;
+      var stopId = pendingStop; setBusy(true);
+      transaction(function (latest) {
+        var task = latest.find(function (item) { return item.id === stopId; });
+        if (!task) return { tasks: latest, unchanged: true };
+        var state = stateOf(task);
+        if (state !== 'upcoming' && state !== 'active') return { tasks: latest, unchanged: true };
+        var closedState = state === 'upcoming' ? 'cancelled' : 'stopped', closedAt = Date.now();
+        return { tasks: latest.map(function (item) { return item.id === stopId ? Object.assign({}, item, { closedState: closedState, closedAt: closedAt }) : item; }), closedState: closedState };
+      }).then(function (result) {
+        closeStop(true); render(); message(result.unchanged ? '该任务已经结束或已移除，无需再次操作。' : result.closedState === 'cancelled' ? '已取消待开始任务，记录已保留。' : '已提前结束统计，现有数据已保留。'); ui.atCreate.focus();
+      }).catch(function () { ui.atStopText.textContent = '保存失败，任务仍保持原状态。请检查浏览器本地存储后重试，或取消本次操作。';
+      }).then(function () { setBusy(false); });
     });
-    ui.atFilterActivity.addEventListener('change', render); ui.atFilterState.addEventListener('change', render);
-    ui.atQueryStart.addEventListener('change', render); ui.atQueryEnd.addEventListener('change', render);
-    ui.atQueryReset.addEventListener('click', function () { ui.atQueryStart.value = ''; ui.atQueryEnd.value = ''; render(); });
+    function filterChanged() { page = 1; render(); }
+    ui.atFilterActivity.addEventListener('change', filterChanged); ui.atFilterState.addEventListener('change', filterChanged);
+    ui.atQueryStart.addEventListener('change', filterChanged); ui.atQueryEnd.addEventListener('change', filterChanged);
+    ui.atQueryReset.addEventListener('click', function () { ui.atQueryStart.value = ''; ui.atQueryEnd.value = ''; filterChanged(); });
+    ui.atPrev.addEventListener('click', function () { if (page > 1) { page--; render(); } });
+    ui.atNext.addEventListener('click', function () { page++; render(); });
+    window.addEventListener('storage', function (event) {
+      if (event.key !== storageKey && event.key !== null) return;
+      try { records = readStored().tasks; renderFilterOptions(); render(); }
+      catch (exception) { message('其他页面的任务存储无法读取，当前记录已保留，暂不更新列表。'); }
+    });
     ui.atPanel.hidden = false; refreshActivities(); renderEntries(); render(); if (sourceError && writable) message(sourceError);
     var lastDay = localDate(new Date()); window.setInterval(function () { var today = localDate(new Date()); if (today !== lastDay && !ui.atStopDialog.open && !ui.atCreateDialog.open) { lastDay = today; render(); } }, 30000);
   }
