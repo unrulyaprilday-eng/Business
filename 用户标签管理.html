@@ -52,16 +52,27 @@
       <div class="user-tag-page">
         <header class="tag-titlebar"><a class="tag-title-icon" href="所有会员.html" aria-label="返回">‹</a><span>用户管理</span><b>/</b><strong>用户标签管理</strong></header>
         <main class="tag-panel">
-          <div class="tag-panel-heading"><h1>用户标签</h1><button class="tag-primary" type="button" data-open-add>＋ 新增标签</button></div>
+          <div class="tag-panel-heading">
+            <div><h1>用户标签</h1><p>统一维护手动标签与自动规则标签</p></div>
+            <button class="tag-primary" type="button" data-open-add>＋ 新增标签</button>
+          </div>
           <div class="tag-feedback" data-feedback role="status" hidden></div>
+          <div class="tag-toolbar">
+            <label for="tagTypeFilter">标签类型</label>
+            <select id="tagTypeFilter" data-tag-type-filter>
+              <option value="">全部类型</option>
+              <option value="manual">手动标签</option>
+              <option value="automatic">自动标签</option>
+            </select>
+          </div>
           <div class="tag-table-wrap">
             <table class="tag-table">
-              <thead><tr><th>序号</th><th>标签名称</th><th>颜色</th><th>关联会员</th><th>操作</th></tr></thead>
+              <thead><tr><th>序号</th><th>标签名称</th><th>类型</th><th>规则</th><th>关联会员</th><th>状态</th><th>操作</th></tr></thead>
               <tbody data-tag-rows>
-                <tr><td>1</td><td>重点关注</td><td><span class="tag-swatch" style="background:#d97706" aria-label="标签颜色"></span></td><td>0</td><td><button class="text-action danger-action" type="button">删除</button></td></tr>
-                <tr><td>2</td><td>高价值</td><td><span class="tag-swatch" style="background:#1683ff" aria-label="标签颜色"></span></td><td>0</td><td><button class="text-action danger-action" type="button">删除</button></td></tr>
-                <tr><td>3</td><td>风险用户</td><td><span class="tag-swatch" style="background:#d92d20" aria-label="标签颜色"></span></td><td>0</td><td><button class="text-action danger-action" type="button">删除</button></td></tr>
-                <tr><td>4</td><td>新注册</td><td><span class="tag-swatch" style="background:#12a06a" aria-label="标签颜色"></span></td><td>0</td><td><button class="text-action danger-action" type="button">删除</button></td></tr>
+                <tr><td>1</td><td><span class="tag-color-dot" style="background:#d97706"></span>重点关注</td><td>手动标签</td><td>手动维护</td><td>2</td><td>启用</td><td>编辑　删除</td></tr>
+                <tr><td>2</td><td><span class="tag-color-dot" style="background:#1683ff"></span>高价值</td><td>手动标签</td><td>手动维护</td><td>1</td><td>启用</td><td>编辑　删除</td></tr>
+                <tr><td>3</td><td><span class="tag-color-dot" style="background:#d92d20"></span>风险用户</td><td>手动标签</td><td>手动维护</td><td>1</td><td>启用</td><td>编辑　删除</td></tr>
+                <tr><td>4</td><td><span class="tag-color-dot" style="background:#12a06a"></span>新注册</td><td>手动标签</td><td>手动维护</td><td>1</td><td>启用</td><td>编辑　删除</td></tr>
               </tbody>
             </table>
             <div class="tag-empty" data-tag-empty hidden>暂无用户标签</div>
@@ -69,11 +80,59 @@
         </main>
 
         <div class="tag-modal-mask" data-modal="add-tag" hidden>
-          <form class="tag-modal" data-tag-form>
-            <header><span>新增标签</span><button type="button" aria-label="关闭" data-close-modal>×</button></header>
+          <form class="tag-modal" data-tag-form novalidate>
+            <header><span data-modal-title>新增标签</span><button type="button" aria-label="关闭" data-close-modal>×</button></header>
             <div class="tag-modal-content">
-              <div class="tag-form-row"><label for="tagName">标签名称</label><input id="tagName" data-tag-name type="text" maxlength="20" placeholder="请输入标签名称" required/></div>
-              <div class="tag-form-row"><label for="tagColor">标签颜色</label><input id="tagColor" data-tag-color type="color" value="#1683ff"/></div>
+              <div class="tag-type-choice" data-tag-type-choice role="group" aria-label="标签类型">
+                <button type="button" class="is-active" data-tag-mode="manual">手动标签</button>
+                <button type="button" data-tag-mode="automatic">自动标签</button>
+              </div>
+              <div class="tag-form-grid">
+                <label class="tag-form-row" for="tagName"><span>标签名称</span><input id="tagName" data-tag-name type="text" maxlength="20" placeholder="请输入标签名称" required/></label>
+                <label class="tag-form-row" for="tagColor"><span>标签颜色</span><input id="tagColor" data-tag-color type="color" value="#1683ff"/></label>
+              </div>
+              <fieldset class="tag-automatic-fields" data-automatic-fields hidden disabled>
+                <legend>自动规则</legend>
+                <div class="tag-form-grid automatic-meta-grid">
+                  <div class="tag-form-row tag-status-row">
+                    <span>开启状态</span>
+                    <div class="tag-radio-group" role="radiogroup" aria-label="开启状态">
+                      <label class="tag-radio-option"><input type="radio" name="tagEnabled" value="true" checked/>启用</label>
+                      <label class="tag-radio-option"><input type="radio" name="tagEnabled" value="false"/>停用</label>
+                    </div>
+                  </div>
+                  <label class="tag-form-row" for="tagExitHours"><span>退出延迟</span><span class="tag-input-unit"><input id="tagExitHours" data-tag-exit-hours type="number" min="1" step="1" placeholder="立即移除"/><span>小时</span></span></label>
+                  <p class="tag-exit-help">规则条件不再满足后，延迟指定时间移除标签；留空表示立即移除。统计时间范围在下方每条条件中单独设置。</p>
+                  <label class="tag-form-row tag-description-row" for="tagDescription"><span>规则说明</span><textarea id="tagDescription" data-tag-description maxlength="160" placeholder="请输入规则说明"></textarea></label>
+                </div>
+                <div class="tag-rule-heading"><strong>条件规则</strong><button class="text-action" type="button" data-add-group>＋ 新增条件组</button></div>
+                <div class="tag-rule-groups" data-rule-groups>
+                  <section class="tag-rule-group" data-rule-group>
+                    <header><strong data-group-title>条件组 1</strong><label>逻辑关系<select data-group-logic><option value="AND">满足全部条件 (AND)</option><option value="OR">满足任一条件 (OR)</option><option value="NOT_AND">未同时满足全部条件 (NOT AND)</option><option value="NOT_OR">未满足任一条件 (NOT OR)</option></select></label><button class="text-action add-condition" type="button" data-add-condition>＋ 新增条件</button><button class="icon-action" type="button" data-remove-group aria-label="删除条件组" title="删除条件组">×</button></header>
+                    <div class="tag-condition-columns" aria-hidden="true"><span>事件类型</span><span>条件字段</span><span>统计范围</span><span>运算符</span><span>条件值</span><span>操作</span></div>
+                    <div class="tag-condition-list" data-condition-list>
+                      <div class="tag-rule-condition" data-rule-condition>
+                        <label><span>事件类型</span><select data-condition-event><option value="">请选择事件类型</option><option value="register">注册事件</option><option value="login">登录事件</option><option value="bet">投注事件</option><option value="deposit">充值事件</option><option value="withdraw">提现事件</option><option value="campaign">活动事件</option><option value="ledger">账变事件</option><option value="vip">VIP事件</option></select></label>
+                        <label><span>条件字段</span><select data-condition-field><option value="">请先选择事件类型</option></select></label>
+                        <div class="tag-condition-range-cell">
+                          <label data-condition-range-field><span>统计范围</span><select data-condition-range><option value="">请选择时间范围</option><option value="all">累计</option><option value="24h">近24小时</option><option value="7d">近7天</option><option value="30d">近30天</option><option value="90d">近90天</option><option value="latest">最近一次</option><option value="custom">自定义时间</option></select></label>
+                          <span class="tag-no-range" data-no-range hidden>—</span>
+                          <div class="tag-custom-date-range" data-condition-date-range hidden>
+                            <label><span>开始时间</span><input data-condition-start type="datetime-local"/></label>
+                            <span>至</span>
+                            <label><span>结束时间</span><input data-condition-end type="datetime-local"/></label>
+                          </div>
+                        </div>
+                        <label><span>运算符</span><select data-condition-operator><option value="">请先选择条件字段</option></select></label>
+                        <label class="tag-condition-value"><span>条件值</span><span class="tag-value-controls" data-condition-value-controls><input data-condition-value type="text" placeholder="请先选择条件字段"/><span data-value-separator hidden>至</span><input data-condition-value-end type="datetime-local" hidden/></span></label>
+                        <button class="icon-action condition-delete" type="button" data-remove-condition aria-label="删除条件" title="删除条件">×</button>
+                      </div>
+                    </div>
+                  </section>
+                </div>
+                <p class="tag-rule-note">统计范围限定参与统计的事件时间；日期字段直接用运算符选单值或时间区间。NOT AND 表示未同时满足全部条件，NOT OR 表示未满足任一条件。多个条件组之间按 OR 匹配。</p>
+              </fieldset>
+              <p class="tag-modal-error" data-modal-error role="alert" hidden></p>
             </div>
             <footer><button class="tag-secondary" type="button" data-close-modal>取消</button><button class="tag-primary" type="submit">确定</button></footer>
           </form>

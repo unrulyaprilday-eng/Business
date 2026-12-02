@@ -346,7 +346,7 @@
       });
       if (tagSelect && tagStore) {
         tagSelect.options.length = 1;
-        tagStore.getTags().forEach(function (tag) {
+        tagStore.getTags().filter(function (tag) { return tag.type === "manual"; }).forEach(function (tag) {
           if (assignedIds.indexOf(tag.id) !== -1) return;
           var option = document.createElement("option");
           option.value = tag.id;
