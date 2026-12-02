@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   function ready() {
-    var ids = ['atPanel', 'atCreate', 'atSourceAnalysis', 'atQueryStart', 'atQueryEnd', 'atQueryReset', 'atQueryError', 'atFilterActivity', 'atFilterState', 'atCount', 'atRows', 'atPrev', 'atNext', 'atPageText', 'atKpiImpressions', 'atKpiViewers', 'atKpiClicks', 'atKpiClickers', 'atKpiCtr', 'atKpiUniqueCtr', 'atCreateDialog', 'atForm', 'atActivity', 'atEntryOptions', 'atStart', 'atEnd', 'atError', 'atCreateCancel', 'atCreateClose', 'atStopDialog', 'atStopTitle', 'atStopText', 'atStopConfirm', 'atStopCancel', 'atStopClose', 'atMessage', 'atDetailDialog', 'atDetailTitle', 'atDetailScope', 'atDetailClickRows', 'atDetailCloseRows', 'atDetailTaskCount', 'atDetailTaskRows', 'atDetailClose', 'atDetailDone', 'atSourceDialog', 'atSourceScope', 'atSourcePosition', 'atSourceRows', 'atSourceClose', 'atSourceDone'];
+    var ids = ['atPanel', 'atCreate', 'atSourceAnalysis', 'atQueryStart', 'atQueryEnd', 'atQueryReset', 'atQueryError', 'atFilterActivity', 'atFilterState', 'atCount', 'atRows', 'atPrev', 'atNext', 'atPageText', 'atCreateDialog', 'atForm', 'atActivity', 'atEntryOptions', 'atStart', 'atEnd', 'atError', 'atCreateCancel', 'atCreateClose', 'atStopDialog', 'atStopTitle', 'atStopText', 'atStopConfirm', 'atStopCancel', 'atStopClose', 'atMessage', 'atDetailDialog', 'atDetailTitle', 'atDetailScope', 'atDetailClickRows', 'atDetailCloseRows', 'atDetailTaskCount', 'atDetailTaskRows', 'atDetailClose', 'atDetailDone', 'atSourceDialog', 'atSourceScope', 'atSourcePosition', 'atSourceRows', 'atSourceClose', 'atSourceDone'];
     var ui = {};
     if (!ids.every(function (id) { ui[id] = document.getElementById(id); return !!ui[id]; })) return;
     var storageKey = 'business.activity-tracking.v1';
@@ -449,19 +449,6 @@
       count.className = 'at-group-count'; count.textContent = objects.length + ' 个统计对象';
       toggle.append(caret, name, count); heading.appendChild(toggle); row.appendChild(heading); parent.appendChild(row);
     }
-    function updateKpis(objects) {
-      var impressions = 0, clicks = 0, viewers = new Set(), clickers = new Set(), hasData = false;
-      objects.forEach(function (object) {
-        if (object.display.hasData) { hasData = true; impressions += object.display.events; object.display.users.forEach(function (id) { viewers.add(id); }); }
-        if (object.click.hasData) { hasData = true; clicks += object.click.events; object.click.users.forEach(function (id) { clickers.add(id); }); }
-      });
-      ui.atKpiImpressions.textContent = hasData ? impressions.toLocaleString('zh-CN') : '—';
-      ui.atKpiViewers.textContent = hasData ? viewers.size.toLocaleString('zh-CN') : '—';
-      ui.atKpiClicks.textContent = hasData ? clicks.toLocaleString('zh-CN') : '—';
-      ui.atKpiClickers.textContent = hasData ? clickers.size.toLocaleString('zh-CN') : '—';
-      ui.atKpiCtr.textContent = impressions ? (clicks / impressions * 100).toFixed(2) + '%' : '—';
-      ui.atKpiUniqueCtr.textContent = viewers.size ? (clickers.size / viewers.size * 100).toFixed(2) + '%' : '—';
-    }
     function render() {
       var range = queryRange();
       if (!range) {
@@ -476,7 +463,6 @@
       summaries = summaries.filter(function (item) { return ui.atFilterState.value === 'all' || item.tasks.some(function (task) { return stateOf(task) === ui.atFilterState.value; }); });
       summaries.sort(function (a, b) { return dateTime(b.start, false) - dateTime(a.start, false) || a.activityName.localeCompare(b.activityName) || a.kind.localeCompare(b.kind); });
       summaryIndex = Object.create(null); summaries.forEach(function (item) { summaryIndex[item.id] = item; });
-      updateKpis(summaries);
       var groups = new Map();
       summaries.forEach(function (item) { if (!groups.has(item.activity)) groups.set(item.activity, []); groups.get(item.activity).push(item); });
       var groupPages = [], pageGroups = [], objectCount = 0;
