@@ -66,29 +66,26 @@
               <h1 id="pageTitle">余额不足弹窗配置</h1>
               <p>按当前可用余额判断是否触发，再根据上次成功充值金额匹配弹窗档位。</p>
             </div>
-            <button class="cl-btn cl-btn-primary" type="button" data-action="edit-config">编辑</button>
           </header>
 
           <section class="config-section" aria-labelledby="triggerTitle">
             <div class="section-heading">
               <h2 id="triggerTitle">触发条件</h2>
+              <button class="cl-btn" type="button" data-action="edit-trigger">修改条件</button>
             </div>
             <div class="rule-grid">
               <div class="rule-item">
                 <span class="rule-label">弹窗状态</span>
                 <strong class="rule-value" data-view-enabled>已启用</strong>
-                <button class="cl-switch-button is-on" type="button" data-action="toggle-enabled" aria-pressed="true" aria-label="切换弹窗启用状态" hidden></button>
               </div>
               <div class="rule-item balance-rule">
                 <span class="rule-label">当前可用余额</span>
                 <div class="rule-value-line">
                   <span>小于等于</span>
                   <strong data-view-balance>20</strong>
-                  <input class="cl-input balance-limit-input" type="number" min="0" step="0.01" value="20" aria-label="余额触发上限" hidden/>
                 </div>
               </div>
             </div>
-            <p class="field-error" data-balance-error hidden></p>
           </section>
 
           <section class="config-section tiers-section" aria-labelledby="tiersTitle">
@@ -97,7 +94,7 @@
                 <h2 id="tiersTitle">充值金额分档</h2>
                 <p class="section-hint">无成功充值记录按 0 计算；符合多档时，使用门槛最高的一档。</p>
               </div>
-              <button class="cl-btn cl-btn-primary" type="button" data-action="add-tier" data-cl-modal-open="tierDialog" hidden>添加档位</button>
+              <button class="cl-btn cl-btn-primary" type="button" data-action="add-tier">添加档位</button>
             </div>
             <div class="table-scroll">
               <table class="tier-table">
@@ -107,6 +104,7 @@
                     <th scope="col">弹窗标题</th>
                     <th scope="col">弹窗说明</th>
                     <th scope="col">充值打开方式</th>
+                    <th scope="col">面板默认填充金额</th>
                     <th scope="col">操作</th>
                   </tr>
                 </thead>
@@ -116,21 +114,24 @@
                     <td>游戏余额不足</td>
                     <td class="description-cell">当前可用余额不足，请充值后继续游戏。</td>
                     <td><span class="route-tag direct">直充面板</span></td>
-                    <td><button class="text-button" type="button" data-tier-action="preview" data-index="0" data-cl-modal-open="tierPreview">预览</button></td>
+                    <td>10</td>
+                    <td><span class="row-actions"><button class="text-button" type="button" data-tier-action="preview" data-index="0">预览</button><button class="text-button" type="button" data-tier-action="edit" data-index="0">编辑</button></span></td>
                   </tr>
                   <tr>
                     <td><strong class="threshold">≥ 100</strong><small>达到该金额门槛时命中</small></td>
                     <td>继续游戏</td>
                     <td class="description-cell">余额不足，充值后即可继续游戏。</td>
                     <td><span class="route-tag system">系统充值面板</span></td>
-                    <td><button class="text-button" type="button" data-tier-action="preview" data-index="1" data-cl-modal-open="tierPreview">预览</button></td>
+                    <td>100</td>
+                    <td><span class="row-actions"><button class="text-button" type="button" data-tier-action="preview" data-index="1">预览</button><button class="text-button" type="button" data-tier-action="edit" data-index="1">编辑</button><button class="text-button danger" type="button" data-tier-action="delete" data-index="1">删除</button></span></td>
                   </tr>
                   <tr>
                     <td><strong class="threshold">≥ 500</strong><small>达到该金额门槛时命中</small></td>
                     <td>余额不足</td>
                     <td class="description-cell">请补充余额后继续本局游戏。</td>
                     <td><span class="route-tag direct">直充面板</span></td>
-                    <td><button class="text-button" type="button" data-tier-action="preview" data-index="2" data-cl-modal-open="tierPreview">预览</button></td>
+                    <td>500</td>
+                    <td><span class="row-actions"><button class="text-button" type="button" data-tier-action="preview" data-index="2">预览</button><button class="text-button" type="button" data-tier-action="edit" data-index="2">编辑</button><button class="text-button danger" type="button" data-tier-action="delete" data-index="2">删除</button></span></td>
                   </tr>
                 </tbody>
               </table>
@@ -139,6 +140,34 @@
           <p class="page-message" role="status" data-page-message hidden></p>
         </section>
       </main>
+
+      <div class="cl-modal-layer" data-cl-modal="triggerDialog" hidden>
+        <div class="cl-modal-mask"></div>
+        <section class="cl-modal trigger-dialog" role="dialog" aria-modal="true" aria-labelledby="triggerDialogTitle">
+          <header class="cl-modal-head">
+            <strong id="triggerDialogTitle">修改触发条件</strong>
+            <button class="cl-close-btn" type="button" data-cl-modal-close="triggerDialog" aria-label="关闭">×</button>
+          </header>
+          <div class="cl-modal-body">
+            <div class="trigger-form-fields">
+              <label class="trigger-enabled-control" for="triggerEnabled">
+                <span>余额不足弹窗</span>
+                <input id="triggerEnabled" type="checkbox" checked/>
+                <span>启用</span>
+              </label>
+              <div class="cl-form-field">
+                <label for="balanceLimitInput">当前可用余额小于等于</label>
+                <input class="cl-input balance-limit-input" id="balanceLimitInput" type="number" min="0" step="0.01" value="20"/>
+              </div>
+            </div>
+            <p class="dialog-error" data-trigger-error role="alert" hidden></p>
+          </div>
+          <footer class="cl-modal-foot">
+            <button class="cl-btn" type="button" data-cl-modal-close="triggerDialog">取消</button>
+            <button class="cl-btn cl-btn-primary" type="button" data-action="save-trigger">确定</button>
+          </footer>
+        </section>
+      </div>
 
       <div class="cl-modal-layer" data-cl-modal="tierDialog" hidden>
         <div class="cl-modal-mask"></div>
@@ -165,6 +194,10 @@
                 <div class="cl-form-field">
                   <label for="tierButtonText"><span class="cl-required">*</span>充值按钮文案</label>
                   <input class="cl-input" id="tierButtonText" type="text" maxlength="16" required/>
+                </div>
+                <div class="cl-form-field">
+                  <label for="tierRechargeAmount"><span class="cl-required">*</span>充值面板默认填充金额</label>
+                  <input class="cl-input" id="tierRechargeAmount" type="number" min="0.01" step="0.01" required/>
                 </div>
                 <fieldset class="cl-form-field is-wide route-field">
                   <legend><span class="cl-required">*</span>充值打开方式</legend>
@@ -202,6 +235,7 @@
               <span class="preview-eyebrow">游戏提示</span>
               <h3 data-preview-title>游戏余额不足</h3>
               <p data-preview-description>当前可用余额不足，请充值后继续游戏。</p>
+              <div class="preview-amount"><span>面板默认填充金额</span><strong data-preview-amount>10</strong></div>
               <button class="cl-btn cl-btn-primary preview-cta" type="button" data-preview-button>立即充值</button>
               <small data-preview-route>直充：直接拉起充值面板</small>
             </div>
@@ -212,15 +246,6 @@
         </section>
       </div>
 
-      <div class="save-bar" data-save-bar hidden>
-        <div class="save-bar-inner">
-          <span>配置尚未保存</span>
-          <div class="save-actions">
-            <button class="cl-btn" type="button" data-action="cancel-edit">取消</button>
-            <button class="cl-btn cl-btn-primary" type="button" data-action="save-config">保存</button>
-          </div>
-        </div>
-      </div>
     </div>
     <script src="custom/js/axure-custom-page-ready.js"></script>
     <script src="resources/scripts/axure/ios.js"></script>
