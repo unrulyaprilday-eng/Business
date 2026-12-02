@@ -64,7 +64,7 @@
           <header class="config-heading">
             <div>
               <h1 id="pageTitle">余额不足弹窗配置</h1>
-              <p>按当前可用余额判断是否触发，再根据上次成功充值金额匹配弹窗档位。</p>
+              <p>余额不高于触发上限时，按最近一次成功充值金额匹配弹窗档位。</p>
             </div>
           </header>
 
@@ -75,13 +75,13 @@
             </div>
             <div class="rule-grid">
               <div class="rule-item">
-                <span class="rule-label">弹窗状态</span>
-                <strong class="rule-value" data-view-enabled>已启用</strong>
+                <span class="rule-label">状态</span>
+                <strong class="rule-value" data-view-enabled>启用</strong>
               </div>
               <div class="rule-item balance-rule">
-                <span class="rule-label">当前可用余额</span>
+                <span class="rule-label">触发规则</span>
                 <div class="rule-value-line">
-                  <span>小于等于</span>
+                  <span>当前余额 ≤</span>
                   <strong data-view-balance>20</strong>
                 </div>
               </div>
@@ -91,8 +91,8 @@
           <section class="config-section tiers-section" aria-labelledby="tiersTitle">
             <div class="section-heading">
               <div>
-                <h2 id="tiersTitle">充值金额分档</h2>
-                <p class="section-hint">无成功充值记录按 0 计算；符合多档时，使用门槛最高的一档。</p>
+                <h2 id="tiersTitle">档位配置</h2>
+                <p class="section-hint">未充值用户按 0 匹配；命中多档时取最高门槛。</p>
               </div>
               <button class="cl-btn cl-btn-primary" type="button" data-action="add-tier">添加档位</button>
             </div>
@@ -100,37 +100,37 @@
               <table class="tier-table">
                 <thead>
                   <tr>
-                    <th scope="col">上次充值金额门槛</th>
-                    <th scope="col">弹窗标题</th>
-                    <th scope="col">弹窗说明</th>
-                    <th scope="col">充值打开方式</th>
-                    <th scope="col">面板默认填充金额</th>
+                    <th scope="col">上次充值金额 ≥</th>
+                    <th scope="col">预填金额</th>
+                    <th scope="col">充值方式</th>
+                    <th scope="col">标题</th>
+                    <th scope="col">文本</th>
                     <th scope="col">操作</th>
                   </tr>
                 </thead>
                 <tbody data-tier-rows>
                   <tr>
-                    <td><strong class="threshold">≥ 0</strong><small>默认档，包含未充值用户</small></td>
-                    <td>游戏余额不足</td>
-                    <td class="description-cell">当前可用余额不足，请充值后继续游戏。</td>
-                    <td><span class="route-tag direct">直充面板</span></td>
+                    <td><strong class="threshold">≥ 0</strong><small>未充值用户适用</small></td>
                     <td>10</td>
+                    <td><span class="route-tag direct">直充</span></td>
+                    <td>余额不足</td>
+                    <td class="description-cell">余额不足，请充值后继续游戏。</td>
                     <td><span class="row-actions"><button class="text-button" type="button" data-tier-action="preview" data-index="0">预览</button><button class="text-button" type="button" data-tier-action="edit" data-index="0">编辑</button></span></td>
                   </tr>
                   <tr>
-                    <td><strong class="threshold">≥ 100</strong><small>达到该金额门槛时命中</small></td>
-                    <td>继续游戏</td>
-                    <td class="description-cell">余额不足，充值后即可继续游戏。</td>
-                    <td><span class="route-tag system">系统充值面板</span></td>
+                    <td><strong class="threshold">≥ 100</strong><small>满足门槛后命中</small></td>
                     <td>100</td>
+                    <td><span class="route-tag system">系统充值</span></td>
+                    <td>继续游戏</td>
+                    <td class="description-cell">充值后即可继续游戏。</td>
                     <td><span class="row-actions"><button class="text-button" type="button" data-tier-action="preview" data-index="1">预览</button><button class="text-button" type="button" data-tier-action="edit" data-index="1">编辑</button><button class="text-button danger" type="button" data-tier-action="delete" data-index="1">删除</button></span></td>
                   </tr>
                   <tr>
-                    <td><strong class="threshold">≥ 500</strong><small>达到该金额门槛时命中</small></td>
-                    <td>余额不足</td>
-                    <td class="description-cell">请补充余额后继续本局游戏。</td>
-                    <td><span class="route-tag direct">直充面板</span></td>
+                    <td><strong class="threshold">≥ 500</strong><small>满足门槛后命中</small></td>
                     <td>500</td>
+                    <td><span class="route-tag direct">直充</span></td>
+                    <td>余额不足</td>
+                    <td class="description-cell">充值后继续当前游戏。</td>
                     <td><span class="row-actions"><button class="text-button" type="button" data-tier-action="preview" data-index="2">预览</button><button class="text-button" type="button" data-tier-action="edit" data-index="2">编辑</button><button class="text-button danger" type="button" data-tier-action="delete" data-index="2">删除</button></span></td>
                   </tr>
                 </tbody>
@@ -151,12 +151,11 @@
           <div class="cl-modal-body">
             <div class="trigger-form-fields">
               <label class="trigger-enabled-control" for="triggerEnabled">
-                <span>余额不足弹窗</span>
                 <input id="triggerEnabled" type="checkbox" checked/>
-                <span>启用</span>
+                <span>启用余额不足弹窗</span>
               </label>
               <div class="cl-form-field">
-                <label for="balanceLimitInput">当前可用余额小于等于</label>
+                <label for="balanceLimitInput">余额触发上限</label>
                 <input class="cl-input balance-limit-input" id="balanceLimitInput" type="number" min="0" step="0.01" value="20"/>
               </div>
             </div>
@@ -184,31 +183,31 @@
                   <input class="cl-input" id="tierThreshold" type="number" min="0" step="0.01" required/>
                 </div>
                 <div class="cl-form-field">
-                  <label for="tierTitle"><span class="cl-required">*</span>弹窗标题</label>
+                  <label for="tierTitle"><span class="cl-required">*</span>标题</label>
                   <input class="cl-input" id="tierTitle" type="text" maxlength="30" required/>
                 </div>
                 <div class="cl-form-field is-wide">
-                  <label for="tierDescription"><span class="cl-required">*</span>弹窗说明</label>
+                  <label for="tierDescription"><span class="cl-required">*</span>文本</label>
                   <textarea class="cl-textarea" id="tierDescription" rows="3" maxlength="120" required></textarea>
                 </div>
                 <div class="cl-form-field">
-                  <label for="tierButtonText"><span class="cl-required">*</span>充值按钮文案</label>
+                  <label for="tierButtonText"><span class="cl-required">*</span>按钮文案</label>
                   <input class="cl-input" id="tierButtonText" type="text" maxlength="16" required/>
                 </div>
                 <div class="cl-form-field">
-                  <label for="tierRechargeAmount"><span class="cl-required">*</span>充值面板默认填充金额</label>
+                  <label for="tierRechargeAmount"><span class="cl-required">*</span>预填金额</label>
                   <input class="cl-input" id="tierRechargeAmount" type="number" min="0.01" step="0.01" required/>
                 </div>
                 <fieldset class="cl-form-field is-wide route-field">
-                  <legend><span class="cl-required">*</span>充值打开方式</legend>
+                <legend><span class="cl-required">*</span>充值方式</legend>
                   <div class="route-options">
                     <label class="route-option">
                       <input type="radio" name="rechargeRoute" value="direct"/>
-                      <span>直充：直接拉起充值面板</span>
+                      <span>直充：打开直充面板</span>
                     </label>
                     <label class="route-option">
                       <input type="radio" name="rechargeRoute" value="system"/>
-                      <span>系统充值：拉起系统的充值面板</span>
+                      <span>系统充值：打开系统充值面板</span>
                     </label>
                   </div>
                 </fieldset>
@@ -232,12 +231,12 @@
           </header>
           <div class="cl-modal-body">
             <div class="game-popup-preview">
-              <span class="preview-eyebrow">游戏提示</span>
-              <h3 data-preview-title>游戏余额不足</h3>
-              <p data-preview-description>当前可用余额不足，请充值后继续游戏。</p>
-              <div class="preview-amount"><span>面板默认填充金额</span><strong data-preview-amount>10</strong></div>
+              <span class="preview-eyebrow">余额不足提示</span>
+              <h3 data-preview-title>余额不足</h3>
+              <p data-preview-description>余额不足，请充值后继续游戏。</p>
+              <div class="preview-amount"><span>预填金额</span><strong data-preview-amount>10</strong></div>
               <button class="cl-btn cl-btn-primary preview-cta" type="button" data-preview-button>立即充值</button>
-              <small data-preview-route>直充：直接拉起充值面板</small>
+              <small data-preview-route>打开直充面板</small>
             </div>
           </div>
           <footer class="cl-modal-foot">

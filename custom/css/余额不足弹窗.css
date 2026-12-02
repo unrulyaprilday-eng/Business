@@ -180,11 +180,6 @@ button {
   color: #39475a;
 }
 
-.trigger-enabled-control > span:first-child {
-  min-width: 130px;
-  color: #667386;
-}
-
 .trigger-enabled-control input[type="checkbox"] {
   width: 16px;
   height: 16px;
@@ -248,11 +243,16 @@ button {
 }
 
 .tier-table th:nth-child(1) { width: 17%; }
-.tier-table th:nth-child(2) { width: 14%; }
-.tier-table th:nth-child(3) { width: 23%; }
-.tier-table th:nth-child(4) { width: 18%; }
-.tier-table th:nth-child(5) { width: 12%; }
+.tier-table th:nth-child(2) { width: 12%; }
+.tier-table th:nth-child(3) { width: 18%; }
+.tier-table th:nth-child(4) { width: 14%; }
+.tier-table th:nth-child(5) { width: 23%; }
 .tier-table th:nth-child(6) { width: 16%; }
+
+.tier-table th:nth-child(-n+2),
+.tier-table td:nth-child(-n+2) {
+  text-align: right;
+}
 
 .threshold {
   display: block;
@@ -494,7 +494,4 @@ button {
     gap: 8px;
   }
 
-  .trigger-enabled-control > span:first-child {
-    min-width: 112px;
-  }
 }

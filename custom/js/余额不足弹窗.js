@@ -6,8 +6,8 @@
     tiers: [
       {
         threshold: 0,
-        title: "游戏余额不足",
-        description: "当前可用余额不足，请充值后继续游戏。",
+        title: "余额不足",
+        description: "余额不足，请充值后继续游戏。",
         buttonText: "立即充值",
         rechargeAmount: 10,
         route: "direct"
@@ -15,7 +15,7 @@
       {
         threshold: 100,
         title: "继续游戏",
-        description: "余额不足，充值后即可继续游戏。",
+        description: "充值后即可继续游戏。",
         buttonText: "前往充值",
         rechargeAmount: 100,
         route: "system"
@@ -23,7 +23,7 @@
       {
         threshold: 500,
         title: "余额不足",
-        description: "请补充余额后继续本局游戏。",
+        description: "充值后继续当前游戏。",
         buttonText: "立即充值",
         rechargeAmount: 500,
         route: "direct"
@@ -114,11 +114,11 @@
   }
 
   function routeLabel(route) {
-    return route === "system" ? "系统充值面板" : "直充面板";
+    return route === "system" ? "系统充值" : "直充";
   }
 
   function routeDescription(route) {
-    return route === "system" ? "系统充值：拉起系统的充值面板" : "直充：直接拉起充值面板";
+    return route === "system" ? "打开系统充值面板" : "打开直充面板";
   }
 
   function setMessage(message, isError) {
@@ -128,14 +128,14 @@
   }
 
   function renderSettings() {
-    page.querySelector("[data-view-enabled]").textContent = config.enabled ? "已启用" : "已停用";
+    page.querySelector("[data-view-enabled]").textContent = config.enabled ? "启用" : "停用";
     page.querySelector("[data-view-enabled]").classList.toggle("is-disabled", !config.enabled);
     page.querySelector("[data-view-balance]").textContent = formatAmount(config.balanceLimit);
   }
 
   function renderTiers() {
     tierRows.innerHTML = config.tiers.map(function (tier, index) {
-      var defaultText = tier.threshold === 0 ? "默认档，包含未充值用户" : "按最高满足门槛命中";
+      var defaultText = tier.threshold === 0 ? "未充值用户适用" : "满足门槛后命中";
       var actions = [
         '<button class="text-button" type="button" data-tier-action="preview" data-index="' + index + '">预览</button>',
         '<button class="text-button" type="button" data-tier-action="edit" data-index="' + index + '">编辑</button>'
@@ -197,7 +197,7 @@
     var balanceValue = document.querySelector("#balanceLimitInput").value.trim();
     var balanceLimit = balanceValue === "" ? NaN : Number(balanceValue);
     if (!isValidAmountInput(balanceValue) || !Number.isFinite(balanceLimit) || balanceLimit < 0) {
-      triggerError.textContent = "余额触发上限须为大于等于 0 且最多保留两位小数的数字。";
+      triggerError.textContent = "余额上限须 ≥ 0，且最多两位小数。";
       triggerError.hidden = false;
       return;
     }
@@ -252,21 +252,21 @@
 
   function validateTier(tier, thresholdValue, rechargeAmountValue) {
     if (!isValidAmountInput(thresholdValue) || !Number.isFinite(tier.threshold) || tier.threshold < 0) {
-      return "充值金额门槛须为大于等于 0 且最多保留两位小数的数字。";
+      return "充值门槛须 ≥ 0，且最多两位小数。";
     }
     if (!isValidAmountInput(rechargeAmountValue) || !Number.isFinite(tier.rechargeAmount) || tier.rechargeAmount <= 0) {
-      return "默认充值金额须大于 0 且最多保留两位小数。";
+      return "预填金额须大于 0，且最多两位小数。";
     }
     if (editingIndex !== null && config.tiers[editingIndex].threshold === 0 && tier.threshold !== 0) {
-      return "默认档门槛固定为 0，不能修改。";
+      return "默认档门槛固定为 0。";
     }
     if (config.tiers.some(function (item, index) {
       return index !== editingIndex && item.threshold === tier.threshold;
-    })) return "充值金额门槛不能重复。";
-    if (!tier.title) return "请填写弹窗标题。";
-    if (!tier.description) return "请填写弹窗说明。";
-    if (!tier.buttonText) return "请填写充值按钮文案。";
-    if (!tier.route) return "请选择充值打开方式。";
+    })) return "充值门槛不能重复。";
+    if (!tier.title) return "请填写标题。";
+    if (!tier.description) return "请填写文本。";
+    if (!tier.buttonText) return "请填写按钮文案。";
+    if (!tier.route) return "请选择充值方式。";
     return "";
   }
 
