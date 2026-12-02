@@ -113,7 +113,7 @@
     related = related.filter(function (task) { if (seen.has(task.id)) return false; seen.add(task.id); return true; });
     var activity = selected.activitySnapshot || {}, object = selected.objectSnapshot || {};
     ui.atHistoryTitle.textContent = '任务历史 · ' + (object.name || selected.entry);
-    ui.atHistoryScope.textContent = (activity.name || selected.activity) + ' · 共 ' + related.length + ' 期 · 按完整采集时段展示';
+    ui.atHistoryScope.textContent = (activity.name || selected.activity) + ' · 共 ' + related.length + ' 期 · 按完整统计时段展示';
     var runs = document.createDocumentFragment();
     related.slice().sort(function (a, b) {
       if (a.id === selected.id) return -1;
@@ -122,11 +122,15 @@
     }).forEach(function (task) {
       var row = document.createElement('tr'), exposureOnly = !!(task.objectSnapshot && task.objectSnapshot.exposureOnly);
       markTask(row, task, selected);
-      var exposure = task.demo && Number.isFinite(task.exposure) ? task.exposure : null;
-      var clicks = task.demo && !exposureOnly && Number.isFinite(task.clicks) ? task.clicks : null;
-      addText(row, 'td', exposure === null ? '—' : exposure.toLocaleString('zh-CN'), 'at-num');
-      addText(row, 'td', clicks === null ? '—' : clicks.toLocaleString('zh-CN'), 'at-num');
-      addText(row, 'td', exposure > 0 && clicks !== null ? (clicks / exposure * 100).toFixed(2) + '%' : '—', 'at-num');
+      var measured = task.demo && typeof options.metricsForTask === 'function' ? options.metricsForTask(task) : null;
+      var exposureEvents = measured ? measured.exposureEvents : null, exposureAccounts = measured ? measured.exposure : null;
+      var clickEvents = measured && !exposureOnly ? measured.clickEvents : null, clickAccounts = measured && !exposureOnly ? measured.clicks : null;
+      addText(row, 'td', exposureEvents === null ? '—' : exposureEvents.toLocaleString('zh-CN'), 'at-num');
+      addText(row, 'td', clickEvents === null ? '—' : clickEvents.toLocaleString('zh-CN'), 'at-num');
+      addText(row, 'td', exposureEvents > 0 && clickEvents !== null ? (clickEvents / exposureEvents * 100).toFixed(2) + '%' : '—', 'at-num');
+      addText(row, 'td', exposureAccounts === null ? '—' : exposureAccounts.toLocaleString('zh-CN'), 'at-num');
+      addText(row, 'td', clickAccounts === null ? '—' : clickAccounts.toLocaleString('zh-CN'), 'at-num');
+      addText(row, 'td', exposureAccounts > 0 && clickAccounts !== null ? (clickAccounts / exposureAccounts * 100).toFixed(2) + '%' : '—', 'at-num');
       addText(row, 'td', stateOf(task));
       runs.appendChild(row);
     });

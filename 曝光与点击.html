@@ -63,6 +63,18 @@
           <div class="at-heading">
             <h1>曝光与点击</h1>
           </div>
+          <section class="at-kpi-grid" aria-label="推广效果概览">
+            <div class="at-kpi-band">
+              <dl class="at-kpi"><dt>展示次数</dt><dd id="atKpiImpressions">—</dd></dl>
+              <dl class="at-kpi"><dt>点击次数</dt><dd id="atKpiClicks">—</dd></dl>
+              <dl class="at-kpi"><dt>CTR</dt><dd id="atKpiCtr">—</dd></dl>
+            </div>
+            <div class="at-kpi-band">
+              <dl class="at-kpi"><dt>展示账号数</dt><dd id="atKpiViewers">—</dd></dl>
+              <dl class="at-kpi"><dt>点击账号数</dt><dd id="atKpiClickers">—</dd></dl>
+              <dl class="at-kpi"><dt>用户CTR</dt><dd id="atKpiUniqueCtr">—</dd></dl>
+            </div>
+          </section>
           <section class="at-list" aria-label="统计任务与结果">
             <div class="at-toolbar">
               <div class="at-filters">
@@ -78,6 +90,7 @@
               </div>
               <div class="at-list-title">
                 <span id="atCount"></span>
+                <button class="at-btn" id="atSourceAnalysis" type="button">来源分析</button>
                 <button class="at-btn at-primary" id="atCreate" type="button">添加统计任务</button>
               </div>
             </div>
@@ -85,17 +98,12 @@
             <div class="at-table-wrap" tabindex="0" role="region" aria-label="活动入口与页面统计">
               <table>
                 <thead>
-                  <tr><th scope="col">活动</th><th scope="col">统计对象</th><th scope="col">目标 / 来源</th><th scope="col">任务采集时段</th><th scope="col" class="at-num">曝光 / 到达人数</th><th scope="col" class="at-num">点击 / 关闭人数</th><th scope="col" class="at-num">点击 / 关闭率</th><th scope="col">状态</th><th scope="col">操作</th></tr>
+                  <tr><th scope="col">统计对象</th><th scope="col">统计时段</th><th scope="col" class="at-num">展示次数</th><th scope="col" class="at-num">点击次数</th><th scope="col" class="at-num">CTR</th><th scope="col" class="at-num">展示账号数</th><th scope="col" class="at-num">点击账号数</th><th scope="col" class="at-num">用户CTR</th><th scope="col">入口到达 / 跳失</th><th scope="col">关闭次数 / 账号</th><th scope="col">状态</th><th scope="col">操作</th></tr>
                 </thead>
                 <tbody id="atRows">
-                  <tr class="at-activity-group"><td colspan="9"><button type="button" class="at-group-toggle" aria-expanded="true" title="收起活动任务"><span class="at-group-caret" aria-hidden="true"></span><span class="at-group-name">新客礼包</span><span class="at-group-count">7 个统计任务</span></button></td></tr>
-                  <tr><td>新客礼包 <small class="at-demo">示例</small></td><td>首页 · 新客礼包图标</td><td>新客礼包活动页</td><td>2026-11-16 至 2026-11-22</td><td class="at-num">800</td><td class="at-num">96</td><td class="at-num">12.00%</td><td><span class="at-badge" data-state="ended">已结束</span></td><td>—</td></tr>
-                  <tr><td>新客礼包 <small class="at-demo">示例</small></td><td>首页 · 新客礼包图标</td><td>新客礼包活动页</td><td>2026-11-09 至 2026-11-15</td><td class="at-num">100</td><td class="at-num">15</td><td class="at-num">15.00%</td><td><span class="at-badge" data-state="ended">已结束</span></td><td>—</td></tr>
-                  <tr><td>新客礼包 <small class="at-demo">示例</small></td><td>推广弹窗 · 新客礼包</td><td>新客礼包活动页</td><td>2026-11-16 至 2026-11-22</td><td class="at-num">1,000</td><td class="at-num">180</td><td class="at-num">18.00%</td><td><span class="at-badge" data-state="ended">已结束</span></td><td>—</td></tr>
-                  <tr><td>新客礼包 <small class="at-demo">示例</small></td><td>页面到达</td><td>全部来源</td><td>2026-11-16 至 2026-11-22</td><td class="at-num">420</td><td class="at-num">—</td><td class="at-num">—</td><td><span class="at-badge" data-state="ended">已结束</span></td><td>—</td></tr>
-                  <tr><td>新客礼包 <small class="at-demo">示例</small></td><td>页面到达</td><td>活动页直接弹出</td><td>2026-11-16 至 2026-11-22</td><td class="at-num">160</td><td class="at-num">—</td><td class="at-num">—</td><td><span class="at-badge" data-state="ended">已结束</span></td><td>—</td></tr>
-                  <tr><td>新客礼包 <small class="at-demo">示例</small></td><td>活动页 · 去充值</td><td>新客礼包活动页</td><td>2026-11-16 至 2026-11-22</td><td class="at-num">300</td><td class="at-num">75</td><td class="at-num">25.00%</td><td><span class="at-badge" data-state="ended">已结束</span></td><td>—</td></tr>
-                  <tr><td>新客礼包 <small class="at-demo">示例</small></td><td>弹窗关闭 · 新客礼包推广图</td><td>关闭控件</td><td>2026-11-16 至 2026-11-22</td><td class="at-num">360</td><td class="at-num">54</td><td class="at-num">15.00%</td><td><span class="at-badge" data-state="ended">已结束</span></td><td>—</td></tr>
+                  <tr class="at-activity-group"><td colspan="12"><button type="button" class="at-group-toggle" aria-expanded="true" title="收起活动统计"><span class="at-group-caret" aria-hidden="true"></span><span class="at-group-name">新客礼包</span><span class="at-group-count">2 个统计对象</span></button></td></tr>
+                  <tr><td><span class="at-object-kind">弹窗 · 引导图</span><span class="at-object-detail">新客礼包推广图</span><small class="at-demo">示例数据</small></td><td>2026-11-16 至 2026-11-22</td><td class="at-num">2,000</td><td class="at-num">440</td><td class="at-num">22.00%</td><td class="at-num">1,000</td><td class="at-num">220</td><td class="at-num">22.00%</td><td><span class="at-result-line">活动页成功到达 360 次 / 180 账号</span><span class="at-result-line">跳失 34 次 / 9.44%</span></td><td class="at-num">54 次 / 54 账号</td><td><span class="at-badge" data-state="ended">已结束</span></td><td><button type="button" class="at-link">详情</button></td></tr>
+                  <tr><td><span class="at-object-kind">活动页面</span><span class="at-object-detail">新客礼包活动页</span><small class="at-demo">示例数据</small></td><td>2026-11-16 至 2026-11-22</td><td class="at-num">1,272</td><td class="at-num">240</td><td class="at-num">18.87%</td><td class="at-num">620</td><td class="at-num">110</td><td class="at-num">17.74%</td><td><span class="at-result-line">其中入口到达（已计入展示） 952 次 / 460 账号</span><span class="at-result-line">入口到达跳失 74 次 / 7.77%</span></td><td class="at-num">83 次 / 50 账号</td><td><span class="at-badge" data-state="ended">已结束</span></td><td><button type="button" class="at-link">详情</button></td></tr>
                 </tbody>
               </table>
             </div>
@@ -109,12 +117,11 @@
           <footer class="at-notes" aria-labelledby="atRulesTitle">
             <h2 id="atRulesTitle">统计口径</h2>
             <dl>
-              <dt>入口点击率</dt><dd>通过入口成功打开目标的人数 ÷ 看到该入口的人数。首页图标或推广图实际可见才算曝光；关闭或跳转失败不算点击。</dd>
-              <dt>页面到达</dt><dd>活动页内容显示才算到达。直接弹出活动页只记到达；点首页图标后弹出活动页，记图标点击和首页来源到达，不记推广弹窗曝光。</dd>
-              <dt>按钮点击率</dt><dd>点击指定功能按钮的人数 ÷ 看到该按钮的人数。点击空白处、返回或关闭不算。</dd>
-              <dt>关闭率</dt><dd>明确点击弹窗或活动页关闭控件的人数 ÷ 看到该关闭控件的人数。关闭是独立事件，不计入入口或功能按钮点击；点击空白处不算关闭。</dd>
-              <dt>统计范围</dt><dd>按所选日期内已采集的数据去重，同一账号跨天只算一次，各来源人数不可直接相加。无数据或不适用显示「—」；有控件曝光但无人操作显示 0%。</dd>
-              <dt>再次统计</dt><dd>同一活动、同一对象的采集时段不能重叠。另选时段会生成新记录，历次结果和操作日志可在行内「记录」查看。</dd>
+              <dt>CTR / 用户CTR</dt><dd>CTR＝点击次数 ÷ 展示次数；用户CTR＝点击账号数 ÷ 展示账号数。展示次数看频次，去重账号数看覆盖和点击用户占比。</dd>
+              <dt>展示 / 到达</dt><dd>入口曝光是推广位置被展示；点击后成功加载目标活动页，记为活动页展示，也就是该入口的成功到达。同一加载事件只算一次。活动页总展示包含入口到达和弹窗直接展示；来源分析的到达是按入口归因的子集，不要再加到页面总展示中。</dd>
+              <dt>跳失 / 关闭</dt><dd>跳失按成功到达活动页后的会话统计：无有效互动并离开或会话结束才算跳失。直接展示活动内容的弹窗无跳转到达，不算跳失。关闭次数和关闭账号分开列示。</dd>
+              <dt>推广位置</dt><dd>弹窗直接活动、弹窗引导图、首页快捷入口、Promotion 列表、Banner 分开看；来源账号可能重叠，不可相加。</dd>
+              <dt>任务记录</dt><dd>同一活动、同一对象的采集时段不可重叠；其他时段创建新任务，历史结果和操作日志在对象详情中查看。</dd>
             </dl>
           </footer>
           <dialog class="at-dialog" id="atCreateDialog" aria-labelledby="atCreateTitle" hidden>
@@ -126,8 +133,9 @@
               <div class="at-dialog-body">
                 <label class="at-field" for="atActivity">活动<select id="atActivity" required><option value="">请选择活动</option></select></label>
                 <div class="at-field">
-                  <span>任务采集时段</span>
+                  <span>统计时段</span>
                   <div class="at-dates"><input id="atStart" type="date" aria-label="开始日期" required> 至 <input id="atEnd" type="date" aria-label="结束日期" required></div>
+                  <small class="at-field-hint">开始日和结束日均计入统计</small>
                 </div>
                 <fieldset class="at-fieldset" id="atEntries">
                   <legend>统计对象 <span>可多选</span></legend>
@@ -151,11 +159,30 @@
             <div class="at-history-body">
               <p id="atHistoryScope"></p>
               <h3>历次统计</h3>
-              <div class="at-table-wrap"><table><thead><tr><th scope="col">任务采集时段</th><th scope="col">曝光 / 到达人数</th><th scope="col">点击 / 关闭人数</th><th scope="col">点击 / 关闭率</th><th scope="col">状态</th></tr></thead><tbody id="atRunRows"></tbody></table></div>
+              <div class="at-table-wrap at-history-runs"><table><thead><tr><th scope="col">统计时段</th><th scope="col">展示/可见次数</th><th scope="col">点击/关闭次数</th><th scope="col">CTR</th><th scope="col">展示/可见账号数</th><th scope="col">点击/关闭账号数</th><th scope="col">用户CTR</th><th scope="col">状态</th></tr></thead><tbody id="atRunRows"></tbody></table></div>
               <h3>操作日志</h3>
-              <div class="at-table-wrap"><table><thead><tr><th scope="col">任务采集时段</th><th scope="col">事件</th><th scope="col">时间</th></tr></thead><tbody id="atHistoryRows"></tbody></table></div>
+              <div class="at-table-wrap"><table><thead><tr><th scope="col">统计时段</th><th scope="col">事件</th><th scope="col">时间</th></tr></thead><tbody id="atHistoryRows"></tbody></table></div>
             </div>
             <footer class="at-dialog-foot"><button type="button" class="at-btn" id="atHistoryDone">关闭</button><button type="button" class="at-btn at-primary" id="atHistoryRepeat">再次统计</button></footer>
+          </dialog>
+          <dialog class="at-dialog at-data-dialog" id="atDetailDialog" aria-labelledby="atDetailTitle" aria-describedby="atDetailScope" hidden>
+            <header class="at-dialog-head"><h2 id="atDetailTitle">对象详情</h2><button type="button" class="at-x" id="atDetailClose" aria-label="关闭">×</button></header>
+            <div class="at-detail-body">
+              <p id="atDetailScope"></p>
+              <section><h3>点击与到达</h3><div class="at-table-wrap"><table><thead><tr><th scope="col">点击对象</th><th scope="col">目标</th><th scope="col">点击次数</th><th scope="col">点击账号</th><th scope="col">到达 / 页面展示</th></tr></thead><tbody id="atDetailClickRows"></tbody></table></div></section>
+              <section><h3>关闭明细</h3><div class="at-table-wrap"><table><thead><tr><th scope="col">关闭方式</th><th scope="col">关闭次数</th><th scope="col">关闭账号</th></tr></thead><tbody id="atDetailCloseRows"></tbody></table></div></section>
+              <details class="at-detail-tasks"><summary>采集任务与操作 <span id="atDetailTaskCount"></span></summary><div class="at-table-wrap"><table><thead><tr><th scope="col">采集对象</th><th scope="col">任务时段</th><th scope="col">状态</th><th scope="col">操作</th></tr></thead><tbody id="atDetailTaskRows"></tbody></table></div></details>
+            </div>
+            <footer class="at-dialog-foot"><button type="button" class="at-btn" id="atDetailDone">关闭</button></footer>
+          </dialog>
+          <dialog class="at-dialog at-source-dialog" id="atSourceDialog" aria-labelledby="atSourceTitle" aria-describedby="atSourceScope" hidden>
+            <header class="at-dialog-head"><h2 id="atSourceTitle">来源分析</h2><button type="button" class="at-x" id="atSourceClose" aria-label="关闭">×</button></header>
+            <div class="at-source-body">
+              <p id="atSourceScope"></p>
+              <label class="at-source-filter">推广位置<select id="atSourcePosition"><option value="all">全部位置</option></select></label>
+              <div class="at-table-wrap"><table><thead><tr><th scope="col">活动</th><th scope="col">推广位置</th><th scope="col">跳转目标</th><th scope="col">统计时段</th><th scope="col" class="at-num">展示次数</th><th scope="col" class="at-num">点击次数</th><th scope="col" class="at-num">CTR</th><th scope="col" class="at-num">展示账号数</th><th scope="col" class="at-num">点击账号数</th><th scope="col" class="at-num">用户CTR</th><th scope="col">到达（即活动页展示） / 跳失</th><th scope="col">关闭 / 关闭率</th><th scope="col">操作</th></tr></thead><tbody id="atSourceRows"></tbody></table></div>
+            </div>
+            <footer class="at-dialog-foot"><button type="button" class="at-btn" id="atSourceDone">关闭</button></footer>
           </dialog>
         </main>
       </div>
