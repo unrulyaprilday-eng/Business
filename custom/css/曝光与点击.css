@@ -102,6 +102,7 @@ body.at-page { margin: 0; background: #f5f7fa; color: #26394b; font: 14px/1.5 -a
 .at-pair strong { color: var(--at-ink); font-weight: 600; }
 .at-result-line { display: block; white-space: nowrap; }
 .at-result-line + .at-result-line { margin-top: 3px; color: var(--at-muted); font-size: 12px; }
+.at-main-table tbody td:nth-child(2), .at-main-table tbody td:nth-child(9), .at-main-table .at-result-line { white-space: normal; }
 .at-table-wrap .at-demo {
   display: block;
   width: fit-content;
@@ -217,7 +218,6 @@ body.at-page { margin: 0; background: #f5f7fa; color: #26394b; font: 14px/1.5 -a
   .at-notes { margin-inline: 14px; }
   .at-notes dl { display: block; }
   .at-notes dd + dt { margin-top: 7px; }
-  .at-list > .at-table-wrap th:first-child, .at-list > .at-table-wrap tbody tr:not(.at-activity-group) td:first-child { width: 190px; min-width: 190px; }
   .at-list-title { flex-wrap: wrap; }
   .at-list-title span { flex-basis: 100%; }
   .at-source-body { padding: 12px; }

@@ -25,6 +25,7 @@
       endTime: "",
       endTimeFallback: "",
       longTerm: false,
+      registrationCountdown: { enabled: false, days: 1, hours: 0 },
       sort: "0",
       wagerMultiple: "1",
       bannerImage: "",
@@ -124,6 +125,51 @@
     end.disabled = longTerm; end.required = !longTerm;
   }
 
+  function collectRegistrationCountdown() {
+    var enabled = document.getElementById("firstRechargeRegistrationCountdownEnabled").checked;
+    return {
+      enabled: enabled,
+      days: enabled ? document.getElementById("firstRechargeRegistrationCountdownDays").value : 0,
+      hours: enabled ? document.getElementById("firstRechargeRegistrationCountdownHours").value : 0
+    };
+  }
+
+  function validateRegistrationCountdown(value) {
+    if (!value || typeof value !== "object" || Array.isArray(value) || typeof value.enabled !== "boolean") {
+      return "注册后倒计时配置异常，请重新打开活动。";
+    }
+    if (!value.enabled) { return ""; }
+    if (!Number.isSafeInteger(Number(value.days)) || Number(value.days) < 0 ||
+        !Number.isSafeInteger(Number(value.hours)) || Number(value.hours) < 0 || Number(value.hours) > 23) {
+      return "倒计时天数须为不小于 0 的整数，小时须为 0 至 23 的整数。";
+    }
+    var totalHours = Number(value.days) * 24 + Number(value.hours);
+    if (!Number.isSafeInteger(totalHours * 3600000) || totalHours <= 0) {
+      return "注册后有效时长须大于 0，且不能超出可处理范围。";
+    }
+    return "";
+  }
+
+  function syncRegistrationCountdown() {
+    var value = collectRegistrationCountdown();
+    var fields = document.getElementById("firstRechargeRegistrationCountdownFields");
+    var toggle = document.getElementById("firstRechargeRegistrationCountdownEnabled");
+    fields.hidden = !value.enabled;
+    toggle.setAttribute("aria-expanded", String(value.enabled));
+    ["Days", "Hours"].forEach(function (suffix) {
+      var input = document.getElementById("firstRechargeRegistrationCountdown" + suffix);
+      input.disabled = !value.enabled || readOnly;
+      input.required = value.enabled && !readOnly;
+    });
+    var hint = "未设置注册后时限，会员参与仅受活动有效期限制。启用后从玩家注册时间开始计算。";
+    if (value.enabled) {
+      hint = validateRegistrationCountdown(value)
+        ? "从玩家注册时间起算；天数须为非负整数，小时为 0 至 23，总时长须大于 0。"
+        : "从玩家注册时间起算，有效时长为 " + Number(value.days) + " 天 " + Number(value.hours) + " 小时；仍受活动有效期限制。";
+    }
+    document.getElementById("firstRechargeRegistrationCountdownHint").textContent = hint;
+  }
+
   function updateDescriptionCount() {
     var text = document.getElementById("firstRechargeDescription").innerText || "";
     document.getElementById("firstRechargeDescriptionCount").textContent = "Character Count: " + text.replace(/\s/g, "").length;
@@ -199,6 +245,10 @@
       document.getElementById("firstRechargeEndTime").value = record.longTerm ? "" : record.endTime || "";
       document.getElementById("firstRechargeEndTime").dataset.longTermFallback = record.endTimeFallback || record.endTime || "";
       document.getElementById("firstRechargeLongTerm").checked = record.longTerm === true;
+      var countdown = record.registrationCountdown || { enabled: false, days: 1, hours: 0 };
+      document.getElementById("firstRechargeRegistrationCountdownEnabled").checked = countdown.enabled === true;
+      document.getElementById("firstRechargeRegistrationCountdownDays").value = String(countdown.enabled === true ? countdown.days : 1);
+      document.getElementById("firstRechargeRegistrationCountdownHours").value = String(countdown.enabled === true ? countdown.hours : 0);
       document.getElementById("firstRechargeSort").value = record.sort == null ? "0" : record.sort;
       document.getElementById("firstRechargeWagerMultiple").value = record.wagerMultiple == null ? "1" : record.wagerMultiple;
       document.getElementById("firstRechargeEnabled").checked = record.enabled !== false;
@@ -208,7 +258,7 @@
         if (source && /^data:image\/(png|jpeg|webp);base64,/i.test(source)) { setImage(kind, source); }
       });
       if (typeof record.descriptionHtml === "string") { document.getElementById("firstRechargeDescription").innerHTML = sanitizeDescription(record.descriptionHtml); }
-      syncLongTerm(); updateDescriptionCount();
+      syncLongTerm(); syncRegistrationCountdown(); updateDescriptionCount();
       renderTiers(record.tiers);
     } catch (error) {
       storageFailed = true;
@@ -235,6 +285,7 @@
     record.endTime = document.getElementById("firstRechargeLongTerm").checked ? "" : document.getElementById("firstRechargeEndTime").value;
     record.endTimeFallback = document.getElementById("firstRechargeEndTime").dataset.longTermFallback || "";
     record.longTerm = document.getElementById("firstRechargeLongTerm").checked;
+    record.registrationCountdown = collectRegistrationCountdown();
     record.sort = document.getElementById("firstRechargeSort").value;
     record.wagerMultiple = document.getElementById("firstRechargeWagerMultiple").value;
     record.bannerImage = imageState.Banner.source;
@@ -264,6 +315,8 @@
     if (!record.title) { return { message: "请输入前端标题。", control: document.getElementById("firstRechargeTitle") }; }
     var startTime = new Date(record.startTime).getTime(), endTime = new Date(record.endTime).getTime();
     if (!Number.isFinite(startTime) || (!record.longTerm && (!Number.isFinite(endTime) || endTime <= startTime))) { return { message: "请配置有效活动时间，结束时间须晚于开始时间。", control: document.getElementById("firstRechargeStartTime") }; }
+    var countdownError = validateRegistrationCountdown(record.registrationCountdown);
+    if (countdownError) { return { message: countdownError, control: document.getElementById("firstRechargeRegistrationCountdownEnabled") }; }
     if (String(record.wagerMultiple).trim() === "" || !Number.isFinite(Number(record.wagerMultiple)) || Number(record.wagerMultiple) < 0) { return { message: "活动奖励打码量倍数须为不小于 0 的数字。", control: document.getElementById("firstRechargeWagerMultiple") }; }
     if (String(record.sort).trim() === "" || !Number.isSafeInteger(Number(record.sort)) || Number(record.sort) < 0) { return { message: "活动排序须为不小于 0 的整数。", control: document.getElementById("firstRechargeSort") }; }
     if (!record.tiers.length) { return { message: "请至少保留一个奖励档位。" }; }
@@ -290,6 +343,8 @@
     var record = collectRecord();
     var issue = validateRecord(record);
     if (issue) { showError(issue.message, issue.control); return; }
+    record.registrationCountdown.days = Number(record.registrationCountdown.days);
+    record.registrationCountdown.hours = Number(record.registrationCountdown.hours);
     try {
       var records = readRecords();
       var index = records.findIndex(function (item) { return item.id === record.id; });
@@ -340,6 +395,10 @@
     setReadOnly();
     select.addEventListener("change", syncTemplate);
     document.getElementById("firstRechargeLongTerm").addEventListener("change", syncLongTerm);
+    document.getElementById("firstRechargeRegistrationCountdownEnabled").addEventListener("change", syncRegistrationCountdown);
+    ["Days", "Hours"].forEach(function (suffix) {
+      document.getElementById("firstRechargeRegistrationCountdown" + suffix).addEventListener("input", syncRegistrationCountdown);
+    });
     document.getElementById("firstRechargeEnabled").addEventListener("change", function () {
       document.getElementById("firstRechargeEnabledText").textContent = this.checked ? "开启" : "关闭";
     });

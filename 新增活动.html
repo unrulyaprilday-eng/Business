@@ -117,6 +117,9 @@
                     <label class="fr-field"><span>活动标题</span><input id="firstRechargeTitle" maxlength="60" value="新客礼包" required></label>
                     <label class="fr-field"><span>活动开始时间</span><input class="fr-date-input" id="firstRechargeStartTime" type="datetime-local" required></label>
                     <div class="fr-field"><span>活动结束时间</span><div class="fr-end-time"><input class="fr-date-input" id="firstRechargeEndTime" type="datetime-local" required><label class="fr-check"><input id="firstRechargeLongTerm" type="checkbox"><b>长期有效</b></label></div></div>
+                    <div class="fr-field fr-countdown-toggle"><span>注册后倒计时</span><label class="fr-check"><input id="firstRechargeRegistrationCountdownEnabled" type="checkbox" aria-controls="firstRechargeRegistrationCountdownFields" aria-expanded="false"><b>启用</b></label></div>
+                    <div id="firstRechargeRegistrationCountdownFields" class="fr-field fr-countdown-fields" hidden><span>倒计时时长</span><div class="fr-duration" role="group" aria-label="注册后倒计时时长"><label><input id="firstRechargeRegistrationCountdownDays" type="number" min="0" step="1" value="1" aria-label="注册后倒计时天数" disabled><span>天</span></label><label><input id="firstRechargeRegistrationCountdownHours" type="number" min="0" max="23" step="1" value="0" aria-label="注册后倒计时小时数" disabled><span>小时</span></label></div></div>
+                    <p id="firstRechargeRegistrationCountdownHint" class="fr-hint fr-countdown-hint fr-countdown-wide" aria-live="polite">未设置注册后时限，会员参与仅受活动有效期限制。启用后从玩家注册时间开始计算。</p>
                     <label class="fr-field"><span>活动排序</span><input id="firstRechargeSort" type="number" min="0" step="1" required></label>
                     <div class="fr-field"><span>启用状态</span><label class="fr-check"><input id="firstRechargeEnabled" type="checkbox" checked><b id="firstRechargeEnabledText">开启</b></label></div>
                   </div>
