@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>余额不足弹窗配置</title>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+    <meta http-equiv="content-type" content="text/html; charset=utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link href="resources/css/axure_rp_page.css" type="text/css" rel="stylesheet"/>
+    <link href="data/styles.css" type="text/css" rel="stylesheet"/>
+    <link href="files/余额不足弹窗/styles.css" type="text/css" rel="stylesheet"/>
+    <link href="custom/component-library/css/tokens.css" type="text/css" rel="stylesheet"/>
+    <link href="custom/component-library/css/components.css" type="text/css" rel="stylesheet"/>
+    <link href="custom/css/余额不足弹窗.css" type="text/css" rel="stylesheet"/>
+    <script src="resources/scripts/jquery-3.7.1.min.js"></script>
+    <script src="resources/scripts/axure/axQuery.js"></script>
+    <script src="resources/scripts/axure/globals.js"></script>
+    <script src="resources/scripts/axutils.js"></script>
+    <script src="resources/scripts/axure/annotation.js"></script>
+    <script src="resources/scripts/axure/axQuery.std.js"></script>
+    <script src="resources/scripts/axure/doc.js"></script>
+    <script src="resources/scripts/messagecenter.js"></script>
+    <script src="resources/scripts/axure/events.js"></script>
+    <script src="resources/scripts/axure/recording.js"></script>
+    <script src="resources/scripts/axure/action.js"></script>
+    <script src="resources/scripts/axure/expr.js"></script>
+    <script src="resources/scripts/axure/geometry.js"></script>
+    <script src="resources/scripts/axure/flyout.js"></script>
+    <script src="resources/scripts/axure/model.js"></script>
+    <script src="resources/scripts/axure/repeater.js"></script>
+    <script src="resources/scripts/axure/sto.js"></script>
+    <script src="resources/scripts/axure/utils.temp.js"></script>
+    <script src="resources/scripts/axure/variables.js"></script>
+    <script src="resources/scripts/axure/drag.js"></script>
+    <script src="resources/scripts/axure/move.js"></script>
+    <script src="resources/scripts/axure/visibility.js"></script>
+    <script src="resources/scripts/axure/style.js"></script>
+    <script src="resources/scripts/axure/adaptive.js"></script>
+    <script src="resources/scripts/axure/tree.js"></script>
+    <script src="resources/scripts/axure/init.temp.js"></script>
+    <script src="resources/scripts/axure/legacy.js"></script>
+    <script src="resources/scripts/axure/viewer.js"></script>
+    <script src="resources/scripts/axure/math.js"></script>
+    <script src="resources/scripts/axure/jquery.nicescroll.min.js"></script>
+    <script src="data/document.js"></script>
+    <script src="files/余额不足弹窗/data.js"></script>
+    <script type="text/javascript">
+      $axure.utils.getTransparentGifPath = function() { return 'resources/images/transparent.gif'; };
+      $axure.utils.getOtherPath = function() { return 'resources/Other.html'; };
+      $axure.utils.getReloadPath = function() { return 'resources/reload.html'; };
+    </script>
+  </head>
+  <body>
+    <div id="base" class="">
+      <main class="custom-page-shell balance-config-page">
+        <header class="page-titlebar">
+          <nav aria-label="当前位置">
+            <span>游戏中心</span>
+            <b>/</b>
+            <strong>余额不足弹窗配置</strong>
+          </nav>
+        </header>
+
+        <section class="content-panel" aria-labelledby="pageTitle">
+          <header class="config-heading">
+            <div>
+              <h1 id="pageTitle">余额不足弹窗配置</h1>
+              <p>按当前可用余额判断是否触发，再根据上次成功充值金额匹配弹窗档位。</p>
+            </div>
+            <button class="cl-btn cl-btn-primary" type="button" data-action="edit-config">编辑</button>
+          </header>
+
+          <section class="config-section" aria-labelledby="triggerTitle">
+            <div class="section-heading">
+              <h2 id="triggerTitle">触发条件</h2>
+            </div>
+            <div class="rule-grid">
+              <div class="rule-item">
+                <span class="rule-label">弹窗状态</span>
+                <strong class="rule-value" data-view-enabled>已启用</strong>
+                <button class="cl-switch-button is-on" type="button" data-action="toggle-enabled" aria-pressed="true" aria-label="切换弹窗启用状态" hidden></button>
+              </div>
+              <div class="rule-item balance-rule">
+                <span class="rule-label">当前可用余额</span>
+                <div class="rule-value-line">
+                  <span>小于等于</span>
+                  <strong data-view-balance>20</strong>
+                  <input class="cl-input balance-limit-input" type="number" min="0" step="0.01" value="20" aria-label="余额触发上限" hidden/>
+                </div>
+              </div>
+            </div>
+            <p class="field-error" data-balance-error hidden></p>
+          </section>
+
+          <section class="config-section tiers-section" aria-labelledby="tiersTitle">
+            <div class="section-heading">
+              <div>
+                <h2 id="tiersTitle">充值金额分档</h2>
+                <p class="section-hint">无成功充值记录按 0 计算；符合多档时，使用门槛最高的一档。</p>
+              </div>
+              <button class="cl-btn cl-btn-primary" type="button" data-action="add-tier" data-cl-modal-open="tierDialog" hidden>添加档位</button>
+            </div>
+            <div class="table-scroll">
+              <table class="tier-table">
+                <thead>
+                  <tr>
+                    <th scope="col">上次充值金额门槛</th>
+                    <th scope="col">弹窗标题</th>
+                    <th scope="col">弹窗说明</th>
+                    <th scope="col">充值打开方式</th>
+                    <th scope="col">操作</th>
+                  </tr>
+                </thead>
+                <tbody data-tier-rows>
+                  <tr>
+                    <td><strong class="threshold">≥ 0</strong><small>默认档，包含未充值用户</small></td>
+                    <td>游戏余额不足</td>
+                    <td class="description-cell">当前可用余额不足，请充值后继续游戏。</td>
+                    <td><span class="route-tag direct">直充面板</span></td>
+                    <td><button class="text-button" type="button" data-tier-action="preview" data-index="0" data-cl-modal-open="tierPreview">预览</button></td>
+                  </tr>
+                  <tr>
+                    <td><strong class="threshold">≥ 100</strong><small>达到该金额门槛时命中</small></td>
+                    <td>继续游戏</td>
+                    <td class="description-cell">余额不足，充值后即可继续游戏。</td>
+                    <td><span class="route-tag system">系统充值面板</span></td>
+                    <td><button class="text-button" type="button" data-tier-action="preview" data-index="1" data-cl-modal-open="tierPreview">预览</button></td>
+                  </tr>
+                  <tr>
+                    <td><strong class="threshold">≥ 500</strong><small>达到该金额门槛时命中</small></td>
+                    <td>余额不足</td>
+                    <td class="description-cell">请补充余额后继续本局游戏。</td>
+                    <td><span class="route-tag direct">直充面板</span></td>
+                    <td><button class="text-button" type="button" data-tier-action="preview" data-index="2" data-cl-modal-open="tierPreview">预览</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <p class="page-message" role="status" data-page-message hidden></p>
+        </section>
+      </main>
+
+      <div class="cl-modal-layer" data-cl-modal="tierDialog" hidden>
+        <div class="cl-modal-mask"></div>
+        <section class="cl-modal tier-dialog" role="dialog" aria-modal="true" aria-labelledby="tierDialogTitle">
+          <header class="cl-modal-head">
+            <strong id="tierDialogTitle">档位配置</strong>
+            <button class="cl-close-btn" type="button" data-cl-modal-close="tierDialog" aria-label="关闭">×</button>
+          </header>
+          <form id="tierForm" novalidate>
+            <div class="cl-modal-body">
+              <div class="cl-form-grid">
+                <div class="cl-form-field">
+                  <label for="tierThreshold"><span class="cl-required">*</span>上次充值金额 ≥</label>
+                  <input class="cl-input" id="tierThreshold" type="number" min="0" step="0.01" required/>
+                </div>
+                <div class="cl-form-field">
+                  <label for="tierTitle"><span class="cl-required">*</span>弹窗标题</label>
+                  <input class="cl-input" id="tierTitle" type="text" maxlength="30" required/>
+                </div>
+                <div class="cl-form-field is-wide">
+                  <label for="tierDescription"><span class="cl-required">*</span>弹窗说明</label>
+                  <textarea class="cl-textarea" id="tierDescription" rows="3" maxlength="120" required></textarea>
+                </div>
+                <div class="cl-form-field">
+                  <label for="tierButtonText"><span class="cl-required">*</span>充值按钮文案</label>
+                  <input class="cl-input" id="tierButtonText" type="text" maxlength="16" required/>
+                </div>
+                <fieldset class="cl-form-field is-wide route-field">
+                  <legend><span class="cl-required">*</span>充值打开方式</legend>
+                  <div class="route-options">
+                    <label class="route-option">
+                      <input type="radio" name="rechargeRoute" value="direct"/>
+                      <span>直充：直接拉起充值面板</span>
+                    </label>
+                    <label class="route-option">
+                      <input type="radio" name="rechargeRoute" value="system"/>
+                      <span>系统充值：拉起系统的充值面板</span>
+                    </label>
+                  </div>
+                </fieldset>
+              </div>
+              <p class="dialog-error" data-tier-error role="alert" hidden></p>
+            </div>
+            <footer class="cl-modal-foot">
+              <button class="cl-btn" type="button" data-cl-modal-close="tierDialog">取消</button>
+              <button class="cl-btn cl-btn-primary" type="button" data-action="save-tier">确定</button>
+            </footer>
+          </form>
+        </section>
+      </div>
+
+      <div class="cl-modal-layer" data-cl-modal="tierPreview" hidden>
+        <div class="cl-modal-mask"></div>
+        <section class="cl-modal preview-dialog" role="dialog" aria-modal="true" aria-labelledby="previewDialogTitle">
+          <header class="cl-modal-head">
+            <strong id="previewDialogTitle">弹窗预览</strong>
+            <button class="cl-close-btn" type="button" data-cl-modal-close="tierPreview" aria-label="关闭">×</button>
+          </header>
+          <div class="cl-modal-body">
+            <div class="game-popup-preview">
+              <span class="preview-eyebrow">游戏提示</span>
+              <h3 data-preview-title>游戏余额不足</h3>
+              <p data-preview-description>当前可用余额不足，请充值后继续游戏。</p>
+              <button class="cl-btn cl-btn-primary preview-cta" type="button" data-preview-button>立即充值</button>
+              <small data-preview-route>直充：直接拉起充值面板</small>
+            </div>
+          </div>
+          <footer class="cl-modal-foot">
+            <button class="cl-btn" type="button" data-cl-modal-close="tierPreview">关闭</button>
+          </footer>
+        </section>
+      </div>
+
+      <div class="save-bar" data-save-bar hidden>
+        <div class="save-bar-inner">
+          <span>配置尚未保存</span>
+          <div class="save-actions">
+            <button class="cl-btn" type="button" data-action="cancel-edit">取消</button>
+            <button class="cl-btn cl-btn-primary" type="button" data-action="save-config">保存</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="custom/js/axure-custom-page-ready.js"></script>
+    <script src="resources/scripts/axure/ios.js"></script>
+    <script src="custom/component-library/js/components.js"></script>
+    <script src="custom/js/余额不足弹窗.js"></script>
+  </body>
+</html>

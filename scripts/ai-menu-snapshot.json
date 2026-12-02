@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "savedAt": "2026-12-02T03:35:35.001Z",
+  "savedAt": "2026-12-02T06:23:13.150Z",
   "source": "data/document.js sitemap.rootNodes",
   "rootNodes": [
     {
@@ -568,6 +568,13 @@
           "pageName": "子游戏列表",
           "type": "Wireframe",
           "url": "子游戏列表.html",
+          "children": []
+        },
+        {
+          "id": "game_balance_shortage_popup",
+          "pageName": "余额不足弹窗",
+          "type": "Wireframe",
+          "url": "余额不足弹窗.html",
           "children": []
         },
         {

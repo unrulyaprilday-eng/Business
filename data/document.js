@@ -582,6 +582,13 @@ $axure.loadDocument({
             "children": []
           },
           {
+            "id": "game_balance_shortage_popup",
+            "pageName": "余额不足弹窗",
+            "type": "Wireframe",
+            "url": "余额不足弹窗.html",
+            "children": []
+          },
+          {
             "id": "self_game",
             "pageName": "自研游戏",
             "type": "Folder",
