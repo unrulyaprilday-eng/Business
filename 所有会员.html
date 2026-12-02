@@ -63,12 +63,14 @@
             <label>手机号:<input placeholder="请输入手机号"></label>
             <label>用户代码:<input placeholder="请输入用户代码"></label>
             <label>渠道编码:<select data-channel-filter><option value="">全部</option><option>111</option><option>112</option><option>113</option><option value="none">无</option></select></label>
+            <label>用户标签:<select data-tag-filter><option value="">全部标签</option></select></label>
             <label>账户状态:<select><option>请选择</option></select></label>
             <label>是否在线:<select><option>请选择</option></select></label>
             <button class="btn primary" data-member-search type="button">搜索</button>
             <button class="btn" data-member-reset type="button">重置</button>
             <button class="btn primary" type="button">导出报表</button>
             <button class="btn success" type="button" data-create>创建玩家</button>
+            <a class="tag-manager-link" href="用户标签管理.html">标签管理</a>
           </div>
 
           <div class="table-scroll">
@@ -192,7 +194,34 @@
             <div class="detail-body">
               <section class="tab-panel active" data-panel="profile">
                 <div class="profile-grid">
-                  <div class="card basic-card"><h3>基本信息</h3><div class="basic-content"><div class="avatar"></div><dl><dt>会员账号:</dt><dd>xxx123</dd><dt>会员ID:</dt><dd>1010123475</dd><dt>上级代理:</dt><dd>无 <a>编辑</a></dd><dt>会员等级:</dt><dd><select disabled><option>VIP15</option></select></dd><dt>账号状态:</dt><dd><span class="green">启用</span> <a>编辑</a></dd><dt>注册来源:</dt><dd>-</dd><dt>验证方式:</dt><dd>-</dd><dt>注册时间:</dt><dd>2026-05-29 15:35:32</dd><dt>注册IP:</dt><dd>-</dd><dt>注册设备:</dt><dd>-</dd><dt>最后登录时间:</dt><dd>2026-05-29 17:39:19</dd><dt>最后登录IP:</dt><dd>50.7.250.50</dd></dl></div></div>
+                  <div class="card basic-card">
+                    <h3>基本信息</h3>
+                    <div class="basic-content">
+                      <div class="avatar"></div>
+                      <dl>
+                        <dt>会员账号:</dt><dd>xxx123</dd>
+                        <dt>会员ID:</dt><dd>1010123475</dd>
+                        <dt>上级代理:</dt><dd>无 <a>编辑</a></dd>
+                        <dt>会员等级:</dt><dd><select disabled><option>VIP15</option></select></dd>
+                        <dt>账号状态:</dt><dd><span class="green">启用</span> <a>编辑</a></dd>
+                        <dt>标签列表:</dt>
+                        <dd class="member-tag-summary">
+                          <div class="member-tag-list" data-detail-member-tags><span class="member-tag-empty">暂无标签</span></div>
+                          <button class="tag-edit-trigger" type="button" data-edit-member-tags>编辑标签</button>
+                          <div class="member-tag-actions">
+                            <a href="用户标签管理.html">管理标签</a>
+                          </div>
+                        </dd>
+                        <dt>注册来源:</dt><dd>-</dd>
+                        <dt>验证方式:</dt><dd>-</dd>
+                        <dt>注册时间:</dt><dd>2026-05-29 15:35:32</dd>
+                        <dt>注册IP:</dt><dd>-</dd>
+                        <dt>注册设备:</dt><dd>-</dd>
+                        <dt>最后登录时间:</dt><dd>2026-05-29 17:39:19</dd>
+                        <dt>最后登录IP:</dt><dd>50.7.250.50</dd>
+                      </dl>
+                    </div>
+                  </div>
                   <div class="side-stack">
                     <div class="card"><h3>资金信息</h3><p><b>会员余额:</b> 34169077.6 <small>(可用34169077.6)</small> <a class="red">人工修正</a></p></div>
                     <div class="card two"><h3>充值信息 <a>详情</a></h3><p><b>充值次数:</b>3</p><p><b>充值金额:</b>30001000</p><p><b>提现次数:</b>0</p><p><b>提现金额:</b>0</p><p><b>今日充值金额:</b>30001000</p><p><b>今日提现金额:</b>0</p><p><b>充提差额:</b>30001000.00</p></div>
@@ -211,10 +240,28 @@
             <footer><button class="btn primary" data-close type="button">关闭</button></footer>
           </div>
         </div>
+        <div class="modal-mask tag-editor-mask" data-modal="tag-editor" hidden>
+          <section class="tag-edit-modal" role="dialog" aria-modal="true" aria-labelledby="tagEditorTitle">
+            <header><strong id="tagEditorTitle">编辑标签</strong><button type="button" aria-label="关闭" data-close>×</button></header>
+            <div class="tag-edit-content">
+              <div class="tag-edit-member">当前会员：<strong data-selected-member-id>1010123475</strong></div>
+              <div class="tag-edit-label">已添加标签</div>
+              <div class="tag-edit-list" data-editor-member-tags><span class="member-tag-empty">暂无标签</span></div>
+              <div class="tag-edit-add">
+                <select data-detail-tag-select aria-label="选择用户标签"><option value="">选择标签</option></select>
+                <button class="btn primary" type="button" data-add-member-tag>添加</button>
+                <a href="用户标签管理.html">管理标签列表</a>
+              </div>
+              <span class="member-tag-feedback" data-tag-feedback aria-live="polite"></span>
+            </div>
+            <footer><button class="btn primary" data-close type="button">完成</button></footer>
+          </section>
+        </div>
       </div>
     </div>
     <script src="custom/js/axure-custom-page-ready.js"></script>
     <script src="resources/scripts/axure/ios.js"></script>
+    <script src="custom/js/user-tag-store.js"></script>
     <script src="custom/js/所有会员.js"></script>
   </body>
 </html>

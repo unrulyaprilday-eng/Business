@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>用户标签管理</title>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+    <meta http-equiv="content-type" content="text/html; charset=utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link href="resources/css/axure_rp_page.css" type="text/css" rel="stylesheet"/>
+    <link href="data/styles.css" type="text/css" rel="stylesheet"/>
+    <link href="files/用户标签管理/styles.css" type="text/css" rel="stylesheet"/>
+    <link href="custom/css/用户标签管理.css" type="text/css" rel="stylesheet"/>
+    <script src="resources/scripts/jquery-3.7.1.min.js"></script>
+    <script src="resources/scripts/axure/axQuery.js"></script>
+    <script src="resources/scripts/axure/globals.js"></script>
+    <script src="resources/scripts/axutils.js"></script>
+    <script src="resources/scripts/axure/annotation.js"></script>
+    <script src="resources/scripts/axure/axQuery.std.js"></script>
+    <script src="resources/scripts/axure/doc.js"></script>
+    <script src="resources/scripts/messagecenter.js"></script>
+    <script src="resources/scripts/axure/events.js"></script>
+    <script src="resources/scripts/axure/recording.js"></script>
+    <script src="resources/scripts/axure/action.js"></script>
+    <script src="resources/scripts/axure/expr.js"></script>
+    <script src="resources/scripts/axure/geometry.js"></script>
+    <script src="resources/scripts/axure/flyout.js"></script>
+    <script src="resources/scripts/axure/model.js"></script>
+    <script src="resources/scripts/axure/repeater.js"></script>
+    <script src="resources/scripts/axure/sto.js"></script>
+    <script src="resources/scripts/axure/utils.temp.js"></script>
+    <script src="resources/scripts/axure/variables.js"></script>
+    <script src="resources/scripts/axure/drag.js"></script>
+    <script src="resources/scripts/axure/move.js"></script>
+    <script src="resources/scripts/axure/visibility.js"></script>
+    <script src="resources/scripts/axure/style.js"></script>
+    <script src="resources/scripts/axure/adaptive.js"></script>
+    <script src="resources/scripts/axure/tree.js"></script>
+    <script src="resources/scripts/axure/init.temp.js"></script>
+    <script src="resources/scripts/axure/legacy.js"></script>
+    <script src="resources/scripts/axure/viewer.js"></script>
+    <script src="resources/scripts/axure/math.js"></script>
+    <script src="resources/scripts/axure/jquery.nicescroll.min.js"></script>
+    <script src="data/document.js"></script>
+    <script src="files/用户标签管理/data.js"></script>
+    <script type="text/javascript">
+      $axure.utils.getTransparentGifPath = function() { return 'resources/images/transparent.gif'; };
+      $axure.utils.getOtherPath = function() { return 'resources/Other.html'; };
+      $axure.utils.getReloadPath = function() { return 'resources/reload.html'; };
+    </script>
+  </head>
+  <body>
+    <div id="base" class="">
+      <div class="user-tag-page">
+        <header class="tag-titlebar"><a class="tag-title-icon" href="所有会员.html" aria-label="返回">‹</a><span>用户管理</span><b>/</b><strong>用户标签管理</strong></header>
+        <main class="tag-panel">
+          <div class="tag-panel-heading"><h1>用户标签</h1><button class="tag-primary" type="button" data-open-add>＋ 新增标签</button></div>
+          <div class="tag-feedback" data-feedback role="status" hidden></div>
+          <div class="tag-table-wrap">
+            <table class="tag-table">
+              <thead><tr><th>序号</th><th>标签名称</th><th>颜色</th><th>关联会员</th><th>操作</th></tr></thead>
+              <tbody data-tag-rows>
+                <tr><td>1</td><td>重点关注</td><td><span class="tag-swatch" style="background:#d97706" aria-label="标签颜色"></span></td><td>0</td><td><button class="text-action danger-action" type="button">删除</button></td></tr>
+                <tr><td>2</td><td>高价值</td><td><span class="tag-swatch" style="background:#1683ff" aria-label="标签颜色"></span></td><td>0</td><td><button class="text-action danger-action" type="button">删除</button></td></tr>
+                <tr><td>3</td><td>风险用户</td><td><span class="tag-swatch" style="background:#d92d20" aria-label="标签颜色"></span></td><td>0</td><td><button class="text-action danger-action" type="button">删除</button></td></tr>
+                <tr><td>4</td><td>新注册</td><td><span class="tag-swatch" style="background:#12a06a" aria-label="标签颜色"></span></td><td>0</td><td><button class="text-action danger-action" type="button">删除</button></td></tr>
+              </tbody>
+            </table>
+            <div class="tag-empty" data-tag-empty hidden>暂无用户标签</div>
+          </div>
+        </main>
+
+        <div class="tag-modal-mask" data-modal="add-tag" hidden>
+          <form class="tag-modal" data-tag-form>
+            <header><span>新增标签</span><button type="button" aria-label="关闭" data-close-modal>×</button></header>
+            <div class="tag-modal-content">
+              <div class="tag-form-row"><label for="tagName">标签名称</label><input id="tagName" data-tag-name type="text" maxlength="20" placeholder="请输入标签名称" required/></div>
+              <div class="tag-form-row"><label for="tagColor">标签颜色</label><input id="tagColor" data-tag-color type="color" value="#1683ff"/></div>
+            </div>
+            <footer><button class="tag-secondary" type="button" data-close-modal>取消</button><button class="tag-primary" type="submit">确定</button></footer>
+          </form>
+        </div>
+
+        <div class="tag-modal-mask" data-modal="delete-tag" hidden>
+          <section class="tag-modal" role="dialog" aria-modal="true" aria-labelledby="deleteTagTitle">
+            <header><span id="deleteTagTitle">删除标签</span><button type="button" aria-label="关闭" data-close-modal>×</button></header>
+            <div class="tag-modal-content"><p class="tag-delete-copy">确定删除标签“<strong data-delete-name></strong>”吗？该标签会从关联会员中一并移除。</p></div>
+            <footer><button class="tag-secondary" type="button" data-close-modal>取消</button><button class="tag-primary" type="button" data-confirm-delete>确定删除</button></footer>
+          </section>
+        </div>
+      </div>
+    </div>
+    <script src="custom/js/axure-custom-page-ready.js"></script>
+    <script src="resources/scripts/axure/ios.js"></script>
+    <script src="custom/js/user-tag-store.js"></script>
+    <script src="custom/js/用户标签管理.js"></script>
+  </body>
+</html>

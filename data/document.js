@@ -640,6 +640,13 @@ $axure.loadDocument({
             "children": []
           },
           {
+            "id": "user_tag_management",
+            "pageName": "用户标签管理",
+            "type": "Wireframe",
+            "url": "用户标签管理.html",
+            "children": []
+          },
+          {
             "id": "player_credit_score",
             "pageName": "玩家信誉分",
             "type": "Wireframe",

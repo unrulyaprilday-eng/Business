@@ -40,6 +40,8 @@
   }
 
   function initMemberPage() {
+    var tagStore = window.MemberTagStore;
+    var selectedMemberId = "1010123475";
     var createModal = document.querySelector('[data-modal="create"]');
     var manualModal = document.querySelector('[data-modal="manual-balance"]');
     var createViews = createModal ? createModal.querySelectorAll("[data-create-view]") : [];
@@ -110,7 +112,7 @@
         memberId: row.cells[1] ? row.cells[1].textContent.trim() : "",
         memberName: row.cells[2] ? row.cells[2].textContent.trim() || "-" : "-",
         merchantId: row.cells[0] ? row.cells[0].textContent.trim() || "101" : "101",
-        balance: row.cells[12] ? row.cells[12].textContent.trim() || "-" : "-"
+        balance: row.cells[13] ? row.cells[13].textContent.trim() || "-" : "-"
       };
     }
 
@@ -247,6 +249,146 @@
       }
     }
 
+    function getTagsForMember(memberId) {
+      return tagStore && memberId ? tagStore.getMemberTags(memberId) : [];
+    }
+
+    function createTagChip(tag, removable) {
+      var chip = document.createElement(removable ? "button" : "span");
+      chip.className = removable ? "member-tag-remove" : "member-tag-chip";
+      if (removable) {
+        chip.type = "button";
+        chip.setAttribute("data-remove-member-tag", tag.id);
+      }
+      chip.style.borderColor = tag.color || "#b9d7fb";
+      chip.style.color = tag.color || "#2878c8";
+      chip.appendChild(document.createTextNode(tag.name));
+      if (removable) {
+        var removeMark = document.createElement("span");
+        removeMark.setAttribute("aria-hidden", "true");
+        removeMark.textContent = "×";
+        chip.appendChild(removeMark);
+      }
+      return chip;
+    }
+
+    function renderMemberTagCells() {
+      var headerRow = document.querySelector(".member-table thead tr");
+      if (headerRow && !headerRow.querySelector("[data-member-tag-heading]")) {
+        var header = document.createElement("th");
+        header.textContent = "用户标签";
+        header.setAttribute("data-member-tag-heading", "");
+        headerRow.insertBefore(header, headerRow.children[3] || null);
+      }
+
+      $all(".member-table tbody tr").forEach(function (row) {
+        var cell = row.querySelector("[data-member-tag-cell]");
+        if (!cell) {
+          cell = document.createElement("td");
+          cell.setAttribute("data-member-tag-cell", "");
+          row.insertBefore(cell, row.cells[3] || null);
+        }
+        cell.textContent = "";
+        var memberId = row.cells[1] ? row.cells[1].textContent.trim() : "";
+        var tags = getTagsForMember(memberId);
+        if (!tags.length) {
+          var empty = document.createElement("span");
+          empty.className = "member-tag-empty";
+          empty.textContent = "—";
+          cell.appendChild(empty);
+          return;
+        }
+        tags.forEach(function (tag) {
+          cell.appendChild(createTagChip(tag, false));
+        });
+      });
+    }
+
+    function renderTagFilter() {
+      var filter = document.querySelector("[data-tag-filter]");
+      if (!filter || !tagStore) return;
+      var selected = filter.value;
+      filter.options.length = 1;
+      tagStore.getTags().forEach(function (tag) {
+        var option = document.createElement("option");
+        option.value = tag.id;
+        option.textContent = tag.name;
+        filter.appendChild(option);
+      });
+      filter.value = selected;
+    }
+
+    function renderDetailTags() {
+      var tagList = document.querySelector("[data-detail-member-tags]");
+      var editorTagList = document.querySelector("[data-editor-member-tags]");
+      var tagSelect = document.querySelector("[data-detail-tag-select]");
+      var memberIdNode = document.querySelector("[data-selected-member-id]");
+      var assigned = getTagsForMember(selectedMemberId);
+      var assignedIds = assigned.map(function (tag) { return tag.id; });
+
+      if (memberIdNode) memberIdNode.textContent = selectedMemberId || "-";
+      [
+        { node: tagList, removable: false },
+        { node: editorTagList, removable: true }
+      ].forEach(function (target) {
+        if (!target.node) return;
+        target.node.textContent = "";
+        if (!assigned.length) {
+          var empty = document.createElement("span");
+          empty.className = "member-tag-empty";
+          empty.textContent = "暂无标签";
+          target.node.appendChild(empty);
+        } else {
+          assigned.forEach(function (tag) {
+            target.node.appendChild(createTagChip(tag, target.removable));
+          });
+        }
+      });
+      if (tagSelect && tagStore) {
+        tagSelect.options.length = 1;
+        tagStore.getTags().forEach(function (tag) {
+          if (assignedIds.indexOf(tag.id) !== -1) return;
+          var option = document.createElement("option");
+          option.value = tag.id;
+          option.textContent = tag.name;
+          tagSelect.appendChild(option);
+        });
+        tagSelect.selectedIndex = 0;
+      }
+    }
+
+    function refreshMemberTags() {
+      renderMemberTagCells();
+      renderTagFilter();
+      renderDetailTags();
+    }
+
+    function updateMemberTags(nextIds, message) {
+      if (!tagStore || !selectedMemberId) return;
+      tagStore.setMemberTagIds(selectedMemberId, nextIds);
+      refreshMemberTags();
+      applyMemberFilters();
+      var feedback = document.querySelector("[data-tag-feedback]");
+      if (feedback) feedback.textContent = message;
+      schedulePlayerRefresh();
+    }
+
+    function addMemberTag() {
+      var tagSelect = document.querySelector("[data-detail-tag-select]");
+      if (!tagStore || !tagSelect || !tagSelect.value) return;
+      var ids = getTagsForMember(selectedMemberId).map(function (tag) { return tag.id; });
+      if (ids.indexOf(tagSelect.value) !== -1) return;
+      ids.push(tagSelect.value);
+      updateMemberTags(ids, "标签已添加");
+    }
+
+    function removeMemberTag(tagId) {
+      var ids = getTagsForMember(selectedMemberId).filter(function (tag) {
+        return tag.id !== tagId;
+      }).map(function (tag) { return tag.id; });
+      updateMemberTags(ids, "标签已移除");
+    }
+
     function closeModal(target) {
       var modal = target.closest(".modal-mask");
       if (modal) {
@@ -284,6 +426,22 @@
     }
 
     document.addEventListener("click", function (event) {
+      var removeTagButton = event.target.closest("[data-remove-member-tag]");
+      if (removeTagButton) {
+        removeMemberTag(removeTagButton.getAttribute("data-remove-member-tag"));
+        return;
+      }
+      if (event.target.closest("[data-add-member-tag]")) {
+        addMemberTag();
+        return;
+      }
+      if (event.target.closest("[data-edit-member-tags]")) {
+        var tagFeedback = document.querySelector("[data-tag-feedback]");
+        if (tagFeedback) tagFeedback.textContent = "";
+        renderDetailTags();
+        openModal("tag-editor");
+        return;
+      }
       var manualButton = event.target.closest("[data-manual-balance]");
       if (manualButton) {
         openManualBalance(manualButton);
@@ -293,7 +451,13 @@
         openModal("operate");
         return;
       }
-      if (event.target.closest("[data-detail]")) {
+      var detailButton = event.target.closest("[data-detail]");
+      if (detailButton) {
+        var detailRow = detailButton.closest("tr");
+        selectedMemberId = detailRow && detailRow.cells[1] ? detailRow.cells[1].textContent.trim() : "";
+        var feedback = document.querySelector("[data-tag-feedback]");
+        if (feedback) feedback.textContent = "";
+        renderDetailTags();
         openModal("detail");
         return;
       }
@@ -370,24 +534,33 @@
     });
 
     var channelFilter = document.querySelector("[data-channel-filter]");
+    var tagFilter = document.querySelector("[data-tag-filter]");
     var memberSearch = document.querySelector("[data-member-search]");
     var memberReset = document.querySelector("[data-member-reset]");
     var channelSamples = ["111", "112", "113", ""];
+    renderMemberTagCells();
+    renderTagFilter();
+    renderDetailTags();
     $all(".member-table tbody tr").forEach(function (row, index) {
-      if (row.cells[5]) row.cells[5].textContent = channelSamples[index % channelSamples.length];
+      if (row.cells[6]) row.cells[6].textContent = channelSamples[index % channelSamples.length];
     });
     function applyMemberFilters() {
       var channel = channelFilter ? channelFilter.value : "";
+      var tagId = tagFilter ? tagFilter.value : "";
       $all(".member-table tbody tr").forEach(function (row) {
-        var channelCell = row.cells[5];
+        var channelCell = row.cells[6];
         var hasChannel = !!(channelCell && channelCell.textContent.trim());
-        var shouldShow = !channel || (channel === "none" ? !hasChannel : channel === channelCell.textContent.trim());
+        var channelMatches = !channel || (channel === "none" ? !hasChannel : channel === channelCell.textContent.trim());
+        var memberId = row.cells[1] ? row.cells[1].textContent.trim() : "";
+        var tagMatches = !tagId || getTagsForMember(memberId).some(function (tag) { return tag.id === tagId; });
+        var shouldShow = channelMatches && tagMatches;
         row.style.display = shouldShow ? "" : "none";
       });
       schedulePlayerRefresh();
     }
 
     if (memberSearch) memberSearch.addEventListener("click", applyMemberFilters);
+    if (tagFilter) tagFilter.addEventListener("change", applyMemberFilters);
     if (memberReset) {
       memberReset.addEventListener("click", function () {
         $all(".filterbar input").forEach(function (input) { input.value = ""; });
@@ -395,6 +568,20 @@
         applyMemberFilters();
       });
     }
+
+    window.addEventListener("storage", function (event) {
+      if (!event.key || event.key.indexOf("business-user-tag") === 0) {
+        if (tagStore && tagStore.refresh) tagStore.refresh();
+        refreshMemberTags();
+        applyMemberFilters();
+      }
+    });
+
+    window.addEventListener("pageshow", function (event) {
+      if (event.persisted && tagStore && tagStore.refresh) tagStore.refresh();
+      refreshMemberTags();
+      applyMemberFilters();
+    });
 
     schedulePlayerRefresh();
     window.addEventListener("load", schedulePlayerRefresh);
