@@ -28,7 +28,7 @@
       Number.isFinite(tier.deposit) && tier.deposit >= 0 &&
       Number.isFinite(tier.loss) && tier.loss >= 0 &&
       Number.isFinite(tier.rate) && tier.rate > 0 && tier.rate <= 100 &&
-      Number.isFinite(tier.cap) && tier.cap > 0 && ['deposit', 'loss', 'rate', 'cap'].every(function (key) { return hasTwoDecimals(tier[key]); });
+      (tier.capUnlimited === true || (Number.isFinite(tier.cap) && tier.cap > 0 && hasTwoDecimals(tier.cap))) && ['deposit', 'loss', 'rate'].every(function (key) { return hasTwoDecimals(tier[key]); });
   }
   function isValidTiers(items) {
     return items.length > 0 && items[items.length - 1].vip === MAX_VIP && items.every(function (tier, index) {
@@ -41,6 +41,7 @@
   function hasTwoDecimals(value) { return Math.abs(value * 100 - Math.round(value * 100)) < 0.00001; }
   function tierValue(tier, key) { return key === 'vip' && Object.prototype.hasOwnProperty.call(tier, 'vipDraft') ? tier.vipDraft : tier[key]; }
   function tierFieldError(tier, index, key) {
+    if (key === 'cap' && tier.capUnlimited === true) { return ''; }
     var raw = tierValue(tier, key);
     if (raw === null || raw === undefined || String(raw).trim() === '') { return tierLabels[key] + '为必填项'; }
     var value = Number(raw);
@@ -68,6 +69,9 @@
         var min = key === 'vip' ? bounds.min : key === 'rate' || key === 'cap' ? 0.01 : 0;
         var max = key === 'vip' ? ' max="' + bounds.max + '"' : key === 'rate' ? ' max="100"' : '';
         var errorId = 'rfTierError-' + index + '-' + key;
+        if (key === 'cap') {
+          return '<td><div class="rf-cap-editor"><input class="rf-tier-input" data-rf-field="cap" type="number" min="0.01" step="0.01" value="' + escapeHtml(value == null ? '' : value) + '" placeholder="必填"' + (tier.capUnlimited ? ' disabled' : ' required') + ' aria-label="第' + (index + 1) + '档奖励上限" aria-describedby="' + errorId + '"><label class="rf-cap-unlimited"><input type="checkbox" data-rf-unlimited aria-label="第' + (index + 1) + '档奖励上限不限制"' + (tier.capUnlimited ? ' checked' : '') + '>不限制</label></div><small id="' + errorId + '" class="rf-field-error" data-rf-error="cap" hidden></small></td>';
+        }
         return '<td><input class="rf-tier-input' + (key === 'vip' ? ' rf-max-vip' : '') + '" data-rf-field="' + key + '" type="number" min="' + min + '"' + max + ' step="' + (key === 'vip' ? '1' : '0.01') + '" value="' + escapeHtml(value == null ? '' : value) + '" placeholder="必填" required aria-label="第' + (index + 1) + '档' + tierLabels[key] + '" aria-describedby="' + errorId + '"' + (key === 'vip' && last ? ' disabled title="末档自动适配最高VIP等级"' : '') + '><small id="' + errorId + '" class="rf-field-error" data-rf-error="' + key + '" hidden></small></td>';
       }).join('');
       return '<tr data-rf-index="' + index + '" data-rf-vip="' + tier.vip + '"><th scope="row"><span class="rf-tier-badge" data-rf-range>' + rangeLabel(bounds.min, tier.vip) + '</span></th>' + cells +
@@ -92,6 +96,12 @@
         var note = row.querySelector('[data-rf-error="' + key + '"]');
         var error = tierFieldError(tiers[index], index, key);
         if (key === 'vip') { input.min = bounds.min; input.max = bounds.max; }
+        if (key === 'cap') {
+          var unlimited = row.querySelector('[data-rf-unlimited]');
+          unlimited.checked = tiers[index].capUnlimited === true;
+          input.disabled = unlimited.checked;
+          input.required = !unlimited.checked;
+        }
         input.setCustomValidity(error);
         input.setAttribute('aria-invalid', error ? 'true' : 'false');
         note.textContent = error;
@@ -104,6 +114,14 @@
   }
   function updateTierInput(event) {
     var input = event.target;
+    if (input.matches('[data-rf-unlimited]')) {
+      var unlimitedIndex = Number(input.closest('tr').getAttribute('data-rf-index'));
+      tiers[unlimitedIndex].capUnlimited = input.checked;
+      syncTierControls();
+      message('rfTierTableMessage', '');
+      message('rfFormMessage', '');
+      return;
+    }
     var key = input.getAttribute('data-rf-field');
     if (tierFields.indexOf(key) === -1 || input.disabled) { return; }
     var index = Number(input.closest('tr').getAttribute('data-rf-index'));
@@ -121,7 +139,7 @@
   function addTier() {
     var start = tierStart(tiers.length - 1);
     if (start >= MAX_VIP) { return; }
-    tiers.splice(tiers.length - 1, 0, { vip: start, deposit: null, loss: null, rate: null, cap: null });
+    tiers.splice(tiers.length - 1, 0, { vip: start, deposit: null, loss: null, rate: null, cap: null, capUnlimited: false });
     renderTiers();
     var row = byId('rfTierRows').querySelector('[data-rf-index="' + (tiers.length - 2) + '"]');
     if (row) { row.querySelector('[data-rf-field="deposit"]').focus(); }
@@ -207,7 +225,7 @@
     var rows = [];
     tiers.forEach(function (tier, index) {
       for (var vip = tierStart(index); vip <= tier.vip; vip += 1) {
-        rows.push('<tr><td>' + vip + '</td><td>' + formatNumber(tier.rate) + '%</td><td>' + formatNumber(tier.deposit) + '</td><td>' + formatNumber(tier.loss) + '</td><td>' + formatNumber(tier.cap) + '</td></tr>');
+        rows.push('<tr><td>' + vip + '</td><td>' + formatNumber(tier.rate) + '%</td><td>' + formatNumber(tier.deposit) + '</td><td>' + formatNumber(tier.loss) + '</td><td>' + (tier.capUnlimited ? 'Unlimited' : formatNumber(tier.cap)) + '</td></tr>');
       }
     });
     table.innerHTML = '<thead><tr><th>VIP Level</th><th>Rescue Fund<br>Percentage</th><th>Deposit<br>requirements</th><th>Loss Conditions</th><th>Maximum<br>Amount</th></tr></thead><tbody>' + rows.join('') + '</tbody>';
@@ -284,7 +302,7 @@
     form.setAttribute('data-rf-bound', 'true');
     originalRuleTable = byId('rfDescription').querySelector('table').outerHTML;
     tiers = all('#rfTierRows [data-rf-vip]').map(function (row) {
-      return { vip: Number(row.getAttribute('data-rf-vip')), deposit: Number(row.getAttribute('data-deposit')), loss: Number(row.getAttribute('data-loss')), rate: Number(row.getAttribute('data-rate')), cap: Number(row.getAttribute('data-cap')) };
+      return { vip: Number(row.getAttribute('data-rf-vip')), deposit: Number(row.getAttribute('data-deposit')), loss: Number(row.getAttribute('data-loss')), rate: Number(row.getAttribute('data-rate')), cap: Number(row.getAttribute('data-cap')), capUnlimited: row.getAttribute('data-cap-unlimited') === 'true' };
     });
     restoreRecord();
     renderTiers();
@@ -294,6 +312,7 @@
       if (remove) { deleteTier(Number(remove.getAttribute('data-rf-delete'))); }
     });
     byId('rfTierRows').addEventListener('input', updateTierInput);
+    byId('rfTierRows').addEventListener('change', updateTierInput);
     bindDescriptionEditor();
     byId('rfPreviewRules').addEventListener('click', function (event) { previewRules(event.currentTarget); });
     all('.rf-modal-layer').forEach(function (layer) {

@@ -177,6 +177,29 @@
       result.bounces = bounceStats; result.sourceActions = sourceActions;
       return result;
     }
+    var activityEventMetricMap = {
+      bannerExposure: ['demo-welcome-banner', 'exposureEvents', 'exposureAccounts'],
+      bannerClick: ['demo-welcome-banner', 'clickEvents', 'clickAccounts'],
+      activityCenterExposure: ['demo-welcome-promotion', 'exposureEvents', 'exposureAccounts'],
+      activityCenterClick: ['demo-welcome-promotion', 'clickEvents', 'clickAccounts'],
+      popupExposure: ['demo-welcome-promo', 'exposureEvents', 'exposureAccounts'],
+      popupClick: ['demo-welcome-promo', 'clickEvents', 'clickAccounts'],
+      activityPageExposure: ['demo-welcome-arrival', 'exposureEvents', 'exposureAccounts'],
+      rechargeActivityClick: ['demo-welcome-recharge', 'clickEvents', 'clickAccounts'],
+      rechargePageExposure: ['demo-welcome-recharge', 'successEvents', 'successAccounts']
+    };
+    window.ActivityExposureReport = {
+      getSampleEvent: function (eventKey, start, end, activityId) {
+        var mapping = activityEventMetricMap[eventKey];
+        if (!mapping || activityId && activityId !== 'all' && activityId !== welcomeId) return null;
+        start = start || '2026-11-09'; end = end || '2026-11-22';
+        if (!validDate(start) || !validDate(end) || start > end) return null;
+        var range = { start: dateTime(start, false), end: dateTime(end, true) };
+        if (range.start >= dateTime('2026-11-23', false) || range.end <= dateTime('2026-11-09', false)) return null;
+        var metric = demoMetrics(range)[mapping[0]];
+        return metric ? { count: metric[mapping[1]], users: metric[mapping[2]].size, source: '示例数据' } : null;
+      }
+    };
     function readTask(task) {
       if (!task || typeof task.id !== 'string' || !task.id || typeof task.activity !== 'string' || !task.activity || typeof task.entry !== 'string' || !task.entry || !validDate(task.start) || !validDate(task.end) || task.start > task.end || task.demo !== false || task.exposure !== 0 || (task.clicks !== 0 && task.clicks !== null) || !Number.isFinite(task.collectionStart) || task.collectionStart < dateTime(task.start, false) || task.collectionStart >= dateTime(task.end, true) || (task.createdAt !== undefined && !Number.isFinite(task.createdAt)) || (task.closedState && ['stopped', 'cancelled'].indexOf(task.closedState) === -1) || (task.closedAt !== undefined && !Number.isFinite(task.closedAt)) || (task.closedState === 'stopped' && Number.isFinite(task.closedAt) && task.closedAt < task.collectionStart)) throw new Error('Invalid task');
       var activity = task.activitySnapshot, entry = task.objectSnapshot;

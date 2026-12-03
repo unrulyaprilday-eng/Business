@@ -55,15 +55,26 @@
 .rf-table tbody tr:hover { background: #f8fbff; }
 .rf-table button, .rf-text-button { border: 0; background: none; color: #409eff; padding: 0; font: inherit; cursor: pointer; }
 .rf-table button + button { margin-left: 16px; }
-#rfTierTable { min-width: 920px; table-layout: fixed; }
+#rfTierTable { width: 100%; min-width: 1000px; table-layout: fixed; }
 #rfTierTable th, #rfTierTable td { padding: 8px 6px; text-align: left; vertical-align: top; }
 #rfTierTable thead th { padding: 10px 6px; background: #eff4fb; color: #586d8c; }
-#rfTierTable th:first-child, #rfTierTable td:first-child { width: 88px; padding-left: 10px; vertical-align: middle; }
-#rfTierTable th:last-child, #rfTierTable td:last-child { width: 38px; text-align: center; vertical-align: middle; }
+#rfTierTable th:first-child, #rfTierTable td:first-child { width: 78px; padding-left: 10px; vertical-align: middle; }
+#rfTierTable th:nth-child(2), #rfTierTable td:nth-child(2) { width: 126px; }
+#rfTierTable th:nth-child(3), #rfTierTable td:nth-child(3),
+#rfTierTable th:nth-child(4), #rfTierTable td:nth-child(4) { width: 156px; }
+#rfTierTable th:nth-child(5), #rfTierTable td:nth-child(5) { width: 178px; }
+#rfTierTable th:nth-child(6), #rfTierTable td:nth-child(6) { width: 232px; }
+#rfTierTable th:last-child, #rfTierTable td:last-child { width: 44px; text-align: center; vertical-align: middle; }
 .rf-tier-badge { display: inline-block; min-width: 66px; padding: 2px 6px; border-radius: 3px; background: #409eff; color: #fff; text-align: center; font-size: 12px; line-height: 20px; }
 .rf-form #rfTierTable .rf-tier-input { width: 100%; height: 32px; padding: 4px 8px; border-radius: 5px; border-color: #d4deeb; background: #fff; }
 .rf-form #rfTierTable .rf-tier-input::placeholder { color: #b2bac7; }
 .rf-form #rfTierTable .rf-tier-input:disabled { color: #7c8998; background: #f6f8fc; cursor: not-allowed; }
+.rf-cap-editor { display: grid; grid-template-columns: minmax(0, 1fr) max-content; align-items: center; gap: 8px; }
+.rf-cap-unlimited { display: inline-flex; align-items: center; gap: 6px; width: fit-content; color: #66758a; white-space: nowrap; cursor: pointer; }
+.rf-form #rfTierTable .rf-cap-unlimited input { appearance: none; position: relative; flex: 0 0 16px; width: 16px; min-width: 16px; height: 16px; margin: 0; padding: 0; border: 1px solid #c9d2de; border-radius: 3px; background: #fff; cursor: pointer; }
+.rf-form #rfTierTable .rf-cap-unlimited input:checked { border-color: #409eff; background: #409eff; }
+.rf-form #rfTierTable .rf-cap-unlimited input:checked::after { content: ""; position: absolute; left: 4px; top: 1px; width: 5px; height: 9px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.rf-form #rfTierTable .rf-cap-unlimited input:focus-visible { outline: 3px solid #dceafb; outline-offset: 2px; }
 #rfTierTable .rf-tier-invalid > * { background: #fff5f5; }
 #rfTierTable .rf-tier-invalid > :first-child { box-shadow: inset 2px 0 #e87979; }
 .rf-form #rfTierTable .rf-tier-input[aria-invalid="true"] { border-color: #e5b6b6; background: #fffafa; }

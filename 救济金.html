@@ -75,7 +75,7 @@
                 <div class="rf-table-toolbar"><p>按每档最大等级自动划分区间；充值门槛、亏损门槛及奖励金额均跟随商户金币。</p></div>
                 <div class="rf-table-wrap">
                   <table class="rf-table" id="rfTierTable">
-                    <thead><tr><th scope="col">档位</th><th scope="col"><span class="rf-required">最大 VIP 等级</span></th><th scope="col"><span class="rf-required">充值门槛</span></th><th scope="col"><span class="rf-required">亏损门槛</span></th><th scope="col"><span class="rf-required">亏损返还比例（%）</span></th><th scope="col"><span class="rf-required">奖励上限</span></th><th scope="col"><span class="rf-sr-only">删除档位</span></th></tr></thead>
+                    <thead><tr><th scope="col">档位</th><th scope="col"><span class="rf-required">最大 VIP 等级</span></th><th scope="col"><span class="rf-required">充值门槛</span></th><th scope="col"><span class="rf-required">亏损门槛</span></th><th scope="col"><span class="rf-required">亏损返还比例（%）</span></th><th scope="col">奖励上限</th><th scope="col"><span class="rf-sr-only">删除档位</span></th></tr></thead>
                     <tbody id="rfTierRows">
                       <tr data-rf-index="0" data-rf-vip="0" data-deposit="20000" data-loss="20000" data-rate="2" data-cap="88990000">
                         <th scope="row"><span class="rf-tier-badge" data-rf-range>0</span></th>
@@ -83,7 +83,7 @@
                         <td><input class="rf-tier-input" data-rf-field="deposit" type="number" min="0" step="0.01" value="20000" placeholder="必填" required aria-label="第1档充值门槛"><small class="rf-field-error" data-rf-error="deposit" hidden></small></td>
                         <td><input class="rf-tier-input" data-rf-field="loss" type="number" min="0" step="0.01" value="20000" placeholder="必填" required aria-label="第1档亏损门槛"><small class="rf-field-error" data-rf-error="loss" hidden></small></td>
                         <td><input class="rf-tier-input" data-rf-field="rate" type="number" min="0.01" max="100" step="0.01" value="2" placeholder="必填" required aria-label="第1档亏损返还比例"><small class="rf-field-error" data-rf-error="rate" hidden></small></td>
-                        <td><input class="rf-tier-input" data-rf-field="cap" type="number" min="0.01" step="0.01" value="88990000" placeholder="必填" required aria-label="第1档奖励上限"><small class="rf-field-error" data-rf-error="cap" hidden></small></td>
+                        <td><div class="rf-cap-editor"><input class="rf-tier-input" data-rf-field="cap" type="number" min="0.01" step="0.01" value="88990000" placeholder="必填" required aria-label="第1档奖励上限"><label class="rf-cap-unlimited"><input type="checkbox" data-rf-unlimited aria-label="第1档奖励上限不限制">不限制</label></div><small class="rf-field-error" data-rf-error="cap" hidden></small></td>
                         <td><button type="button" data-rf-delete="0" class="rf-delete-tier" aria-label="删除第1档" title="删除档位"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></button></td>
                       </tr>
                       <tr data-rf-index="1" data-rf-vip="2" data-deposit="50000" data-loss="50000" data-rate="2" data-cap="88990000">
@@ -92,7 +92,7 @@
                         <td><input class="rf-tier-input" data-rf-field="deposit" type="number" min="0" step="0.01" value="50000" placeholder="必填" required aria-label="第2档充值门槛"><small class="rf-field-error" data-rf-error="deposit" hidden></small></td>
                         <td><input class="rf-tier-input" data-rf-field="loss" type="number" min="0" step="0.01" value="50000" placeholder="必填" required aria-label="第2档亏损门槛"><small class="rf-field-error" data-rf-error="loss" hidden></small></td>
                         <td><input class="rf-tier-input" data-rf-field="rate" type="number" min="0.01" max="100" step="0.01" value="2" placeholder="必填" required aria-label="第2档亏损返还比例"><small class="rf-field-error" data-rf-error="rate" hidden></small></td>
-                        <td><input class="rf-tier-input" data-rf-field="cap" type="number" min="0.01" step="0.01" value="88990000" placeholder="必填" required aria-label="第2档奖励上限"><small class="rf-field-error" data-rf-error="cap" hidden></small></td>
+                        <td><div class="rf-cap-editor"><input class="rf-tier-input" data-rf-field="cap" type="number" min="0.01" step="0.01" value="88990000" placeholder="必填" required aria-label="第2档奖励上限"><label class="rf-cap-unlimited"><input type="checkbox" data-rf-unlimited aria-label="第2档奖励上限不限制">不限制</label></div><small class="rf-field-error" data-rf-error="cap" hidden></small></td>
                         <td><button type="button" data-rf-delete="1" class="rf-delete-tier" aria-label="删除第2档" title="删除档位"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></button></td>
                       </tr>
                       <tr data-rf-index="2" data-rf-vip="4" data-deposit="50000" data-loss="50000" data-rate="3" data-cap="88990000">
@@ -101,7 +101,7 @@
                         <td><input class="rf-tier-input" data-rf-field="deposit" type="number" min="0" step="0.01" value="50000" placeholder="必填" required aria-label="第3档充值门槛"><small class="rf-field-error" data-rf-error="deposit" hidden></small></td>
                         <td><input class="rf-tier-input" data-rf-field="loss" type="number" min="0" step="0.01" value="50000" placeholder="必填" required aria-label="第3档亏损门槛"><small class="rf-field-error" data-rf-error="loss" hidden></small></td>
                         <td><input class="rf-tier-input" data-rf-field="rate" type="number" min="0.01" max="100" step="0.01" value="3" placeholder="必填" required aria-label="第3档亏损返还比例"><small class="rf-field-error" data-rf-error="rate" hidden></small></td>
-                        <td><input class="rf-tier-input" data-rf-field="cap" type="number" min="0.01" step="0.01" value="88990000" placeholder="必填" required aria-label="第3档奖励上限"><small class="rf-field-error" data-rf-error="cap" hidden></small></td>
+                        <td><div class="rf-cap-editor"><input class="rf-tier-input" data-rf-field="cap" type="number" min="0.01" step="0.01" value="88990000" placeholder="必填" required aria-label="第3档奖励上限"><label class="rf-cap-unlimited"><input type="checkbox" data-rf-unlimited aria-label="第3档奖励上限不限制">不限制</label></div><small class="rf-field-error" data-rf-error="cap" hidden></small></td>
                         <td><button type="button" data-rf-delete="2" class="rf-delete-tier" aria-label="删除第3档" title="删除档位"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></button></td>
                       </tr>
                       <tr data-rf-index="3" data-rf-vip="15" data-deposit="50000" data-loss="50000" data-rate="4" data-cap="88990000">
@@ -110,7 +110,7 @@
                         <td><input class="rf-tier-input" data-rf-field="deposit" type="number" min="0" step="0.01" value="50000" placeholder="必填" required aria-label="第4档充值门槛"><small class="rf-field-error" data-rf-error="deposit" hidden></small></td>
                         <td><input class="rf-tier-input" data-rf-field="loss" type="number" min="0" step="0.01" value="50000" placeholder="必填" required aria-label="第4档亏损门槛"><small class="rf-field-error" data-rf-error="loss" hidden></small></td>
                         <td><input class="rf-tier-input" data-rf-field="rate" type="number" min="0.01" max="100" step="0.01" value="4" placeholder="必填" required aria-label="第4档亏损返还比例"><small class="rf-field-error" data-rf-error="rate" hidden></small></td>
-                        <td><input class="rf-tier-input" data-rf-field="cap" type="number" min="0.01" step="0.01" value="88990000" placeholder="必填" required aria-label="第4档奖励上限"><small class="rf-field-error" data-rf-error="cap" hidden></small></td>
+                        <td><div class="rf-cap-editor"><input class="rf-tier-input" data-rf-field="cap" type="number" min="0.01" step="0.01" value="88990000" placeholder="必填" required aria-label="第4档奖励上限"><label class="rf-cap-unlimited"><input type="checkbox" data-rf-unlimited aria-label="第4档奖励上限不限制">不限制</label></div><small class="rf-field-error" data-rf-error="cap" hidden></small></td>
                         <td><button type="button" data-rf-delete="3" class="rf-delete-tier" aria-label="删除第4档" title="删除档位"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></button></td>
                       </tr>
                     </tbody>
@@ -118,7 +118,7 @@
                   <button id="rfAddTier" class="rf-add-tier" type="button"><span aria-hidden="true">＋</span> 添加档位</button>
                 </div>
                 <p id="rfTierTableMessage" class="rf-message" role="alert" hidden></p>
-                <p class="rf-help">每档起始等级自动接续上一档最大等级 + 1；末档固定覆盖至最高 VIP 15。新增、删除档位后自动补齐区间。奖励数值为可编辑示例。</p>
+                <p class="rf-help">每档起始等级自动接续上一档最大等级 + 1；末档固定覆盖至最高 VIP 15。奖励上限可按档位设置为不限制。新增、删除档位后自动补齐区间。</p>
               </section>
 
 
@@ -135,7 +135,7 @@
                   <div><dt>参与条件</dt><dd>当日充值 ≥ 充值门槛，且当日亏损 ≥ 亏损门槛。</dd></div>
                   <div><dt>派发方式</dt><dd>玩家主动申请；符合自动审批金额规则的申请自动通过，其余人工审批，通过后直接发放，无须再次领取。</dd></div>
                   <div><dt>亏损计算</dt><dd>当日亏损 = 游戏投注金额 − 系统奖励 − 游戏中奖金额。</dd></div>
-                  <div><dt>奖励计算</dt><dd>救济金 = 当日亏损 × 对应 VIP 返还比例，不超过该等级奖励上限。<span>仅正亏损且同时满足两项门槛时可申请。</span></dd></div>
+                  <div><dt>奖励计算</dt><dd>救济金 = 当日亏损 × 对应 VIP 返还比例；已设置上限时按该等级上限封顶，选择“不限制”时不封顶。<span>仅正亏损且同时满足两项门槛时可申请。</span></dd></div>
                 </dl>
               </details>
             </aside>
