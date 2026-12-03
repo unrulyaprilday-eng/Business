@@ -1,5 +1,5 @@
 $axure.loadCurrentPage({
-  "url": "曝光与点击.html",
+  "url": "活动采集统计.html",
   "generationDate": "2026-05-07T08:12:04.301Z",
   "defaultAdaptiveView": "",
   "adaptiveViews": [],
@@ -19,7 +19,7 @@ $axure.loadCurrentPage({
   "page": {
     "packageId": "activity_exposure_clicks",
     "type": "Axure:Page",
-    "name": "曝光与点击",
+    "name": "活动采集统计",
     "notes": {},
     "style": {
       "baseStyle": "627587b6038d43cca051c114ac41ad32",

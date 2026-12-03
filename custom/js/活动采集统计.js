@@ -185,6 +185,7 @@
       popupExposure: ['demo-welcome-promo', 'exposureEvents', 'exposureAccounts'],
       popupClick: ['demo-welcome-promo', 'clickEvents', 'clickAccounts'],
       activityPageExposure: ['demo-welcome-arrival', 'exposureEvents', 'exposureAccounts'],
+      entryArrival: ['demo-welcome-arrival', 'exposureEvents', 'exposureAccounts'],
       rechargeActivityClick: ['demo-welcome-recharge', 'clickEvents', 'clickAccounts'],
       rechargePageExposure: ['demo-welcome-recharge', 'successEvents', 'successAccounts']
     };
