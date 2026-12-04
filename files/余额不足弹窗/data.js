@@ -26,7 +26,7 @@ $axure.loadCurrentPage({
   "page": {
     "packageId": "game_balance_shortage_popup",
     "type": "Axure:Page",
-    "name": "余额不足弹窗",
+    "name": "余额限制弹窗",
     "notes": {},
     "annotations": [],
     "style": {

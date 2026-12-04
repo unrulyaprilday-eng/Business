@@ -583,7 +583,7 @@ $axure.loadDocument({
           },
           {
             "id": "game_balance_shortage_popup",
-            "pageName": "余额不足弹窗",
+            "pageName": "余额限制弹窗",
             "type": "Wireframe",
             "url": "余额不足弹窗.html",
             "children": []

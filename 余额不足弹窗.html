@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <title>余额不足弹窗配置</title>
+    <title>余额限制弹窗配置</title>
     <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
     <meta http-equiv="content-type" content="text/html; charset=utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
@@ -49,201 +49,257 @@
       $axure.utils.getReloadPath = function() { return 'resources/reload.html'; };
     </script>
   </head>
-  <body>
+  <body data-axure-page-id="game_balance_shortage_popup">
     <div id="base" class="">
       <main class="custom-page-shell balance-config-page">
         <header class="page-titlebar">
           <nav aria-label="当前位置">
             <span>游戏中心</span>
             <b>/</b>
-            <strong>余额不足弹窗配置</strong>
+            <strong>余额限制弹窗配置</strong>
           </nav>
         </header>
 
         <section class="content-panel" aria-labelledby="pageTitle">
           <header class="config-heading">
             <div>
-              <h1 id="pageTitle">余额不足弹窗配置</h1>
-              <p>余额不高于触发上限时，按最近一次成功充值金额匹配弹窗档位。</p>
+              <h1 id="pageTitle">余额限制弹窗配置</h1>
+              <p>配置从大厅进入游戏及游戏中的余额限制提醒；余额不足时引导充值，余额过高时全局拦截并引导提现。</p>
             </div>
           </header>
 
-          <section class="config-section" aria-labelledby="triggerTitle">
-            <div class="section-heading">
-              <h2 id="triggerTitle">触发条件</h2>
-              <button class="cl-btn" type="button" data-action="edit-trigger">修改条件</button>
-            </div>
-            <div class="rule-grid">
-              <div class="rule-item">
-                <span class="rule-label">状态</span>
-                <strong class="rule-value" data-view-enabled>启用</strong>
+          <div class="cl-tabs balance-tabs" role="tablist" aria-label="余额限制配置分类">
+            <button class="cl-tab is-active" type="button" role="tab" aria-selected="true" data-cl-tab-group="balancePopupTabs" data-cl-tab="shortage">余额不足提醒</button>
+            <button class="cl-tab" type="button" role="tab" aria-selected="false" data-cl-tab-group="balancePopupTabs" data-cl-tab="overlimit">余额过高拦截</button>
+          </div>
+
+          <section class="cl-tab-panel" data-cl-tab-group="balancePopupTabs" data-cl-tab-panel="shortage">
+            <div class="tab-edit-toolbar">
+              <div class="section-actions">
+                <button class="cl-btn cl-btn-primary" type="button" data-action="edit-shortage-config">编辑</button>
+                <button class="cl-btn" type="button" data-action="cancel-shortage-config" hidden>取消</button>
+                <button class="cl-btn cl-btn-primary" type="button" data-action="save-shortage-config" hidden>保存</button>
               </div>
-              <div class="rule-item balance-rule">
-                <span class="rule-label">触发规则</span>
-                <div class="rule-value-line">
-                  <span>当前余额 ≤</span>
-                  <strong data-view-balance>20</strong>
+            </div>
+            <p class="section-error tab-save-error" data-shortage-save-error role="alert" hidden></p>
+            <section class="config-section basic-config-block" aria-labelledby="triggerTitle">
+              <div class="section-heading">
+                <div>
+                  <h2 id="triggerTitle">基础配置</h2>
+                  <p class="section-hint">从大厅进入游戏或游戏中检测到余额不高于限制金额时弹出充值提醒。</p>
                 </div>
               </div>
+
+              <div class="inline-rule-grid">
+                <div class="inline-rule-item">
+                  <span class="rule-label">弹窗开关</span>
+                  <label class="switch-field" for="triggerEnabled">
+                    <input class="switch-input" id="triggerEnabled" type="checkbox" checked disabled/>
+                    <span class="switch-track" aria-hidden="true"></span>
+                    <span class="switch-state" data-view-enabled>启用</span>
+                  </label>
+                </div>
+                <div class="inline-rule-item">
+                  <label class="rule-label" for="balanceLimitInput">金额限制</label>
+                  <div class="inline-input-group">
+                    <span class="rule-operator">当前余额 ≤</span>
+                    <input class="cl-input balance-limit-input" id="balanceLimitInput" type="number" min="0" step="0.01" value="20" disabled/>
+                  </div>
+                </div>
+                <div class="inline-rule-item">
+                  <span class="rule-label">触发时机</span>
+                  <strong class="rule-value">从大厅进入游戏、游戏中</strong>
+                </div>
+              </div>
+            </section>
+
+            <div class="tab-bottom-split">
+              <section class="config-section copy-config-block" aria-labelledby="shortageCopyTitle">
+                <div class="section-heading">
+                  <div>
+                    <h2 id="shortageCopyTitle">文本与按钮配置</h2>
+                    <p class="section-hint">配置余额不足弹窗的统一标题、文本及关闭/充值按钮文案，右侧预览会随编辑实时更新。</p>
+                  </div>
+                </div>
+
+                <div class="copy-form-grid">
+                  <div class="cl-form-field">
+                    <label for="shortageTitle"><span class="cl-required">*</span>标题</label>
+                    <input class="cl-input" id="shortageTitle" type="text" maxlength="40" value="余额不足" disabled/>
+                  </div>
+                  <div class="cl-form-field">
+                    <label for="shortageCloseText"><span class="cl-required">*</span>关闭按钮文案</label>
+                    <input class="cl-input" id="shortageCloseText" type="text" maxlength="16" value="关闭" disabled/>
+                  </div>
+                  <div class="cl-form-field">
+                    <label for="shortageRechargeText"><span class="cl-required">*</span>充值按钮文案</label>
+                    <input class="cl-input" id="shortageRechargeText" type="text" maxlength="16" value="立即充值" disabled/>
+                  </div>
+                  <div class="cl-form-field is-wide">
+                    <label for="shortageDescription"><span class="cl-required">*</span>文本</label>
+                    <textarea class="cl-textarea" id="shortageDescription" rows="2" maxlength="160" disabled>余额不足，请充值后继续游戏。</textarea>
+                  </div>
+                </div>
+
+              </section>
+
+              <aside class="preview-block" aria-label="余额不足弹窗预览">
+                <div class="preview-panel">
+                  <div class="preview-panel-head">
+                    <h3>弹窗预览</h3>
+                  </div>
+                  <div class="preview-stage">
+                    <div class="game-popup-preview is-shortage">
+                      <span class="preview-icon" aria-hidden="true">!</span>
+                      <h4 data-shortage-preview-title>余额不足</h4>
+                      <p data-shortage-preview-description>余额不足，请充值后继续游戏。</p>
+                      <div class="preview-actions">
+                        <button class="cl-btn preview-btn-secondary" type="button" data-shortage-preview-close>关闭</button>
+                        <button class="cl-btn cl-btn-primary preview-btn-primary" type="button" data-shortage-preview-primary>立即充值</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </aside>
+            </div>
+
+            <section class="config-section tiers-section" aria-labelledby="tiersTitle">
+              <div class="section-heading">
+                <div>
+                  <h2 id="tiersTitle">充值档位配置</h2>
+                  <p class="section-hint">档位仅决定点击充值按钮后拉起充值面板的预填金额（不影响弹窗文字）；未充值用户按 0 匹配，命中多档时取最高门槛。</p>
+                </div>
+                <button class="cl-btn cl-btn-primary" type="button" data-action="add-tier" hidden>添加档位</button>
+              </div>
+              <div class="table-scroll">
+                <table class="tier-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">上次充值金额 ≥</th>
+                      <th scope="col">预填金额</th>
+                      <th scope="col">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody data-tier-rows>
+                    <tr>
+                      <td><strong class="threshold">≥ 0</strong><small>未充值用户适用</small></td>
+                      <td>10</td>
+                      <td class="tier-row-action">—</td>
+                    </tr>
+                    <tr>
+                      <td><strong class="threshold">≥ 100</strong><small>满足门槛后命中</small></td>
+                      <td>100</td>
+                      <td class="tier-row-action">—</td>
+                    </tr>
+                    <tr>
+                      <td><strong class="threshold">≥ 500</strong><small>满足门槛后命中</small></td>
+                      <td>500</td>
+                      <td class="tier-row-action">—</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="section-error" data-tier-error role="alert" hidden></p>
+            </section>
+          </section>
+
+          <section class="cl-tab-panel" data-cl-tab-group="balancePopupTabs" data-cl-tab-panel="overlimit" hidden>
+            <div class="tab-edit-toolbar">
+              <div class="section-actions">
+                <button class="cl-btn cl-btn-primary" type="button" data-action="edit-overlimit">编辑</button>
+                <button class="cl-btn" type="button" data-action="cancel-overlimit" hidden>取消</button>
+                <button class="cl-btn cl-btn-primary" type="button" data-action="save-overlimit" hidden>保存</button>
+              </div>
+            </div>
+            <section class="config-section basic-config-block" aria-labelledby="overlimitRuleTitle">
+              <div class="section-heading">
+                <div>
+                  <h2 id="overlimitRuleTitle">基础配置</h2>
+                  <p class="section-hint">全平台通用限制；在从大厅进入游戏或游戏中检测到当前余额过高时触发拦截，引导玩家先提现。</p>
+                </div>
+              </div>
+
+              <div class="inline-rule-grid">
+                <div class="inline-rule-item">
+                  <span class="rule-label">拦截开关</span>
+                  <label class="switch-field" for="overlimitEnabled">
+                    <input class="switch-input" id="overlimitEnabled" type="checkbox" checked disabled/>
+                    <span class="switch-track" aria-hidden="true"></span>
+                    <span class="switch-state" data-overlimit-view-enabled>启用</span>
+                  </label>
+                </div>
+                <div class="inline-rule-item">
+                  <label class="rule-label" for="overlimitThresholdInput">金额限制</label>
+                  <div>
+                    <div class="inline-input-group">
+                      <span class="rule-operator">当前余额 ≥</span>
+                      <input class="cl-input balance-limit-input" id="overlimitThresholdInput" type="number" min="0.01" step="0.01" value="10000" disabled/>
+                    </div>
+                    <small class="field-hint">须大于余额不足金额限制（当前为 <span data-shortage-limit-ref>20</span>）</small>
+                  </div>
+                </div>
+                <div class="inline-rule-item">
+                  <span class="rule-label">触发时机</span>
+                  <strong class="rule-value">从大厅进入游戏、游戏中</strong>
+                </div>
+              </div>
+            </section>
+
+            <div class="tab-bottom-split">
+              <section class="config-section copy-config-block" aria-labelledby="overlimitCopyTitle">
+                <div class="section-heading">
+                  <div>
+                    <h2 id="overlimitCopyTitle">文本与按钮配置</h2>
+                    <p class="section-hint">配置拦截弹窗展示的标题、文本及关闭/提现按钮文案，右侧预览会随编辑实时更新。</p>
+                  </div>
+                </div>
+
+                <div class="copy-form-grid">
+                  <div class="cl-form-field">
+                    <label for="overlimitTitle"><span class="cl-required">*</span>标题</label>
+                    <input class="cl-input" id="overlimitTitle" type="text" maxlength="40" value="余额过高" disabled/>
+                  </div>
+                  <div class="cl-form-field">
+                    <label for="overlimitCloseText"><span class="cl-required">*</span>关闭按钮文案</label>
+                    <input class="cl-input" id="overlimitCloseText" type="text" maxlength="16" value="关闭" disabled/>
+                  </div>
+                  <div class="cl-form-field">
+                    <label for="overlimitWithdrawText"><span class="cl-required">*</span>提现按钮文案</label>
+                    <input class="cl-input" id="overlimitWithdrawText" type="text" maxlength="16" value="提现" disabled/>
+                  </div>
+                  <div class="cl-form-field is-wide">
+                    <label for="overlimitDescription"><span class="cl-required">*</span>文本</label>
+                    <textarea class="cl-textarea" id="overlimitDescription" rows="2" maxlength="160" disabled>你的余额过高，继续前请先提现。</textarea>
+                  </div>
+                </div>
+
+                <p class="section-error" data-overlimit-error role="alert" hidden></p>
+              </section>
+
+              <aside class="preview-block" aria-label="余额过高弹窗预览">
+                <div class="preview-panel">
+                  <div class="preview-panel-head">
+                    <h3>弹窗预览</h3>
+                  </div>
+                  <div class="preview-stage">
+                    <div class="game-popup-preview is-overlimit">
+                      <span class="preview-icon" aria-hidden="true">!</span>
+                      <h4 data-overlimit-preview-title>余额过高</h4>
+                      <p data-overlimit-preview-description>你的余额过高，继续前请先提现。</p>
+                      <div class="preview-actions">
+                        <button class="cl-btn preview-btn-secondary" type="button" data-overlimit-preview-close>关闭</button>
+                        <button class="cl-btn cl-btn-primary preview-btn-primary" type="button" data-overlimit-preview-primary>提现</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </aside>
             </div>
           </section>
 
-          <section class="config-section tiers-section" aria-labelledby="tiersTitle">
-            <div class="section-heading">
-              <div>
-                <h2 id="tiersTitle">档位配置</h2>
-                <p class="section-hint">未充值用户按 0 匹配；命中多档时取最高门槛。</p>
-              </div>
-              <button class="cl-btn cl-btn-primary" type="button" data-action="add-tier">添加档位</button>
-            </div>
-            <div class="table-scroll">
-              <table class="tier-table">
-                <thead>
-                  <tr>
-                    <th scope="col">上次充值金额 ≥</th>
-                    <th scope="col">预填金额</th>
-                    <th scope="col">充值方式</th>
-                    <th scope="col">标题</th>
-                    <th scope="col">文本</th>
-                    <th scope="col">操作</th>
-                  </tr>
-                </thead>
-                <tbody data-tier-rows>
-                  <tr>
-                    <td><strong class="threshold">≥ 0</strong><small>未充值用户适用</small></td>
-                    <td>10</td>
-                    <td><span class="route-tag direct">直充</span></td>
-                    <td>余额不足</td>
-                    <td class="description-cell">余额不足，请充值后继续游戏。</td>
-                    <td><span class="row-actions"><button class="text-button" type="button" data-tier-action="preview" data-index="0">预览</button><button class="text-button" type="button" data-tier-action="edit" data-index="0">编辑</button></span></td>
-                  </tr>
-                  <tr>
-                    <td><strong class="threshold">≥ 100</strong><small>满足门槛后命中</small></td>
-                    <td>100</td>
-                    <td><span class="route-tag system">系统充值</span></td>
-                    <td>继续游戏</td>
-                    <td class="description-cell">充值后即可继续游戏。</td>
-                    <td><span class="row-actions"><button class="text-button" type="button" data-tier-action="preview" data-index="1">预览</button><button class="text-button" type="button" data-tier-action="edit" data-index="1">编辑</button><button class="text-button danger" type="button" data-tier-action="delete" data-index="1">删除</button></span></td>
-                  </tr>
-                  <tr>
-                    <td><strong class="threshold">≥ 500</strong><small>满足门槛后命中</small></td>
-                    <td>500</td>
-                    <td><span class="route-tag direct">直充</span></td>
-                    <td>余额不足</td>
-                    <td class="description-cell">充值后继续当前游戏。</td>
-                    <td><span class="row-actions"><button class="text-button" type="button" data-tier-action="preview" data-index="2">预览</button><button class="text-button" type="button" data-tier-action="edit" data-index="2">编辑</button><button class="text-button danger" type="button" data-tier-action="delete" data-index="2">删除</button></span></td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
           <p class="page-message" role="status" data-page-message hidden></p>
         </section>
       </main>
-
-      <div class="cl-modal-layer" data-cl-modal="triggerDialog" hidden>
-        <div class="cl-modal-mask"></div>
-        <section class="cl-modal trigger-dialog" role="dialog" aria-modal="true" aria-labelledby="triggerDialogTitle">
-          <header class="cl-modal-head">
-            <strong id="triggerDialogTitle">修改触发条件</strong>
-            <button class="cl-close-btn" type="button" data-cl-modal-close="triggerDialog" aria-label="关闭">×</button>
-          </header>
-          <div class="cl-modal-body">
-            <div class="trigger-form-fields">
-              <label class="trigger-enabled-control" for="triggerEnabled">
-                <input id="triggerEnabled" type="checkbox" checked/>
-                <span>启用余额不足弹窗</span>
-              </label>
-              <div class="cl-form-field">
-                <label for="balanceLimitInput">余额触发上限</label>
-                <input class="cl-input balance-limit-input" id="balanceLimitInput" type="number" min="0" step="0.01" value="20"/>
-              </div>
-            </div>
-            <p class="dialog-error" data-trigger-error role="alert" hidden></p>
-          </div>
-          <footer class="cl-modal-foot">
-            <button class="cl-btn" type="button" data-cl-modal-close="triggerDialog">取消</button>
-            <button class="cl-btn cl-btn-primary" type="button" data-action="save-trigger">确定</button>
-          </footer>
-        </section>
-      </div>
-
-      <div class="cl-modal-layer" data-cl-modal="tierDialog" hidden>
-        <div class="cl-modal-mask"></div>
-        <section class="cl-modal tier-dialog" role="dialog" aria-modal="true" aria-labelledby="tierDialogTitle">
-          <header class="cl-modal-head">
-            <strong id="tierDialogTitle">档位配置</strong>
-            <button class="cl-close-btn" type="button" data-cl-modal-close="tierDialog" aria-label="关闭">×</button>
-          </header>
-          <form id="tierForm" novalidate>
-            <div class="cl-modal-body">
-              <div class="cl-form-grid">
-                <div class="cl-form-field">
-                  <label for="tierThreshold"><span class="cl-required">*</span>上次充值金额 ≥</label>
-                  <input class="cl-input" id="tierThreshold" type="number" min="0" step="0.01" required/>
-                </div>
-                <div class="cl-form-field">
-                  <label for="tierTitle"><span class="cl-required">*</span>标题</label>
-                  <input class="cl-input" id="tierTitle" type="text" maxlength="30" required/>
-                </div>
-                <div class="cl-form-field is-wide">
-                  <label for="tierDescription"><span class="cl-required">*</span>文本</label>
-                  <textarea class="cl-textarea" id="tierDescription" rows="3" maxlength="120" required></textarea>
-                </div>
-                <div class="cl-form-field">
-                  <label for="tierButtonText"><span class="cl-required">*</span>按钮文案</label>
-                  <input class="cl-input" id="tierButtonText" type="text" maxlength="16" required/>
-                </div>
-                <div class="cl-form-field">
-                  <label for="tierRechargeAmount"><span class="cl-required">*</span>预填金额</label>
-                  <input class="cl-input" id="tierRechargeAmount" type="number" min="0.01" step="0.01" required/>
-                </div>
-                <fieldset class="cl-form-field is-wide route-field">
-                <legend><span class="cl-required">*</span>充值方式</legend>
-                  <div class="route-options">
-                    <label class="route-option">
-                      <input type="radio" name="rechargeRoute" value="direct"/>
-                      <span>直充：打开直充面板</span>
-                    </label>
-                    <label class="route-option">
-                      <input type="radio" name="rechargeRoute" value="system"/>
-                      <span>系统充值：打开系统充值面板</span>
-                    </label>
-                  </div>
-                </fieldset>
-              </div>
-              <p class="dialog-error" data-tier-error role="alert" hidden></p>
-            </div>
-            <footer class="cl-modal-foot">
-              <button class="cl-btn" type="button" data-cl-modal-close="tierDialog">取消</button>
-              <button class="cl-btn cl-btn-primary" type="button" data-action="save-tier">确定</button>
-            </footer>
-          </form>
-        </section>
-      </div>
-
-      <div class="cl-modal-layer" data-cl-modal="tierPreview" hidden>
-        <div class="cl-modal-mask"></div>
-        <section class="cl-modal preview-dialog" role="dialog" aria-modal="true" aria-labelledby="previewDialogTitle">
-          <header class="cl-modal-head">
-            <strong id="previewDialogTitle">弹窗预览</strong>
-            <button class="cl-close-btn" type="button" data-cl-modal-close="tierPreview" aria-label="关闭">×</button>
-          </header>
-          <div class="cl-modal-body">
-            <div class="game-popup-preview">
-              <span class="preview-eyebrow">余额不足提示</span>
-              <h3 data-preview-title>余额不足</h3>
-              <p data-preview-description>余额不足，请充值后继续游戏。</p>
-              <div class="preview-amount"><span>预填金额</span><strong data-preview-amount>10</strong></div>
-              <button class="cl-btn cl-btn-primary preview-cta" type="button" data-preview-button>立即充值</button>
-              <small data-preview-route>打开直充面板</small>
-            </div>
-          </div>
-          <footer class="cl-modal-foot">
-            <button class="cl-btn" type="button" data-cl-modal-close="tierPreview">关闭</button>
-          </footer>
-        </section>
-      </div>
 
     </div>
     <script src="custom/js/axure-custom-page-ready.js"></script>
