@@ -63,7 +63,18 @@
             <label>手机号:<input placeholder="请输入手机号"></label>
             <label>用户代码:<input placeholder="请输入用户代码"></label>
             <label>渠道编码:<select data-channel-filter><option value="">全部</option><option>111</option><option>112</option><option>113</option><option value="none">无</option></select></label>
-            <label>用户标签:<select data-tag-filter><option value="">全部标签</option></select></label>
+            <div class="member-tag-filter">
+              <label for="memberTagFilterNative">用户标签:</label>
+              <select id="memberTagFilterNative" data-tag-filter><option value="">全部标签</option></select>
+              <div class="member-tag-picker" data-tag-filter-picker hidden>
+                <button class="member-tag-picker-trigger" id="memberTagFilterButton" type="button" aria-expanded="false" aria-controls="memberTagFilterMenu"><span data-tag-filter-label>全部标签</span></button>
+                <div class="member-tag-picker-menu" id="memberTagFilterMenu" data-tag-filter-menu hidden>
+                  <input type="text" role="combobox" data-tag-filter-search aria-label="搜索标签名称" aria-expanded="false" aria-autocomplete="list" aria-controls="memberTagFilterOptions" placeholder="搜索标签名称" autocomplete="off">
+                  <div class="member-tag-picker-options" id="memberTagFilterOptions" role="listbox" aria-label="用户标签"></div>
+                  <p class="member-tag-picker-empty" data-tag-filter-empty role="status" hidden>未找到匹配的标签</p>
+                </div>
+              </div>
+            </div>
             <label>账户状态:<select><option>请选择</option></select></label>
             <label>是否在线:<select><option>请选择</option></select></label>
             <button class="btn primary" data-member-search type="button">搜索</button>
@@ -73,29 +84,64 @@
             <a class="tag-manager-link" href="用户标签管理.html">标签管理</a>
           </div>
 
+          <div class="member-batch-bar" data-member-batch-bar hidden>
+            <div class="member-batch-actions" role="group" aria-label="会员标签批量操作">
+              <button class="btn" type="button" data-member-batch-open="add" disabled>批量添加标签</button>
+              <button class="btn" type="button" data-member-batch-open="remove" disabled>批量移除标签</button>
+            </div>
+            <span data-member-batch-count role="status">已选 0 位会员</span>
+            <button class="member-batch-clear" type="button" data-member-batch-clear hidden>清空选择</button>
+          </div>
+
           <div class="table-scroll">
             <table class="data-table member-table">
               <thead>
                 <tr>
-                  <th>站点ID</th><th>会员ID</th><th>用户名</th><th>状态</th><th>用户编码</th><th>渠道编码</th><th>上级代理ID</th><th>上级代理 <span class="tip">?</span></th><th>注册时间</th><th>手机号</th><th>是否在线</th><th>最后登录IP</th><th>钱包余额</th><th>代理钱包余额</th><th>总打码金额</th><th>总充值金额</th><th>总提现金额</th><th>是否首冲过</th><th>VIP等级</th><th>R等级</th><th class="sticky-action">操作</th>
+                  <th class="member-select-cell" scope="col" aria-label="选择会员"><input type="checkbox" data-member-check-visible aria-label="全选当前列表中的会员" title="全选当前列表中的会员" disabled></th>
+                  <th data-member-column="site">站点ID</th><th data-member-column="id">会员ID</th><th data-member-column="username">用户名</th><th data-member-column="tags">用户标签</th><th data-member-column="status">状态</th><th>用户编码</th><th data-member-column="channel">渠道编码</th><th>上级代理ID</th><th data-member-column="agent">上级代理 <span class="tip">?</span></th><th data-member-column="registered">注册时间</th><th data-member-column="phone">手机号</th><th>是否在线</th><th data-member-column="login-ip">最后登录IP</th><th data-member-column="balance">钱包余额</th><th>代理钱包余额</th><th data-member-column="total-bet">总打码金额</th><th data-member-column="total-deposit">总充值金额</th><th data-member-column="total-withdraw">总提现金额</th><th>是否首冲过</th><th data-member-column="vip">VIP等级</th><th>R等级</th><th class="sticky-action">操作</th>
                 </tr>
               </thead>
               <tbody>
-                <tr><td>101</td><td>1010123475</td><td>xxx123</td><td class="green">启用</td><td>123475</td><td></td><td></td><td class="blue">无</td><td>2026-05-29 15:35:32</td><td></td><td class="green">在线</td><td>50.7.250.50</td><td class="blue">34169077.6</td><td class="purple">0</td><td class="orange">174914</td><td class="green">30001000</td><td class="red">0</td><td class="red">否</td><td>15</td><td>中R玩家</td><td class="sticky-action"><button data-detail>详情</button><button data-manual-balance>人工加扣款</button><button data-operate>操作</button></td></tr>
-                <tr><td>101</td><td>1010123474</td><td>Ampqj3mex5uvj</td><td class="green">启用</td><td>123474</td><td></td><td></td><td class="blue">无</td><td>2026-05-29 14:16:10</td><td></td><td class="red">离线</td><td>171.217.40.57</td><td class="blue">10</td><td class="purple">0</td><td class="orange">0</td><td class="green">0</td><td class="red">0</td><td class="red">否</td><td>1</td><td>普通玩家</td><td class="sticky-action"><button data-detail>详情</button><button data-manual-balance>人工加扣款</button><button data-operate>操作</button></td></tr>
-                <tr><td>101</td><td>1010123473</td><td>gb107</td><td class="green">启用</td><td>123473</td><td></td><td></td><td class="blue">无</td><td>2026-05-29 13:14:41</td><td></td><td class="red">离线</td><td>50.7.158.234</td><td class="blue">10</td><td class="purple">0</td><td class="orange">0</td><td class="green">0</td><td class="red">0</td><td class="red">否</td><td>1</td><td>普通玩家</td><td class="sticky-action"><button data-detail>详情</button><button data-manual-balance>人工加扣款</button><button data-operate>操作</button></td></tr>
-                <tr><td>101</td><td>1010123472</td><td>Ampqg3ucz14...</td><td class="green">启用</td><td>123472</td><td></td><td></td><td class="blue">无</td><td>2026-05-29 12:52:22</td><td></td><td class="red">离线</td><td>45.149.92.7</td><td class="blue">10</td><td class="purple">0</td><td class="orange">0</td><td class="green">0</td><td class="red">0</td><td class="red">否</td><td>1</td><td>普通玩家</td><td class="sticky-action"><button data-detail>详情</button><button data-manual-balance>人工加扣款</button><button data-operate>操作</button></td></tr>
-                <tr><td>101</td><td>1010123471</td><td>dzh7777</td><td class="green">启用</td><td>123471</td><td>101103</td><td></td><td class="blue">无</td><td>2026-05-29 10:32:34</td><td></td><td class="red">离线</td><td></td><td class="blue">0</td><td class="purple">0</td><td class="orange">0</td><td class="green">0</td><td class="red">0</td><td class="red">否</td><td>1</td><td>普通玩家</td><td class="sticky-action"><button data-detail>详情</button><button data-manual-balance>人工加扣款</button><button data-operate>操作</button></td></tr>
-                <tr><td>101</td><td>1010123470</td><td>Amppwy1912s...</td><td class="green">启用</td><td>123470</td><td></td><td></td><td class="blue">无</td><td>2026-05-29 03:55:58</td><td></td><td class="red">离线</td><td>180.153.236.34</td><td class="blue">10</td><td class="purple">0</td><td class="orange">0</td><td class="green">0</td><td class="red">0</td><td class="red">否</td><td>1</td><td>普通玩家</td><td class="sticky-action"><button data-detail>详情</button><button data-manual-balance>人工加扣款</button><button data-operate>操作</button></td></tr>
-                <tr><td>101</td><td>1010123469</td><td>Amppg2on9e...</td><td class="green">启用</td><td>123469</td><td></td><td></td><td class="blue">无</td><td>2026-05-28 20:03:42</td><td></td><td class="red">离线</td><td>171.219.229.140</td><td class="blue">10</td><td class="purple">0</td><td class="orange">0</td><td class="green">0</td><td class="red">0</td><td class="red">否</td><td>1</td><td>普通玩家</td><td class="sticky-action"><button data-detail>详情</button><button data-manual-balance>人工加扣款</button><button data-operate>操作</button></td></tr>
-                <tr><td>101</td><td>1010123468</td><td>zzz123</td><td class="green">启用</td><td>123468</td><td></td><td></td><td class="blue">无</td><td>2026-05-28 17:41:07</td><td></td><td class="red">离线</td><td>111.55.150.138</td><td class="blue">12415</td><td class="purple">0</td><td class="orange">0</td><td class="green">10000</td><td class="red">0</td><td class="red">否</td><td>1</td><td>普通玩家</td><td class="sticky-action"><button data-detail>详情</button><button data-manual-balance>人工加扣款</button><button data-operate>操作</button></td></tr>
-                <tr><td>101</td><td>1010123467</td><td>lll123</td><td class="green">启用</td><td>123467</td><td></td><td></td><td class="blue">无</td><td>2026-05-28 17:33:14</td><td></td><td class="red">离线</td><td>50.7.250.50</td><td class="blue">25482.1796</td><td class="purple">0</td><td class="orange">0</td><td class="green">13109.98</td><td class="red">0</td><td class="green">是</td><td>1</td><td>普通玩家</td><td class="sticky-action"><button data-detail>详情</button><button data-manual-balance>人工加扣款</button><button data-operate>操作</button></td></tr>
-                <tr><td>101</td><td>1010123466</td><td>kkk123</td><td class="green">启用</td><td>123466</td><td></td><td></td><td class="blue">无</td><td>2026-05-28 17:23:48</td><td></td><td class="red">离线</td><td>50.7.250.50</td><td class="blue">14.99</td><td class="purple">0</td><td class="orange">0</td><td class="green">4.99</td><td class="red">0</td><td class="green">是</td><td>1</td><td>普通玩家</td><td class="sticky-action"><button data-detail>详情</button><button data-manual-balance>人工加扣款</button><button data-operate>操作</button></td></tr>
+                <tr><td class="member-select-cell"><input type="checkbox" data-member-check aria-label="选择会员 1010123475" disabled></td><td>101</td><td>1010123475</td><td>xxx123</td><td class="member-tag-cell"><span class="member-tag-empty">—</span></td><td class="green">启用</td><td>123475</td><td></td><td></td><td class="blue">无</td><td>2026-05-29 15:35:32</td><td></td><td class="green">在线</td><td>50.7.250.50</td><td class="blue">34169077.6</td><td class="purple">0</td><td class="orange">174914</td><td class="green">30001000</td><td class="red">0</td><td class="red">否</td><td>15</td><td>中R玩家</td><td class="sticky-action"><button data-detail>详情</button><button data-manual-balance>人工加扣款</button><button data-operate>操作</button></td></tr>
+                <tr><td class="member-select-cell"><input type="checkbox" data-member-check aria-label="选择会员 1010123474" disabled></td><td>101</td><td>1010123474</td><td>Ampqj3mex5uvj</td><td class="member-tag-cell"><span class="member-tag-empty">—</span></td><td class="green">启用</td><td>123474</td><td></td><td></td><td class="blue">无</td><td>2026-05-29 14:16:10</td><td></td><td class="red">离线</td><td>171.217.40.57</td><td class="blue">10</td><td class="purple">0</td><td class="orange">0</td><td class="green">0</td><td class="red">0</td><td class="red">否</td><td>1</td><td>普通玩家</td><td class="sticky-action"><button data-detail>详情</button><button data-manual-balance>人工加扣款</button><button data-operate>操作</button></td></tr>
+                <tr><td class="member-select-cell"><input type="checkbox" data-member-check aria-label="选择会员 1010123473" disabled></td><td>101</td><td>1010123473</td><td>gb107</td><td class="member-tag-cell"><span class="member-tag-empty">—</span></td><td class="green">启用</td><td>123473</td><td></td><td></td><td class="blue">无</td><td>2026-05-29 13:14:41</td><td></td><td class="red">离线</td><td>50.7.158.234</td><td class="blue">10</td><td class="purple">0</td><td class="orange">0</td><td class="green">0</td><td class="red">0</td><td class="red">否</td><td>1</td><td>普通玩家</td><td class="sticky-action"><button data-detail>详情</button><button data-manual-balance>人工加扣款</button><button data-operate>操作</button></td></tr>
+                <tr><td class="member-select-cell"><input type="checkbox" data-member-check aria-label="选择会员 1010123472" disabled></td><td>101</td><td>1010123472</td><td>Ampqg3ucz14...</td><td class="member-tag-cell"><span class="member-tag-empty">—</span></td><td class="green">启用</td><td>123472</td><td></td><td></td><td class="blue">无</td><td>2026-05-29 12:52:22</td><td></td><td class="red">离线</td><td>45.149.92.7</td><td class="blue">10</td><td class="purple">0</td><td class="orange">0</td><td class="green">0</td><td class="red">0</td><td class="red">否</td><td>1</td><td>普通玩家</td><td class="sticky-action"><button data-detail>详情</button><button data-manual-balance>人工加扣款</button><button data-operate>操作</button></td></tr>
+                <tr><td class="member-select-cell"><input type="checkbox" data-member-check aria-label="选择会员 1010123471" disabled></td><td>101</td><td>1010123471</td><td>dzh7777</td><td class="member-tag-cell"><span class="member-tag-empty">—</span></td><td class="green">启用</td><td>123471</td><td>101103</td><td></td><td class="blue">无</td><td>2026-05-29 10:32:34</td><td></td><td class="red">离线</td><td></td><td class="blue">0</td><td class="purple">0</td><td class="orange">0</td><td class="green">0</td><td class="red">0</td><td class="red">否</td><td>1</td><td>普通玩家</td><td class="sticky-action"><button data-detail>详情</button><button data-manual-balance>人工加扣款</button><button data-operate>操作</button></td></tr>
+                <tr><td class="member-select-cell"><input type="checkbox" data-member-check aria-label="选择会员 1010123470" disabled></td><td>101</td><td>1010123470</td><td>Amppwy1912s...</td><td class="member-tag-cell"><span class="member-tag-empty">—</span></td><td class="green">启用</td><td>123470</td><td></td><td></td><td class="blue">无</td><td>2026-05-29 03:55:58</td><td></td><td class="red">离线</td><td>180.153.236.34</td><td class="blue">10</td><td class="purple">0</td><td class="orange">0</td><td class="green">0</td><td class="red">0</td><td class="red">否</td><td>1</td><td>普通玩家</td><td class="sticky-action"><button data-detail>详情</button><button data-manual-balance>人工加扣款</button><button data-operate>操作</button></td></tr>
+                <tr><td class="member-select-cell"><input type="checkbox" data-member-check aria-label="选择会员 1010123469" disabled></td><td>101</td><td>1010123469</td><td>Amppg2on9e...</td><td class="member-tag-cell"><span class="member-tag-empty">—</span></td><td class="green">启用</td><td>123469</td><td></td><td></td><td class="blue">无</td><td>2026-05-28 20:03:42</td><td></td><td class="red">离线</td><td>171.219.229.140</td><td class="blue">10</td><td class="purple">0</td><td class="orange">0</td><td class="green">0</td><td class="red">0</td><td class="red">否</td><td>1</td><td>普通玩家</td><td class="sticky-action"><button data-detail>详情</button><button data-manual-balance>人工加扣款</button><button data-operate>操作</button></td></tr>
+                <tr><td class="member-select-cell"><input type="checkbox" data-member-check aria-label="选择会员 1010123468" disabled></td><td>101</td><td>1010123468</td><td>zzz123</td><td class="member-tag-cell"><span class="member-tag-empty">—</span></td><td class="green">启用</td><td>123468</td><td></td><td></td><td class="blue">无</td><td>2026-05-28 17:41:07</td><td></td><td class="red">离线</td><td>111.55.150.138</td><td class="blue">12415</td><td class="purple">0</td><td class="orange">0</td><td class="green">10000</td><td class="red">0</td><td class="red">否</td><td>1</td><td>普通玩家</td><td class="sticky-action"><button data-detail>详情</button><button data-manual-balance>人工加扣款</button><button data-operate>操作</button></td></tr>
+                <tr><td class="member-select-cell"><input type="checkbox" data-member-check aria-label="选择会员 1010123467" disabled></td><td>101</td><td>1010123467</td><td>lll123</td><td class="member-tag-cell"><span class="member-tag-empty">—</span></td><td class="green">启用</td><td>123467</td><td></td><td></td><td class="blue">无</td><td>2026-05-28 17:33:14</td><td></td><td class="red">离线</td><td>50.7.250.50</td><td class="blue">25482.1796</td><td class="purple">0</td><td class="orange">0</td><td class="green">13109.98</td><td class="red">0</td><td class="green">是</td><td>1</td><td>普通玩家</td><td class="sticky-action"><button data-detail>详情</button><button data-manual-balance>人工加扣款</button><button data-operate>操作</button></td></tr>
+                <tr><td class="member-select-cell"><input type="checkbox" data-member-check aria-label="选择会员 1010123466" disabled></td><td>101</td><td>1010123466</td><td>kkk123</td><td class="member-tag-cell"><span class="member-tag-empty">—</span></td><td class="green">启用</td><td>123466</td><td></td><td></td><td class="blue">无</td><td>2026-05-28 17:23:48</td><td></td><td class="red">离线</td><td>50.7.250.50</td><td class="blue">14.99</td><td class="purple">0</td><td class="orange">0</td><td class="green">4.99</td><td class="red">0</td><td class="green">是</td><td>1</td><td>普通玩家</td><td class="sticky-action"><button data-detail>详情</button><button data-manual-balance>人工加扣款</button><button data-operate>操作</button></td></tr>
               </tbody>
             </table>
           </div>
-          <div class="pager"><span>|‹</span><span>≪</span><span>‹</span><input value="1"><span>/ 18</span><span>›</span><span>≫</span><span>›|</span><select><option>20条/页</option></select><span>共 355 条记录</span></div>
+          <p class="member-tag-results" data-member-tag-results role="status" hidden></p>
+          <div class="pager" data-member-pager><span>|‹</span><span>≪</span><span>‹</span><input value="1"><span>/ 18</span><span>›</span><span>≫</span><span>›|</span><select><option>20条/页</option></select><span>共 355 条记录</span></div>
         </section>
+
+        <div class="modal-mask" data-modal="batch-tags" hidden>
+          <section class="tag-edit-modal member-batch-dialog" role="dialog" aria-modal="true" aria-labelledby="memberBatchTagTitle">
+            <header><strong id="memberBatchTagTitle" data-batch-tag-title>批量添加手动标签</strong><button type="button" data-batch-tag-close aria-label="关闭">×</button></header>
+            <div class="member-batch-dialog-body">
+              <div data-batch-tag-form>
+                <p class="member-batch-scope" data-batch-tag-scope>已选 0 位会员</p>
+                <div class="member-batch-filters">
+                  <label>标签组<select data-batch-tag-group><option value="">全部标签组</option></select></label>
+                  <label>标签名称<input type="search" data-batch-tag-search placeholder="搜索标签名称"></label>
+                </div>
+                <label class="member-batch-tag-field">手动标签<select data-batch-tag-choice><option value="">请选择手动标签</option></select></label>
+                <p class="member-batch-impact" data-batch-tag-preview role="status">选择标签后可查看预计变更人数。</p>
+                <p class="member-batch-error" data-batch-tag-error role="alert" hidden></p>
+              </div>
+              <p class="member-batch-impact" data-batch-tag-result role="status" tabindex="-1" hidden></p>
+            </div>
+            <footer>
+              <button class="btn" type="button" data-batch-tag-close data-batch-tag-cancel>取消</button>
+              <button class="btn primary" type="button" data-batch-tag-confirm disabled>确认添加</button>
+              <button class="btn primary" type="button" data-batch-tag-close data-batch-tag-done hidden>完成</button>
+            </footer>
+          </section>
+        </div>
 
         <div class="modal-mask" data-modal="operate" hidden>
           <div class="operate-modal">
@@ -199,11 +245,11 @@
                     <div class="basic-content">
                       <div class="avatar"></div>
                       <dl>
-                        <dt>会员账号:</dt><dd>xxx123</dd>
-                        <dt>会员ID:</dt><dd>1010123475</dd>
-                        <dt>上级代理:</dt><dd>无 <a>编辑</a></dd>
-                        <dt>会员等级:</dt><dd><select disabled><option>VIP15</option></select></dd>
-                        <dt>账号状态:</dt><dd><span class="green">启用</span> <a>编辑</a></dd>
+                        <dt>会员账号:</dt><dd data-detail-column="username">xxx123</dd>
+                        <dt>会员ID:</dt><dd data-detail-column="id">1010123475</dd>
+                        <dt>上级代理:</dt><dd><span data-detail-column="agent">无</span> <a>编辑</a></dd>
+                        <dt>会员等级:</dt><dd><select disabled><option data-detail-column="vip" data-detail-prefix="VIP">VIP15</option></select></dd>
+                        <dt>账号状态:</dt><dd><span class="green" data-detail-column="status">启用</span> <a>编辑</a></dd>
                         <dt>标签列表:</dt>
                         <dd class="member-tag-summary">
                           <div class="member-tag-list" data-detail-member-tags><span class="member-tag-empty">暂无标签</span></div>
@@ -214,22 +260,22 @@
                         </dd>
                         <dt>注册来源:</dt><dd>-</dd>
                         <dt>验证方式:</dt><dd>-</dd>
-                        <dt>注册时间:</dt><dd>2026-05-29 15:35:32</dd>
+                        <dt>注册时间:</dt><dd data-detail-column="registered">2026-05-29 15:35:32</dd>
                         <dt>注册IP:</dt><dd>-</dd>
                         <dt>注册设备:</dt><dd>-</dd>
-                        <dt>最后登录时间:</dt><dd>2026-05-29 17:39:19</dd>
-                        <dt>最后登录IP:</dt><dd>50.7.250.50</dd>
+                        <dt>最后登录时间:</dt><dd data-detail-demo>2026-05-29 17:39:19</dd>
+                        <dt>最后登录IP:</dt><dd data-detail-column="login-ip">50.7.250.50</dd>
                       </dl>
                     </div>
                   </div>
                   <div class="side-stack">
-                    <div class="card"><h3>资金信息</h3><p><b>会员余额:</b> 34169077.6 <small>(可用34169077.6)</small> <a class="red">人工修正</a></p></div>
-                    <div class="card two"><h3>充值信息 <a>详情</a></h3><p><b>充值次数:</b>3</p><p><b>充值金额:</b>30001000</p><p><b>提现次数:</b>0</p><p><b>提现金额:</b>0</p><p><b>今日充值金额:</b>30001000</p><p><b>今日提现金额:</b>0</p><p><b>充提差额:</b>30001000.00</p></div>
-                    <div class="card two"><h3>操作信息</h3><p><b>总有效投注:</b>174914</p><p><b>今日有效投注:</b>307611</p><p><b>总输赢:</b>-31982.4</p><p><b>今日输赢:</b>-31994.4</p><p><b>代理佣金:</b>0</p><p><b>活动优惠:</b>累计返水: 0</p><p><b></b>活动奖励: 4200050</p><p><b></b>任务奖励: 10</p></div>
+                    <div class="card"><h3>资金信息</h3><p><b>会员余额:</b> <span data-detail-column="balance">34169077.6</span> <small data-detail-demo>(可用34169077.6)</small> <a class="red">人工修正</a></p></div>
+                    <div class="card two"><h3>充值信息 <a>详情</a></h3><p><b>充值次数:</b><span data-detail-demo>3</span></p><p><b>充值金额:</b><span data-detail-column="total-deposit">30001000</span></p><p><b>提现次数:</b><span data-detail-demo>0</span></p><p><b>提现金额:</b><span data-detail-column="total-withdraw">0</span></p><p><b>今日充值金额:</b><span data-detail-demo>30001000</span></p><p><b>今日提现金额:</b><span data-detail-demo>0</span></p><p><b>充提差额:</b><span data-detail-net-deposit>30001000.00</span></p></div>
+                    <div class="card two"><h3>操作信息</h3><p><b>总有效投注:</b><span data-detail-demo>174914</span></p><p><b>今日有效投注:</b><span data-detail-demo>307611</span></p><p><b>总输赢:</b><span data-detail-demo>-31982.4</span></p><p><b>今日输赢:</b><span data-detail-demo>-31994.4</span></p><p><b>代理佣金:</b><span data-detail-demo>0</span></p><p><b>活动优惠:</b><span data-detail-demo>累计返水: 0</span></p><p><b></b>活动奖励: <span data-detail-demo>4200050</span></p><p><b></b>任务奖励: <span data-detail-demo>10</span></p></div>
                     <div class="card security"><h3>账户安全</h3><p><b>登录密码:</b><input placeholder="请输入登录密码" disabled><a>编辑</a></p><p><b>提现密码:</b><input placeholder="请输入提现密码" disabled><a>编辑</a></p></div>
                   </div>
                 </div>
-                <div class="card account-card"><h3>账户信息 <a>编辑</a></h3><div class="account-form"><label>生日:<input placeholder="请选择生日"></label><label>手机号:<select><option>请选择</option></select><input placeholder="请输入手机号"></label><label>邮箱:<input placeholder="请输入邮箱"></label><label>Facebook:<input placeholder="Facebook"></label><label>Google:<input placeholder="Google"></label><label>Telegram:<input placeholder="Telegram"></label><label>WhatsApp:<input placeholder="WhatsApp"></label></div></div>
+                <div class="card account-card"><h3>账户信息 <a>编辑</a></h3><div class="account-form"><label>生日:<input placeholder="请选择生日"></label><label>手机号:<select><option>请选择</option></select><input data-detail-phone placeholder="请输入手机号"></label><label>邮箱:<input placeholder="请输入邮箱"></label><label>Facebook:<input placeholder="Facebook"></label><label>Google:<input placeholder="Google"></label><label>Telegram:<input placeholder="Telegram"></label><label>WhatsApp:<input placeholder="WhatsApp"></label></div></div>
               </section>
               <section class="tab-panel" data-panel="withdraw"><table class="data-table simple"><thead><tr><th>支付方式</th><th>账号</th><th>创建时间</th><th>更改时间</th></tr></thead><tbody><tr><td>银行卡</td><td>**** **** **** 6821</td><td>2026-05-20 11:24:18</td><td>2026-05-28 16:08:42</td></tr><tr><td>USDT-TRC20</td><td>TX7gk...9PmA</td><td>2026-05-21 09:13:05</td><td>2026-05-27 18:22:31</td></tr><tr><td>PIX</td><td>xxx123@mail.com</td><td>2026-05-24 14:37:49</td><td>2026-05-24 14:37:49</td></tr></tbody></table></section>
               <section class="tab-panel" data-panel="trade"><div class="inline-filter"><input placeholder="开始时间"><span>至</span><input placeholder="结束时间"><select><option>全部</option></select><button class="btn primary">搜索</button><button class="btn">重置</button></div><table class="data-table simple"><thead><tr><th>单号</th><th>交易时间</th><th>类型</th><th>变动前余额</th><th>变动金额</th><th>变动后余额</th><th>来源</th></tr></thead><tbody><tr><td>e0adc0d4-bd41-4f10-aa10-4d3c...</td><td>2026-05-29 17:44:38</td><td>游戏下注并结算</td><td>34181977.6</td><td class="red">-4200</td><td>34177777.6</td><td>d8cm01ghf4tspe7le78g</td></tr><tr><td>40f4edcb-c410-4a58-bbb8-3ff21...</td><td>2026-05-29 17:43:56</td><td>游戏下注并结算</td><td>34119377.6</td><td class="green">71000</td><td>34190377.6</td><td>d8clvn0hf4tspe7le6r0</td></tr></tbody></table></section>
@@ -252,6 +298,7 @@
                 <button class="btn primary" type="button" data-add-member-tag>添加</button>
                 <a href="用户标签管理.html">管理标签列表</a>
               </div>
+              <p class="tag-edit-rule-note">规则标签在原型中仅供查看；添加手动标签时按所属组校验数量上限。</p>
               <span class="member-tag-feedback" data-tag-feedback aria-live="polite"></span>
             </div>
             <footer><button class="btn primary" data-close type="button">完成</button></footer>
