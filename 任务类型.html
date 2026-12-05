@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <title>任务类型</title>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+    <meta http-equiv="content-type" content="text/html; charset=utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link href="resources/css/axure_rp_page.css" type="text/css" rel="stylesheet"/>
+    <link href="data/styles.css" type="text/css" rel="stylesheet"/>
+    <link href="files/任务类型/styles.css" type="text/css" rel="stylesheet"/>
+    <link href="custom/css/任务类型.css" type="text/css" rel="stylesheet"/>
+    <script src="resources/scripts/jquery-3.7.1.min.js"></script>
+    <script src="resources/scripts/axure/axQuery.js"></script>
+    <script src="resources/scripts/axure/globals.js"></script>
+    <script src="resources/scripts/axutils.js"></script>
+    <script src="resources/scripts/axure/annotation.js"></script>
+    <script src="resources/scripts/axure/axQuery.std.js"></script>
+    <script src="resources/scripts/axure/doc.js"></script>
+    <script src="resources/scripts/messagecenter.js"></script>
+    <script src="resources/scripts/axure/events.js"></script>
+    <script src="resources/scripts/axure/recording.js"></script>
+    <script src="resources/scripts/axure/action.js"></script>
+    <script src="resources/scripts/axure/expr.js"></script>
+    <script src="resources/scripts/axure/geometry.js"></script>
+    <script src="resources/scripts/axure/flyout.js"></script>
+    <script src="resources/scripts/axure/model.js"></script>
+    <script src="resources/scripts/axure/repeater.js"></script>
+    <script src="resources/scripts/axure/sto.js"></script>
+    <script src="resources/scripts/axure/utils.temp.js"></script>
+    <script src="resources/scripts/axure/variables.js"></script>
+    <script src="resources/scripts/axure/drag.js"></script>
+    <script src="resources/scripts/axure/move.js"></script>
+    <script src="resources/scripts/axure/visibility.js"></script>
+    <script src="resources/scripts/axure/style.js"></script>
+    <script src="resources/scripts/axure/adaptive.js"></script>
+    <script src="resources/scripts/axure/tree.js"></script>
+    <script src="resources/scripts/axure/init.temp.js"></script>
+    <script src="resources/scripts/axure/legacy.js"></script>
+    <script src="resources/scripts/axure/viewer.js"></script>
+    <script src="resources/scripts/axure/math.js"></script>
+    <script src="resources/scripts/axure/jquery.nicescroll.min.js"></script>
+    <script src="data/document.js"></script>
+    <script src="files/任务类型/data.js"></script>
+    <script type="text/javascript">
+      $axure.utils.getTransparentGifPath = function() { return 'resources/images/transparent.gif'; };
+      $axure.utils.getOtherPath = function() { return 'resources/Other.html'; };
+      $axure.utils.getReloadPath = function() { return 'resources/reload.html'; };
+    </script>
+  </head>
+  <body class="tc-body">
+    <div id="base" class="">
+      <main class="task-catalog">
+        <nav class="tc-breadcrumb" aria-label="当前位置"><span>优惠活动</span><span aria-hidden="true">/</span><span aria-current="page">任务类型</span></nav>
+        <section class="tc-panel" aria-labelledby="tc-title">
+          <header class="tc-heading"><h1 id="tc-title">任务类型目录</h1><a class="tc-link" href="index.html?id=general_task_config" target="_top">通用任务配置 →</a></header>
+          <p class="tc-note">类型码的首位表示分类，后 4 位为分类内编号，例如 <code>20001</code>。单次事件按完成结果判断；比较符、目标值和游戏范围在所属活动中设置。</p>
+          <form class="tc-filter" id="tc-filter">
+            <div class="tc-field"><label for="tc-category">分类</label><select id="tc-category"><option value="">全部分类</option></select></div>
+            <div class="tc-field"><label for="tc-kind">统计方式</label><select id="tc-kind"><option value="">全部方式</option><option value="event">单次事件</option><option value="numeric">数值条件</option></select></div>
+            <div class="tc-field"><label for="tc-query">类型码或名称</label><input id="tc-query" type="search" placeholder="输入类型码或任务名称" autocomplete="off"></div>
+            <button class="tc-btn" id="tc-reset" type="button">重置</button>
+          </form>
+          <div class="tc-table-wrap" role="region" tabindex="0" aria-label="任务类型列表">
+            <table class="tc-table">
+              <colgroup><col class="tc-col-category"><col class="tc-col-code"><col class="tc-col-name"><col class="tc-col-kind"><col class="tc-col-basis"><col></colgroup>
+              <thead><tr><th scope="col">分类</th><th scope="col">类型码</th><th scope="col">任务类型</th><th scope="col">统计方式</th><th scope="col">达标依据</th><th scope="col">活动配置项</th></tr></thead>
+              <tbody id="tc-rows">
+                <tr><td>1 账号与客户端</td><td class="tc-code">10001</td><td>用户登录</td><td><span class="tc-kind tc-kind-event">单次事件</span></td><td>登录事件</td><td>—</td></tr>
+                <tr><td>1 账号与客户端</td><td class="tc-code">10002</td><td>绑定手机</td><td><span class="tc-kind tc-kind-event">单次事件</span></td><td>手机绑定成功</td><td>—</td></tr>
+                <tr><td>2 充提</td><td class="tc-code">20001</td><td>单次存款金额</td><td><span class="tc-kind">数值条件</span></td><td>单笔存款金额，盘口币种</td><td>比较符；目标金额</td></tr>
+                <tr><td>2 充提</td><td class="tc-code">20004</td><td>完成首充</td><td><span class="tc-kind tc-kind-event">单次事件</span></td><td>充值业务判定为首充且交易成功</td><td>—</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="tc-footer" id="tc-count" role="status">预置任务类型示例</p>
+        </section>
+      </main>
+    </div>
+    <script src="custom/js/axure-custom-page-ready.js"></script>
+    <script src="resources/scripts/axure/ios.js"></script>
+    <script src="custom/js/通用任务类型.js"></script>
+    <script src="custom/js/任务类型.js"></script>
+  </body>
+</html>

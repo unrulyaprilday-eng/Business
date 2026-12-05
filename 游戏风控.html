@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>游戏风控</title>
+    <link href="resources/css/axure_rp_page.css" type="text/css" rel="stylesheet" />
+    <link href="data/styles.css" type="text/css" rel="stylesheet" />
+    <link href="files/游戏风控/styles.css" type="text/css" rel="stylesheet" />
+    <link href="custom/component-library/css/tokens.css" type="text/css" rel="stylesheet" />
+    <link href="custom/component-library/css/components.css" type="text/css" rel="stylesheet" />
+    <link href="custom/css/游戏风控.css" type="text/css" rel="stylesheet" />
+    <script src="resources/scripts/jquery-3.7.1.min.js"></script>
+    <script src="resources/scripts/axure/axQuery.js"></script>
+    <script src="resources/scripts/axure/globals.js"></script>
+    <script src="resources/scripts/axutils.js"></script>
+    <script src="resources/scripts/axure/annotation.js"></script>
+    <script src="resources/scripts/axure/axQuery.std.js"></script>
+    <script src="resources/scripts/axure/doc.js"></script>
+    <script src="resources/scripts/messagecenter.js"></script>
+    <script src="resources/scripts/axure/events.js"></script>
+    <script src="resources/scripts/axure/recording.js"></script>
+    <script src="resources/scripts/axure/action.js"></script>
+    <script src="resources/scripts/axure/expr.js"></script>
+    <script src="resources/scripts/axure/geometry.js"></script>
+    <script src="resources/scripts/axure/flyout.js"></script>
+    <script src="resources/scripts/axure/model.js"></script>
+    <script src="resources/scripts/axure/repeater.js"></script>
+    <script src="resources/scripts/axure/sto.js"></script>
+    <script src="resources/scripts/axure/utils.temp.js"></script>
+    <script src="resources/scripts/axure/variables.js"></script>
+    <script src="resources/scripts/axure/drag.js"></script>
+    <script src="resources/scripts/axure/move.js"></script>
+    <script src="resources/scripts/axure/visibility.js"></script>
+    <script src="resources/scripts/axure/style.js"></script>
+    <script src="resources/scripts/axure/adaptive.js"></script>
+    <script src="resources/scripts/axure/tree.js"></script>
+    <script src="resources/scripts/axure/init.temp.js"></script>
+    <script src="resources/scripts/axure/legacy.js"></script>
+    <script src="resources/scripts/axure/viewer.js"></script>
+    <script src="resources/scripts/axure/math.js"></script>
+    <script src="resources/scripts/axure/jquery.nicescroll.min.js"></script>
+    <script src="data/document.js"></script>
+    <script src="files/游戏风控/data.js"></script>
+    <script type="text/javascript">
+      $axure.utils.getTransparentGifPath = function () { return 'resources/images/transparent.gif'; };
+      $axure.utils.getOtherPath = function () { return 'resources/Other.html'; };
+      $axure.utils.getReloadPath = function () { return 'resources/reload.html'; };
+    </script>
+  </head>
+  <body>
+    <div id="base" class="">
+      <main class="gr-page gr-shell" data-gr-root>
+        <aside class="gr-sidebar" aria-label="游戏风控二级导航">
+          <nav class="gr-side-nav" aria-label="游戏风控功能">
+            <button class="gr-side-item is-active" type="button" data-gr-view="libraries" id="gr-tab-libraries" aria-controls="gr-view-libraries" aria-current="page">风控策略库</button>
+            <button class="gr-side-item" type="button" data-gr-view="plans" id="gr-tab-plans" aria-controls="gr-view-plans">RTP方案管理</button>
+            <button class="gr-side-item" type="button" data-gr-view="scripts" id="gr-tab-scripts" aria-controls="gr-view-scripts">剧本方案管理</button>
+            <button class="gr-side-item" type="button" data-gr-view="reports" data-gr-mode="overall" id="gr-tab-reports" aria-controls="gr-view-reports">大盘经营报表</button>
+            <button class="gr-side-item" type="button" data-gr-view="reports" data-gr-mode="vendor" id="gr-nav-vendor" aria-controls="gr-view-reports">厂商经营报表</button>
+            <button class="gr-side-item" type="button" data-gr-view="reports" data-gr-mode="game" id="gr-nav-game" aria-controls="gr-view-reports">游戏经营报表</button>
+            <button class="gr-side-item" type="button" data-gr-view="reports" data-gr-mode="rtp" id="gr-nav-rtp" aria-controls="gr-view-reports">RTP执行报表</button>
+            <button class="gr-side-item" type="button" data-gr-view="rounds" id="gr-tab-rounds" aria-controls="gr-view-rounds">游戏回合日志</button>
+            <button class="gr-side-item" type="button" data-gr-view="audit" id="gr-tab-audit" aria-controls="gr-view-audit">配置操作日志</button>
+            <button class="gr-side-item" type="button" data-gr-view="overview" id="gr-tab-overview" aria-controls="gr-view-overview">策略总览</button>
+            <button class="gr-side-item" type="button" data-gr-view="experiments" id="gr-tab-experiments" aria-controls="gr-view-experiments">实验对比</button>
+          </nav>
+        </aside>
+        <div class="gr-content">
+        <nav class="gr-breadcrumb" aria-label="面包屑"><span>游戏中心</span><span aria-hidden="true">/</span><strong>游戏风控</strong></nav>
+        <header class="gr-page-head"><h1>游戏风控</h1><span class="cl-status cl-status-info">示例数据</span></header>
+        <p class="gr-note">按策略库维护风控配置，集中查询经营表现、游戏回合与配置变更。</p>
+        <section class="gr-panel" data-gr-panel="libraries" id="gr-view-libraries" aria-label="风控策略库">
+          <form class="cl-filter-bar gr-filter gr-filter-surface" data-gr-filter="libraries">
+            <div class="cl-filter-field"><label for="gr-fallback-currency">币种</label><select class="cl-select" id="gr-fallback-currency" name="currency"><option value="">全部币种</option><option value="BRL">BRL</option></select></div>
+            <div class="cl-filter-field"><label for="gr-fallback-status">开启状态</label><select class="cl-select" id="gr-fallback-status" name="status"><option value="">全部状态</option><option value="enabled">启用</option><option value="disabled">停用</option></select></div>
+            <div class="cl-filter-actions"><button class="cl-btn cl-btn-primary" type="submit">查询</button><button class="cl-btn" type="button" data-gr-action="reset">重置</button></div>
+          </form>
+          <div class="gr-surface">
+            <div class="gr-view-head"><h2>风控策略库</h2><div class="gr-actions"><button class="cl-btn" type="button" data-gr-action="daily">风控日报</button><button class="cl-btn cl-btn-primary" type="button" data-gr-action="new-library">新增风控策略库</button></div></div>
+            <div class="gr-cards"><article class="gr-card gr-library-card">
+              <header class="gr-card-head"><div class="gr-library-identity"><h3>巴西主策略库</h3><span class="cl-status cl-status-success">启用</span></div><button class="cl-btn" type="button" data-gr-action="edit-library" data-gr-id="RK-001">修改配置</button></header>
+              <div class="gr-library-meta"><span class="gr-code">RK-001 · v2</span><span>用户标签：首充用户、新注册用户、大R标签</span></div>
+              <div class="gr-library-body"><dl class="gr-deets"><dt>币种</dt><dd>BRL</dd><dt>基础兜底 RTP</dt><dd>96.50%</dd><dt>盈利率区间</dt><dd>[3.00%, 6.50%)</dd><dt>生效游戏</dt><dd>发财虎、野狼黄金、彩虹矿场</dd><dt>关联盘口</dt><dd>盘口A、盘口B</dd></dl>
+                <div class="gr-library-actions"><button class="cl-btn" type="button" data-gr-action="labels" data-gr-id="RK-001">游戏RTP策略调控</button><button class="cl-btn" type="button" data-gr-action="bindings" data-gr-id="RK-001">个人剧本调控</button><button class="cl-btn" type="button" data-gr-action="dynamic" data-gr-id="RK-001">个人RTP动态调控</button><button class="cl-btn" type="button" data-gr-action="link-markets" data-gr-id="RK-001">编辑关联盘口</button><button class="cl-btn cl-btn-primary" type="button" data-gr-action="wins" data-gr-id="RK-001">个人赢金上限</button><button class="cl-btn gr-delete-button" type="button" data-gr-action="delete-library" data-gr-id="RK-001">删除风控策略库</button></div>
+              </div>
+            </article></div>
+          </div>
+        </section>
+        <section class="gr-panel" data-gr-panel="plans" id="gr-view-plans" aria-label="RTP方案管理" hidden><div class="gr-surface"><div class="gr-view-head"><h2>RTP方案管理</h2></div><div class="cl-empty-state gr-empty">暂无 RTP 方案数据</div></div></section>
+        <section class="gr-panel" data-gr-panel="scripts" id="gr-view-scripts" aria-label="剧本方案管理" hidden><div class="gr-surface"><div class="gr-view-head"><h2>剧本方案管理</h2></div><div class="cl-empty-state gr-empty">暂无剧本方案数据</div></div></section>
+        <section class="gr-panel" data-gr-panel="reports" id="gr-view-reports" aria-label="经营报表" hidden><div class="gr-surface"><div class="gr-view-head"><h2>经营报表</h2></div><div class="cl-empty-state gr-empty">暂无经营报表数据</div></div></section>
+        <section class="gr-panel" data-gr-panel="rounds" id="gr-view-rounds" aria-label="游戏回合日志" hidden><div class="gr-surface"><div class="gr-view-head"><h2>游戏回合日志</h2></div><div class="cl-empty-state gr-empty">暂无游戏回合日志</div></div></section>
+        <section class="gr-panel" data-gr-panel="audit" id="gr-view-audit" aria-label="配置操作日志" hidden><div class="gr-surface"><div class="gr-view-head"><h2>配置操作日志</h2></div><div class="cl-empty-state gr-empty">暂无配置操作日志</div></div></section>
+        <section class="gr-panel" data-gr-panel="overview" id="gr-view-overview" aria-label="策略总览" hidden><div class="gr-surface"><div class="gr-view-head"><h2>策略总览</h2></div><div class="cl-empty-state gr-empty">暂无策略运行数据</div></div></section>
+        <section class="gr-panel" data-gr-panel="experiments" id="gr-view-experiments" aria-label="实验对比" hidden><div class="gr-surface"><div class="gr-view-head"><h2>实验对比</h2></div><div class="cl-empty-state gr-empty">暂无实验对比数据</div></div></section>
+        </div>
+      </main>
+    </div>
+    <div class="cl-modal-layer gr-modal-layer" id="gr-dialog" hidden>
+      <div class="cl-modal-mask" data-gr-dialog-close></div>
+      <section class="cl-modal gr-modal" role="dialog" aria-modal="true" aria-labelledby="gr-dialog-title">
+        <header class="cl-modal-head"><div class="gr-modal-heading"><strong id="gr-dialog-title">配置详情</strong><span id="gr-dialog-tools" hidden></span></div><button class="cl-close-btn" type="button" data-gr-dialog-close aria-label="关闭">×</button></header>
+        <form id="gr-dialog-form">
+          <div class="cl-modal-body" id="gr-dialog-body"></div>
+          <p class="gr-error" id="gr-dialog-error" role="alert" hidden></p>
+          <footer class="cl-modal-foot" id="gr-dialog-actions"><button class="cl-btn" id="gr-dialog-cancel" type="button" data-gr-dialog-close>取消</button><button class="cl-btn cl-btn-primary" id="gr-dialog-save" type="submit">保存</button></footer>
+        </form>
+      </section>
+    </div>
+    <div class="gr-notice" id="gr-notice" role="status" hidden></div>
+    <script src="custom/component-library/js/components.js"></script>
+    <script src="custom/js/axure-custom-page-ready.js"></script>
+    <script src="custom/js/游戏风控库内配置.js"></script>
+    <script src="custom/js/游戏风控查询.js"></script>
+    <script src="custom/js/游戏风控.js"></script>
+    <script src="resources/scripts/axure/ios.js"></script>
+  </body>
+</html>

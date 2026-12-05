@@ -344,6 +344,20 @@ $axure.loadDocument({
             "type": "Wireframe",
             "url": "任务中心.html",
             "children": []
+          },
+          {
+            "id": "general_task_config",
+            "pageName": "通用任务配置",
+            "type": "Wireframe",
+            "url": "通用任务配置.html",
+            "children": []
+          },
+          {
+            "id": "general_task_catalog",
+            "pageName": "任务类型",
+            "type": "Wireframe",
+            "url": "任务类型.html",
+            "children": []
           }
         ]
       },
@@ -609,6 +623,13 @@ $axure.loadDocument({
                 "children": []
               }
             ]
+          },
+          {
+            "id": "game_risk_control",
+            "pageName": "游戏风控",
+            "type": "Wireframe",
+            "url": "游戏风控.html",
+            "children": []
           },
           {
             "id": "game_statistics",
