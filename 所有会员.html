@@ -57,40 +57,48 @@
         </header>
 
         <section class="member-workbench">
-          <div class="filterbar">
-            <label>会员ID:<input placeholder="请输入会员ID"></label>
-            <label>用户名:<input placeholder="请输入用户名"></label>
-            <label>手机号:<input placeholder="请输入手机号"></label>
-            <label>用户代码:<input placeholder="请输入用户代码"></label>
-            <label>渠道编码:<select data-channel-filter><option value="">全部</option><option>111</option><option>112</option><option>113</option><option value="none">无</option></select></label>
-            <div class="member-tag-filter">
-              <label for="memberTagFilterNative">用户标签:</label>
-              <select id="memberTagFilterNative" data-tag-filter><option value="">全部标签</option></select>
-              <div class="member-tag-picker" data-tag-filter-picker hidden>
-                <button class="member-tag-picker-trigger" id="memberTagFilterButton" type="button" aria-expanded="false" aria-controls="memberTagFilterMenu"><span data-tag-filter-label>全部标签</span></button>
-                <div class="member-tag-picker-menu" id="memberTagFilterMenu" data-tag-filter-menu hidden>
-                  <input type="text" role="combobox" data-tag-filter-search aria-label="搜索标签名称" aria-expanded="false" aria-autocomplete="list" aria-controls="memberTagFilterOptions" placeholder="搜索标签名称" autocomplete="off">
-                  <div class="member-tag-picker-options" id="memberTagFilterOptions" role="listbox" aria-label="用户标签"></div>
-                  <p class="member-tag-picker-empty" data-tag-filter-empty role="status" hidden>未找到匹配的标签</p>
+          <div class="filterbar" role="group" aria-label="会员筛选">
+            <div class="member-filter-fields">
+              <label class="member-filter-field">会员ID<input placeholder="请输入会员ID"></label>
+              <label class="member-filter-field">用户名<input placeholder="请输入用户名"></label>
+              <label class="member-filter-field">手机号<input placeholder="请输入手机号"></label>
+              <label class="member-filter-field">用户代码<input placeholder="请输入用户代码"></label>
+              <label class="member-filter-field">渠道编码<select data-channel-filter><option value="">全部</option><option>111</option><option>112</option><option>113</option><option value="none">无</option></select></label>
+              <div class="member-filter-field member-tag-filter">
+                <label for="memberTagFilterNative">用户标签</label>
+                <select id="memberTagFilterNative" data-tag-filter><option value="">全部标签</option></select>
+                <div class="member-tag-picker" data-tag-filter-picker hidden>
+                  <button class="member-tag-picker-trigger" id="memberTagFilterButton" type="button" aria-expanded="false" aria-controls="memberTagFilterMenu"><span data-tag-filter-label>全部标签</span></button>
+                  <div class="member-tag-picker-menu" id="memberTagFilterMenu" data-tag-filter-menu hidden>
+                    <input type="text" role="combobox" data-tag-filter-search aria-label="搜索标签名称" aria-expanded="false" aria-autocomplete="list" aria-controls="memberTagFilterOptions" placeholder="搜索标签名称" autocomplete="off">
+                    <div class="member-tag-picker-options" id="memberTagFilterOptions" role="listbox" aria-label="用户标签"></div>
+                    <p class="member-tag-picker-empty" data-tag-filter-empty role="status" hidden>未找到匹配的标签</p>
+                  </div>
                 </div>
               </div>
+              <label class="member-filter-field">账户状态<select><option>请选择</option></select></label>
+              <label class="member-filter-field">是否在线<select><option>请选择</option></select></label>
             </div>
-            <label>账户状态:<select><option>请选择</option></select></label>
-            <label>是否在线:<select><option>请选择</option></select></label>
-            <button class="btn primary" data-member-search type="button">搜索</button>
-            <button class="btn" data-member-reset type="button">重置</button>
-            <button class="btn primary" type="button">导出报表</button>
-            <button class="btn success" type="button" data-create>创建玩家</button>
-            <a class="tag-manager-link" href="用户标签管理.html">标签管理</a>
+            <div class="member-filter-actions">
+              <button class="btn primary" data-member-search type="button">搜索</button>
+              <button class="btn" data-member-reset type="button">重置</button>
+            </div>
           </div>
 
-          <div class="member-batch-bar" data-member-batch-bar hidden>
-            <div class="member-batch-actions" role="group" aria-label="会员标签批量操作">
-              <button class="btn" type="button" data-member-batch-open="add" disabled>批量添加标签</button>
-              <button class="btn" type="button" data-member-batch-open="remove" disabled>批量移除标签</button>
+          <div class="member-list-toolbar">
+            <div class="member-batch-bar" data-member-batch-bar hidden>
+              <div class="member-batch-actions" role="group" aria-label="会员标签批量操作">
+                <button class="btn" type="button" data-member-batch-open="add" disabled>批量添加标签</button>
+                <button class="btn" type="button" data-member-batch-open="remove" disabled>批量移除标签</button>
+              </div>
+              <span data-member-batch-count role="status">已选 0 位会员</span>
+              <button class="member-batch-clear" type="button" data-member-batch-clear hidden>清空选择</button>
             </div>
-            <span data-member-batch-count role="status">已选 0 位会员</span>
-            <button class="member-batch-clear" type="button" data-member-batch-clear hidden>清空选择</button>
+            <div class="member-list-actions" role="group" aria-label="会员列表操作">
+              <a class="tag-manager-link" href="用户标签管理.html">标签管理</a>
+              <button class="btn" type="button">导出报表</button>
+              <button class="btn primary" type="button" data-create>创建玩家</button>
+            </div>
           </div>
 
           <div class="table-scroll">

@@ -81,12 +81,12 @@
               <div class="tag-list-heading"><h2 data-tag-list-title>规则标签列表</h2><button class="tag-primary" type="button" data-open-tag>＋ 新增规则标签</button></div>
               <div class="tag-table-wrap">
                 <table class="tag-table tag-rule-table">
-                  <thead data-tag-head><tr><th>标签名称</th><th>所属标签组</th><th>会员数</th><th>判定条件摘要</th><th>状态</th><th>来源</th><th>依赖事件</th><th>退出时间</th><th>备注</th><th>最近更新时间</th><th>修改人</th><th>操作</th></tr></thead>
-                  <tbody data-tag-rows><tr><td>近7日活跃投注</td><td>召回人群</td><td>1</td><td>近7天投注次数 ≥ 10</td><td>启用</td><td>规则计算</td><td>投注事件</td><td>24 小时</td><td>演示规则</td><td>2026-12-03</td><td>运营管理员</td><td>查看规则</td></tr></tbody>
+                  <thead data-tag-head><tr><th>标签名称</th><th>所属标签组</th><th>会员数</th><th>判定条件摘要</th><th>状态</th><th>来源</th><th>依赖事件</th><th>移除方式</th><th>备注</th><th>最近更新时间</th><th>修改人</th><th>操作</th></tr></thead>
+                  <tbody data-tag-rows><tr><td>近7日活跃投注</td><td>召回人群</td><td>1</td><td>近7天投注次数 ≥ 10</td><td>启用</td><td>规则计算</td><td>投注事件</td><td>打上后 24 小时移除</td><td>近7天投注达到10次的会员</td><td>2026-12-03</td><td>运营管理员</td><td>详情</td></tr></tbody>
                 </table>
                 <div class="tag-empty" data-tag-empty hidden>暂无匹配标签</div>
               </div>
-              <div class="tag-table-foot"><span data-tag-result-count>显示全部标签</span><span>列表数据为原型演示</span></div>
+              <div class="tag-table-foot"><span data-tag-result-count>显示全部标签</span></div>
             </section>
 
             <section class="tag-view" data-view-panel="groups" hidden>
@@ -175,13 +175,22 @@
           <form class="tag-modal tag-rule-modal" data-tag-form novalidate role="dialog" aria-modal="true" aria-labelledby="tagFormTitle">
             <header><strong id="tagFormTitle" data-tag-modal-title>新增规则标签</strong><button type="button" aria-label="关闭" data-close-modal>×</button></header>
             <div class="tag-modal-content">
-              <p class="tag-legacy-note" data-tag-legacy hidden>本标签包含旧版条件，请按当前映射核对后保存。</p>
+              <p class="tag-legacy-note" data-tag-legacy hidden></p>
               <div class="tag-form-grid tag-basic-grid">
                 <label class="tag-form-row"><span>标签名称</span><input data-tag-name maxlength="40" required placeholder="请输入标签名称"/></label>
                 <label class="tag-form-row" data-manual-tag-group-field hidden><span>所属标签组</span><select data-tag-group required><option value="">请选择手动标签组</option></select></label>
                 <label class="tag-form-row" data-tag-color-row><span>标签颜色</span><input data-tag-color type="color" value="#1683ff"/></label>
                 <label class="tag-form-row" data-rule-tag-status><span>开启状态</span><select data-tag-enabled><option value="true">启用</option><option value="false">停用</option></select></label>
-                <label class="tag-form-row" data-rule-tag-exit><span>退出时间</span><span class="tag-input-unit"><input data-tag-exit-hours type="number" min="1" step="1" placeholder="留空为长期"/><span>小时</span></span></label>
+                <label class="tag-form-row" data-rule-tag-exit>
+                  <span>移除方式</span>
+                  <select data-tag-exit-mode aria-describedby="tagExitHelp">
+                    <option value="long_term">长期保留</option>
+                    <option value="hours">到期移除</option>
+                    <option value="immediate" hidden disabled>不再满足条件时移除（旧版）</option>
+                  </select>
+                  <small id="tagExitHelp">选择到期移除时，从打上标签的时间开始计时。</small>
+                </label>
+                <label class="tag-form-row" data-rule-tag-exit-hours hidden><span>保留时长</span><span class="tag-input-unit"><input data-tag-exit-hours type="number" min="1" step="1" placeholder="请输入小时数" aria-describedby="tagExitHelp" required disabled/><span>小时</span></span></label>
                 <label class="tag-form-row tag-note-row"><span>备注</span><textarea data-tag-note maxlength="160" placeholder="请输入备注"></textarea></label>
               </div>
               <p class="tag-rule-note" data-manual-tag-help hidden>此处维护标签字典。为会员添加或移除标签，请前往 <a href="所有会员.html">所有会员</a>。</p>
@@ -204,7 +213,7 @@
                     </div>
                   </section>
                 </div>
-                <p class="tag-rule-note">事件字段、范围和输入控件遵循条件映射。更换事件、字段或运算符后会清除不兼容的下游值；多条件组的组合语义以接口合同为准。</p>
+                <p class="tag-rule-note">更换事件、条件字段或运算符后，请检查并补填已清空的条件项。</p>
                 <button class="text-action tag-map-link" type="button" data-open-field-map>查看八类事件与字段映射</button>
               </fieldset>
               <p class="tag-modal-error" data-tag-error role="alert" hidden></p>

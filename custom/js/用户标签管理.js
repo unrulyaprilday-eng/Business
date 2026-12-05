@@ -147,11 +147,16 @@
     var mapForm = root.querySelector("[data-map-filter-form]");
     var tagForm = root.querySelector("[data-tag-form]");
     var groupForm = root.querySelector("[data-group-form]");
+    var tagExitMode = root.querySelector("[data-tag-exit-mode]");
+    var immediateExitOption = tagExitMode && tagExitMode.querySelector('[value="immediate"]');
+    var tagExitHours = root.querySelector("[data-tag-exit-hours]");
+    var tagExitHoursRow = root.querySelector("[data-rule-tag-exit-hours]");
     var ruleGroupsNode = root.querySelector("[data-rule-groups]");
     var ruleGroupTemplate = ruleGroupsNode && ruleGroupsNode.querySelector("[data-rule-group]");
     var conditionTemplate = ruleGroupTemplate && ruleGroupTemplate.querySelector("[data-rule-condition]");
     var feedback = root.querySelector("[data-feedback]");
     if (!tagForm || !groupForm || !conditionTemplate || !feedback || !mapModal || !mapPanel || !mapContent || !mapForm) return;
+    if (!tagExitMode || !immediateExitOption || !tagExitHours || !tagExitHoursRow) return;
     var mapSearch = mapForm.querySelector("[data-map-name]");
     var mapType = mapForm.querySelector("[data-map-type]");
     var mapDialogContent = mapModal.querySelector("[data-map-dialog-content]");
@@ -354,8 +359,16 @@
       });
     }
 
+    function exitModeForTag(tag) {
+      if (!tag) return "long_term";
+      if (tag.exitHours) return "hours";
+      return tag.exitMode === "long_term" ? "long_term" : "immediate";
+    }
+
     function exitLabel(tag) {
-      return tag.exitHours ? tag.exitHours + " 小时" : tag.exitMode === "long_term" ? "长期" : "立即移除（旧版）";
+      var mode = exitModeForTag(tag);
+      if (mode === "hours") return "打上后 " + tag.exitHours + " 小时移除";
+      return mode === "long_term" ? "长期保留" : "不再满足条件时移除（旧版）";
     }
 
     function setView(name) {
@@ -434,7 +447,7 @@
       });
       var headerRow = document.createElement("tr");
       var headers = tagType === "automatic"
-        ? ["标签名称", "所属标签组", "会员数", "判定条件摘要", "状态", "来源", "依赖事件", "退出时间", "备注", "最近更新时间", "修改人", "操作"]
+        ? ["标签名称", "所属标签组", "会员数", "判定条件摘要", "状态", "来源", "依赖事件", "移除方式", "备注", "最近更新时间", "修改人", "操作"]
         : ["标签名称", "所属标签组", "会员数", "来源", "备注", "最近更新时间", "修改人", "操作"];
       headers.forEach(function (label) {
         var th = document.createElement("th");
@@ -471,7 +484,7 @@
           if (hasLegacyRule(tag)) {
             var label = document.createElement("small");
             label.className = "tag-legacy-marker";
-            label.textContent = "旧版条件待核对";
+            label.textContent = "条件待更新";
             cell.appendChild(label);
           }
           addCell(row, statusBadge(tag.enabled));
@@ -623,7 +636,7 @@
       fillSelect(select, rows, "请选择条件字段", "");
       select.disabled = !eventType;
       if (fieldName && !rows.some(function (item) { return item.value === fieldName; })) {
-        select.appendChild(makeOption(fieldName, "旧版：" + legacyFieldLabel(fieldName)));
+        select.appendChild(makeOption(fieldName, legacyFieldLabel(fieldName) + "（不可用）"));
       }
       select.value = fieldName || "";
       refreshCondition(row, condition || {});
@@ -642,7 +655,7 @@
       node.querySelector("[data-condition-group-title]").textContent = "条件组 " + (index + 1);
       var logic = node.querySelector("[data-group-logic]");
       if (group && (group.logic === "NOT_AND" || group.logic === "NOT_OR")) {
-        logic.insertBefore(makeOption("", "旧版逻辑，请重新选择"), logic.firstChild);
+        logic.insertBefore(makeOption("", "请重新选择条件关系"), logic.firstChild);
         logic.value = "";
       } else {
         logic.value = group && group.logic === "OR" ? "OR" : "AND";
@@ -721,6 +734,12 @@
       return "";
     }
 
+    function updateExitHoursField() {
+      var expires = !tagExitMode.disabled && tagExitMode.value === "hours";
+      tagExitHoursRow.hidden = !expires;
+      tagExitHours.disabled = !expires;
+    }
+
     function setTagFormType(type, tag) {
       var automatic = type === "automatic";
       tagForm.classList.toggle("is-manual", !automatic);
@@ -729,6 +748,12 @@
       root.querySelector("[data-automatic-fields]").disabled = !automatic;
       root.querySelector("[data-rule-tag-status]").hidden = !automatic;
       root.querySelector("[data-rule-tag-exit]").hidden = !automatic;
+      var exitMode = automatic ? exitModeForTag(tag) : "long_term";
+      immediateExitOption.hidden = immediateExitOption.disabled = exitMode !== "immediate";
+      tagExitMode.disabled = !automatic;
+      tagExitMode.value = exitMode;
+      tagExitHours.value = automatic && tag ? tag.exitHours || "" : "";
+      updateExitHoursField();
       root.querySelector("[data-manual-tag-group-field]").hidden = automatic;
       root.querySelector("[data-manual-tag-help]").hidden = automatic;
       root.querySelector("[data-tag-color-row]").hidden = automatic;
@@ -738,13 +763,11 @@
         root.querySelector("[data-tag-name]").value = tag.name || "";
         root.querySelector("[data-tag-color]").value = tag.color || "#1683ff";
         root.querySelector("[data-tag-enabled]").value = tag.enabled ? "true" : "false";
-        root.querySelector("[data-tag-exit-hours]").value = tag.exitHours || "";
         root.querySelector("[data-tag-note]").value = tag.note || "";
         renderRuleGroups(tag.ruleGroups);
       } else {
         root.querySelector("[data-tag-color]").value = "#1683ff";
         root.querySelector("[data-tag-enabled]").value = "true";
-        root.querySelector("[data-tag-exit-hours]").value = "";
         root.querySelector("[data-tag-note]").value = "";
         renderRuleGroups([]);
       }
@@ -759,13 +782,9 @@
       if (fromGroupId) selectGroup.value = fromGroupId;
       showFormError("[data-tag-error]", "");
       var legacyAlert = root.querySelector("[data-tag-legacy]");
-      var legacyMessages = [];
-      if (tag && type === "automatic") {
-        if (hasLegacyRule(tag)) legacyMessages.push("此标签包含旧版条件，请按当前映射重新选择并核对。");
-        if (!tag.exitHours && tag.exitMode !== "long_term") legacyMessages.push("旧版未填退出时间时立即移除。按本评审原型保存时，留空会显示为长期。");
-      }
-      legacyAlert.textContent = legacyMessages.join(" ");
-      legacyAlert.hidden = !legacyMessages.length;
+      var hasUnavailableConditions = tag && type === "automatic" && hasLegacyRule(tag);
+      legacyAlert.textContent = hasUnavailableConditions ? "部分判断条件已不可用，请更新条件后保存。" : "";
+      legacyAlert.hidden = !hasUnavailableConditions;
       showModal(tagModal);
       root.querySelector("[data-tag-name]").focus();
     }
@@ -783,9 +802,11 @@
         if (!groupId) return showFormError("[data-tag-error]", "请选择所属手动标签组");
         Object.assign(settings, { type: "manual", groupId: groupId });
       } else {
-        var exitInput = root.querySelector("[data-tag-exit-hours]");
-        var exitHours = exitInput.value.trim();
-        if (exitInput.validity.badInput || (exitHours && (!Number.isSafeInteger(Number(exitHours)) || Number(exitHours) < 1))) return showFormError("[data-tag-error]", "退出时间必须为大于 0 的整数小时");
+        var exitMode = tagExitMode.value;
+        var exitHours = exitMode === "hours" ? tagExitHours.value.trim() : "";
+        if (exitMode === "hours" && (tagExitHours.validity.badInput || !Number.isSafeInteger(Number(exitHours)) || Number(exitHours) < 1)) {
+          return showFormError("[data-tag-error]", "保留时长必须为大于 0 的整数小时");
+        }
         var groups = readRuleGroups();
         var ruleError = validateRuleGroups(groups);
         if (ruleError) return showFormError("[data-tag-error]", ruleError);
@@ -793,7 +814,8 @@
           type: "automatic",
           enabled: root.querySelector("[data-tag-enabled]").value === "true",
           exitHours: exitHours,
-          exitMode: exitHours ? "hours" : "long_term",
+          // Preserve the legacy mode for existing rules that remove the tag when the member no longer qualifies.
+          exitMode: exitMode === "immediate" ? "" : exitMode,
           source: current ? current.source : "自定义规则",
           ruleGroups: groups
         });
@@ -838,7 +860,7 @@
         heading.className = "tag-detail-heading";
         heading.textContent = "基本信息";
         content.appendChild(heading);
-        details.splice(5, 0, ["开启状态", tag.enabled ? "启用" : "停用"], ["退出时间", exitLabel(tag)],
+        details.splice(5, 0, ["开启状态", tag.enabled ? "启用" : "停用"], ["移除方式", exitLabel(tag)],
           ["依赖事件", tagEvents(tag).map(eventLabel).join("、")]);
       }
       appendDetails(content, details);
@@ -976,7 +998,7 @@
         var groups = ruleGroupsForTag(item.id).filter(function (group) { return !toggle || group.enabled; });
         if (groups.length) effects.push("规则标签组：" + groups.map(function (group) { return group.name; }).join("、"));
         var count = store.countAssignments(item.id);
-        if (count) effects.push("演示会员关联：" + count + " 位");
+        if (count) effects.push("关联会员：" + count + " 位");
       } else if (kind === "group") {
         effects.push("组内标签：" + groupTags(item).length + " 个");
       }
@@ -1322,6 +1344,7 @@
     });
     root.querySelector("[data-open-tag]").addEventListener("click", function () { openTagModal(tagType); });
     root.querySelector("[data-open-group]").addEventListener("click", function () { openGroupModal(groupType); });
+    tagExitMode.addEventListener("change", updateExitHoursField);
     tagForm.addEventListener("submit", submitTag);
     groupForm.addEventListener("submit", submitGroup);
 
