@@ -346,13 +346,6 @@ $axure.loadDocument({
             "children": []
           },
           {
-            "id": "general_task_config",
-            "pageName": "通用任务配置",
-            "type": "Wireframe",
-            "url": "通用任务配置.html",
-            "children": []
-          },
-          {
             "id": "general_task_catalog",
             "pageName": "任务类型",
             "type": "Wireframe",

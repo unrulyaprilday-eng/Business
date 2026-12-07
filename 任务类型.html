@@ -52,14 +52,8 @@
       <main class="task-catalog">
         <nav class="tc-breadcrumb" aria-label="当前位置"><span>优惠活动</span><span aria-hidden="true">/</span><span aria-current="page">任务类型</span></nav>
         <section class="tc-panel" aria-labelledby="tc-title">
-          <header class="tc-heading"><h1 id="tc-title">任务类型目录</h1><a class="tc-link" href="index.html?id=general_task_config" target="_top">通用任务配置 →</a></header>
-          <p class="tc-note">类型码的首位表示分类，后 4 位为分类内编号，例如 <code>20001</code>。单次事件按完成结果判断；比较符、目标值和游戏范围在所属活动中设置。</p>
-          <form class="tc-filter" id="tc-filter">
-            <div class="tc-field"><label for="tc-category">分类</label><select id="tc-category"><option value="">全部分类</option></select></div>
-            <div class="tc-field"><label for="tc-kind">统计方式</label><select id="tc-kind"><option value="">全部方式</option><option value="event">单次事件</option><option value="numeric">数值条件</option></select></div>
-            <div class="tc-field"><label for="tc-query">类型码或名称</label><input id="tc-query" type="search" placeholder="输入类型码或任务名称" autocomplete="off"></div>
-            <button class="tc-btn" id="tc-reset" type="button">重置</button>
-          </form>
+          <header class="tc-heading"><h1 id="tc-title">任务类型目录</h1></header>
+          <p class="tc-note">任务类型码由 1 位分类编号和 4 位分类内序号组成。<br>单次事件按完成结果判断；数值条件的比较符、目标值和奖励由对应活动配置。</p>
           <div class="tc-table-wrap" role="region" tabindex="0" aria-label="任务类型列表">
             <table class="tc-table">
               <colgroup><col class="tc-col-category"><col class="tc-col-code"><col class="tc-col-name"><col class="tc-col-kind"><col class="tc-col-basis"><col></colgroup>
@@ -67,12 +61,11 @@
               <tbody id="tc-rows">
                 <tr><td>1 账号与客户端</td><td class="tc-code">10001</td><td>用户登录</td><td><span class="tc-kind tc-kind-event">单次事件</span></td><td>登录事件</td><td>—</td></tr>
                 <tr><td>1 账号与客户端</td><td class="tc-code">10002</td><td>绑定手机</td><td><span class="tc-kind tc-kind-event">单次事件</span></td><td>手机绑定成功</td><td>—</td></tr>
-                <tr><td>2 充提</td><td class="tc-code">20001</td><td>单次存款金额</td><td><span class="tc-kind">数值条件</span></td><td>单笔存款金额，盘口币种</td><td>比较符；目标金额</td></tr>
+                <tr><td>2 充提</td><td class="tc-code">20001</td><td>单次存款金额</td><td><span class="tc-kind">数值条件</span></td><td>单笔存款金额，盘口币种</td><td>比较符、目标金额</td></tr>
                 <tr><td>2 充提</td><td class="tc-code">20004</td><td>完成首充</td><td><span class="tc-kind tc-kind-event">单次事件</span></td><td>充值业务判定为首充且交易成功</td><td>—</td></tr>
               </tbody>
             </table>
           </div>
-          <p class="tc-footer" id="tc-count" role="status">预置任务类型示例</p>
         </section>
       </main>
     </div>
