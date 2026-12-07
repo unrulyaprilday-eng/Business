@@ -60,7 +60,7 @@
 
 .us-be-lookup {
   display: grid;
-  grid-template-columns: 82px minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 260px) max-content;
   gap: 8px;
   align-items: end;
   margin: 0 0 14px;
@@ -71,7 +71,7 @@
   margin: 0;
 }
 
-.us-be-lookup .us-be-field :is(input, select) {
+.us-be-lookup .us-be-field input {
   width: 100%;
   min-width: 0;
   min-height: 32px;
@@ -171,7 +171,6 @@
 }
 
 .us-be-field input,
-.us-be-field select,
 .us-be-field textarea {
   box-sizing: border-box;
   padding: 6px 9px;
@@ -253,18 +252,4 @@
   opacity: .55;
   cursor: not-allowed;
   filter: none;
-}
-
-@media (max-width: 360px) {
-  .us-be-lookup {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .us-be-lookup .us-be-field:first-child {
-    grid-column: 1 / -1;
-  }
-
-  .us-be-lookup select {
-    max-width: 100px;
-  }
 }

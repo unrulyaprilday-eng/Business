@@ -120,10 +120,6 @@
 
     function readMemberCell(row, column) {
       var cell = memberCell(row, column);
-      if (column === "balance" && cell) {
-        var balanceValue = $("[data-member-balance-value]", cell);
-        if (balanceValue) return balanceValue.textContent.trim();
-      }
       return cell ? cell.textContent.trim() : "";
     }
 
@@ -131,26 +127,10 @@
       var exclusions = window.UsBalanceExclusions;
       if (!exclusions) return;
       memberRows().forEach(function (row) {
-        var member = getMemberFromRow(row);
-        var cell = memberCell(row, "balance");
-        var actions = $(".sticky-action", row);
+        var memberId = readMemberCell(row, "id");
         var siteId = readMemberCell(row, "site");
-        if (!cell || !actions || !siteId || !member.memberId) return;
-        var value = $("[data-member-balance-value]", cell);
-        if (!value) {
-          value = document.createElement("span");
-          value.setAttribute("data-member-balance-value", "");
-          value.textContent = member.balance;
-          cell.textContent = "";
-          cell.appendChild(value);
-        }
-        var state = $("[data-member-balance-exclusion-state]", cell);
-        if (!state) {
-          state = document.createElement("span");
-          state.className = "member-balance-exclusion-state";
-          state.setAttribute("data-member-balance-exclusion-state", "");
-          cell.appendChild(state);
-        }
+        var actions = $(".sticky-action", row);
+        if (!actions || !siteId || !memberId) return;
         var action = $("[data-member-balance-exclusion]", actions);
         if (!action) {
           action = document.createElement("button");
@@ -158,24 +138,11 @@
           action.setAttribute("data-member-balance-exclusion", "");
           actions.appendChild(action);
         }
-        var record = exclusions.getActive(siteId, member.memberId);
-        row.dataset.balanceExcluded = record ? "true" : "false";
-        action.textContent = record ? "恢复拦截" : "排除拦截";
-        action.title = record ? "恢复该会员的余额过高拦截" : "将该会员加入余额过高拦截排除名单";
-        state.hidden = !record;
-        state.textContent = "";
-        if (record) {
-          var label = document.createElement("span");
-          label.className = "member-balance-exclusion-label";
-          label.textContent = "余额拦截已排除";
-          var validity = document.createElement("span");
-          validity.className = "member-balance-exclusion-validity";
-          validity.textContent = record.expiresAt == null ? "长期有效" : exclusions.formatDate(record.expiresAt) + " 到期";
-          state.appendChild(label);
-          state.appendChild(validity);
-        }
+        var excluded = Boolean(exclusions.getActive(siteId, memberId));
+        row.dataset.balanceExcluded = excluded ? "true" : "false";
+        action.textContent = excluded ? "恢复余额过高拦截" : "排除余额过高拦截";
+        action.title = excluded ? "恢复按余额上限判断是否拦截" : "该会员余额达到上限时可跳过这项拦截";
       });
-      notifyPlayer();
     }
 
     function getMemberFromRow(row) {

@@ -171,30 +171,27 @@
   function lookupMember() {
     if (!draft || !draft.members) return;
     var input = field("#us-be-member-query");
-    var siteId = field("#us-be-site-select").value;
     var query = input.value.trim().toLowerCase();
     if (!query) {
       clearLookup();
       setError("请输入会员 ID 或账号。", input);
       return;
     }
-    var siteMembers = draft.members.filter(function (member) { return member.siteId === siteId; });
-    var match = siteMembers.find(function (member) { return member.memberId.toLowerCase() === query; });
-    if (!match) {
-      var byAccount = siteMembers.filter(function (member) { return member.memberName.toLowerCase() === query; });
-      if (byAccount.length > 1) {
-        clearLookup();
-        setError("该站点有多个相同账号，请按会员 ID 查找。", input);
-        return;
-      }
-      match = byAccount[0];
+    var matches = draft.members.filter(function (member) { return member.memberId.toLowerCase() === query; });
+    var matchedById = matches.length > 0;
+    if (!matchedById) {
+      matches = draft.members.filter(function (member) { return member.memberName.toLowerCase() === query; });
     }
-    if (!match) {
+    if (matches.length !== 1) {
       clearLookup();
-      setError("未找到该会员，请核对站点和会员 ID 或账号。", input);
+      var message = !matches.length ? "未找到该会员，请核对会员 ID 或账号。"
+        : matchedById ? "该会员 ID 匹配到多个会员，请用唯一账号查找。"
+        : "该账号匹配到多个会员，请用会员 ID 查找。";
+      setError(message, input);
       return;
     }
 
+    var match = matches[0];
     if (draft.member && draft.member !== match) clearLookup();
     draft.member = match;
     var active = getActive(match.siteId, match.memberId);
@@ -294,7 +291,6 @@
         '</header>',
         '<div class="us-be-body">',
           '<div class="us-be-lookup" data-us-be-lookup hidden>',
-            '<div class="us-be-field"><label for="us-be-site-select">站点 ID</label><select id="us-be-site-select"></select></div>',
             '<div class="us-be-field"><label for="us-be-member-query">会员 ID / 账号</label><input id="us-be-member-query" type="search" maxlength="100" placeholder="输入会员 ID 或账号" autocomplete="off"></div>',
             '<button class="us-be-button" type="button" data-us-be-find>查找</button>',
           '</div>',
@@ -332,7 +328,6 @@
     document.body.appendChild(dialog);
     field("form").addEventListener("submit", submit);
     field(".us-be-duration").addEventListener("change", syncHours);
-    field("#us-be-site-select").addEventListener("change", clearLookup);
     field("#us-be-member-query").addEventListener("input", clearLookup);
     field("#us-be-member-query").addEventListener("keydown", function (event) {
       if (event.key !== "Enter" || event.isComposing) return;
@@ -360,16 +355,6 @@
     field("form").reset();
     field("#us-be-title").textContent = removing ? "恢复余额拦截" : lookingUp ? "添加排除" : "排除余额过高拦截";
     field("[data-us-be-lookup]").hidden = !lookingUp;
-    if (lookingUp) {
-      var select = field("#us-be-site-select");
-      select.textContent = "";
-      new Set(draft.members.map(function (member) { return member.siteId; })).forEach(function (siteId) {
-        var option = document.createElement("option");
-        option.value = siteId;
-        option.textContent = siteId;
-        select.appendChild(option);
-      });
-    }
     showMember(draft.member, !lookingUp);
     field("[data-us-be-remove]").hidden = !removing;
     var confirm = field("[data-us-be-submit]");
