@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>会员点控</title>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+    <meta http-equiv="content-type" content="text/html; charset=utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link href="resources/css/axure_rp_page.css" type="text/css" rel="stylesheet"/>
+    <link href="data/styles.css" type="text/css" rel="stylesheet"/>
+    <link href="files/会员点控/styles.css" type="text/css" rel="stylesheet"/>
+    <link href="custom/component-library/css/tokens.css" type="text/css" rel="stylesheet"/>
+    <link href="custom/component-library/css/components.css" type="text/css" rel="stylesheet"/>
+    <link href="custom/css/会员点控.css" type="text/css" rel="stylesheet"/>
+    <link href="custom/css/member-point-editor.css" type="text/css" rel="stylesheet"/>
+    <script src="resources/scripts/jquery-3.7.1.min.js"></script>
+    <script src="resources/scripts/axure/axQuery.js"></script>
+    <script src="resources/scripts/axure/globals.js"></script>
+    <script src="resources/scripts/axutils.js"></script>
+    <script src="resources/scripts/axure/annotation.js"></script>
+    <script src="resources/scripts/axure/axQuery.std.js"></script>
+    <script src="resources/scripts/axure/doc.js"></script>
+    <script src="resources/scripts/messagecenter.js"></script>
+    <script src="resources/scripts/axure/events.js"></script>
+    <script src="resources/scripts/axure/recording.js"></script>
+    <script src="resources/scripts/axure/action.js"></script>
+    <script src="resources/scripts/axure/expr.js"></script>
+    <script src="resources/scripts/axure/geometry.js"></script>
+    <script src="resources/scripts/axure/flyout.js"></script>
+    <script src="resources/scripts/axure/model.js"></script>
+    <script src="resources/scripts/axure/repeater.js"></script>
+    <script src="resources/scripts/axure/sto.js"></script>
+    <script src="resources/scripts/axure/variables.js"></script>
+    <script src="resources/scripts/axure/drag.js"></script>
+    <script src="resources/scripts/axure/move.js"></script>
+    <script src="resources/scripts/axure/visibility.js"></script>
+    <script src="resources/scripts/axure/style.js"></script>
+    <script src="resources/scripts/axure/adaptive.js"></script>
+    <script src="resources/scripts/axure/tree.js"></script>
+    <script src="resources/scripts/axure/init.temp.js"></script>
+    <script src="resources/scripts/axure/legacy.js"></script>
+    <script src="resources/scripts/axure/viewer.js"></script>
+    <script src="resources/scripts/axure/math.js"></script>
+    <script src="resources/scripts/axure/jquery.nicescroll.min.js"></script>
+    <script src="data/document.js"></script>
+    <script src="files/会员点控/data.js"></script>
+    <script type="text/javascript">
+      $axure.utils.getTransparentGifPath = function() { return 'resources/images/transparent.gif'; };
+      $axure.utils.getOtherPath = function() { return 'resources/Other.html'; };
+      $axure.utils.getReloadPath = function() { return 'resources/reload.html'; };
+    </script>
+  </head>
+  <body>
+    <div id="base" class="">
+      <main class="custom-page-shell point-control-page">
+        <header class="page-titlebar">
+          <span class="title-refresh" aria-hidden="true">↻</span>
+          <span>用户管理</span><b>/</b><strong>会员点控</strong>
+        </header>
+
+        <section class="point-control-workbench">
+          <div class="section-heading">
+            <div>
+              <h1>会员点控</h1>
+              <p>为指定玩家设定 RTP 目标及金额门槛，达到门槛后自动解除点控。</p>
+            </div>
+            <div class="section-heading-actions">
+              <button class="cl-btn cl-btn-primary point-global-config-trigger" data-point-open="global" type="button">全局配置</button>
+              <button class="cl-btn cl-btn-primary" data-point-open="create" type="button"><span aria-hidden="true">＋</span>新增点控</button>
+            </div>
+          </div>
+
+          <form class="cl-filter-bar point-filter" id="pointFilter" novalidate>
+            <div class="cl-filter-field">
+              <label for="pointMemberId">会员ID</label>
+              <input class="cl-input" id="pointMemberId" type="text" placeholder="请输入会员ID"/>
+            </div>
+            <div class="cl-filter-field">
+              <label for="pointUsername">用户名</label>
+              <input class="cl-input" id="pointUsername" type="text" placeholder="请输入用户名"/>
+            </div>
+            <div class="cl-filter-field">
+              <label for="pointStatus">点控状态</label>
+              <select class="cl-select" id="pointStatus">
+                <option value="">全部状态</option>
+                <option value="active">点控中</option>
+                <option value="released">已解除</option>
+              </select>
+            </div>
+            <div class="cl-filter-field">
+              <label for="pointDirection">点控方向</label>
+              <select class="cl-select" id="pointDirection">
+                <option value="">全部方向</option>
+                <option value="win">控赢（RTP≥100%）</option>
+                <option value="lose">控输（RTP&lt;100%）</option>
+              </select>
+            </div>
+            <div class="cl-filter-actions">
+              <button class="cl-btn cl-btn-primary" type="submit">查询</button>
+              <button class="cl-btn" id="pointReset" type="button">重置</button>
+            </div>
+          </form>
+
+          <div class="point-summary" aria-live="polite">
+            <span>当前点控 <strong id="activeCount">4</strong> 人</span>
+            <span>已解除 <strong id="releasedCount">2</strong> 人</span>
+            <span class="summary-tip">免费玩家达到触发余额后按全局 RTP 进入点控；达到解除条件后退出。</span>
+          </div>
+
+          <div class="cl-table-wrap point-table-wrap">
+            <table class="cl-table point-table" aria-label="会员点控列表">
+              <thead>
+                <tr>
+                  <th class="index-col">序号</th>
+                  <th>会员ID</th>
+                  <th>用户名</th>
+                  <th>VIP等级</th>
+                  <th>账户状态</th>
+                  <th>设定RTP</th>
+                  <th>点控方向</th>
+                  <th>目标值</th>
+                  <th>已完成值</th>
+                  <th class="progress-col">完成进度</th>
+                  <th>点控状态</th>
+                  <th>解除结果</th>
+                  <th>备注</th>
+                  <th>更新时间</th>
+                  <th class="action-col">操作</th>
+                </tr>
+              </thead>
+              <tbody id="pointTableBody">
+                <tr>
+                  <td>1</td><td>1010123475</td><td>xxx123</td><td>VIP15</td><td><span class="cl-status cl-status-success">启用</span></td>
+                  <td><strong class="rtp-value rtp-win">105%</strong></td><td><span class="direction-tag direction-win">控赢</span></td><td><span class="point-value point-value-win">净赢 100,000.00</span></td><td><span class="point-value point-value-win">净赢 68,450.00</span></td><td><span class="progress-cell progress-win"><i style="width:68%"></i><em>68.45%</em></span></td>
+                  <td><span class="cl-status cl-status-primary">点控中</span></td><td><span class="no-exit-condition">-</span></td><td class="point-remark" title="高价值玩家">高价值玩家</td><td>2026-08-17 10:35:22</td><td class="action-col"><span class="cl-row-actions"><button class="cl-link" type="button">编辑</button><button class="cl-link" type="button">解除</button></span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="point-pager" id="pointPager" aria-label="分页">
+            <button type="button" disabled>‹</button><button class="is-current" type="button">1</button><button type="button">›</button><span>20条/页</span><span>共 6 条记录</span>
+          </div>
+          <section class="point-function-note" aria-labelledby="pointFunctionTitle">
+            <h2 id="pointFunctionTitle">页面功能说明</h2>
+            <ul>
+              <li>免费玩家余额达到全局触发值后，系统按设定 RTP 自动创建并启用点控；触发余额为 0 时不触发。</li>
+              <li>新增点控时先输入会员ID并查询会员，查询成功后才能设置玩家RTP。</li>
+              <li>RTP不低于100%表示控赢，低于100%表示控输。</li>
+              <li>目标金额为可选项；控赢按玩家净赢累计，控输按玩家净输累计，达到目标时系统自动解除。</li>
+              <li>余额回落至全局解除值或达到目标金额时自动解除；解除余额为 0 时不按余额解除。</li>
+              <li>点控状态表示当前是否生效；解除结果记录实际是达到额度解除还是手动解除。</li>
+            </ul>
+          </section>
+        </section>
+
+        <div data-member-point-editor></div>
+
+        <div class="cl-modal-layer" data-point-modal="global" hidden>
+          <div class="cl-modal-mask" data-point-close="global"></div>
+          <section class="cl-modal point-global-config-modal" role="dialog" aria-modal="true" aria-labelledby="pointGlobalConfigTitle">
+            <header class="cl-modal-head">
+              <strong id="pointGlobalConfigTitle">免费玩家余额自动点控</strong>
+              <button class="cl-close-btn" type="button" data-point-close="global" aria-label="关闭">×</button>
+            </header>
+            <div class="cl-modal-body">
+              <p class="point-global-config-intro">配置全局中奖限制与免费玩家余额自动点控规则。</p>
+              <section class="point-global-limit-rule" aria-labelledby="pointGlobalLimitTitle">
+                <div class="point-global-limit-head">
+                  <div>
+                    <h3 id="pointGlobalLimitTitle">全局中奖限制</h3>
+                    <p>适用于所有玩家；设置为 0 表示不限制。</p>
+                  </div>
+                </div>
+                <div class="cl-form-grid point-global-config-form">
+                  <div class="cl-form-field">
+                    <label for="pointMaxWinningAmount">最大中奖金额</label>
+                    <div class="input-suffix">
+                      <input class="cl-input" id="pointMaxWinningAmount" type="number" min="0" step="0.01" value="200" />
+                    </div>
+                  </div>
+                  <div class="cl-form-field">
+                    <label for="pointMaxWinMultiplier">最大中奖倍数</label>
+                    <div class="input-suffix">
+                      <input class="cl-input" id="pointMaxWinMultiplier" type="number" min="0" step="0.01" value="200" />
+                    </div>
+                  </div>
+                </div>
+              </section>
+              <section class="point-balance-rule" aria-labelledby="pointBalanceRuleTitle">
+                <div class="point-balance-rule-head">
+                  <div>
+                    <h3 id="pointBalanceRuleTitle">免费玩家余额自动点控</h3>
+                    <p>免费玩家余额达到触发值后，按设定 RTP 自动启用点控。</p>
+                  </div>
+                </div>
+                <div class="cl-form-grid point-balance-form">
+                  <div class="cl-form-field">
+                    <label for="pointBalanceTrigger">触发余额</label>
+                    <div class="input-suffix"><input class="cl-input" id="pointBalanceTrigger" type="number" min="0" step="0.01" value="100000" /></div>
+                    <p class="target-help">当免费玩家余额 ≥ 此数值时触发；设为 0 表示不触发。</p>
+                  </div>
+                  <div class="cl-form-field">
+                    <label for="pointBalanceRelease">解除余额</label>
+                    <div class="input-suffix"><input class="cl-input" id="pointBalanceRelease" type="number" min="0" step="0.01" value="80000" /></div>
+                    <p class="target-help">当免费玩家余额 ≤ 此数值时解除；设为 0 表示不按余额解除。</p>
+                  </div>
+                  <div class="cl-form-field is-wide point-balance-rtp-field">
+                    <label for="pointBalanceRtp">设定RTP</label>
+                    <div class="input-suffix"><input class="cl-input" id="pointBalanceRtp" type="number" min="50" max="200" step="0.1" value="95" /><span>%</span></div>
+                    <div class="rtp-direction-hint direction-lose" id="pointBalanceRtpHint"><strong>控输</strong><span>RTP低于100%，按玩家净输累计</span></div>
+                  </div>
+                </div>
+                <p class="point-balance-rule-note">规则说明：触发余额或解除余额设为 0 时，对应条件不启用，不进行点控处罚；两项均为 0 时，不执行免费玩家余额点控。解除也可由点控目标达成或管理员手动操作。</p>
+              </section>
+              <p class="field-error point-global-config-error" id="pointGlobalConfigError" role="alert" hidden></p>
+            </div>
+            <footer class="cl-modal-foot">
+              <p class="point-config-save-state" id="pointConfigSaveState" aria-live="polite">已保存</p>
+              <button class="cl-btn" type="button" data-point-close="global">取消</button>
+              <button class="cl-btn cl-btn-primary" id="pointGlobalConfigSave" type="button">保存配置</button>
+            </footer>
+          </section>
+        </div>
+
+        <div class="cl-modal-layer" data-point-modal="release" hidden>
+          <div class="cl-modal-mask" data-point-close="release"></div>
+          <section class="cl-modal point-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="pointReleaseTitle">
+            <header class="cl-modal-head"><strong id="pointReleaseTitle">解除点控</strong><button class="cl-close-btn" type="button" data-point-close="release" aria-label="关闭">×</button></header>
+            <div class="cl-modal-body confirm-content"><span class="confirm-icon release">✓</span><p>确定立即解除该会员点控吗？解除后将恢复正常 RTP。</p></div>
+            <footer class="cl-modal-foot"><button class="cl-btn" type="button" data-point-close="release">取消</button><button class="cl-btn cl-btn-primary" id="pointReleaseConfirm" type="button">确认解除</button></footer>
+          </section>
+        </div>
+      </main>
+    </div>
+    <script src="custom/js/axure-custom-page-ready.js"></script>
+    <script src="resources/scripts/axure/ios.js"></script>
+    <script src="custom/js/member-point-editor.js"></script>
+    <script src="custom/js/会员点控.js"></script>
+  </body>
+</html>

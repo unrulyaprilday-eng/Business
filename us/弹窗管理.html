@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>弹窗管理</title>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+    <meta http-equiv="content-type" content="text/html; charset=utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link href="resources/css/axure_rp_page.css" type="text/css" rel="stylesheet"/>
+    <link href="data/styles.css" type="text/css" rel="stylesheet"/>
+    <link href="files/弹窗管理/styles.css" type="text/css" rel="stylesheet"/>
+    <link href="custom/component-library/css/tokens.css" type="text/css" rel="stylesheet"/>
+    <link href="custom/component-library/css/components.css" type="text/css" rel="stylesheet"/>
+    <link href="custom/css/弹窗管理.css" type="text/css" rel="stylesheet"/>
+    <script src="resources/scripts/jquery-3.7.1.min.js"></script>
+    <script src="resources/scripts/axure/axQuery.js"></script>
+    <script src="resources/scripts/axure/globals.js"></script>
+    <script src="resources/scripts/axutils.js"></script>
+    <script src="resources/scripts/axure/annotation.js"></script>
+    <script src="resources/scripts/axure/axQuery.std.js"></script>
+    <script src="resources/scripts/axure/doc.js"></script>
+    <script src="resources/scripts/messagecenter.js"></script>
+    <script src="resources/scripts/axure/events.js"></script>
+    <script src="resources/scripts/axure/recording.js"></script>
+    <script src="resources/scripts/axure/action.js"></script>
+    <script src="resources/scripts/axure/expr.js"></script>
+    <script src="resources/scripts/axure/geometry.js"></script>
+    <script src="resources/scripts/axure/flyout.js"></script>
+    <script src="resources/scripts/axure/model.js"></script>
+    <script src="resources/scripts/axure/repeater.js"></script>
+    <script src="resources/scripts/axure/sto.js"></script>
+    <script src="resources/scripts/axure/utils.temp.js"></script>
+    <script src="resources/scripts/axure/variables.js"></script>
+    <script src="resources/scripts/axure/drag.js"></script>
+    <script src="resources/scripts/axure/move.js"></script>
+    <script src="resources/scripts/axure/visibility.js"></script>
+    <script src="resources/scripts/axure/style.js"></script>
+    <script src="resources/scripts/axure/adaptive.js"></script>
+    <script src="resources/scripts/axure/tree.js"></script>
+    <script src="resources/scripts/axure/init.temp.js"></script>
+    <script src="resources/scripts/axure/legacy.js"></script>
+    <script src="resources/scripts/axure/viewer.js"></script>
+    <script src="resources/scripts/axure/math.js"></script>
+    <script src="resources/scripts/axure/jquery.nicescroll.min.js"></script>
+    <script src="data/document.js"></script>
+    <script src="files/弹窗管理/data.js"></script>
+    <script type="text/javascript">
+      $axure.utils.getTransparentGifPath = function() { return "resources/images/transparent.gif"; };
+      $axure.utils.getOtherPath = function() { return "resources/Other.html"; };
+      $axure.utils.getReloadPath = function() { return "resources/reload.html"; };
+    </script>
+  </head>
+  <body>
+    <div id="base" class="">
+      <div class="custom-page-shell popup-page">
+        <div class="popup-titlebar">
+          <button class="title-icon" type="button" aria-label="返回">‹</button>
+          <button class="title-icon refresh" type="button" aria-label="刷新">↻</button>
+          <span>运营中心</span>
+          <b>/</b>
+          <strong>弹窗管理</strong>
+        </div>
+
+        <main class="popup-panel">
+          <section class="cl-filter-bar popup-filter" aria-label="弹窗筛选">
+            <div class="cl-filter-field">
+              <label for="popupKeyword">弹窗名称</label>
+              <input class="cl-input" id="popupKeyword" type="text" placeholder="请输入弹窗名称">
+            </div>
+            <div class="cl-filter-field">
+              <label for="popupTrigger">触发弹窗</label>
+              <select class="cl-select" id="popupTrigger">
+                <option value="">全部触发场景</option>
+                <option value="register_success">注册成功</option>
+                <option value="login_success">登录成功</option>
+                <option value="guest_visit">游客访问</option>
+                <option value="daily_first_login">每日首次登录</option>
+                <option value="low_balance">余额不足</option>
+                <option value="withdraw_success">提现成功</option>
+                <option value="repeat_recharge_success">非首次充值成功</option>
+                <option value="game_pre_enter">进入游戏前</option>
+                <option value="lobby_return">返回大厅</option>
+                <option value="register_closed">关闭注册</option>
+                <option value="first_recharge_success">首充成功</option>
+                <option value="auto_marketing">自动营销触发</option>
+              </select>
+            </div>
+            <div class="cl-filter-field">
+              <label for="popupTerminal">弹窗平台</label>
+              <select class="cl-select" id="popupTerminal">
+                <option value="">全部平台</option>
+                <option value="app">APP</option>
+                <option value="h5">H5</option>
+              </select>
+            </div>
+            <div class="cl-filter-field">
+              <label for="popupStatus">状态</label>
+              <select class="cl-select" id="popupStatus">
+                <option value="">全部状态</option>
+                <option value="开启">开启</option>
+                <option value="关闭">关闭</option>
+              </select>
+            </div>
+            <div class="cl-filter-actions">
+              <button class="cl-btn cl-btn-primary" id="searchBtn" type="button">查询</button>
+              <button class="cl-btn" id="resetBtn" type="button">重置</button>
+            </div>
+          </section>
+
+          <div class="popup-table-toolbar">
+            <button class="cl-btn cl-btn-primary" id="addBtn" type="button">添加弹窗</button>
+          </div>
+
+          <section class="popup-table-wrap">
+            <table class="popup-table">
+              <thead>
+                <tr>
+                  <th class="col-name">弹窗名称</th>
+                  <th class="col-trigger">触发场景</th>
+                  <th class="col-platform">平台</th>
+                  <th class="col-stat">今日曝光</th>
+                  <th class="col-stat">今日点击</th>
+                  <th class="col-rate">点击率</th>
+                  <th class="col-status">状态</th>
+                  <th class="col-effective">生效时间</th>
+                  <th class="col-action">操作</th>
+                </tr>
+              </thead>
+              <tbody id="popupRows"></tbody>
+            </table>
+            <div class="empty-state" id="emptyState" hidden>暂无符合条件的弹窗配置</div>
+          </section>
+
+          <div class="pager">
+            <button type="button">|‹</button>
+            <button type="button">‹‹</button>
+            <button type="button">‹</button>
+            <input value="1" aria-label="当前页"/>
+            <span>/ 1</span>
+            <button type="button">›</button>
+            <button type="button">››</button>
+            <button type="button">›|</button>
+            <select aria-label="每页条数">
+              <option>20条/页</option>
+              <option>50条/页</option>
+              <option>100条/页</option>
+            </select>
+            <span id="totalCount">共 0 条记录</span>
+          </div>
+
+          <section class="page-description" aria-labelledby="pageDescriptionTitle">
+            <div class="page-description-head">
+              <strong id="pageDescriptionTitle">页面说明</strong>
+              <span>设置为“自动营销触发”时，弹窗系统收到触发后依次判断：</span>
+            </div>
+            <ol class="page-description-steps">
+              <li><span>1</span><p>弹窗是否启用、是否在有效期内。</p></li>
+              <li><span>2</span><p>用户是否已经展示过。</p></li>
+              <li><span>3</span><p>当前是否有更高优先级弹窗。</p></li>
+              <li><span>4</span><p>是否达到弹窗侧的展示上限。</p></li>
+              <li><span>5</span><p>功能是否适用于当前端和当前用户。</p></li>
+            </ol>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <div class="modal-mask" id="popupModal" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="popupModalTitle">
+        <header class="modal-head">
+          <h3 id="popupModalTitle">添加弹窗</h3>
+          <button class="modal-close" type="button" data-close aria-label="关闭">×</button>
+        </header>
+
+        <div class="modal-body">
+          <section class="form-section base-section">
+            <div class="section-title-group"><strong>基础信息</strong></div>
+            <div class="popup-overview-grid">
+              <label class="form-field">
+                <span>弹窗名称</span>
+                <input id="formName" type="text" placeholder="请输入弹窗名称">
+              </label>
+              <label class="form-field sort-field">
+                <span>排序</span>
+                <input id="formSort" type="number" value="1" min="1">
+              </label>
+            </div>
+          </section>
+
+          <section class="form-section trigger-section">
+            <div class="section-title-group"><strong>触发与范围</strong></div>
+            <div class="form-grid trigger-grid">
+              <label class="form-field">
+                <span>触发方式</span>
+                <select id="formTrigger">
+                  <option value="register_success">注册成功</option>
+                  <option value="login_success">登录成功</option>
+                  <option value="guest_visit">游客访问</option>
+                  <option value="daily_first_login">每日首次登录</option>
+                  <option value="low_balance">余额不足</option>
+                  <option value="withdraw_success">提现成功</option>
+                  <option value="repeat_recharge_success">非首次充值成功</option>
+                  <option value="game_pre_enter">进入游戏前</option>
+                  <option value="lobby_return">返回大厅</option>
+                  <option value="register_closed">关闭注册</option>
+                  <option value="first_recharge_success">首充成功</option>
+                  <option value="auto_marketing">自动营销触发</option>
+                </select>
+              </label>
+              <div class="tips-box">
+                <p id="triggerTipPrimary">注册成功后首次进入大厅展示，适合引导绑卡或下载。</p>
+                <p id="triggerTipSecondary">同一种触发弹窗下，多个弹窗按排序从小到大依次弹出；前一个窗口关闭后再展示下一个。</p>
+                <p class="trigger-code-line">标准触发编码：<code id="triggerCode">register_success</code></p>
+              </div>
+            </div>
+
+            <div class="trigger-conditions trigger-conditions--under-select" id="triggerConditionSection" hidden>
+              <div class="condition-card" data-condition="余额不足 返回大厅">
+                <h4 id="conditionCardTitle">设置余额不足</h4>
+                <div class="condition-grid">
+                  <label class="form-field compact amount-field">
+                    <span id="balanceAmountLabel">余额不足</span>
+                    <div class="inline-amount">
+                      <span class="symbol">≤</span>
+                      <input id="balanceAmount" type="number" value="1.00" min="0" step="0.01">
+                    </div>
+                  </label>
+                </div>
+                <label class="form-field compact balance-charge-count" id="balanceChargeCountField">
+                  <span>充值次数</span>
+                  <div class="inline-amount">
+                    <select id="balanceChargeCountMode">
+                      <option value="不限制">不限制</option>
+                      <option value="累计充值次数">累计充值次数</option>
+                    </select>
+                    <span class="symbol" id="balanceChargeCountOperator" hidden>≤</span>
+                    <input id="balanceChargeCount" type="number" value="1" min="1" hidden>
+                  </div>
+                </label>
+              </div>
+
+              <div class="condition-card" data-condition="进入游戏前">
+                <h4>设置进入游戏前</h4>
+                <div class="condition-grid game-grid">
+                  <label class="form-field compact">
+                    <span>充值次数</span>
+                    <div class="inline-amount">
+                      <select id="gameChargeCountMode">
+                        <option value="不限制">不限制</option>
+                        <option value="累计充值次数">累计充值次数</option>
+                      </select>
+                      <span class="symbol" id="gameChargeCountOperator" hidden>≤</span>
+                      <input id="gameChargeCount" type="number" value="1" min="1" hidden>
+                    </div>
+                  </label>
+                  <label class="form-field compact">
+                    <span>充值金额</span>
+                    <div class="inline-amount">
+                      <select id="gameChargeAmountMode">
+                        <option value="不限制">不限制</option>
+                        <option value="累计充值金额">累计充值金额</option>
+                      </select>
+                      <span class="symbol" id="gameChargeAmountOperator" hidden>≤</span>
+                      <input id="gameChargeAmount" type="number" value="1.00" min="0" step="0.01" hidden>
+                    </div>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="scope-grid">
+              <div class="compact-control terminal-control">
+                <span class="field-label">弹窗平台</span>
+                <div class="check-options">
+                  <label><input type="checkbox" name="terminal" value="APP" checked>APP</label>
+                  <label><input type="checkbox" name="terminal" value="H5">H5</label>
+                </div>
+              </div>
+              <label class="form-field compact">
+                <span>渠道限制</span>
+                <select id="channelVisibility">
+                  <option value="不限制">不限制</option>
+                  <option value="仅渠道可见">仅渠道可见</option>
+                  <option value="仅渠道不可见">仅渠道不可见</option>
+                </select>
+              </label>
+              <p class="field-note scope-note" id="channelNote">游客访问、玩法限制等场景建议开放全部渠道。</p>
+              <div class="channel-target-box" id="channelTargetRow" hidden>
+                <label class="form-field compact channel-target">
+                  <span>指定渠道</span>
+                  <input id="channelNames" type="text" placeholder="请输入渠道，多个用逗号分隔">
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <section class="form-section content-section">
+            <div class="section-title-group"><strong>弹窗内容配置</strong></div>
+            <div class="content-mode-row">
+              <div class="compact-control mode-control">
+                <span class="field-label">弹窗类型</span>
+                <div class="content-mode-options" role="radiogroup" aria-label="弹窗类型">
+                  <label><input type="radio" name="contentMode" value="配置弹窗" checked>配置弹窗</label>
+                  <label><input type="radio" name="contentMode" value="功能弹窗">功能弹窗</label>
+                </div>
+              </div>
+              <p class="field-note content-mode-note">配置弹窗可设置图文及逐图跳转；功能弹窗可打开系统功能、消息公告或活动。</p>
+            </div>
+
+            <div class="content-mode-panel system-popup-panel" id="systemPopupSection" hidden>
+              <div class="system-popup-config">
+                <div class="compact-control function-source-control">
+                  <span class="field-label">功能来源</span>
+                  <div class="content-mode-options" role="radiogroup" aria-label="功能来源">
+                    <label><input type="radio" name="functionSource" value="系统功能" checked>系统功能</label>
+                    <label><input type="radio" name="functionSource" value="消息公告">消息公告</label>
+                    <label><input type="radio" name="functionSource" value="活动">活动</label>
+                  </div>
+                </div>
+                <label class="form-field">
+                  <span>系统功能</span>
+                  <select id="directSystemPopup">
+                    <option value="充值">充值</option>
+                    <option value="提现">提现</option>
+                    <option value="安装PWA">安装 PWA</option>
+                    <option value="兑换码">兑换码</option>
+                    <option value="vip">VIP</option>
+                    <option value="customer">客服</option>
+                    <option value="mail">邮件</option>
+                    <option value="bind.phone">账号认证</option>
+                    <option value="agent">代理中心</option>
+                    <option value="activity.activity">活动中心</option>
+                    <option value="activity.eventList">活动总览</option>
+                    <option value="store.coupon">优惠券</option>
+                    <option value="activity.joinUs">Join Us 官方频道</option>
+                  </select>
+                </label>
+                <div class="announcement-picker" id="announcementPicker" hidden>
+                  <label class="form-field" for="announcementSearch">
+                    <span>消息公告</span>
+                    <input id="announcementSearch" type="search" placeholder="搜索并选择已开启的消息公告" autocomplete="off" aria-expanded="false" aria-controls="announcementOptions">
+                  </label>
+                  <div class="announcement-options" id="announcementOptions" role="listbox" hidden></div>
+                  <input id="selectedAnnouncementId" type="hidden">
+                </div>
+                <div class="announcement-picker" id="popupActivityPicker" hidden>
+                  <label class="form-field" for="popupActivitySearch">
+                    <span>活动名称</span>
+                    <input id="popupActivitySearch" type="search" placeholder="搜索并选择活动" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="popupActivityOptions" required>
+                  </label>
+                  <div class="announcement-options" id="popupActivityOptions" role="listbox" aria-label="活动名称" hidden></div>
+                </div>
+                <p class="field-note" id="functionSourceNote">保存后触发该弹窗时，将直接打开所选系统功能。</p>
+              </div>
+            </div>
+
+            <div class="content-mode-panel configured-popup-panel" id="contentPopupSection">
+              <div class="content-meta-grid">
+                <label class="form-field">
+                  <span>弹窗标题</span>
+                  <input id="popupTitle" type="text" placeholder="请输入弹窗标题">
+                </label>
+                <div class="compact-control button-control">
+                  <span class="field-label">弹窗按钮</span>
+                  <div class="button-config-row">
+                    <label class="check-control"><input id="hasButton" type="checkbox" checked>显示按钮</label>
+                    <label class="form-field compact" id="buttonTextField">
+                      <input id="buttonText" type="text" placeholder="请输入按钮文案">
+                    </label>
+                  </div>
+                </div>
+              </div>
+              <div class="content-options-row">
+                <label class="checkbox-setting"><input id="showSkipToday" type="checkbox" checked><span>显示“今日不再展示”</span></label>
+                <label class="checkbox-setting"><input id="showBackdrop" type="checkbox" checked><span>显示弹窗底板</span></label>
+              </div>
+
+              <div class="content-block">
+                <div class="content-block-head"><span>弹窗图片</span></div>
+                <div class="image-list" id="imageList"></div>
+                <button class="add-image-btn" id="addImageBtn" type="button">
+                  <span>＋</span>
+                  <strong>添加图片</strong>
+                </button>
+              </div>
+
+              <label class="form-field textarea-field">
+                <span>弹窗文本</span>
+                <div class="rich-editor" id="popupTextEditor">
+                  <div class="editor-toolbar">
+                    <div class="toolbar-group">
+                      <button class="tool-btn tool-btn-strong" type="button">B</button>
+                      <button class="tool-btn tool-btn-italic" type="button">I</button>
+                      <button class="tool-btn tool-btn-underline" type="button">U</button>
+                      <button class="tool-btn tool-btn-accent" type="button">A</button>
+                    </div>
+                    <span class="toolbar-divider" aria-hidden="true"></span>
+                    <div class="toolbar-group toolbar-group--text">
+                      <button class="tool-btn" type="button">链接</button>
+                      <button class="tool-btn" type="button">图片</button>
+                      <button class="tool-btn" type="button">表情</button>
+                      <button class="tool-btn" type="button">对齐</button>
+                      <button class="tool-btn" type="button">列表</button>
+                    </div>
+                  </div>
+                  <textarea id="popupText" rows="6" placeholder="请输入弹窗文案内容">尊敬的会员，当前场景已命中对应弹窗。可用于公告、活动引导或风险提醒。</textarea>
+                </div>
+              </label>
+            </div>
+          </section>
+
+          <section class="form-section effective-section">
+            <div class="section-title-group"><strong>生效设置</strong></div>
+            <div class="effective-grid">
+              <div class="status-setting">
+                <span class="field-label">状态</span>
+                <div class="switch-line">
+                  <button class="switch on" id="statusSwitch" type="button" aria-pressed="true"><span></span></button>
+                  <span>启用</span>
+                </div>
+              </div>
+              <label class="form-field">
+                <span>开始时间</span>
+                <input id="startTime" type="text" value="2026-06-30 00:00:00">
+              </label>
+              <label class="form-field">
+                <span>结束时间</span>
+                <input id="endTime" type="text" value="2026-12-31 23:59:59">
+              </label>
+              <label class="checkbox-setting effective-check">
+                <input id="longTerm" type="checkbox">
+                <span>长期有效</span>
+              </label>
+            </div>
+          </section>
+        </div>
+
+        <footer class="modal-actions">
+          <button class="btn plain" type="button" data-close>取消</button>
+          <button class="btn primary" id="saveBtn" type="button">保存</button>
+        </footer>
+      </div>
+    </div>
+
+    <div class="modal-mask confirm-mask" id="statusConfirmModal" hidden>
+      <div class="modal-card confirm-card" role="dialog" aria-modal="true" aria-labelledby="statusConfirmTitle">
+        <header class="modal-head">
+          <h3 id="statusConfirmTitle">状态确认</h3>
+          <button class="modal-close" type="button" id="statusConfirmClose" aria-label="关闭">×</button>
+        </header>
+        <div class="confirm-body">
+          <p id="statusConfirmText">确认关闭该弹窗吗？</p>
+        </div>
+        <footer class="modal-actions">
+          <button class="btn plain" id="statusConfirmCancel" type="button">取消</button>
+          <button class="btn primary" id="statusConfirmSubmit" type="button">确定</button>
+        </footer>
+      </div>
+    </div>
+
+    <script src="custom/js/axure-custom-page-ready.js"></script>
+    <script src="resources/scripts/axure/ios.js"></script>
+    <script src="custom/js/direct-charge-activity-store.js"></script>
+    <script src="custom/js/popup-activity-options.js"></script>
+    <script src="custom/js/popup-activity-picker.js"></script>
+    <script src="custom/js/popup-tracking-source.js"></script>
+    <script src="custom/js/弹窗管理.js"></script>
+  </body>
+</html>

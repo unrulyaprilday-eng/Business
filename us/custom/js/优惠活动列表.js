@@ -1,0 +1,984 @@
+(function () {
+  var CHALLENGE_STORAGE_KEY = 'promoChallengeActivities';
+  var RED_PACKET_STORAGE_KEY = 'promoRedPacketActivities';
+  var MONTHLY_CHECKIN_STORAGE_KEY = 'promoMonthlyCheckinActivities';
+  var RECHARGE_GIFT_STORAGE_KEY = 'promoRechargeGiftActivities';
+  var COUPON_TASK_STORAGE_KEY = 'promoCouponTaskActivities';
+  var WEEKLY_CARD_STORAGE_KEY = 'promoWeeklyCardActivities';
+  var SPECIAL_PACK_STORAGE_KEY = 'promoSpecialPackActivities';
+  var BARGAIN_STORAGE_KEY = 'promoBargainActivities';
+  var LUCKY_WHEEL_STORAGE_KEY = 'promoLuckyWheelActivities';
+  var REWARD_WHEEL_STORAGE_KEY = 'promoRewardWheelActivities';
+  var activeActivityType = '全部类型';
+
+  function applyActivityFilter() {
+    var tbody = document.getElementById('promoActivityRows');
+    var count = 0;
+    if (!tbody) { return; }
+    Array.prototype.forEach.call(tbody.rows, function (row) {
+      var matches = activeActivityType === '全部类型' ||
+        (row.cells.length > 3 && row.cells[3].textContent.trim() === activeActivityType);
+      row.hidden = !matches;
+      if (matches) { count += 1; }
+    });
+    var paginationSpans = document.querySelectorAll('.pagination > span');
+    if (paginationSpans.length) {
+      paginationSpans[paginationSpans.length - 1].textContent = '共 ' + count + ' 条记录';
+    }
+  }
+
+  function getBargainRecords() {
+    try {
+      var records = JSON.parse(window.localStorage.getItem(BARGAIN_STORAGE_KEY) || '[]');
+      var ids = new Set();
+      if (!Array.isArray(records) || records.some(function (record) {
+        if (!record || typeof record !== 'object' || typeof record.id !== 'string' || !record.id || ids.has(record.id)) { return true; }
+        ids.add(record.id); return false;
+      })) { throw new Error('Invalid bargain records'); }
+      return records;
+    } catch (error) {
+      window.alert('砍一刀活动数据读取失败，请检查浏览器本地存储后重试。');
+      return null;
+    }
+  }
+
+  function setBargainRecords(records) {
+    try {
+      window.localStorage.setItem(BARGAIN_STORAGE_KEY, JSON.stringify(records));
+      return true;
+    } catch (error) {
+      window.alert('砍一刀活动保存失败，请检查浏览器存储权限或剩余空间后重试。');
+      return false;
+    }
+  }
+
+  function renderBargainRows(records) {
+    var tbody = document.getElementById('promoActivityRows');
+    if (!tbody) { return; }
+    if (!records) { records = getBargainRecords(); }
+    if (!records) { return; }
+    Array.prototype.forEach.call(tbody.querySelectorAll('[data-bargain-id]'), function (row) { row.remove(); });
+    records.slice().reverse().forEach(function (record) {
+      var row = document.createElement('tr');
+      var enabled = record.enabled !== false;
+      row.setAttribute('data-bargain-id', record.id);
+      row.innerHTML = [
+        '<td>' + escapeHtml(record.name) + '</td>',
+        '<td>-</td>',
+        '<td title="' + escapeHtml(record.title) + '">' + escapeHtml(record.title) + '</td>',
+        '<td>砍一刀</td>',
+        '<td>' + escapeHtml(formatRechargeGiftTime(record.startTime)) + '</td>',
+        '<td>' + (record.longTerm ? '长期有效' : escapeHtml(formatRechargeGiftTime(record.endTime))) + '</td>',
+        '<td>' + escapeHtml(record.wagerMultiple == null ? '1' : record.wagerMultiple) + '</td>',
+        '<td>-</td>',
+        '<td><button class="switch' + (enabled ? ' on' : '') + '" type="button" data-bargain-toggle role="switch" aria-checked="' + enabled + '" aria-label="' + (enabled ? '关闭活动' : '启用活动') + '"></button></td>',
+        '<td>' + escapeHtml(record.sort == null ? '0' : record.sort) + '</td>',
+        '<td>admin</td>',
+        '<td class="actions"><button type="button" data-bargain-edit>编辑</button><button class="danger" type="button" data-bargain-delete>删除</button></td>'
+      ].join('');
+      tbody.insertBefore(row, tbody.firstChild);
+    });
+    applyActivityFilter();
+  }
+
+  function updateBargainRecord(id) {
+    var records = getBargainRecords();
+    if (!records) { return; }
+    var record = records.find(function (item) { return item.id === id; });
+    if (!record) {
+      window.alert('该砍一刀活动已不存在，请刷新列表。');
+      renderBargainRows(records);
+      return;
+    }
+    record.enabled = record.enabled === false;
+    record.updatedAt = new Date().toISOString();
+    if (setBargainRecords(records)) { renderBargainRows(records); }
+  }
+
+  function getSpecialPackRecords() {
+    try {
+      var records = JSON.parse(window.localStorage.getItem(SPECIAL_PACK_STORAGE_KEY) || '[]');
+      if (!Array.isArray(records) || records.some(function (record) {
+        return !record || typeof record !== 'object' || typeof record.id !== 'string' || !record.id;
+      })) { throw new Error('Invalid special pack records'); }
+      return records;
+    } catch (error) {
+      window.alert('特惠礼包活动数据读取失败，请检查浏览器本地存储后重试。');
+      return null;
+    }
+  }
+
+  function setSpecialPackRecords(records) {
+    try {
+      window.localStorage.setItem(SPECIAL_PACK_STORAGE_KEY, JSON.stringify(records));
+      return true;
+    } catch (error) {
+      window.alert('特惠礼包活动保存失败，请检查浏览器存储权限或剩余空间后重试。');
+      return false;
+    }
+  }
+
+  function renderSpecialPackRows(records) {
+    var tbody = document.getElementById('promoActivityRows');
+    if (!tbody) { return; }
+    if (!records) { records = getSpecialPackRecords(); }
+    if (!records) { return; }
+    Array.prototype.forEach.call(tbody.querySelectorAll('[data-special-pack-id]'), function (row) { row.remove(); });
+    records.slice().reverse().forEach(function (record) {
+      var row = document.createElement('tr');
+      var enabled = record.enabled !== false;
+      row.setAttribute('data-special-pack-id', record.id);
+      row.innerHTML = [
+        '<td>' + escapeHtml(record.name) + '</td>',
+        '<td>-</td>',
+        '<td title="' + escapeHtml(record.title) + '">' + escapeHtml(record.title) + '</td>',
+        '<td>特惠礼包</td>',
+        '<td>' + escapeHtml(formatRechargeGiftTime(record.startTime)) + '</td>',
+        '<td>' + (record.longTerm ? '长期有效' : escapeHtml(formatRechargeGiftTime(record.endTime))) + '</td>',
+        '<td>' + escapeHtml(record.wagerMultiple == null ? '1' : record.wagerMultiple) + '</td>',
+        '<td>-</td>',
+        '<td><button class="switch' + (enabled ? ' on' : '') + '" type="button" data-special-pack-toggle role="switch" aria-checked="' + enabled + '" aria-label="' + (enabled ? '关闭活动' : '启用活动') + '"></button></td>',
+        '<td>' + escapeHtml(record.sort == null ? '0' : record.sort) + '</td>',
+        '<td>admin</td>',
+        '<td class="actions"><button type="button" data-special-pack-edit>编辑</button><button class="danger" type="button" data-special-pack-delete>删除</button></td>'
+      ].join('');
+      tbody.insertBefore(row, tbody.firstChild);
+    });
+    applyActivityFilter();
+  }
+
+  function updateSpecialPackRecord(id) {
+    var records = getSpecialPackRecords();
+    if (!records) { return; }
+    var record = records.find(function (item) { return item.id === id; });
+    if (!record) {
+      window.alert('该特惠礼包活动已不存在，请刷新列表。');
+      renderSpecialPackRows(records);
+      return;
+    }
+    record.enabled = record.enabled === false;
+    if (setSpecialPackRecords(records)) { renderSpecialPackRows(records); }
+  }
+
+  function getWeeklyCardRecords() {
+    try {
+      var records = JSON.parse(window.localStorage.getItem(WEEKLY_CARD_STORAGE_KEY) || '[]');
+      if (!Array.isArray(records) || records.some(function (record) {
+        return !record || typeof record !== 'object' || typeof record.id !== 'string' || !record.id;
+      })) { throw new Error('Invalid weekly card records'); }
+      return records;
+    } catch (error) {
+      window.alert('周卡活动数据读取失败，请检查浏览器本地存储后重试。');
+      return null;
+    }
+  }
+
+  function setWeeklyCardRecords(records) {
+    try {
+      window.localStorage.setItem(WEEKLY_CARD_STORAGE_KEY, JSON.stringify(records));
+      return true;
+    } catch (error) {
+      window.alert('周卡活动保存失败，请检查浏览器存储权限或剩余空间后重试。');
+      return false;
+    }
+  }
+
+  function renderWeeklyCardRows(records) {
+    var tbody = document.getElementById('promoActivityRows');
+    if (!tbody) { return; }
+    if (!records) { records = getWeeklyCardRecords(); }
+    if (!records) { return; }
+    Array.prototype.forEach.call(tbody.querySelectorAll('[data-weekly-card-id]'), function (row) { row.remove(); });
+    records.slice().reverse().forEach(function (record) {
+      var row = document.createElement('tr');
+      var enabled = record.enabled !== false;
+      row.setAttribute('data-weekly-card-id', record.id);
+      row.innerHTML = [
+        '<td>' + escapeHtml(record.name) + '</td>',
+        '<td>-</td>',
+        '<td title="' + escapeHtml(record.title) + '">' + escapeHtml(record.title) + '</td>',
+        '<td>周卡</td>',
+        '<td>' + escapeHtml(formatRechargeGiftTime(record.startTime)) + '</td>',
+        '<td>' + (record.longTerm ? '长期有效' : escapeHtml(formatRechargeGiftTime(record.endTime))) + '</td>',
+        '<td>' + escapeHtml(record.wagerMultiple == null ? '1' : record.wagerMultiple) + '</td>',
+        '<td>-</td>',
+        '<td><button class="switch' + (enabled ? ' on' : '') + '" type="button" data-weekly-card-toggle role="switch" aria-checked="' + enabled + '" aria-label="' + (enabled ? '关闭活动' : '启用活动') + '"></button></td>',
+        '<td>' + escapeHtml(record.sort == null ? '0' : record.sort) + '</td>',
+        '<td>admin</td>',
+        '<td class="actions"><button type="button" data-weekly-card-edit>编辑</button><button class="danger" type="button" data-weekly-card-delete>删除</button></td>'
+      ].join('');
+      tbody.insertBefore(row, tbody.firstChild);
+    });
+    applyActivityFilter();
+  }
+
+  function getLuckyWheelRecords() {
+    try {
+      var records = JSON.parse(window.localStorage.getItem(LUCKY_WHEEL_STORAGE_KEY) || '[]');
+      if (!Array.isArray(records) || records.some(function (record) {
+        return !record || typeof record !== 'object' || typeof record.id !== 'string' || !record.id;
+      })) { throw new Error('Invalid lucky wheel records'); }
+      return records;
+    } catch (error) {
+      window.alert('幸运转盘活动数据读取失败，请检查浏览器本地存储后重试。');
+      return null;
+    }
+  }
+
+  function setLuckyWheelRecords(records) {
+    try {
+      window.localStorage.setItem(LUCKY_WHEEL_STORAGE_KEY, JSON.stringify(records));
+      return true;
+    } catch (error) {
+      window.alert('幸运转盘活动保存失败，请检查浏览器存储权限或剩余空间后重试。');
+      return false;
+    }
+  }
+
+  function renderLuckyWheelRows(records) {
+    var tbody = document.getElementById('promoActivityRows');
+    if (!tbody) { return; }
+    if (!records) { records = getLuckyWheelRecords(); }
+    if (!records) { return; }
+    Array.prototype.forEach.call(tbody.querySelectorAll('[data-lucky-wheel-id]'), function (row) { row.remove(); });
+    records.slice().reverse().forEach(function (record) {
+      var row = document.createElement('tr');
+      var enabled = record.enabled !== false;
+      var endTime = record.longTerm ? '长期有效' : formatTime(record.endTime);
+      row.setAttribute('data-lucky-wheel-id', record.id);
+      row.innerHTML = [
+        '<td>' + escapeHtml(record.name) + '</td>',
+        '<td>-</td>',
+        '<td title="' + escapeHtml(record.title) + '">' + escapeHtml(record.title) + '</td>',
+        '<td>幸运转盘</td>',
+        '<td>' + escapeHtml(formatTime(record.startTime)) + '</td>',
+        '<td>' + escapeHtml(endTime) + '</td>',
+        '<td>' + escapeHtml(record.wagerMultiple == null ? '1' : record.wagerMultiple) + '</td>',
+        '<td>-</td>',
+        '<td><button class="switch' + (enabled ? ' on' : '') + '" type="button" data-lucky-wheel-toggle role="switch" aria-checked="' + enabled + '" aria-label="' + (enabled ? '关闭活动' : '启用活动') + '"></button></td>',
+        '<td>' + escapeHtml(record.sort == null ? '0' : record.sort) + '</td>',
+        '<td>admin</td>',
+        '<td class="actions"><button type="button" data-lucky-wheel-edit>编辑</button><button class="danger" type="button" data-lucky-wheel-delete>删除</button></td>'
+      ].join('');
+      tbody.insertBefore(row, tbody.firstChild);
+    });
+    applyActivityFilter();
+  }
+
+  function updateLuckyWheelRecord(id) {
+    var records = getLuckyWheelRecords();
+    var record;
+    if (!records) { return; }
+    record = records.find(function (item) { return item.id === id; });
+    if (!record) {
+      window.alert('该幸运转盘活动已不存在，请刷新列表。');
+      renderLuckyWheelRows(records);
+      return;
+    }
+    record.enabled = record.enabled === false;
+    if (setLuckyWheelRecords(records)) { renderLuckyWheelRows(records); }
+  }
+
+  function getRewardWheelRecords() {
+    try {
+      var records = JSON.parse(window.localStorage.getItem(REWARD_WHEEL_STORAGE_KEY) || '[]');
+      if (!Array.isArray(records) || records.some(function (record) {
+        return !record || typeof record !== 'object' || typeof record.id !== 'string' || !record.id;
+      })) { throw new Error('Invalid reward wheel records'); }
+      return records;
+    } catch (error) {
+      window.alert('奖励转盘活动数据读取失败，请检查浏览器本地存储后重试。');
+      return null;
+    }
+  }
+
+  function setRewardWheelRecords(records) {
+    try {
+      window.localStorage.setItem(REWARD_WHEEL_STORAGE_KEY, JSON.stringify(records));
+      return true;
+    } catch (error) {
+      window.alert('奖励转盘活动保存失败，请检查浏览器存储权限或剩余空间后重试。');
+      return false;
+    }
+  }
+
+  function renderRewardWheelRows(records) {
+    var tbody = document.getElementById('promoActivityRows');
+    if (!tbody) { return; }
+    if (!records) { records = getRewardWheelRecords(); }
+    if (!records) { return; }
+    Array.prototype.forEach.call(tbody.querySelectorAll('[data-reward-wheel-id]'), function (row) { row.remove(); });
+    records.slice().reverse().forEach(function (record) {
+      var row = document.createElement('tr');
+      var enabled = record.enabled !== false;
+      var endTime = record.longTerm ? '长期有效' : formatTime(record.endTime);
+      row.setAttribute('data-reward-wheel-id', record.id);
+      row.innerHTML = [
+        '<td>' + escapeHtml(record.name) + '</td>',
+        '<td>-</td>',
+        '<td title="' + escapeHtml(record.title) + '">' + escapeHtml(record.title) + '</td>',
+        '<td>奖励转盘</td>',
+        '<td>' + escapeHtml(formatTime(record.startTime)) + '</td>',
+        '<td>' + escapeHtml(endTime) + '</td>',
+        '<td>' + escapeHtml(record.wagerMultiple == null ? '1' : record.wagerMultiple) + '</td>',
+        '<td>-</td>',
+        '<td><button class="switch' + (enabled ? ' on' : '') + '" type="button" data-reward-wheel-toggle role="switch" aria-checked="' + enabled + '" aria-label="' + (enabled ? '关闭活动' : '启用活动') + '"></button></td>',
+        '<td>' + escapeHtml(record.sort == null ? '0' : record.sort) + '</td>',
+        '<td>admin</td>',
+        '<td class="actions"><button type="button" data-reward-wheel-edit>编辑</button><button class="danger" type="button" data-reward-wheel-delete>删除</button></td>'
+      ].join('');
+      tbody.insertBefore(row, tbody.firstChild);
+    });
+    applyActivityFilter();
+  }
+
+  function updateRewardWheelRecord(id) {
+    var records = getRewardWheelRecords();
+    var record;
+    if (!records) { return; }
+    record = records.find(function (item) { return item.id === id; });
+    if (!record) {
+      window.alert('该奖励转盘活动已不存在，请刷新列表。');
+      renderRewardWheelRows(records);
+      return;
+    }
+    record.enabled = record.enabled === false;
+    if (setRewardWheelRecords(records)) { renderRewardWheelRows(records); }
+  }
+
+  function updateWeeklyCardRecord(id) {
+    var records = getWeeklyCardRecords();
+    if (!records) { return; }
+    var record = records.find(function (item) { return item.id === id; });
+    if (!record) {
+      window.alert('该周卡活动已不存在，请刷新列表。');
+      renderWeeklyCardRows(records);
+      return;
+    }
+    record.enabled = record.enabled === false;
+    if (setWeeklyCardRecords(records)) { renderWeeklyCardRows(records); }
+  }
+
+  function getRechargeGiftRecords() {
+    try {
+      var raw = window.localStorage.getItem(RECHARGE_GIFT_STORAGE_KEY);
+      var records;
+      if (raw === null) {
+        records = [{
+          id: 'recharge-gift-demo', template: '充值送金', name: '充值送金', title: '充值送好礼',
+          startTime: '2026-04-01T00:00', endTime: '2026-05-31T00:00',
+          rewardTarget: '余额', claimMode: 'immediate', firstRechargeOnly: false, ipOnce: false,
+          members: ['全体用户'], tiers: [{ endVip: '15', percent: '5' }], banner: '', description: '',
+          wagerMultiple: '1', sort: '1', enabled: true, visible: true
+        }];
+        if (!setRechargeGiftRecords(records)) { return null; }
+        return records;
+      }
+      records = JSON.parse(raw);
+      if (!Array.isArray(records) || records.some(function (record) {
+        return !record || typeof record !== 'object' || typeof record.id !== 'string' || !record.id;
+      })) { throw new Error('Invalid recharge gift records'); }
+      return records;
+    } catch (error) {
+      window.alert('充值送金活动数据读取失败，请检查浏览器本地存储后重试。');
+      return null;
+    }
+  }
+
+  function setRechargeGiftRecords(records) {
+    try {
+      window.localStorage.setItem(RECHARGE_GIFT_STORAGE_KEY, JSON.stringify(records));
+      return true;
+    } catch (error) {
+      window.alert('充值送金活动保存失败，请检查浏览器存储权限或剩余空间后重试。');
+      return false;
+    }
+  }
+
+  function formatRechargeGiftTime(value) {
+    var time = String(value || '').replace('T', ' ');
+    return /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(time) ? time + ':00' : time;
+  }
+
+  function renderRechargeGiftRows(records) {
+    var tbody = document.getElementById('promoActivityRows');
+    if (!tbody) { return; }
+    if (!records) { records = getRechargeGiftRecords(); }
+    if (!records) { return; }
+    Array.prototype.forEach.call(tbody.querySelectorAll('tr'), function (row) {
+      if (row.hasAttribute('data-recharge-gift-id') || (row.cells.length > 3 &&
+        row.cells[3].textContent.trim() === '充值送金' && row.cells[2].textContent.trim() === '充值送好礼')) {
+        row.remove();
+      }
+    });
+    records.slice().reverse().forEach(function (record) {
+      var row = document.createElement('tr');
+      var enabled = record.enabled !== false;
+      var visible = record.visible !== false;
+      row.setAttribute('data-recharge-gift-id', record.id);
+      row.innerHTML = [
+        '<td>' + escapeHtml(record.name) + '</td>',
+        '<td>全部游戏</td>',
+        '<td title="' + escapeHtml(record.title) + '">' + escapeHtml(record.title) + '</td>',
+        '<td>充值送金</td>',
+        '<td>' + escapeHtml(formatRechargeGiftTime(record.startTime)) + '</td>',
+        '<td>' + escapeHtml(formatRechargeGiftTime(record.endTime)) + '</td>',
+        '<td>' + escapeHtml(record.wagerMultiple == null ? '1' : record.wagerMultiple) + '</td>',
+        '<td><button class="switch' + (visible ? ' on' : '') + '" type="button" data-recharge-gift-visible role="switch" aria-checked="' + visible + '" aria-label="活动可见"></button></td>',
+        '<td><button class="switch' + (enabled ? ' on' : '') + '" type="button" data-recharge-gift-enabled role="switch" aria-checked="' + enabled + '" aria-label="活动启用"></button></td>',
+        '<td>' + escapeHtml(record.sort == null ? '0' : record.sort) + '</td>',
+        '<td>' + (record.id === 'recharge-gift-demo' ? 'qitian' : 'admin') + '</td>',
+        '<td class="actions challenge-row-actions"><button type="button" data-recharge-gift-view>查看</button><button type="button" data-recharge-gift-edit>编辑</button><button class="danger" type="button" data-recharge-gift-delete>删除</button></td>'
+      ].join('');
+      tbody.insertBefore(row, tbody.firstChild);
+    });
+    applyActivityFilter();
+  }
+
+  function updateRechargeGiftRecord(id, field) {
+    var records = getRechargeGiftRecords();
+    if (!records) { return; }
+    var record = records.find(function (item) { return item.id === id; });
+    if (!record) {
+      window.alert('该充值送金活动已不存在，请刷新列表。');
+      renderRechargeGiftRows(records);
+      return;
+    }
+    record[field] = record[field] === false;
+    if (setRechargeGiftRecords(records)) { renderRechargeGiftRows(records); }
+  }
+
+  function escapeHtml(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function getRecords() {
+    try {
+      return JSON.parse(window.localStorage.getItem(CHALLENGE_STORAGE_KEY) || '[]');
+    } catch (error) {
+      return [];
+    }
+  }
+
+  function setRecords(records) {
+    try {
+      window.localStorage.setItem(CHALLENGE_STORAGE_KEY, JSON.stringify(records));
+    } catch (error) {
+      return false;
+    }
+    return true;
+  }
+
+  function getRedPacketRecords() {
+    try {
+      return JSON.parse(window.localStorage.getItem(RED_PACKET_STORAGE_KEY) || '[]');
+    } catch (error) {
+      return [];
+    }
+  }
+
+  function setRedPacketRecords(records) {
+    try {
+      window.localStorage.setItem(RED_PACKET_STORAGE_KEY, JSON.stringify(records));
+    } catch (error) {
+      return false;
+    }
+    return true;
+  }
+
+  function getMonthlyCheckinRecords() {
+    try {
+      return JSON.parse(window.localStorage.getItem(MONTHLY_CHECKIN_STORAGE_KEY) || '[]');
+    } catch (error) {
+      return [];
+    }
+  }
+
+  function getCouponTaskRecords() {
+    try {
+      var records = JSON.parse(window.localStorage.getItem(COUPON_TASK_STORAGE_KEY) || '[]');
+      if (!Array.isArray(records) || records.some(function (record) {
+        return !record || typeof record !== 'object' || typeof record.id !== 'string' || !record.id;
+      })) { return []; }
+      return records.slice(0, 1);
+    } catch (error) {
+      window.alert('优惠券任务活动数据读取失败，请检查浏览器本地存储后重试。');
+      return [];
+    }
+  }
+
+  function setCouponTaskRecords(records) {
+    try {
+      window.localStorage.setItem(COUPON_TASK_STORAGE_KEY, JSON.stringify(records));
+      return true;
+    } catch (error) {
+      window.alert('优惠券任务活动保存失败，请检查浏览器存储权限或剩余空间后重试。');
+      return false;
+    }
+  }
+
+  function getCouponTaskSummary(record) {
+    var labels = {
+      recharge_total: '累计充值',
+      wager: '打码',
+      recharge_single: '单次充值',
+      login_total: '累计登录'
+    };
+    var tasks = Array.isArray(record.tasks) ? record.tasks : (record.taskType ? [record] : []);
+    var counts = {};
+    tasks.forEach(function (task) { counts[task.taskType] = (counts[task.taskType] || 0) + 1; });
+    var categories = Object.keys(labels).filter(function (type) { return counts[type]; }).map(function (type) {
+      return labels[type] + ' ' + counts[type] + '档';
+    });
+    return tasks.length + ' 个任务档' + (categories.length ? '：' + categories.join('、') : '');
+  }
+
+  function renderCouponTaskRows(records) {
+    var tbody = document.getElementById('promoActivityRows');
+    if (!tbody) { return; }
+    records = records || getCouponTaskRecords();
+    Array.prototype.forEach.call(tbody.querySelectorAll('[data-coupon-task-id]'), function (row) { row.remove(); });
+    records.slice(0, 1).forEach(function (record) {
+      var tasks = Array.isArray(record.tasks) ? record.tasks : (record.taskType ? [record] : []);
+      var row = document.createElement('tr');
+      var enabled = record.enabled !== false;
+      row.setAttribute('data-coupon-task-id', record.id);
+      row.innerHTML = [
+        '<td>' + escapeHtml(record.name) + '</td>',
+        '<td>-</td>',
+        '<td title="' + escapeHtml(getCouponTaskSummary(record)) + '">' + escapeHtml(getCouponTaskSummary(record)) + '</td>',
+        '<td>优惠券任务（' + tasks.length + '档）</td>',
+        '<td>' + escapeHtml(formatRechargeGiftTime(record.startTime)) + '</td>',
+        '<td>' + escapeHtml(formatRechargeGiftTime(record.endTime)) + '</td>',
+        '<td>' + escapeHtml(record.wagerMultiple == null ? '-' : record.wagerMultiple) + '</td>',
+        '<td><span class="switch on" aria-label="活动可见"></span></td>',
+        '<td><button class="switch' + (enabled ? ' on' : '') + '" type="button" data-coupon-task-toggle aria-label="' + (enabled ? '关闭活动' : '启用活动') + '"></button></td>',
+        '<td>' + escapeHtml(record.sort || '0') + '</td>',
+        '<td>admin</td>',
+        '<td class="actions"><a href="票券中心.html?tab=tasks" data-coupon-task-edit>编辑</a></td>'
+      ].join('');
+      tbody.insertBefore(row, tbody.firstChild);
+    });
+    applyActivityFilter();
+  }
+
+  function updateCouponTaskRecord(id, updater) {
+    var records = getCouponTaskRecords();
+    records = records.map(function (record) {
+      if (record.id === id) { updater(record); }
+      return record;
+    });
+    if (setCouponTaskRecords(records)) { renderCouponTaskRows(records); }
+  }
+
+  function setMonthlyCheckinRecords(records) {
+    try {
+      window.localStorage.setItem(MONTHLY_CHECKIN_STORAGE_KEY, JSON.stringify(records));
+    } catch (error) {
+      return false;
+    }
+    return true;
+  }
+
+  function formatTime(value) {
+    return String(value || '').replace('T', ' ') + (value ? ':00' : '');
+  }
+
+  function renderChallengeRows() {
+    var tbody = document.getElementById('promoActivityRows');
+    var records = getRecords();
+    var existing;
+    if (!tbody) {
+      return;
+    }
+    existing = tbody.querySelectorAll('[data-challenge-id]');
+    Array.prototype.forEach.call(existing, function (row) { row.remove(); });
+    records.slice().reverse().forEach(function (record) {
+      var row = document.createElement('tr');
+      var enabled = record.enabled !== false;
+      row.setAttribute('data-challenge-id', record.id);
+      row.innerHTML = [
+        '<td>' + escapeHtml(record.name) + '</td>',
+        '<td>全部游戏</td>',
+        '<td title="' + escapeHtml(record.title) + '">' + escapeHtml(record.title) + '</td>',
+        '<td>连续挑战</td>',
+        '<td>' + escapeHtml(formatTime(record.startTime)) + '</td>',
+        '<td>' + escapeHtml(formatTime(record.endTime)) + '</td>',
+        '<td>-</td>',
+        '<td><span class="switch on" aria-label="活动可见"></span></td>',
+        '<td><button class="switch challenge-status-switch' + (enabled ? ' on' : '') + '" type="button" data-challenge-toggle aria-label="' + (enabled ? '关闭活动' : '启用活动') + '"></button></td>',
+        '<td>' + escapeHtml(record.sort || '0') + '</td>',
+        '<td>admin</td>',
+        '<td class="actions challenge-row-actions"><button type="button" data-challenge-edit>编辑</button><button type="button" data-challenge-toggle>' + (enabled ? '关闭' : '启用') + '</button><button class="danger" type="button" data-challenge-delete>删除</button></td>'
+      ].join('');
+      tbody.insertBefore(row, tbody.firstChild);
+    });
+  }
+
+  function renderRedPacketRows() {
+    var tbody = document.getElementById('promoActivityRows');
+    var records = getRedPacketRecords();
+    var existing;
+    if (!tbody) {
+      return;
+    }
+    existing = tbody.querySelectorAll('[data-red-packet-id]');
+    Array.prototype.forEach.call(existing, function (row) { row.remove(); });
+    records.slice().reverse().forEach(function (record) {
+      var row = document.createElement('tr');
+      var enabled = record.enabled !== false;
+      var period = (record.timeRanges || []).map(function (range) { return range.start + '-' + (range.endDay === 'next' ? '次日 ' : '') + range.end; }).join('、') || '-';
+      row.setAttribute('data-red-packet-id', record.id);
+      row.innerHTML = [
+        '<td>' + escapeHtml(record.name) + '</td>',
+        '<td>全部游戏</td>',
+        '<td title="' + escapeHtml(period) + '">' + escapeHtml(period) + '</td>',
+        '<td>红包雨</td>',
+        '<td>周期活动</td>',
+        '<td>长期有效</td>',
+        '<td>' + escapeHtml(record.wagerMultiple || '1') + '</td>',
+        '<td><span class="switch on" aria-label="活动可见"></span></td>',
+        '<td><button class="switch red-packet-status-switch' + (enabled ? ' on' : '') + '" type="button" data-red-packet-toggle aria-label="' + (enabled ? '关闭活动' : '启用活动') + '"></button></td>',
+        '<td>' + escapeHtml(record.sort || '0') + '</td>',
+        '<td>admin</td>',
+        '<td class="actions red-packet-row-actions"><button type="button" data-red-packet-edit>编辑</button><button type="button" data-red-packet-toggle>' + (enabled ? '关闭' : '启用') + '</button><button class="danger" type="button" data-red-packet-delete>删除</button></td>'
+      ].join('');
+      tbody.insertBefore(row, tbody.firstChild);
+    });
+  }
+
+  function getMonthlyCheckinWagerMultiple(record) {
+    var dailyReward = ((record.dailyRewards || []).find(function (item) { return item.wagerMultiple; }) || {}).wagerMultiple;
+    var milestone = ((record.milestones || []).find(function (item) { return item.wagerMultiple; }) || {}).wagerMultiple;
+    return record.wagerMultiple || dailyReward || milestone || '1';
+  }
+
+  function renderMonthlyCheckinRows() {
+    var tbody = document.getElementById('promoActivityRows');
+    var records = getMonthlyCheckinRecords();
+    if (!tbody) { return; }
+    Array.prototype.forEach.call(tbody.querySelectorAll('[data-monthly-checkin-id]'), function (row) { row.remove(); });
+    records.slice().reverse().forEach(function (record) {
+      var row = document.createElement('tr');
+      var enabled = record.enabled !== false;
+      row.setAttribute('data-monthly-checkin-id', record.id);
+      row.innerHTML = [
+        '<td>' + escapeHtml(record.name) + '</td>',
+        '<td>-</td>',
+        '<td title="' + escapeHtml(record.title) + '">' + escapeHtml(record.title) + '</td>',
+        '<td>月签到</td>',
+        '<td>' + escapeHtml(formatTime(record.startTime)) + '</td>',
+        '<td>' + (record.longTerm ? '长期有效' : escapeHtml(formatTime(record.endTime))) + '</td>',
+        '<td>' + escapeHtml(getMonthlyCheckinWagerMultiple(record)) + '</td>',
+        '<td>-</td>',
+        '<td><button class="switch' + (enabled ? ' on' : '') + '" type="button" data-monthly-checkin-toggle aria-label="' + (enabled ? '关闭活动' : '启用活动') + '"></button></td>',
+        '<td>' + escapeHtml(record.sort || '0') + '</td>',
+        '<td>admin</td>',
+        '<td class="actions"><button type="button" data-monthly-checkin-edit>编辑</button><button class="danger" type="button" data-monthly-checkin-delete>删除</button></td>'
+      ].join('');
+      tbody.insertBefore(row, tbody.firstChild);
+    });
+  }
+
+  function updateMonthlyCheckinRecord(id, updater) {
+    var records = getMonthlyCheckinRecords().map(function (record) {
+      if (record.id === id) { updater(record); }
+      return record;
+    });
+    setMonthlyCheckinRecords(records);
+    renderMonthlyCheckinRows();
+    applyActivityFilter();
+  }
+
+  function updateRecord(id, updater) {
+    var records = getRecords();
+    records = records.map(function (record) {
+      if (record.id === id) { updater(record); }
+      return record;
+    });
+    setRecords(records);
+    renderChallengeRows();
+    applyActivityFilter();
+  }
+
+  function updateRedPacketRecord(id, updater) {
+    var records = getRedPacketRecords();
+    records = records.map(function (record) {
+      if (record.id === id) { updater(record); }
+      return record;
+    });
+    setRedPacketRecords(records);
+    renderRedPacketRows();
+    applyActivityFilter();
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var createButton = document.getElementById('createActivityBtn');
+    var tbody = document.getElementById('promoActivityRows');
+    var typeFilter = document.getElementById('activityTypeFilter');
+    var searchButton = document.getElementById('searchActivitiesBtn');
+    var resetButton = document.getElementById('resetActivitiesBtn');
+    if (typeFilter && !Array.prototype.some.call(typeFilter.options, function (option) { return option.textContent.trim() === '幸运转盘'; })) {
+      var luckyWheelOption = document.createElement('option');
+      luckyWheelOption.textContent = '幸运转盘';
+      typeFilter.appendChild(luckyWheelOption);
+    }
+    if (typeFilter && !Array.prototype.some.call(typeFilter.options, function (option) { return option.textContent.trim() === '奖励转盘'; })) {
+      var rewardWheelOption = document.createElement('option');
+      rewardWheelOption.textContent = '奖励转盘';
+      typeFilter.appendChild(rewardWheelOption);
+    }
+    renderChallengeRows();
+    renderRedPacketRows();
+    renderMonthlyCheckinRows();
+    renderRechargeGiftRows();
+    renderWeeklyCardRows();
+    renderSpecialPackRows();
+    renderBargainRows();
+    renderLuckyWheelRows();
+    renderRewardWheelRows();
+    renderCouponTaskRows();
+    applyActivityFilter();
+
+    if (window.addEventListener) {
+      window.addEventListener('storage', function (event) {
+        if (event.storageArea && event.storageArea !== window.localStorage) { return; }
+        if (event.key === BARGAIN_STORAGE_KEY || event.key === null) { renderBargainRows(); }
+      });
+    }
+
+    if (searchButton && typeFilter) {
+      searchButton.addEventListener('click', function () {
+        activeActivityType = typeFilter.value;
+        applyActivityFilter();
+      });
+    }
+    if (resetButton && typeFilter) {
+      resetButton.addEventListener('click', function () {
+        typeFilter.selectedIndex = 0;
+        activeActivityType = '全部类型';
+        applyActivityFilter();
+      });
+    }
+
+    if (createButton) {
+      createButton.addEventListener('click', function () {
+        window.location.href = '新增活动.html';
+      });
+    }
+
+    if (tbody) {
+      tbody.addEventListener('click', function (event) {
+        var challengeRow = event.target.closest('[data-challenge-id]');
+        var redPacketRow = event.target.closest('[data-red-packet-id]');
+        var monthlyCheckinRow = event.target.closest('[data-monthly-checkin-id]');
+        var rechargeGiftRow = event.target.closest('[data-recharge-gift-id]');
+        var weeklyCardRow = event.target.closest('[data-weekly-card-id]');
+        var specialPackRow = event.target.closest('[data-special-pack-id]');
+        var bargainRow = event.target.closest('[data-bargain-id]');
+        var luckyWheelRow = event.target.closest('[data-lucky-wheel-id]');
+        var rewardWheelRow = event.target.closest('[data-reward-wheel-id]');
+        var couponTaskRow = event.target.closest('[data-coupon-task-id]');
+        var toggle = event.target.closest('[data-challenge-toggle]');
+        var redPacketToggle = event.target.closest('[data-red-packet-toggle]');
+        var id;
+        if (couponTaskRow) {
+          id = couponTaskRow.getAttribute('data-coupon-task-id');
+          if (event.target.closest('[data-coupon-task-edit]')) {
+            event.preventDefault();
+            window.location.href = '票券中心.html?tab=tasks';
+            return;
+          }
+          if (event.target.closest('[data-coupon-task-toggle]')) {
+            updateCouponTaskRecord(id, function (record) { record.enabled = record.enabled === false; });
+            return;
+          }
+          return;
+        }
+        if (bargainRow) {
+          id = bargainRow.getAttribute('data-bargain-id');
+          if (event.target.closest('[data-bargain-edit]')) {
+            window.location.href = '新增活动.html?template=' + encodeURIComponent('砍一刀') + '&bargainId=' + encodeURIComponent(id);
+            return;
+          }
+          if (event.target.closest('[data-bargain-toggle]')) {
+            updateBargainRecord(id);
+            return;
+          }
+          if (event.target.closest('[data-bargain-delete]') && window.confirm('确定删除该砍一刀活动吗？删除后不可恢复。')) {
+            var bargainRecords = getBargainRecords();
+            if (bargainRecords && setBargainRecords(bargainRecords.filter(function (record) { return record.id !== id; }))) {
+              renderBargainRows();
+            }
+          }
+          return;
+        }
+        if (specialPackRow) {
+          id = specialPackRow.getAttribute('data-special-pack-id');
+          if (event.target.closest('[data-special-pack-edit]')) {
+            window.location.href = '新增活动.html?template=' + encodeURIComponent('特惠礼包') + '&specialPackId=' + encodeURIComponent(id);
+            return;
+          }
+          if (event.target.closest('[data-special-pack-toggle]')) {
+            updateSpecialPackRecord(id);
+            return;
+          }
+          if (event.target.closest('[data-special-pack-delete]') && window.confirm('确定删除该特惠礼包活动吗？删除后不可恢复。')) {
+            var specialPackRecords = getSpecialPackRecords();
+            if (specialPackRecords && setSpecialPackRecords(specialPackRecords.filter(function (record) { return record.id !== id; }))) {
+              renderSpecialPackRows();
+            }
+          }
+          return;
+        }
+        if (weeklyCardRow) {
+          id = weeklyCardRow.getAttribute('data-weekly-card-id');
+          if (event.target.closest('[data-weekly-card-edit]')) {
+            window.location.href = '新增活动.html?weeklyCardId=' + encodeURIComponent(id);
+            return;
+          }
+          if (event.target.closest('[data-weekly-card-toggle]')) {
+            updateWeeklyCardRecord(id);
+            return;
+          }
+          if (event.target.closest('[data-weekly-card-delete]') && window.confirm('确定删除该周卡活动吗？删除后不可恢复。')) {
+            var weeklyCardRecords = getWeeklyCardRecords();
+            if (weeklyCardRecords && setWeeklyCardRecords(weeklyCardRecords.filter(function (record) { return record.id !== id; }))) {
+              renderWeeklyCardRows();
+            }
+          }
+          return;
+        }
+        if (luckyWheelRow) {
+          id = luckyWheelRow.getAttribute('data-lucky-wheel-id');
+          if (event.target.closest('[data-lucky-wheel-edit]')) {
+            window.location.href = '新增活动.html?luckyWheelId=' + encodeURIComponent(id);
+            return;
+          }
+          if (event.target.closest('[data-lucky-wheel-toggle]')) {
+            updateLuckyWheelRecord(id);
+            return;
+          }
+          if (event.target.closest('[data-lucky-wheel-delete]') && window.confirm('确定删除该幸运转盘活动吗？删除后不可恢复。')) {
+            var luckyWheelRecords = getLuckyWheelRecords();
+            if (luckyWheelRecords && setLuckyWheelRecords(luckyWheelRecords.filter(function (record) { return record.id !== id; }))) {
+              renderLuckyWheelRows();
+            }
+          }
+          return;
+        }
+        if (rewardWheelRow) {
+          id = rewardWheelRow.getAttribute('data-reward-wheel-id');
+          if (event.target.closest('[data-reward-wheel-edit]')) {
+            window.location.href = '新增活动.html?rewardWheelId=' + encodeURIComponent(id);
+            return;
+          }
+          if (event.target.closest('[data-reward-wheel-toggle]')) {
+            updateRewardWheelRecord(id);
+            return;
+          }
+          if (event.target.closest('[data-reward-wheel-delete]') && window.confirm('确定删除该奖励转盘活动吗？删除后不可恢复。')) {
+            var rewardWheelRecords = getRewardWheelRecords();
+            if (rewardWheelRecords && setRewardWheelRecords(rewardWheelRecords.filter(function (record) { return record.id !== id; }))) {
+              renderRewardWheelRows();
+            }
+          }
+          return;
+        }
+        if (rechargeGiftRow) {
+          id = rechargeGiftRow.getAttribute('data-recharge-gift-id');
+          if (event.target.closest('[data-recharge-gift-view], [data-recharge-gift-edit]')) {
+            window.location.href = '新增活动.html?rechargeGiftId=' + encodeURIComponent(id) +
+              (event.target.closest('[data-recharge-gift-view]') ? '&mode=view' : '');
+            return;
+          }
+          if (event.target.closest('[data-recharge-gift-visible]')) {
+            updateRechargeGiftRecord(id, 'visible');
+            return;
+          }
+          if (event.target.closest('[data-recharge-gift-enabled]')) {
+            updateRechargeGiftRecord(id, 'enabled');
+            return;
+          }
+          if (event.target.closest('[data-recharge-gift-delete]') && window.confirm('确定删除该充值送金活动吗？删除后不可恢复。')) {
+            var rechargeGiftRecords = getRechargeGiftRecords();
+            if (rechargeGiftRecords && setRechargeGiftRecords(rechargeGiftRecords.filter(function (record) { return record.id !== id; }))) {
+              renderRechargeGiftRows();
+            }
+          }
+          return;
+        }
+        if (monthlyCheckinRow) {
+          id = monthlyCheckinRow.getAttribute('data-monthly-checkin-id');
+          if (event.target.closest('[data-monthly-checkin-edit]')) {
+            window.location.href = '新增活动.html?monthlyCheckinId=' + encodeURIComponent(id);
+            return;
+          }
+          if (event.target.closest('[data-monthly-checkin-toggle]')) {
+            updateMonthlyCheckinRecord(id, function (record) { record.enabled = record.enabled === false; });
+            return;
+          }
+          if (event.target.closest('[data-monthly-checkin-delete]') && window.confirm('确定删除该月签到活动吗？删除后不可恢复。')) {
+            setMonthlyCheckinRecords(getMonthlyCheckinRecords().filter(function (record) { return record.id !== id; }));
+            renderMonthlyCheckinRows();
+            applyActivityFilter();
+          }
+          return;
+        }
+        if (redPacketRow) {
+          id = redPacketRow.getAttribute('data-red-packet-id');
+          if (event.target.closest('.switch') && !redPacketToggle) {
+            event.target.closest('.switch').classList.toggle('on');
+            return;
+          }
+          if (event.target.closest('[data-red-packet-edit]')) {
+            window.location.href = '新增活动.html?redPacketId=' + encodeURIComponent(id);
+            return;
+          }
+          if (redPacketToggle) {
+            updateRedPacketRecord(id, function (record) { record.enabled = record.enabled === false; });
+            return;
+          }
+          if (event.target.closest('[data-red-packet-delete]') && window.confirm('确定删除该红包雨活动吗？删除后不可恢复。')) {
+            setRedPacketRecords(getRedPacketRecords().filter(function (record) { return record.id !== id; }));
+            renderRedPacketRows();
+            applyActivityFilter();
+          }
+          return;
+        }
+        if (!challengeRow) {
+          var genericSwitch = event.target.closest('.switch');
+          if (genericSwitch) { genericSwitch.classList.toggle('on'); }
+          return;
+        }
+        id = challengeRow.getAttribute('data-challenge-id');
+        if (event.target.closest('[data-challenge-edit]')) {
+          window.location.href = '新增活动.html?challengeId=' + encodeURIComponent(id);
+          return;
+        }
+        if (toggle) {
+          updateRecord(id, function (record) {
+            record.enabled = record.enabled === false;
+            record.status = record.enabled ? '开放' : '关闭';
+          });
+          return;
+        }
+        if (event.target.closest('[data-challenge-delete]') && window.confirm('确定删除该连续挑战活动吗？删除后不可恢复。')) {
+          setRecords(getRecords().filter(function (record) { return record.id !== id; }));
+          renderChallengeRows();
+          applyActivityFilter();
+        }
+      });
+    }
+
+    document.querySelectorAll('.switch').forEach(function (toggle) {
+      if (toggle.closest('[data-challenge-id], [data-red-packet-id], [data-monthly-checkin-id], [data-recharge-gift-id], [data-weekly-card-id], [data-special-pack-id], [data-bargain-id], [data-lucky-wheel-id], [data-reward-wheel-id], [data-coupon-task-id]')) { return; }
+      toggle.addEventListener('click', function () { toggle.classList.toggle('on'); });
+    });
+  });
+})();

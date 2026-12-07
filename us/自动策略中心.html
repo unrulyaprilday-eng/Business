@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>营销方案</title>
+  <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+  <meta http-equiv="content-type" content="text/html; charset=utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <link href="resources/css/axure_rp_page.css" rel="stylesheet"/>
+  <link href="data/styles.css" rel="stylesheet"/>
+  <link href="files/自动策略中心/styles.css" rel="stylesheet"/>
+  <link href="custom/component-library/css/tokens.css" rel="stylesheet"/>
+  <link href="custom/component-library/css/components.css" rel="stylesheet"/>
+  <link href="custom/css/营销运营精简.css" rel="stylesheet"/>
+  <script src="resources/scripts/jquery-3.7.1.min.js"></script>
+  <script src="resources/scripts/axure/axQuery.js"></script>
+  <script src="resources/scripts/axure/globals.js"></script>
+  <script src="resources/scripts/axutils.js"></script>
+  <script src="resources/scripts/axure/annotation.js"></script>
+  <script src="resources/scripts/axure/axQuery.std.js"></script>
+  <script src="resources/scripts/axure/doc.js"></script>
+  <script src="resources/scripts/messagecenter.js"></script>
+  <script src="resources/scripts/axure/events.js"></script>
+  <script src="resources/scripts/axure/recording.js"></script>
+  <script src="resources/scripts/axure/action.js"></script>
+  <script src="resources/scripts/axure/expr.js"></script>
+  <script src="resources/scripts/axure/geometry.js"></script>
+  <script src="resources/scripts/axure/flyout.js"></script>
+  <script src="resources/scripts/axure/model.js"></script>
+  <script src="resources/scripts/axure/repeater.js"></script>
+  <script src="resources/scripts/axure/sto.js"></script>
+  <script src="resources/scripts/axure/utils.temp.js"></script>
+  <script src="resources/scripts/axure/variables.js"></script>
+  <script src="resources/scripts/axure/drag.js"></script>
+  <script src="resources/scripts/axure/move.js"></script>
+  <script src="resources/scripts/axure/visibility.js"></script>
+  <script src="resources/scripts/axure/style.js"></script>
+  <script src="resources/scripts/axure/adaptive.js"></script>
+  <script src="resources/scripts/axure/tree.js"></script>
+  <script src="resources/scripts/axure/init.temp.js"></script>
+  <script src="resources/scripts/axure/legacy.js"></script>
+  <script src="resources/scripts/axure/viewer.js"></script>
+  <script src="resources/scripts/axure/math.js"></script>
+  <script src="resources/scripts/axure/jquery.nicescroll.min.js"></script>
+  <script src="data/document.js"></script>
+  <script src="files/自动策略中心/data.js"></script>
+</head>
+<body>
+  <div id="base" class="">
+    <div class="mo-page">
+      <header class="mo-topbar">
+        <div class="mo-crumbs"><span>智能营销方案</span><i>/</i><span>营销运营</span><i>/</i><strong>营销方案</strong></div>
+        <nav class="mo-links"><a href="营销模板管理.html">营销模板</a></nav>
+      </header>
+      <main class="mo-content">
+        <div class="mo-page-head">
+          <div><h1>营销方案</h1><p>配置目标人群、执行时间及需要使用的任务、活动和弹窗。</p></div>
+          <a class="cl-btn cl-btn-primary" href="自动策略配置.html">创建方案</a>
+        </div>
+
+        <section class="mo-panel">
+          <div class="mo-panel-body">
+            <form class="mo-filter" id="planFilter">
+              <div class="mo-field"><label for="planKeyword">方案名称</label><input class="cl-input" id="planKeyword" placeholder="请输入方案名称"/></div>
+              <div class="mo-field"><label for="planStatus">状态</label><select class="cl-select" id="planStatus"><option value="">全部</option><option>运行中</option><option>已暂停</option></select></div>
+              <div class="mo-field"><label for="planExecution">执行方式</label><select class="cl-select" id="planExecution"><option>全部</option><option>每日执行</option><option>事件触发</option><option>立即执行</option></select></div>
+              <div class="mo-actions"><button class="cl-btn cl-btn-primary" id="planSearch" type="button">查询</button><button class="cl-btn" id="planReset" type="button">重置</button></div>
+            </form>
+          </div>
+        </section>
+
+        <section class="mo-panel">
+          <div class="mo-table-wrap">
+            <table class="mo-table" id="planTable">
+              <thead><tr><th style="width:180px">方案名称</th><th>目标人群</th><th style="width:110px">执行方式</th><th>使用资源</th><th style="width:145px">最近执行</th><th style="width:130px">核心效果</th><th style="width:82px">状态</th><th style="width:180px">操作</th></tr></thead>
+              <tbody>
+                <tr data-status="运行中"><td><strong>新人首充转化</strong><div class="mo-muted">注册7天内未首充</div></td><td>注册7天未首充</td><td>每日执行</td><td>首充任务、首充活动、首充弹窗</td><td>07-28 10:00<div class="mo-muted">命中 1,024 人</div></td><td>首充 238 人<div class="mo-muted">转化率 23.2%</div></td><td><span class="mo-status on">运行中</span></td><td><div class="mo-row-actions"><a class="mo-link" href="自动策略配置.html?mode=edit">编辑</a><a class="mo-link" href="自动策略执行与效果.html">详情</a><button class="mo-switch is-on" type="button" aria-label="暂停方案" aria-pressed="true"></button><button class="mo-link" type="button">复制</button></div></td></tr>
+                <tr data-status="运行中"><td><strong>每日充值促活</strong><div class="mo-muted">活跃未充值玩家</div></td><td>今日活跃且未充值</td><td>每日执行</td><td>每日充值任务、充值提醒弹窗</td><td>07-28 18:00<div class="mo-muted">待执行</div></td><td>昨日充值 486 人<div class="mo-muted">转化率 20.1%</div></td><td><span class="mo-status on">运行中</span></td><td><div class="mo-row-actions"><a class="mo-link" href="自动策略配置.html?mode=edit">编辑</a><a class="mo-link" href="自动策略执行与效果.html">详情</a><button class="mo-switch is-on" type="button" aria-label="暂停方案" aria-pressed="true"></button><button class="mo-link" type="button">复制</button></div></td></tr>
+                <tr data-status="已暂停"><td><strong>7日沉默召回</strong><div class="mo-muted">连续7日未登录</div></td><td>连续7日未登录</td><td>每日执行</td><td>回归任务、召回活动、召回弹窗</td><td>07-27 11:30<div class="mo-muted">命中 642 人</div></td><td>回流 114 人<div class="mo-muted">回流率 17.8%</div></td><td><span class="mo-status off">已暂停</span></td><td><div class="mo-row-actions"><a class="mo-link" href="自动策略配置.html?mode=edit">编辑</a><a class="mo-link" href="自动策略执行与效果.html">详情</a><button class="mo-switch" type="button" aria-label="启用方案" aria-pressed="false"></button><button class="mo-link danger" type="button">结束</button></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="mo-pagination"><span>共 3 条记录</span><button class="cl-btn" type="button">上一页</button><button class="cl-btn" type="button">下一页</button></div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script src="custom/component-library/js/components.js"></script>
+  <script src="custom/js/营销运营精简.js"></script>
+  <script src="custom/js/axure-custom-page-ready.js"></script>
+  <script src="resources/scripts/axure/ios.js"></script>
+</body>
+</html>

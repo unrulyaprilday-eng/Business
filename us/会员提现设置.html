@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>会员提现设置</title>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+    <meta http-equiv="content-type" content="text/html; charset=utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link href="resources/css/axure_rp_page.css" type="text/css" rel="stylesheet"/>
+    <link href="data/styles.css" type="text/css" rel="stylesheet"/>
+    <link href="files/会员提现设置/styles.css" type="text/css" rel="stylesheet"/>
+    <link href="custom/css/会员提现设置.css" type="text/css" rel="stylesheet"/>
+    <script src="resources/scripts/jquery-3.7.1.min.js"></script>
+    <script src="resources/scripts/axure/axQuery.js"></script>
+    <script src="resources/scripts/axure/globals.js"></script>
+    <script src="resources/scripts/axutils.js"></script>
+    <script src="resources/scripts/axure/annotation.js"></script>
+    <script src="resources/scripts/axure/axQuery.std.js"></script>
+    <script src="resources/scripts/axure/doc.js"></script>
+    <script src="resources/scripts/messagecenter.js"></script>
+    <script src="resources/scripts/axure/events.js"></script>
+    <script src="resources/scripts/axure/recording.js"></script>
+    <script src="resources/scripts/axure/action.js"></script>
+    <script src="resources/scripts/axure/expr.js"></script>
+    <script src="resources/scripts/axure/geometry.js"></script>
+    <script src="resources/scripts/axure/flyout.js"></script>
+    <script src="resources/scripts/axure/model.js"></script>
+    <script src="resources/scripts/axure/repeater.js"></script>
+    <script src="resources/scripts/axure/sto.js"></script>
+    <script src="resources/scripts/axure/utils.temp.js"></script>
+    <script src="resources/scripts/axure/variables.js"></script>
+    <script src="resources/scripts/axure/drag.js"></script>
+    <script src="resources/scripts/axure/move.js"></script>
+    <script src="resources/scripts/axure/visibility.js"></script>
+    <script src="resources/scripts/axure/style.js"></script>
+    <script src="resources/scripts/axure/adaptive.js"></script>
+    <script src="resources/scripts/axure/tree.js"></script>
+    <script src="resources/scripts/axure/init.temp.js"></script>
+    <script src="resources/scripts/axure/legacy.js"></script>
+    <script src="resources/scripts/axure/viewer.js"></script>
+    <script src="resources/scripts/axure/math.js"></script>
+    <script src="resources/scripts/axure/jquery.nicescroll.min.js"></script>
+    <script src="data/document.js"></script>
+    <script src="files/会员提现设置/data.js"></script>
+    <script type="text/javascript">
+      $axure.utils.getTransparentGifPath = function() { return 'resources/images/transparent.gif'; };
+      $axure.utils.getOtherPath = function() { return 'resources/Other.html'; };
+      $axure.utils.getReloadPath = function() { return 'resources/reload.html'; };
+    </script>
+  </head>
+  <body>
+    <div id="base" class="">
+      <main class="custom-page-shell withdraw-page">
+        <section class="withdraw-panel">
+          <nav class="withdraw-tabs" aria-label="提现设置类型">
+            <button class="tab-btn is-active" data-tab="online" type="button">在线提现设置</button>
+            <button class="tab-btn" data-tab="usdt" type="button">USDT提现配置</button>
+          </nav>
+
+          <div class="toolbar">
+            <button class="btn primary" data-open-modal="auto" type="button">免审自动出款</button>
+            <button class="btn primary" data-open-modal="params" type="button">提现参数设置</button>
+            <button class="btn primary" data-open-modal="vip" type="button">VIP提现限制设置</button>
+            <button class="btn primary" type="button">导出报表</button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="withdraw-table">
+              <thead>
+                <tr>
+                  <th>排序</th>
+                  <th>支付方式</th>
+                  <th>图标</th>
+                  <th>是否开通通道</th>
+                  <th>单笔限额</th>
+                  <th>百分比手续费%</th>
+                  <th>固定手续费</th>
+                  <th>百分比手续费最小金额</th>
+                  <th>备注</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="withdrawRows"></tbody>
+            </table>
+          </div>
+          <div class="pager" id="pager"></div>
+        </section>
+
+        <div class="modal-mask is-hidden" data-modal="edit">
+          <div class="modal edit-modal">
+            <div class="modal-head">
+              <strong>修改</strong>
+              <button class="close-btn" data-close type="button">×</button>
+            </div>
+            <div class="modal-body edit-form">
+              <label class="form-row">
+                <span>支付方式:</span>
+                <input id="editMethod" disabled type="text"/>
+              </label>
+              <label class="form-row">
+                <span>百分比手续费:</span>
+                <input id="editRate" type="number"/>
+                <em>%</em>
+              </label>
+              <label class="form-row">
+                <span>固定手续费:</span>
+                <input id="editFixed" type="number"/>
+              </label>
+              <label class="form-row">
+                <span>百分比手续费最小金额:</span>
+                <input id="editMinFee" type="number"/>
+              </label>
+              <div class="form-row">
+                <span>是否开启通道:</span>
+                <label class="switch">
+                  <input id="editEnabled" type="checkbox"/>
+                  <i></i>
+                  <b>开启</b>
+                </label>
+              </div>
+              <div class="form-row limit-row">
+                <span>单笔限制:</span>
+                <input id="editMinLimit" type="number"/>
+                <b>~</b>
+                <input id="editMaxLimit" type="number"/>
+              </div>
+              <div class="form-row upload-row">
+                <span>图标:</span>
+                <div class="upload-card">
+                  <button class="remove-pic" type="button">×</button>
+                  <div id="editIconPreview" class="pay-icon large"></div>
+                </div>
+                <p>请上传100*100或等比例，PNG/JPG/GIF格式小于50KB的图片</p>
+              </div>
+              <label class="form-row">
+                <span>排序值:</span>
+                <input id="editSort" type="number"/>
+              </label>
+              <label class="form-row">
+                <span>备注:</span>
+                <input id="editRemark" placeholder="请输入备注" type="text"/>
+              </label>
+            </div>
+            <div class="modal-footer">
+              <button class="btn" data-close type="button">取消</button>
+              <button class="btn primary" data-close type="button">保存</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-mask is-hidden" data-modal="auto">
+          <div class="modal auto-modal">
+            <div class="modal-head">
+              <strong>免审自动出款</strong>
+              <button class="close-btn" data-close type="button">×</button>
+            </div>
+            <div class="modal-body auto-form">
+              <label class="form-row compact">
+                <span>提现金额:</span>
+                <b>≤</b>
+                <input value="100" type="number"/>
+                <em>免审</em>
+              </label>
+              <label class="form-row compact">
+                <span>自动出款支付通道:</span>
+                <select>
+                  <option>wiwipay01</option>
+                  <option>SuccusPay</option>
+                  <option>UsdtPay</option>
+                </select>
+              </label>
+              <label class="form-row compact">
+                <span>充值次数:</span>
+                <b>≥</b>
+                <input value="1" type="number"/>
+              </label>
+              <label class="form-row compact">
+                <span>提现次数:</span>
+                <b>≥</b>
+                <input value="1" type="number"/>
+              </label>
+              <div class="form-row vip-checks">
+                <span>VIP等级:</span>
+                <label><input type="checkbox"/> 全部层级</label>
+                <div class="check-grid" data-count="15"></div>
+              </div>
+            </div>
+            <div class="modal-footer center">
+              <button class="btn" data-close type="button">取消</button>
+              <button class="btn primary" data-close type="button">提交</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-mask is-hidden" data-modal="params">
+          <div class="modal params-modal">
+            <div class="modal-head">
+              <strong>提现参数设置</strong>
+              <button class="close-btn" data-close type="button">×</button>
+            </div>
+            <div class="modal-body params-form">
+              <div class="params-section params-security-card">
+                <div class="form-row password-switch-row">
+                  <span>提现密码开关:</span>
+                  <div class="password-switch-content">
+                    <label class="switch">
+                      <input type="checkbox" checked/>
+                      <i></i>
+                      <b>开</b>
+                    </label>
+                    <em>开启后，会员提现时需验证提现密码，同时在会员端展示提现密码设置入口；关闭后不验证并隐藏该入口</em>
+                  </div>
+                </div>
+              </div>
+              <div class="params-section">
+                <label class="form-row">
+                  <span>会员可同时进行提现笔数:</span>
+                  <input value="2" type="number"/>
+                  <em>笔</em>
+                </label>
+                <p class="muted">说明：填 1 表示上一笔提现完成审核并出账后才可发起下一笔；填 0 表示不限制，默认为 0</p>
+              </div>
+              <div class="params-section review-section">
+                <div class="form-row radio-row review-switch-row">
+                  <span>提现初审:</span>
+                  <label><input checked name="withdrawReview" value="disabled" type="radio"/> 关闭</label>
+                  <label><input name="withdrawReview" value="enabled" type="radio"/> 开启</label>
+                </div>
+                <ol class="help-list review-help">
+                  <li>关闭时，提现申请仅需审核一次；开启后，提现申请需依次完成初审和复审。</li>
+                  <li>开启初审后，同一笔提现的初审与复审必须由不同的后台账号操作。</li>
+                </ol>
+                <div class="review-config" data-review-config hidden>
+                  <ol class="help-list" start="3">
+                    <li>以下免初审条件为“且”关系，仅当累计提现次数、本次提现金额和会员层级同时满足时，提现申请可跳过初审并直接进入复审。如需所有提现均执行初审，请勿配置可免初审的会员层级。</li>
+                  </ol>
+                  <div class="form-row inline-rules">
+                    <span>免初审条件:</span>
+                    <em>累计提现 ≥</em>
+                    <input value="1" type="number"/>
+                    <em>次，且本次提现金额 ≤</em>
+                    <input value="100" type="number"/>
+                    <em>元</em>
+                  </div>
+                  <div class="form-row vip-checks wide">
+                    <span>可免初审层级:</span>
+                    <label><input type="checkbox"/> 全部层级</label>
+                    <div class="check-grid selected" data-count="15"></div>
+                  </div>
+                </div>
+              </div>
+              <section class="mode-card">
+                <div class="mode-card-head">
+                  <strong>选择模式配置</strong>
+                </div>
+                <div class="mode-layout">
+                  <div class="mode-choice" aria-label="提现规则模式">
+                    <label class="mode-option is-active">
+                      <input checked name="withdrawRuleMode" value="legacy" type="radio"/>
+                      <span>常规提现规则</span>
+                    </label>
+                    <label class="mode-option">
+                      <input name="withdrawRuleMode" value="wager" type="radio"/>
+                      <span>独立提现规则</span>
+                    </label>
+                  </div>
+                  <div class="mode-content">
+                    <div class="mode-panel" data-rule-panel="legacy">
+                      <label class="form-row long">
+                        <span>会员首次提现前提条件:</span>
+                        <em>首次提现要求累计充值金额达到:</em>
+                        <input value="100" type="number"/>
+                      </label>
+                      <label class="form-row long">
+                        <span></span>
+                        <em>首次提现金额最低要求:</em>
+                        <input value="50" type="number"/>
+                      </label>
+                      <label class="form-row">
+                        <span>最大提现金额设置:</span>
+                        <input value="50000" type="number"/>
+                      </label>
+                      <label class="form-row">
+                        <span>最低提现金额设置:</span>
+                        <input value="10" type="number"/>
+                      </label>
+                      <label class="form-row">
+                        <span>未充值的会员累计提现上限:</span>
+                        <input value="500" type="number"/>
+                      </label>
+                    </div>
+                    <div class="mode-panel is-hidden" data-rule-panel="wager">
+                      <p class="mode-alert">启用后不遵循常规提现规则的单笔上下限和打码规则，也不受 VIP 提现限制中的单笔上下限约束。</p>
+                      <div class="rule-title">
+                        <strong>免费玩家提现</strong>
+                        <button class="btn vip-free-trigger" id="vipFreeTrigger" data-open-modal="vip-free" type="button">VIP免费提现次数设置</button>
+                      </div>
+                      <label class="form-row">
+                        <span>余额提现门槛:</span>
+                        <em>余额大于</em>
+                        <input value="1" min="0" step="1" type="number"/>
+                        <em>后可以提现</em>
+                      </label>
+                      <label class="form-row long">
+                        <span>打码要求:</span>
+                        <em>最后一次领奖成功时，余额的</em>
+                        <input value="1" min="0" step="1" type="number"/>
+                        <em>倍</em>
+                      </label>
+                      <label class="form-row">
+                        <span>免费玩家提现金额:</span>
+                        <input value="10" type="number"/>
+                      </label>
+                      <label class="form-row">
+                        <span>提现后处理:</span>
+                        <em>提现成功后余额清零</em>
+                      </label>
+                      <div class="rule-title">
+                        <strong>充值玩家提现</strong>
+                      </div>
+                      <label class="form-row long">
+                        <span>打码要求:</span>
+                        <em>最后一次充值成功时，余额的</em>
+                        <input value="1" min="0" step="1" type="number"/>
+                        <em>倍</em>
+                      </label>
+                      <label class="form-row long">
+                        <span>提现金额限制:</span>
+                        <em>下限为最后一次充值金额的 ×</em>
+                        <input value="0.001" min="0" step="0.001" type="number"/>
+                        <em>倍</em>
+                      </label>
+                      <label class="form-row long">
+                        <span>最大提现金额限制:</span>
+                        <em>上限为最后一次充值金额的 ×</em>
+                        <input value="10" min="0" step="1" type="number"/>
+                        <em>倍</em>
+                      </label>
+                      <div class="form-row">
+                        <span>提现后处理:</span>
+                        <em>提交订单后余额清零</em>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            </div>
+            <div class="modal-footer">
+              <button class="btn" data-close type="button">关闭</button>
+              <button class="btn primary" id="submitWithdrawParams" type="button">提交</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-mask vip-free-mask" data-modal="vip-free" hidden>
+          <form class="modal vip-free-modal" id="vipFreeForm" role="dialog" aria-modal="true" aria-labelledby="vipFreeTitle" aria-describedby="vipFreeHelp" novalidate>
+            <div class="modal-head">
+              <strong id="vipFreeTitle">VIP免费提现次数设置</strong>
+              <button class="close-btn" data-close-vip-free type="button" aria-label="关闭VIP免费提现次数设置">×</button>
+            </div>
+            <div class="modal-body vip-free-body">
+              <p class="vip-free-help" id="vipFreeHelp">仅适用于独立提现规则下的免费玩家。各 VIP 等级的每周提现次数均为必填，填写非负整数，0 表示不可提现。确定后请在提现参数设置中提交。</p>
+              <div class="vip-free-table-wrap">
+                <table class="vip-free-table">
+                  <thead><tr><th scope="col">VIP等级</th><th scope="col">每周提现次数</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row"><label for="vipFree0">VIP0</label></th><td><input id="vipFree0" data-vip-free-level="0" type="number" min="0" step="1" value="0" required aria-label="VIP0每周提现次数"/></td></tr>
+                    <tr><th scope="row"><label for="vipFree1">VIP1</label></th><td><input id="vipFree1" data-vip-free-level="1" type="number" min="0" step="1" value="1" required aria-label="VIP1每周提现次数"/></td></tr>
+                    <tr><th scope="row"><label for="vipFree2">VIP2</label></th><td><input id="vipFree2" data-vip-free-level="2" type="number" min="0" step="1" value="1" required aria-label="VIP2每周提现次数"/></td></tr>
+                    <tr><th scope="row"><label for="vipFree3">VIP3</label></th><td><input id="vipFree3" data-vip-free-level="3" type="number" min="0" step="1" value="1" required aria-label="VIP3每周提现次数"/></td></tr>
+                    <tr><th scope="row"><label for="vipFree4">VIP4</label></th><td><input id="vipFree4" data-vip-free-level="4" type="number" min="0" step="1" value="1" required aria-label="VIP4每周提现次数"/></td></tr>
+                    <tr><th scope="row"><label for="vipFree5">VIP5</label></th><td><input id="vipFree5" data-vip-free-level="5" type="number" min="0" step="1" value="1" required aria-label="VIP5每周提现次数"/></td></tr>
+                    <tr><th scope="row"><label for="vipFree6">VIP6</label></th><td><input id="vipFree6" data-vip-free-level="6" type="number" min="0" step="1" value="2" required aria-label="VIP6每周提现次数"/></td></tr>
+                    <tr><th scope="row"><label for="vipFree7">VIP7</label></th><td><input id="vipFree7" data-vip-free-level="7" type="number" min="0" step="1" value="2" required aria-label="VIP7每周提现次数"/></td></tr>
+                    <tr><th scope="row"><label for="vipFree8">VIP8</label></th><td><input id="vipFree8" data-vip-free-level="8" type="number" min="0" step="1" value="2" required aria-label="VIP8每周提现次数"/></td></tr>
+                    <tr><th scope="row"><label for="vipFree9">VIP9</label></th><td><input id="vipFree9" data-vip-free-level="9" type="number" min="0" step="1" value="2" required aria-label="VIP9每周提现次数"/></td></tr>
+                    <tr><th scope="row"><label for="vipFree10">VIP10</label></th><td><input id="vipFree10" data-vip-free-level="10" type="number" min="0" step="1" value="2" required aria-label="VIP10每周提现次数"/></td></tr>
+                    <tr><th scope="row"><label for="vipFree11">VIP11</label></th><td><input id="vipFree11" data-vip-free-level="11" type="number" min="0" step="1" value="2" required aria-label="VIP11每周提现次数"/></td></tr>
+                    <tr><th scope="row"><label for="vipFree12">VIP12</label></th><td><input id="vipFree12" data-vip-free-level="12" type="number" min="0" step="1" value="3" required aria-label="VIP12每周提现次数"/></td></tr>
+                    <tr><th scope="row"><label for="vipFree13">VIP13</label></th><td><input id="vipFree13" data-vip-free-level="13" type="number" min="0" step="1" value="3" required aria-label="VIP13每周提现次数"/></td></tr>
+                    <tr><th scope="row"><label for="vipFree14">VIP14</label></th><td><input id="vipFree14" data-vip-free-level="14" type="number" min="0" step="1" value="3" required aria-label="VIP14每周提现次数"/></td></tr>
+                    <tr><th scope="row"><label for="vipFree15">VIP15</label></th><td><input id="vipFree15" data-vip-free-level="15" type="number" min="0" step="1" value="3" required aria-label="VIP15每周提现次数"/></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="vip-free-error" id="vipFreeError" role="alert" hidden></p>
+            </div>
+            <div class="modal-footer">
+              <button class="btn" data-close-vip-free type="button">取消</button>
+              <button class="btn primary" type="submit">确定</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="modal-mask is-hidden" data-modal="vip">
+          <div class="modal vip-modal">
+            <div class="modal-head">
+              <strong>VIP提现限制设置</strong>
+              <button class="close-btn" data-close type="button">×</button>
+            </div>
+            <div class="modal-body vip-body">
+              <button class="btn primary edit-vip" type="button">修改</button>
+              <div class="vip-table-wrap">
+                <table class="vip-table" id="vipTable"></table>
+              </div>
+              <div class="range-track"><i></i></div>
+              <label class="prompt-row">
+                <span>VIP1前端提示语:</span>
+                <input disabled value='<p data-line="0"><strong>Withdrawal Rules</strong><br>' type="text"/>
+              </label>
+              <p class="muted indent">注：只对VIP1的会员显示该提示，未配置则使用系统默认提示语</p>
+              <label class="prompt-row">
+                <span>VIP1+前端提示语:</span>
+                <input disabled value='<p data-line="0"><strong>Withdrawal Rules</strong><br>' type="text"/>
+              </label>
+              <p class="muted indent">注：达到VIP2及以上的VIP等级显示该提示，未配置则使用系统默认提示语</p>
+              <div class="tips-box">
+                <strong>提示:</strong>
+                <p>当日额度：当日可提现最大额度，上限9000000000；</p>
+                <p>当日次数：当日可提现次数，上限1000；</p>
+                <p>总额度：总可提现额度，上限900000000000；</p>
+                <p>总次数：总可提现次数，上限10000；</p>
+                <p>每日免手续费次数：上限10000；</p>
+                <p>配置项为空表示不限制，所有配置项数值必须随VIP等级递增，无限制（置空）为最大。</p>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn primary" data-close type="button">关闭</button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+    <script src="custom/js/会员提现设置.js"></script>
+    <script src="custom/js/axure-custom-page-ready.js"></script>
+    <script src="resources/scripts/axure/ios.js"></script>
+  </body>
+</html>

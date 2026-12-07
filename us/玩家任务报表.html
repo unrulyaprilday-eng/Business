@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>玩家任务报表</title>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta http-equiv="content-type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="resources/css/axure_rp_page.css" type="text/css" rel="stylesheet" />
+    <link href="data/styles.css" type="text/css" rel="stylesheet" />
+    <link href="files/玩家任务报表/styles.css" type="text/css" rel="stylesheet" />
+    <link href="custom/css/玩家活动报表.css" type="text/css" rel="stylesheet" />
+    <link href="custom/css/玩家任务报表.css" type="text/css" rel="stylesheet" />
+    <script src="resources/scripts/jquery-3.7.1.min.js"></script>
+    <script src="resources/scripts/axure/axQuery.js"></script>
+    <script src="resources/scripts/axure/globals.js"></script>
+    <script src="resources/scripts/axutils.js"></script>
+    <script src="resources/scripts/axure/annotation.js"></script>
+    <script src="resources/scripts/axure/axQuery.std.js"></script>
+    <script src="resources/scripts/axure/doc.js"></script>
+    <script src="resources/scripts/messagecenter.js"></script>
+    <script src="resources/scripts/axure/events.js"></script>
+    <script src="resources/scripts/axure/recording.js"></script>
+    <script src="resources/scripts/axure/action.js"></script>
+    <script src="resources/scripts/axure/expr.js"></script>
+    <script src="resources/scripts/axure/geometry.js"></script>
+    <script src="resources/scripts/axure/flyout.js"></script>
+    <script src="resources/scripts/axure/model.js"></script>
+    <script src="resources/scripts/axure/repeater.js"></script>
+    <script src="resources/scripts/axure/sto.js"></script>
+    <script src="resources/scripts/axure/utils.temp.js"></script>
+    <script src="resources/scripts/axure/variables.js"></script>
+    <script src="resources/scripts/axure/drag.js"></script>
+    <script src="resources/scripts/axure/move.js"></script>
+    <script src="resources/scripts/axure/visibility.js"></script>
+    <script src="resources/scripts/axure/style.js"></script>
+    <script src="resources/scripts/axure/adaptive.js"></script>
+    <script src="resources/scripts/axure/tree.js"></script>
+    <script src="resources/scripts/axure/init.temp.js"></script>
+    <script src="resources/scripts/axure/legacy.js"></script>
+    <script src="resources/scripts/axure/viewer.js"></script>
+    <script src="resources/scripts/axure/math.js"></script>
+    <script src="resources/scripts/axure/jquery.nicescroll.min.js"></script>
+    <script src="data/document.js"></script>
+    <script src="files/玩家任务报表/data.js"></script>
+    <script src="custom/js/axure-custom-page-ready.js"></script>
+    <script src="resources/scripts/axure/ios.js"></script>
+    <script type="text/javascript">
+      $axure.utils.getTransparentGifPath = function () {
+        return "resources/images/transparent.gif";
+      };
+      $axure.utils.getOtherPath = function () {
+        return "resources/Other.html";
+      };
+      $axure.utils.getReloadPath = function () {
+        return "resources/reload.html";
+      };
+    </script>
+  </head>
+  <body>
+    <div id="base" class="">
+      <div class="custom-page-shell activity-player-page task-player-page">
+        <header class="page-titlebar">
+          <button class="title-icon" id="backButton" type="button" aria-label="返回">&lsaquo;</button>
+          <button class="title-icon refresh" id="refreshPageButton" type="button" aria-label="刷新">&#8635;</button>
+          <span>任务报表</span>
+          <b>/</b>
+          <strong>玩家任务报表</strong>
+        </header>
+
+        <main class="page-content">
+          <div class="report-card">
+            <section class="toolbar-panel">
+              <div class="panel-head compact">
+                <div>
+                  <h1>玩家任务报表</h1>
+                </div>
+                <div class="action-group">
+                  <button class="btn primary" id="exportButton" type="button">导出数据</button>
+                </div>
+              </div>
+
+              <form class="filter-bar" id="reportFilterBar">
+                <div class="filter-row">
+                  <label class="field">
+                    <span>玩家ID</span>
+                    <input type="text" id="playerIdFilter" placeholder="请输入玩家ID" />
+                  </label>
+                  <label class="field select-field">
+                    <span>任务类型</span>
+                    <select id="taskTypeFilter">
+                      <option value="all">全部类型</option>
+                      <option value="newbie">新手</option>
+                      <option value="daily">日</option>
+                      <option value="weekly">周</option>
+                      <option value="chest">活跃度宝箱</option>
+                    </select>
+                  </label>
+                  <div class="action-group compact">
+                    <button class="btn primary" id="searchButton" type="button">查询</button>
+                    <button class="btn ghost" id="resetButton" type="reset">重置</button>
+                  </div>
+                </div>
+                <div class="filter-row advanced-row" id="advancedFilters">
+                  <label class="field">
+                    <span>任务ID</span>
+                    <input type="text" id="taskIdFilter" placeholder="请输入任务ID" />
+                  </label>
+                  <label class="field">
+                    <span>任务名称</span>
+                    <input type="text" id="taskNameFilter" placeholder="请输入任务名称" />
+                  </label>
+                  <label class="field select-field">
+                    <span>领取状态</span>
+                    <select id="rewardStatusFilter">
+                      <option value="all">全部状态</option>
+                      <option value="claimed">已领取</option>
+                      <option value="pending">待领取</option>
+                      <option value="invalid">未达成</option>
+                    </select>
+                  </label>
+                </div>
+              </form>
+            </section>
+
+            <section class="table-panel">
+              <div class="table-meta">
+                <div class="meta-left">
+                  <strong id="tableTitle">玩家任务列表</strong>
+                  <span id="tableSubline">当前展示筛选范围内完成任务的玩家记录。</span>
+              <span id="rewardStatNote">奖励金额与活跃度按实际发放记录统计；中途调整到账目标时显示混合，奖励明细以每笔记录为准。</span>
+                </div>
+              </div>
+
+              <div class="table-shell">
+                <div class="table-wrap">
+                  <table class="report-table" id="reportTable">
+                    <thead>
+                      <tr>
+                        <th>任务ID</th>
+                        <th>任务名称</th>
+                        <th>玩家ID</th>
+                        <th>任务类型</th>
+                        <th>币种</th>
+                        <th>奖励金额</th>
+                        <th>活跃度</th>
+                        <th>奖励到账目标</th>
+                        <th>领取状态</th>
+                        <th>领取时间</th>
+                        <th>操作</th>
+                      </tr>
+                    </thead>
+                    <tbody id="reportTableBody">
+                      <tr>
+                        <td>TSK-NB-001</td>
+                        <td>新手首充礼</td>
+                        <td><button class="link-btn player-link" type="button">P102438</button></td>
+                        <td>新手</td>
+                        <td>USDT</td>
+                        <td class="num positive">88.00</td>
+                        <td class="num">20</td>
+                        <td><span class="reward-target-badge piggy-bank">存钱罐</span></td>
+                        <td><span class="status-tag claimed">已领取</span></td>
+                        <td>2026-06-10 14:18:26</td>
+                        <td>
+                          <div class="action-links">
+                            <button class="link-btn" type="button">用户详情</button>
+                            <button class="link-btn" type="button">奖励明细</button>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <footer class="pagination-bar">
+                <button class="page-btn disabled" type="button" aria-label="首页">|&lsaquo;</button>
+                <button class="page-btn disabled" type="button" aria-label="上一页">&lsaquo;</button>
+                <button class="page-btn current" type="button">1</button>
+                <button class="page-btn" type="button">2</button>
+                <button class="page-btn" type="button">3</button>
+                <button class="page-btn" type="button" aria-label="下一页">&rsaquo;</button>
+                <button class="page-btn" type="button" aria-label="末页">&rsaquo;|</button>
+                <input class="page-input" type="text" value="1" aria-label="当前页" />
+                <span>/ 3</span>
+                <select class="page-size" aria-label="每页条数">
+                  <option>10条/页</option>
+                  <option>20条/页</option>
+                  <option>50条/页</option>
+                </select>
+                <span id="pageTotalText">共 0 条记录</span>
+              </footer>
+            </section>
+          </div>
+        </main>
+      </div>
+
+      <div class="detail-modal" id="memberDetailModal" hidden>
+        <div class="detail-modal-backdrop" data-close-member-detail="true"></div>
+        <div class="detail-modal-dialog wide task-member-dialog" role="dialog" aria-modal="true" aria-labelledby="memberDetailModalTitle">
+          <div class="detail-modal-head">
+            <strong id="memberDetailModalTitle">用户详情</strong>
+            <button class="detail-modal-close" id="memberDetailModalClose" type="button" aria-label="关闭">×</button>
+          </div>
+          <div class="detail-modal-body">
+            <div class="detail-summary">
+              <div class="summary-chip">
+                <strong>会员账号</strong>
+                <span data-member-field="accountName">-</span>
+              </div>
+              <div class="summary-chip">
+                <strong>会员ID</strong>
+                <span data-member-field="playerId">-</span>
+              </div>
+              <div class="summary-chip">
+                <strong>任务奖励</strong>
+                <span data-member-field="taskRewardAmount">-</span>
+              </div>
+              <div class="summary-chip">
+                <strong>累计活跃度</strong>
+                <span data-member-field="activityValue">-</span>
+              </div>
+              <div class="summary-chip">
+                <strong>会员等级</strong>
+                <span data-member-field="vipLevel">-</span>
+              </div>
+            </div>
+            <div class="detail-grid">
+              <dl>
+                <dt>上级代理</dt><dd data-member-field="agentName">-</dd>
+                <dt>账号状态</dt><dd data-member-field="accountStatus">-</dd>
+                <dt>注册时间</dt><dd data-member-field="registerTime">-</dd>
+                <dt>最后登录</dt><dd data-member-field="lastLoginTime">-</dd>
+                <dt>会员余额</dt><dd data-member-field="balance">-</dd>
+                <dt>可用余额</dt><dd data-member-field="availableBalance">-</dd>
+                <dt>今日充值</dt><dd data-member-field="todayRechargeAmount">-</dd>
+                <dt>今日提现</dt><dd data-member-field="todayWithdrawAmount">-</dd>
+                <dt>总有效投注</dt><dd data-member-field="turnover">-</dd>
+                <dt>今日有效投注</dt><dd data-member-field="todayTurnover">-</dd>
+                <dt>注册IP</dt><dd data-member-field="registerIp">-</dd>
+                <dt>最后登录IP</dt><dd data-member-field="lastLoginIp">-</dd>
+                <dt>注册设备</dt><dd data-member-field="registerDevice">-</dd>
+                <dt>钱包账号</dt><dd data-member-field="walletAccount">-</dd>
+                <dt>最近完成任务</dt><dd data-member-field="latestTaskName">-</dd>
+              </dl>
+            </div>
+          </div>
+          <div class="detail-modal-foot">
+            <button class="btn ghost" id="memberDetailModalCancel" type="button">关闭</button>
+            <button class="btn primary" id="memberDetailModalConfirm" type="button">确定</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-modal" id="rewardDetailModal" hidden>
+        <div class="detail-modal-backdrop" data-close-reward-detail="true"></div>
+        <div class="detail-modal-dialog claim-detail-dialog task-reward-dialog" role="dialog" aria-modal="true" aria-labelledby="rewardDetailModalTitle">
+          <div class="detail-modal-head">
+            <strong id="rewardDetailModalTitle">奖励明细</strong>
+            <button class="detail-modal-close" id="rewardDetailModalClose" type="button" aria-label="关闭">×</button>
+          </div>
+          <div class="detail-modal-body">
+            <div class="claim-detail-subline" id="rewardDetailSubline">-</div>
+            <div class="claim-detail-note" id="rewardDetailNote">以下奖励金额、活跃度与到账目标均按每笔实际发放记录展示。</div>
+            <div class="claim-detail-table-wrap">
+              <table class="claim-detail-table">
+                <thead>
+                  <tr>
+                    <th>币种</th>
+                    <th>奖励金额</th>
+                    <th>活跃度</th>
+                    <th>奖励到账目标</th>
+                    <th>时间</th>
+                  </tr>
+                </thead>
+                <tbody id="rewardDetailBody"></tbody>
+              </table>
+            </div>
+            <div class="pager claim-pager">
+              <input value="1" disabled />
+              <span>/1</span>
+              <select disabled><option>10条/页</option></select>
+              <span id="rewardDetailTotal">共 0 条记录</span>
+            </div>
+          </div>
+          <div class="detail-modal-foot">
+            <button class="btn ghost" id="rewardDetailModalCancel" type="button">关闭</button>
+            <button class="btn primary" id="rewardDetailModalConfirm" type="button">确定</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="custom/js/玩家任务报表.js"></script>
+  </body>
+</html>

@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>游戏频道管理</title>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+    <meta http-equiv="content-type" content="text/html; charset=utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link href="resources/css/axure_rp_page.css" type="text/css" rel="stylesheet"/>
+    <link href="data/styles.css" type="text/css" rel="stylesheet"/>
+    <link href="files/游戏频道管理/styles.css" type="text/css" rel="stylesheet"/>
+    <link href="custom/css/游戏频道管理.css" type="text/css" rel="stylesheet"/>
+    <script src="resources/scripts/jquery-3.7.1.min.js"></script>
+    <script src="resources/scripts/axure/axQuery.js"></script>
+    <script src="resources/scripts/axure/globals.js"></script>
+    <script src="resources/scripts/axutils.js"></script>
+    <script src="resources/scripts/axure/annotation.js"></script>
+    <script src="resources/scripts/axure/axQuery.std.js"></script>
+    <script src="resources/scripts/axure/doc.js"></script>
+    <script src="resources/scripts/messagecenter.js"></script>
+    <script src="resources/scripts/axure/events.js"></script>
+    <script src="resources/scripts/axure/recording.js"></script>
+    <script src="resources/scripts/axure/action.js"></script>
+    <script src="resources/scripts/axure/expr.js"></script>
+    <script src="resources/scripts/axure/geometry.js"></script>
+    <script src="resources/scripts/axure/flyout.js"></script>
+    <script src="resources/scripts/axure/model.js"></script>
+    <script src="resources/scripts/axure/repeater.js"></script>
+    <script src="resources/scripts/axure/sto.js"></script>
+    <script src="resources/scripts/axure/utils.temp.js"></script>
+    <script src="resources/scripts/axure/variables.js"></script>
+    <script src="resources/scripts/axure/drag.js"></script>
+    <script src="resources/scripts/axure/move.js"></script>
+    <script src="resources/scripts/axure/visibility.js"></script>
+    <script src="resources/scripts/axure/style.js"></script>
+    <script src="resources/scripts/axure/adaptive.js"></script>
+    <script src="resources/scripts/axure/tree.js"></script>
+    <script src="resources/scripts/axure/init.temp.js"></script>
+    <script src="resources/scripts/axure/legacy.js"></script>
+    <script src="resources/scripts/axure/viewer.js"></script>
+    <script src="resources/scripts/axure/math.js"></script>
+    <script src="resources/scripts/axure/jquery.nicescroll.min.js"></script>
+    <script src="data/document.js"></script>
+    <script src="files/游戏频道管理/data.js"></script>
+    <script type="text/javascript">
+      $axure.utils.getTransparentGifPath = function() { return 'resources/images/transparent.gif'; };
+      $axure.utils.getOtherPath = function() { return 'resources/Other.html'; };
+      $axure.utils.getReloadPath = function() { return 'resources/reload.html'; };
+    </script>
+  </head>
+  <body>
+    <div id="base" class="">
+      <div class="custom-page-shell channel-admin-page">
+        <header class="page-head">
+          <div>
+            <h1>游戏频道管理</h1>
+            <p>维护游戏大厅频道、侧滑菜单、频道导航和频道内游戏。</p>
+          </div>
+        </header>
+
+        <section class="panel">
+          <form class="filter-bar">
+            <label>频道名称 <input type="text" placeholder="请输入"/></label>
+            <label>游戏类型
+              <select>
+                <option>全部</option>
+                <option>Slots</option>
+                <option>Live Casino</option>
+                <option>Fishing</option>
+              </select>
+            </label>
+            <label>游戏厂商
+              <select>
+                <option>全部</option>
+                <option>PG</option>
+                <option>JILI</option>
+                <option>EVO</option>
+              </select>
+            </label>
+            <label>状态
+              <select>
+                <option>全部</option>
+                <option>开启</option>
+                <option>关闭</option>
+              </select>
+            </label>
+            <button class="primary-btn" type="button">查询</button>
+            <button class="gray-btn" type="reset">重置</button>
+          </form>
+
+          <div class="table-tools main-table-tools">
+            <button class="primary-btn" type="button" data-open-modal="channelModal" data-mode="add">添加频道</button>
+          </div>
+          <div class="table-frame">
+            <table class="data-table channel-table">
+              <thead>
+                <tr>
+                  <th>频道内容</th>
+                  <th>频道名称</th>
+                  <th>图标</th>
+                  <th>激活图标</th>
+                  <th>游戏类型</th>
+                  <th>游戏厂商</th>
+                  <th>是否开启</th>
+                  <th>更新时间</th>
+                  <th>游戏配置</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="channelRows"></tbody>
+            </table>
+          </div>
+          <div class="pager">
+            <button type="button">‹</button>
+            <button class="active" type="button">1</button>
+            <button type="button">2</button>
+            <button type="button">3</button>
+            <button type="button">›</button>
+          </div>
+        </section>
+
+        <div class="modal-layer" id="channelModal" hidden>
+          <div class="modal-mask" data-close-modal></div>
+          <section class="wide-modal-dialog channel-dialog" role="dialog" aria-modal="true" aria-labelledby="channelModalTitle">
+            <header class="modal-head">
+              <h2 id="channelModalTitle">添加频道</h2>
+              <button class="icon-btn" type="button" aria-label="关闭" data-close-modal>×</button>
+            </header>
+            <div class="modal-body">
+              <form class="modal-form channel-form">
+                <fieldset>
+                  <legend>基础信息</legend>
+                  <div class="language-block" id="channelNameLanguages">
+                    <div class="language-label-row">
+                      <span>频道名称</span>
+                      <span>默认语言跟随该商户运营地区；其他语言未配置时，前端展示默认语言。</span>
+                    </div>
+                    <div class="language-tabs">
+                      <button class="active" type="button" data-lang-tab="default">默认语言</button>
+                      <button class="language-add-trigger" type="button" aria-label="添加语言" data-language-add>＋</button>
+                      <div class="language-add-menu" hidden>
+                        <button type="button" data-add-lang="zh" data-lang-label="简体中文">简体中文</button>
+                        <button type="button" data-add-lang="en" data-lang-label="English">English</button>
+                        <button type="button" data-add-lang="pt" data-lang-label="Português">Português</button>
+                      </div>
+                    </div>
+                    <div class="language-inputs">
+                      <label data-lang-panel="default">默认语言 <input id="channelNameInput" type="text"/></label>
+                    </div>
+                  </div>
+                  <label>是否开启
+                    <span class="switch-control">
+                      <input id="channelEnabledInput" type="checkbox" checked/>
+                      <span aria-hidden="true"></span>
+                    </span>
+                  </label>
+                </fieldset>
+                <fieldset>
+                  <legend>图标配置</legend>
+                  <div class="upload-component-list">
+                    <div class="upload-component">
+                      <span class="upload-label">图标</span>
+                      <div class="upload-control">
+                        <div class="uploaded-card">
+                          <button class="upload-remove" type="button" aria-label="删除图片">×</button>
+                          <div class="uploaded-thumb" aria-hidden="true"></div>
+                        </div>
+                        <p>请上传64X64或等比例，PNG/JPG/GIF格式小于50k的图片</p>
+                      </div>
+                    </div>
+                    <div class="upload-component">
+                      <span class="upload-label">激活图标</span>
+                      <div class="upload-control">
+                        <button class="upload-drop" type="button">
+                          <span class="upload-plus">＋</span>
+                          <span>点击或拖拽上传</span>
+                        </button>
+                        <p>请上传64X64或等比例，PNG/JPG/GIF格式小于50k的图片</p>
+                      </div>
+                    </div>
+                  </div>
+                </fieldset>
+                <fieldset id="gameScopeFieldset">
+                  <legend>游戏范围</legend>
+                  <label>游戏类型
+                    <div class="custom-multiselect" data-multiselect="gameScopeTypeInput">
+                      <div class="multiselect-trigger">
+                        <input type="text" class="multiselect-input" placeholder="请选择游戏类型" readonly/>
+                        <span class="multiselect-arrow">▼</span>
+                      </div>
+                      <div class="multiselect-dropdown" hidden>
+                        <div class="multiselect-select-all">
+                          <label><input type="checkbox" class="select-all-checkbox"/> 全选</label>
+                        </div>
+                        <div class="multiselect-options">
+                          <label class="multiselect-option"><input type="checkbox" value="Slots"/> Slots</label>
+                          <label class="multiselect-option"><input type="checkbox" value="Live Casino"/> Live Casino</label>
+                          <label class="multiselect-option"><input type="checkbox" value="Fishing"/> Fishing</label>
+                        </div>
+                      </div>
+                      <div class="multiselect-tags"></div>
+                    </div>
+                  </label>
+                  <label>游戏厂商
+                    <div class="custom-multiselect" data-multiselect="gameScopeVendorInput">
+                      <div class="multiselect-trigger">
+                        <input type="text" class="multiselect-input" placeholder="请选择游戏厂商" readonly/>
+                        <span class="multiselect-arrow">▼</span>
+                      </div>
+                      <div class="multiselect-dropdown" hidden>
+                        <div class="multiselect-select-all">
+                          <label><input type="checkbox" class="select-all-checkbox"/> 全选</label>
+                        </div>
+                        <div class="multiselect-options">
+                          <label class="multiselect-option"><input type="checkbox" value="PG"/> PG</label>
+                          <label class="multiselect-option"><input type="checkbox" value="JILI"/> JILI</label>
+                          <label class="multiselect-option"><input type="checkbox" value="EVO"/> EVO</label>
+                        </div>
+                      </div>
+                      <div class="multiselect-tags"></div>
+                    </div>
+                  </label>
+                  <p class="field-help">频道游戏配置中的游戏类型、游戏厂商筛选，按这里指定的范围展示。</p>
+                </fieldset>
+              </form>
+              <p class="form-tip" id="systemChannelTip" hidden>热门、收藏、最近为系统频道，频道名称和游戏范围不可修改。</p>
+            </div>
+            <footer class="modal-actions">
+              <button class="ghost-btn" type="button" data-close-modal>取消</button>
+              <button class="primary-btn" type="button" data-close-modal>确定</button>
+            </footer>
+          </section>
+        </div>
+
+        <div class="modal-layer" id="channelGamesModal" hidden>
+          <div class="modal-mask" data-close-modal></div>
+          <section class="wide-modal-dialog games-dialog" role="dialog" aria-modal="true" aria-labelledby="channelGamesTitle">
+            <header class="modal-head">
+              <h2 id="channelGamesTitle">频道游戏配置</h2>
+              <button class="icon-btn" type="button" aria-label="关闭" data-close-modal>×</button>
+            </header>
+            <div class="modal-body">
+              <div class="channel-context">
+                <span id="currentChannelName">当前频道：-</span>
+              </div>
+              <form class="filter-bar compact-filter">
+                <label>游戏名 <input type="text" placeholder="请输入"/></label>
+                <label>游戏ID <input type="text" placeholder="请输入"/></label>
+                <label>游戏标签
+                  <select>
+                    <option>全部</option>
+                    <option>热门</option>
+                    <option>推荐</option>
+                    <option>最新</option>
+                  </select>
+                </label>
+                <label>游戏类型
+                  <select id="channelGamesTypeFilter">
+                    <option>全部</option>
+                    <option>Slots</option>
+                    <option>Live Casino</option>
+                    <option>Fishing</option>
+                  </select>
+                </label>
+                <label>游戏厂商
+                  <select id="channelGamesVendorFilter">
+                    <option>全部</option>
+                    <option>PG</option>
+                    <option>JILI</option>
+                    <option>EVO</option>
+                  </select>
+                </label>
+                <div class="filter-actions">
+                  <button class="primary-btn" type="button">查询</button>
+                  <button class="gray-btn" type="reset">重置</button>
+                </div>
+              </form>
+              <div class="table-tools">
+                <label class="check-label"><input id="selectAllChannelGames" type="checkbox"/> 全选</label>
+                <button class="primary-btn" id="openGameSelector" type="button">添加游戏</button>
+                <button class="danger-btn" id="batchRemoveChannelGames" type="button">批量移除</button>
+              </div>
+              <div class="table-frame">
+                <table class="data-table game-table">
+                  <thead>
+                    <tr>
+                      <th class="check-col"></th>
+                      <th>游戏ID</th>
+                      <th>游戏名</th>
+                      <th>游戏类型</th>
+                      <th>游戏厂商</th>
+                      <th>游戏标签</th>
+                      <th>封面图</th>
+                      <th>排序</th>
+                      <th>状态</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="channelGameRows"></tbody>
+                </table>
+              </div>
+            </div>
+            <footer class="modal-actions">
+              <button class="ghost-btn" type="button" data-close-modal>取消</button>
+              <button class="primary-btn" type="button" data-close-modal>保存</button>
+            </footer>
+          </section>
+        </div>
+
+        <div class="drawer-layer" id="gameSelectorDrawer" hidden>
+          <div class="drawer-mask" data-close-selector></div>
+          <aside class="selector-drawer" aria-labelledby="gameSelectorTitle" role="dialog" aria-modal="true">
+            <header class="drawer-head">
+              <h2 id="gameSelectorTitle">游戏选择器</h2>
+              <button class="icon-btn" type="button" aria-label="关闭" data-close-selector>×</button>
+            </header>
+            <form class="filter-bar selector-filter">
+              <label>游戏名 <input type="text" placeholder="请输入"/></label>
+              <label>游戏ID <input type="text" placeholder="请输入"/></label>
+              <label>游戏标签
+                <select>
+                  <option>全部</option>
+                  <option>热门</option>
+                  <option>推荐</option>
+                  <option>最新</option>
+                </select>
+              </label>
+              <label>游戏类型
+                <select id="candidateTypeFilter">
+                  <option>全部</option>
+                  <option>Slots</option>
+                  <option>Live Casino</option>
+                  <option>Fishing</option>
+                </select>
+              </label>
+              <label>游戏厂商
+                <select id="candidateVendorFilter">
+                  <option>全部</option>
+                  <option>PG</option>
+                  <option>JILI</option>
+                  <option>EVO</option>
+                </select>
+              </label>
+              <button class="primary-btn" type="button">查询</button>
+              <button class="gray-btn" type="reset">重置</button>
+            </form>
+            <div class="selector-summary">
+              <span>已选：<strong id="selectedCount">0</strong> 个</span>
+              <span>已添加到左边的游戏不可选择，左边移除后恢复可选。</span>
+            </div>
+            <div class="game-list" id="candidateList"></div>
+            <footer class="drawer-actions">
+              <button class="ghost-btn" type="button" data-close-selector>取消</button>
+              <button class="primary-btn" id="addSelectedGames" type="button">添加</button>
+            </footer>
+          </aside>
+        </div>
+      </div>
+    </div>
+    <script src="custom/js/游戏频道管理.js"></script>
+    <script src="custom/js/axure-custom-page-ready.js"></script>
+    <script src="resources/scripts/axure/ios.js"></script>
+  </body>
+</html>

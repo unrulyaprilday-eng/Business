@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <title>活动采集统计</title>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta http-equiv="content-type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="resources/css/axure_rp_page.css" type="text/css" rel="stylesheet" />
+    <link href="data/styles.css" type="text/css" rel="stylesheet" />
+    <link href="files/活动采集统计/styles.css" type="text/css" rel="stylesheet" />
+    <link href="custom/css/活动采集统计.css" type="text/css" rel="stylesheet" />
+    <script src="resources/scripts/jquery-3.7.1.min.js"></script>
+    <script src="resources/scripts/axure/axQuery.js"></script>
+    <script src="resources/scripts/axure/globals.js"></script>
+    <script src="resources/scripts/axutils.js"></script>
+    <script src="resources/scripts/axure/annotation.js"></script>
+    <script src="resources/scripts/axure/axQuery.std.js"></script>
+    <script src="resources/scripts/axure/doc.js"></script>
+    <script src="resources/scripts/messagecenter.js"></script>
+    <script src="resources/scripts/axure/events.js"></script>
+    <script src="resources/scripts/axure/recording.js"></script>
+    <script src="resources/scripts/axure/action.js"></script>
+    <script src="resources/scripts/axure/expr.js"></script>
+    <script src="resources/scripts/axure/geometry.js"></script>
+    <script src="resources/scripts/axure/flyout.js"></script>
+    <script src="resources/scripts/axure/model.js"></script>
+    <script src="resources/scripts/axure/repeater.js"></script>
+    <script src="resources/scripts/axure/sto.js"></script>
+    <script src="resources/scripts/axure/utils.temp.js"></script>
+    <script src="resources/scripts/axure/variables.js"></script>
+    <script src="resources/scripts/axure/drag.js"></script>
+    <script src="resources/scripts/axure/move.js"></script>
+    <script src="resources/scripts/axure/visibility.js"></script>
+    <script src="resources/scripts/axure/style.js"></script>
+    <script src="resources/scripts/axure/adaptive.js"></script>
+    <script src="resources/scripts/axure/tree.js"></script>
+    <script src="resources/scripts/axure/init.temp.js"></script>
+    <script src="resources/scripts/axure/legacy.js"></script>
+    <script src="resources/scripts/axure/viewer.js"></script>
+    <script src="resources/scripts/axure/math.js"></script>
+    <script src="resources/scripts/axure/jquery.nicescroll.min.js"></script>
+    <script src="data/document.js"></script>
+    <script src="files/活动采集统计/data.js"></script>
+    <script src="custom/js/axure-custom-page-ready.js"></script>
+    <script src="resources/scripts/axure/ios.js"></script>
+    <script type="text/javascript">
+      $axure.utils.getTransparentGifPath = function () {
+        return "resources/images/transparent.gif";
+      };
+      $axure.utils.getOtherPath = function () {
+        return "resources/Other.html";
+      };
+      $axure.utils.getReloadPath = function () {
+        return "resources/reload.html";
+      };
+    </script>
+  </head>
+  <body class="at-page">
+    <div id="base" class="">
+      <div class="at-shell">
+        <header class="at-path" aria-label="当前位置"><span>活动统计报表</span><span aria-hidden="true">/</span><strong>活动采集统计</strong></header>
+        <main class="at-panel" id="atPanel">
+          <div class="at-heading">
+            <h1>活动采集统计</h1>
+          </div>
+          <details class="at-task-management">
+            <summary>采集任务管理</summary>
+            <section class="at-list" id="atTaskView" aria-label="统计任务与结果">
+            <div class="at-toolbar">
+              <div class="at-filters">
+                <label>活动 <select id="atFilterActivity"><option value="all">全部活动</option></select></label>
+                <div class="at-query-range" role="group" aria-labelledby="atQueryLabel">
+                  <span id="atQueryLabel">统计日期</span>
+                  <input id="atQueryStart" type="date" aria-label="统计开始日期" aria-describedby="atQueryError">
+                  <span aria-hidden="true">至</span>
+                  <input id="atQueryEnd" type="date" aria-label="统计结束日期" aria-describedby="atQueryError">
+                  <button id="atQueryReset" class="at-link" type="button">清除日期</button>
+                </div>
+                <label>状态 <select id="atFilterState"><option value="all">全部状态</option><option value="upcoming">待开始</option><option value="active">统计中</option><option value="ended">已结束</option><option value="stopped">提前结束</option><option value="cancelled">已取消</option></select></label>
+              </div>
+              <div class="at-list-title">
+                <span id="atCount"></span>
+                <button class="at-btn" id="atSourceAnalysis" type="button">来源分析</button>
+                <button class="at-btn at-primary" id="atCreate" type="button">添加统计任务</button>
+              </div>
+            </div>
+            <p id="atQueryError" class="at-error at-query-error" role="alert" hidden></p>
+            <div class="at-table-wrap" tabindex="0" role="region" aria-label="活动入口与页面统计">
+              <table class="at-main-table">
+                <colgroup><col><col><col><col><col><col><col><col><col><col><col><col></colgroup>
+                <thead>
+                  <tr><th scope="col">统计对象</th><th scope="col">统计时段</th><th scope="col" class="at-num">展示次数</th><th scope="col" class="at-num">点击次数</th><th scope="col" class="at-num">CTR</th><th scope="col" class="at-num">展示账号数</th><th scope="col" class="at-num">点击账号数</th><th scope="col" class="at-num">用户CTR</th><th scope="col">入口到达 / 跳失</th><th scope="col">关闭次数 / 账号</th><th scope="col">状态</th><th scope="col">操作</th></tr>
+                </thead>
+                <tbody id="atRows">
+                  <tr class="at-activity-group"><td colspan="12"><button type="button" class="at-group-toggle" aria-expanded="true" title="收起活动统计"><span class="at-group-caret" aria-hidden="true"></span><span class="at-group-name">新客礼包</span><span class="at-group-count">2 个统计对象</span></button></td></tr>
+                  <tr><td><span class="at-object-kind">弹窗 · 引导图</span><span class="at-object-detail">新客礼包推广图</span><small class="at-demo">示例数据</small></td><td>2026-11-16 至 2026-11-22</td><td class="at-num">2,000</td><td class="at-num">440</td><td class="at-num">22.00%</td><td class="at-num">1,000</td><td class="at-num">220</td><td class="at-num">22.00%</td><td><span class="at-result-line">活动页成功到达 360 次 / 180 账号</span><span class="at-result-line">跳失 34 次 / 9.44%</span></td><td class="at-num">54 次 / 54 账号</td><td><span class="at-badge" data-state="ended">已结束</span></td><td><button type="button" class="at-link">详情</button></td></tr>
+                  <tr><td><span class="at-object-kind">活动页面</span><span class="at-object-detail">新客礼包活动页</span><small class="at-demo">示例数据</small></td><td>2026-11-16 至 2026-11-22</td><td class="at-num">1,272</td><td class="at-num">240</td><td class="at-num">18.87%</td><td class="at-num">620</td><td class="at-num">110</td><td class="at-num">17.74%</td><td><span class="at-result-line">其中入口到达（已计入展示） 952 次 / 460 账号</span><span class="at-result-line">入口到达跳失 74 次 / 7.77%</span></td><td class="at-num">83 次 / 50 账号</td><td><span class="at-badge" data-state="ended">已结束</span></td><td><button type="button" class="at-link">详情</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <nav class="at-pager" aria-label="任务列表分页">
+              <button id="atPrev" class="at-btn" type="button" disabled>上一页</button>
+              <span id="atPageText">1 / 1</span>
+              <button id="atNext" class="at-btn" type="button" disabled>下一页</button>
+            </nav>
+            </section>
+            <p id="atMessage" class="at-feedback" role="status"></p>
+          </details>
+          <section class="at-list at-event-view" id="atEventView" aria-label="入口采集任务">
+            <div class="at-event-heading">
+              <div class="at-event-title"><h2>入口采集任务</h2><span class="at-sample-badge">原型样例</span></div>
+              <button class="at-btn" id="atEventExport" type="button">导出当前结果</button>
+            </div>
+            <form class="at-event-filters" id="atEventFilters">
+              <label>活动
+                <select id="atEventActivity"><option value="activity:legacy:welcome-bonus" selected>新客礼包（默认样例）</option><option value="all">全部活动</option></select>
+              </label>
+              <div class="at-event-date-range" role="group" aria-label="统计日期"><span>统计日期</span><input id="atEventStart" type="date" value="2026-11-16" aria-label="统计开始日期"><span>至</span><input id="atEventEnd" type="date" value="2026-11-22" aria-label="统计结束日期"></div>
+              <label class="at-event-keyword">采集点
+                <input id="atEventKeyword" type="search" placeholder="搜索采集点" autocomplete="off">
+              </label>
+              <div class="at-event-filter-actions">
+                <button class="at-btn at-primary" type="submit">查询</button>
+                <button class="at-btn" id="atEventReset" type="reset">重置</button>
+              </div>
+            </form>
+            <p class="at-event-error" id="atEventError" role="alert" hidden></p>
+            <div class="at-table-wrap at-event-table-wrap" tabindex="0" role="region" aria-label="活动采集点统计">
+              <table class="at-event-table">
+                <thead>
+                  <tr><th scope="col">序号</th><th scope="col">活动</th><th scope="col">采集点</th><th scope="col">事件 ID</th><th scope="col" class="at-num">展示次数</th><th scope="col" class="at-num">点击次数</th><th scope="col" class="at-num">CTR</th><th scope="col" class="at-num">展示用户数</th><th scope="col" class="at-num">点击用户数</th><th scope="col" class="at-num">用户 CTR</th><th scope="col">结果指标</th></tr>
+                </thead>
+                <tbody id="atEventRows">
+                  <tr data-event-category="entry" data-event-status="pending" data-event-key="bannerExposure"><td>1</td><td>banner入口曝光</td><td>入口曝光</td><td><span class="at-event-id">EVT_DEFAULT</span></td><td class="at-num" data-event-count>800<small class="at-event-sample">原型样例</small></td><td class="at-num" data-event-users>400<small class="at-event-sample">原型样例</small></td><td data-event-related>—</td><td><span class="at-event-state">待补定义</span><small class="at-event-note">按推广位记录曝光次数；触发条件与上报字段待补</small></td></tr>
+                  <tr data-event-category="entry" data-event-status="pending" data-event-key="activityCenterExposure"><td>2</td><td>活动中心入口曝光</td><td>入口曝光</td><td><span class="at-event-id">EVT_DEFAULT</span></td><td class="at-num" data-event-count>1,000<small class="at-event-sample">原型样例</small></td><td class="at-num" data-event-users>500<small class="at-event-sample">原型样例</small></td><td data-event-related>—</td><td><span class="at-event-state">待补定义</span><small class="at-event-note">现有 Promotion 列表示例</small></td></tr>
+                  <tr data-event-category="entry" data-event-status="pending" data-event-key="popupExposure"><td>3</td><td>弹窗入口曝光</td><td>入口曝光</td><td><span class="at-event-id">EVT_DEFAULT</span></td><td class="at-num" data-event-count>2,000<small class="at-event-sample">原型样例</small></td><td class="at-num" data-event-users>1,000<small class="at-event-sample">原型样例</small></td><td data-event-related>—</td><td><span class="at-event-state">待补定义</span><small class="at-event-note">按推广位记录曝光次数；触发条件与上报字段待补</small></td></tr>
+                  <tr data-event-category="entry" data-event-status="pending" data-event-key="bannerClick" data-event-exposure-key="bannerExposure"><td>4</td><td>banner入口点击</td><td>入口点击</td><td><span class="at-event-id">EVT_DEFAULT</span></td><td class="at-num" data-event-count>300<small class="at-event-sample">原型样例</small></td><td class="at-num" data-event-users>150<small class="at-event-sample">原型样例</small></td><td data-event-related>CTR 37.50%<small class="at-event-sample">用户 CTR 37.50%</small></td><td><span class="at-event-state">待补定义</span><small class="at-event-note">CTR＝点击次数÷对应 Banner 曝光次数；用户 CTR 按去重账号计算</small></td></tr>
+                  <tr data-event-category="entry" data-event-status="pending" data-event-key="activityCenterClick" data-event-exposure-key="activityCenterExposure"><td>5</td><td>活动中心入口点击</td><td>入口点击</td><td><span class="at-event-id">EVT_DEFAULT</span></td><td class="at-num" data-event-count>200<small class="at-event-sample">原型样例</small></td><td class="at-num" data-event-users>100<small class="at-event-sample">原型样例</small></td><td data-event-related>CTR 20.00%<small class="at-event-sample">用户 CTR 20.00%</small></td><td><span class="at-event-state">待补定义</span><small class="at-event-note">按对应 Promotion 曝光计算点击率</small></td></tr>
+                  <tr data-event-category="entry" data-event-status="pending" data-event-key="popupClick" data-event-exposure-key="popupExposure"><td>6</td><td>弹窗入口点击</td><td>入口点击</td><td><span class="at-event-id">EVT_DEFAULT</span></td><td class="at-num" data-event-count>440<small class="at-event-sample">原型样例</small></td><td class="at-num" data-event-users>220<small class="at-event-sample">原型样例</small></td><td data-event-related>CTR 22.00%<small class="at-event-sample">用户 CTR 22.00%</small></td><td><span class="at-event-state">待补定义</span><small class="at-event-note">按对应弹窗曝光计算点击率</small></td></tr>
+                  <tr data-event-category="activity" data-event-status="pending" data-event-key="activityPageExposure"><td>7</td><td>活动页面曝光</td><td>活动浏览</td><td><span class="at-event-id">EVT_DEFAULT</span></td><td class="at-num" data-event-count>1,272<small class="at-event-sample">原型样例</small></td><td class="at-num" data-event-users>620<small class="at-event-sample">原型样例</small></td><td data-event-related>入口归因到达 952 次 / 460 人<small class="at-event-sample">原型样例</small></td><td><span class="at-event-state">待补定义</span><small class="at-event-note">活动页总展示；入口到达为其中可归因子集，勿重复加总</small></td></tr>
+                  <tr data-event-category="payment" data-event-status="pending" data-event-key="rechargeActivityClick"><td>8</td><td>充值活动点击</td><td>充值 / 支付</td><td><span class="at-event-id">EVT_DEFAULT</span></td><td class="at-num" data-event-count>180<small class="at-event-sample">原型样例</small></td><td class="at-num" data-event-users>90<small class="at-event-sample">原型样例</small></td><td data-event-related>—</td><td><span class="at-event-state">待补定义</span><small class="at-event-note">沿用活动页“去充值”按钮样例；点击与充值页展示分开统计</small></td></tr>
+                  <tr data-event-category="payment" data-event-status="pending" data-event-key="rechargePageExposure"><td>9</td><td>充值页面曝光</td><td>充值 / 支付</td><td><span class="at-event-id">EVT_DEFAULT</span></td><td class="at-num" data-event-count>150<small class="at-event-sample">原型样例</small></td><td class="at-num" data-event-users>75<small class="at-event-sample">原型样例</small></td><td data-event-related>页面到达率 83.33%<small class="at-event-sample">150 次到达 / 180 次点击</small></td><td><span class="at-event-state">待补定义</span><small class="at-event-note">活动页点击后成功进入充值页；回跳及重复进入口径待确认</small></td></tr>
+                  <tr data-event-category="payment" data-event-status="pending" data-event-key="paymentClick"><td>10</td><td>支付点击</td><td>充值 / 支付</td><td><span class="at-event-id">EVT_DEFAULT</span></td><td class="at-num" data-event-count>132<small class="at-event-sample">原型样例</small></td><td class="at-num" data-event-users>124<small class="at-event-sample">原型样例</small></td><td data-event-related>—</td><td><span class="at-event-state">待补定义</span><small class="at-event-note">支付发起事件；与“去充值”按钮点击区分</small></td></tr>
+                  <tr data-event-category="payment" data-event-status="confirm" data-event-key="paymentSuccessRate"><td>11</td><td>接支付成功率</td><td>充值 / 支付</td><td><span class="at-event-id">EVT_DEFAULT</span></td><td class="at-num" data-event-count>86.36%<small class="at-event-sample">原型样例</small></td><td class="at-num" data-event-users>109<small class="at-event-sample">原型样例</small></td><td data-event-related>成功 114 单 / 发起支付 132 次<small class="at-event-sample">原型样例</small></td><td><span class="at-event-state is-pending">名称待确认</span><small class="at-event-note">保留文档原名；按成功订单÷发起支付次数演示，成功状态及退款口径待确认</small></td></tr>
+                  <tr data-event-category="task" data-event-status="pending" data-event-key="turnoverTaskClick"><td>12</td><td>流水任务点击</td><td>任务互动</td><td><span class="at-event-id">EVT_DEFAULT</span></td><td class="at-num" data-event-count>326<small class="at-event-sample">原型样例</small></td><td class="at-num" data-event-users>245<small class="at-event-sample">原型样例</small></td><td data-event-related>—</td><td><span class="at-event-state">待补定义</span><small class="at-event-note">任务入口点击；事件触发条件和有效点击口径待补</small></td></tr>
+                  <tr data-event-category="game" data-event-status="pending" data-event-key="gamePageSelectionExposure"><td>13</td><td>游戏页面选择曝光</td><td>游戏互动</td><td><span class="at-event-id">EVT_DEFAULT</span></td><td class="at-num" data-event-count>1,186<small class="at-event-sample">原型样例</small></td><td class="at-num" data-event-users>441<small class="at-event-sample">原型样例</small></td><td data-event-related>—</td><td><span class="at-event-state">待补定义</span><small class="at-event-note">游戏选择列表曝光；需按游戏/活动归属拆分时再加维度</small></td></tr>
+                  <tr data-event-category="conversion" data-event-status="confirm" data-event-key="participationRate"><td>14</td><td>接参由率</td><td>参与 / 转化</td><td><span class="at-event-id">EVT_DEFAULT</span></td><td class="at-num" data-event-count>34.79%<small class="at-event-sample">原型样例</small></td><td class="at-num" data-event-users>286<small class="at-event-sample">原型样例</small></td><td data-event-related>参与 286 人 / 活动页访问 822 人<small class="at-event-sample">原型样例</small></td><td><span class="at-event-state is-pending">名称待确认</span><small class="at-event-note">保留文档原名；当前按参与人数÷活动页访问用户演示，分母与归因窗口待确认</small></td></tr>
+                  <tr data-event-category="review" data-event-status="metric" data-event-key="activityReview"><td>15</td><td>活动复盘核心指标复盘</td><td>参与 / 复盘</td><td><span class="at-event-id">EVT_DEFAULT</span></td><td class="at-num" data-event-count>入口 CTR 24.74%<small class="at-event-sample">原型样例</small></td><td class="at-num" data-event-users>286<small class="at-event-sample">参与用户</small></td><td data-event-related>支付成功率 86.36% · 参与率 34.79%<small class="at-event-sample">原型样例</small></td><td><span class="at-event-state is-pending">口径待拆分</span><small class="at-event-note">汇总入口、支付、参与阶段指标；入口账号跨推广位可能重叠</small></td></tr>
+                  <tr id="atEventEmpty" hidden><td class="at-empty" colspan="8">没有符合条件的事件</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="at-event-footer"><span id="atEventCount">15 条记录</span></div>
+          </section>
+          <footer class="at-notes" id="atRules" aria-labelledby="atRulesTitle">
+            <h2 id="atRulesTitle">统计口径</h2>
+            <dl>
+              <dt>CTR / 用户CTR</dt><dd>CTR＝点击次数 ÷ 展示次数；用户CTR＝点击账号数 ÷ 展示账号数。展示次数看频次，去重账号数看覆盖和点击用户占比。</dd>
+              <dt>展示 / 到达</dt><dd>入口曝光是推广位置被展示；点击后成功加载目标活动页，记为活动页展示，也就是该入口的成功到达。同一加载事件只算一次。活动页总展示包含入口到达和弹窗直接展示；来源分析的到达是按入口归因的子集，不要再加到页面总展示中。</dd>
+              <dt>跳失 / 关闭</dt><dd>跳失按成功到达活动页后的会话统计：无有效互动并离开或会话结束才算跳失。直接展示活动内容的弹窗无跳转到达，不算跳失。关闭次数和关闭账号分开列示。</dd>
+              <dt>推广位置</dt><dd>弹窗直接活动、弹窗引导图、首页快捷入口、Promotion 列表、Banner 分开看；来源账号可能重叠，不可相加。</dd>
+              <dt>任务记录</dt><dd>同一活动、同一对象的采集时段不可重叠；其他时段创建新任务，历史结果和操作日志在对象详情中查看。</dd>
+            </dl>
+          </footer>
+          <dialog class="at-dialog" id="atCreateDialog" aria-labelledby="atCreateTitle" hidden>
+            <form id="atForm">
+              <header class="at-dialog-head">
+                <h2 id="atCreateTitle">添加统计任务</h2>
+                <button type="button" class="at-x" id="atCreateClose" aria-label="关闭">×</button>
+              </header>
+              <div class="at-dialog-body">
+                <label class="at-field" for="atActivity">活动<select id="atActivity" required><option value="">请选择活动</option></select></label>
+                <div class="at-field">
+                  <span>统计时段</span>
+                  <div class="at-dates"><input id="atStart" type="date" aria-label="开始日期" required> 至 <input id="atEnd" type="date" aria-label="结束日期" required></div>
+                  <small class="at-field-hint">开始日和结束日均计入统计</small>
+                </div>
+                <fieldset class="at-fieldset" id="atEntries">
+                  <legend>统计对象 <span>可多选</span></legend>
+                  <div class="at-entry-options" id="atEntryOptions">请先选择活动</div>
+                </fieldset>
+                <p id="atError" class="at-error" role="alert"></p>
+              </div>
+              <footer class="at-dialog-foot">
+                <button class="at-btn" id="atCreateCancel" type="button">取消</button>
+                <button class="at-btn at-primary" type="submit">创建任务</button>
+              </footer>
+            </form>
+          </dialog>
+          <dialog class="at-dialog at-confirm" id="atStopDialog" aria-labelledby="atStopTitle" aria-describedby="atStopText" hidden>
+            <header class="at-dialog-head"><h2 id="atStopTitle">停止统计</h2><button type="button" class="at-x" id="atStopClose" aria-label="关闭">×</button></header>
+            <p class="at-confirm-text" id="atStopText">停止后保留已统计的数据。</p>
+            <footer class="at-dialog-foot"><button class="at-btn" id="atStopCancel" type="button">返回</button><button class="at-btn at-primary" id="atStopConfirm" type="button">确认停止</button></footer>
+          </dialog>
+          <dialog class="at-dialog at-history" id="atHistoryDialog" aria-labelledby="atHistoryTitle" aria-describedby="atHistoryScope" hidden>
+            <header class="at-dialog-head"><h2 id="atHistoryTitle">统计记录</h2><button type="button" class="at-x" id="atHistoryClose" aria-label="关闭">×</button></header>
+            <div class="at-history-body">
+              <p id="atHistoryScope"></p>
+              <h3>历次统计</h3>
+              <div class="at-table-wrap at-history-runs"><table><thead><tr><th scope="col">统计时段</th><th scope="col">展示/可见次数</th><th scope="col">点击/关闭次数</th><th scope="col">CTR</th><th scope="col">展示/可见账号数</th><th scope="col">点击/关闭账号数</th><th scope="col">用户CTR</th><th scope="col">状态</th></tr></thead><tbody id="atRunRows"></tbody></table></div>
+              <h3>操作日志</h3>
+              <div class="at-table-wrap"><table><thead><tr><th scope="col">统计时段</th><th scope="col">事件</th><th scope="col">时间</th></tr></thead><tbody id="atHistoryRows"></tbody></table></div>
+            </div>
+            <footer class="at-dialog-foot"><button type="button" class="at-btn" id="atHistoryDone">关闭</button><button type="button" class="at-btn at-primary" id="atHistoryRepeat">再次统计</button></footer>
+          </dialog>
+          <dialog class="at-dialog at-data-dialog" id="atDetailDialog" aria-labelledby="atDetailTitle" aria-describedby="atDetailScope" hidden>
+            <header class="at-dialog-head"><h2 id="atDetailTitle">对象详情</h2><button type="button" class="at-x" id="atDetailClose" aria-label="关闭">×</button></header>
+            <div class="at-detail-body">
+              <p id="atDetailScope"></p>
+              <section><h3>点击与到达</h3><div class="at-table-wrap"><table><thead><tr><th scope="col">点击对象</th><th scope="col">目标</th><th scope="col">点击次数</th><th scope="col">点击账号</th><th scope="col">到达 / 页面展示</th></tr></thead><tbody id="atDetailClickRows"></tbody></table></div></section>
+              <section><h3>关闭明细</h3><div class="at-table-wrap"><table><thead><tr><th scope="col">关闭方式</th><th scope="col">关闭次数</th><th scope="col">关闭账号</th></tr></thead><tbody id="atDetailCloseRows"></tbody></table></div></section>
+              <details class="at-detail-tasks"><summary>采集任务与操作 <span id="atDetailTaskCount"></span></summary><div class="at-table-wrap"><table><thead><tr><th scope="col">采集对象</th><th scope="col">任务时段</th><th scope="col">状态</th><th scope="col">操作</th></tr></thead><tbody id="atDetailTaskRows"></tbody></table></div></details>
+            </div>
+            <footer class="at-dialog-foot"><button type="button" class="at-btn" id="atDetailDone">关闭</button></footer>
+          </dialog>
+          <dialog class="at-dialog at-source-dialog" id="atSourceDialog" aria-labelledby="atSourceTitle" aria-describedby="atSourceScope" hidden>
+            <header class="at-dialog-head"><h2 id="atSourceTitle">来源分析</h2><button type="button" class="at-x" id="atSourceClose" aria-label="关闭">×</button></header>
+            <div class="at-source-body">
+              <p id="atSourceScope"></p>
+              <label class="at-source-filter">推广位置<select id="atSourcePosition"><option value="all">全部位置</option></select></label>
+              <div class="at-table-wrap"><table><thead><tr><th scope="col">活动</th><th scope="col">推广位置</th><th scope="col">跳转目标</th><th scope="col">统计时段</th><th scope="col" class="at-num">展示次数</th><th scope="col" class="at-num">点击次数</th><th scope="col" class="at-num">CTR</th><th scope="col" class="at-num">展示账号数</th><th scope="col" class="at-num">点击账号数</th><th scope="col" class="at-num">用户CTR</th><th scope="col">到达（即活动页展示） / 跳失</th><th scope="col">关闭 / 关闭率</th><th scope="col">操作</th></tr></thead><tbody id="atSourceRows"></tbody></table></div>
+            </div>
+            <footer class="at-dialog-foot"><button type="button" class="at-btn" id="atSourceDone">关闭</button></footer>
+          </dialog>
+        </main>
+      </div>
+    </div>
+    <script src="custom/js/popup-activity-options.js"></script>
+    <script src="custom/js/popup-tracking-source.js"></script>
+    <script src="custom/js/activity-tracking-history.js"></script>
+    <script src="custom/js/活动采集统计.js"></script>
+    <script src="custom/js/activity-event-report.js"></script>
+  </body>
+</html>

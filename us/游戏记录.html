@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>游戏记录</title>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta http-equiv="content-type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="resources/css/axure_rp_page.css" type="text/css" rel="stylesheet" />
+    <link href="data/styles.css" type="text/css" rel="stylesheet" />
+    <link href="files/游戏记录/styles.css" type="text/css" rel="stylesheet" />
+    <link href="custom/css/游戏记录.css" type="text/css" rel="stylesheet" />
+    <script src="resources/scripts/jquery-3.7.1.min.js"></script>
+    <script src="resources/scripts/axure/axQuery.js"></script>
+    <script src="resources/scripts/axure/globals.js"></script>
+    <script src="resources/scripts/axutils.js"></script>
+    <script src="resources/scripts/axure/annotation.js"></script>
+    <script src="resources/scripts/axure/axQuery.std.js"></script>
+    <script src="resources/scripts/axure/doc.js"></script>
+    <script src="resources/scripts/messagecenter.js"></script>
+    <script src="resources/scripts/axure/events.js"></script>
+    <script src="resources/scripts/axure/recording.js"></script>
+    <script src="resources/scripts/axure/action.js"></script>
+    <script src="resources/scripts/axure/expr.js"></script>
+    <script src="resources/scripts/axure/geometry.js"></script>
+    <script src="resources/scripts/axure/flyout.js"></script>
+    <script src="resources/scripts/axure/model.js"></script>
+    <script src="resources/scripts/axure/repeater.js"></script>
+    <script src="resources/scripts/axure/sto.js"></script>
+    <script src="resources/scripts/axure/utils.temp.js"></script>
+    <script src="resources/scripts/axure/variables.js"></script>
+    <script src="resources/scripts/axure/drag.js"></script>
+    <script src="resources/scripts/axure/move.js"></script>
+    <script src="resources/scripts/axure/visibility.js"></script>
+    <script src="resources/scripts/axure/style.js"></script>
+    <script src="resources/scripts/axure/adaptive.js"></script>
+    <script src="resources/scripts/axure/tree.js"></script>
+    <script src="resources/scripts/axure/init.temp.js"></script>
+    <script src="resources/scripts/axure/legacy.js"></script>
+    <script src="resources/scripts/axure/viewer.js"></script>
+    <script src="resources/scripts/axure/math.js"></script>
+    <script src="resources/scripts/axure/jquery.nicescroll.min.js"></script>
+    <script src="data/document.js"></script>
+    <script src="files/游戏记录/data.js"></script>
+    <script src="custom/js/axure-custom-page-ready.js"></script>
+    <script src="resources/scripts/axure/ios.js"></script>
+    <script type="text/javascript">
+      $axure.utils.getTransparentGifPath = function () {
+        return "resources/images/transparent.gif";
+      };
+      $axure.utils.getOtherPath = function () {
+        return "resources/Other.html";
+      };
+      $axure.utils.getReloadPath = function () {
+        return "resources/reload.html";
+      };
+    </script>
+  </head>
+  <body>
+    <div id="base" class="">
+      <div class="custom-page-shell game-record-page">
+        <header class="page-titlebar">
+          <button class="title-icon" type="button" aria-label="返回">&lsaquo;</button>
+          <button class="title-icon refresh" id="refreshPageButton" type="button" aria-label="刷新">&#8635;</button>
+          <span>游戏中心</span>
+          <b>/</b>
+          <strong>游戏记录</strong>
+        </header>
+
+        <main class="page-content">
+          <div class="record-card">
+            <section class="toolbar-panel">
+              <div class="panel-head">
+                <div>
+                  <h1>游戏记录</h1>
+                  <p>查看各厂商注单明细、输赢与结算状态。</p>
+                </div>
+                <div class="action-group">
+                  <button class="btn ghost" id="refreshSummaryButton" type="button">刷新报表</button>
+                  <button class="btn primary" id="exportButton" type="button">导出数据</button>
+                </div>
+              </div>
+
+              <section class="summary-board" aria-label="数据汇总">
+                <table class="summary-table" id="summaryTable">
+                  <thead>
+                    <tr id="summaryHeadRow">
+                      <th>注单总数</th>
+                      <th>投注额</th>
+                      <th>有效投注</th>
+                      <th>派彩</th>
+                      <th>玩家输赢</th>
+                      <th>已结算</th>
+                      <th>异常注单</th>
+                      <th>平均投注额</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr id="summaryValueRow">
+                      <td>12,486</td>
+                      <td>1,352,910.00</td>
+                      <td>1,268,430.00</td>
+                      <td>1,182,809.50</td>
+                      <td class="negative">-85,620.50</td>
+                      <td>12,013</td>
+                      <td>27</td>
+                      <td>101.59</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </section>
+
+              <form class="filter-bar" id="recordFilterBar">
+                <div class="filter-row">
+                  <label class="field select-field">
+                    <span>游戏类型</span>
+                    <select id="gameTypeFilter">
+                      <option value="所有类型">所有类型</option>
+                      <option value="视讯">视讯</option>
+                      <option value="电子">电子</option>
+                      <option value="体育">体育</option>
+                      <option value="彩票">彩票</option>
+                      <option value="棋牌">棋牌</option>
+                      <option value="捕鱼">捕鱼</option>
+                      <option value="区块链">区块链</option>
+                    </select>
+                  </label>
+                  <label class="field select-field">
+                    <span>厂商</span>
+                    <select>
+                      <option>全部厂商</option>
+                      <option>DG</option>
+                      <option>EVO</option>
+                      <option>PG</option>
+                      <option>JILI</option>
+                      <option>SBO</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span>玩家账号</span>
+                    <input type="text" placeholder="请输入玩家名称 / ID" />
+                  </label>
+                  <label class="field">
+                    <span>流水单号</span>
+                    <input type="text" placeholder="请输入流水单号" />
+                  </label>
+                  <div class="action-group compact">
+                    <button class="btn primary" id="searchButton" type="button">查询</button>
+                    <button class="btn ghost" id="resetButton" type="reset">重置</button>
+                  </div>
+                </div>
+                <div class="filter-row time-row">
+                  <label class="field date-range-field">
+                    <span>开始时间</span>
+                    <input type="text" placeholder="开始时间" />
+                    <em class="range-sep">至</em>
+                    <input type="text" placeholder="结束时间" />
+                  </label>
+                  <label class="field date-range-field">
+                    <span>结算时间</span>
+                    <input type="text" placeholder="开始时间" />
+                    <em class="range-sep">至</em>
+                    <input type="text" placeholder="结束时间" />
+                  </label>
+                </div>
+              </form>
+
+            </section>
+
+            <section class="table-panel">
+              <div class="table-meta">
+                <div class="meta-left">
+                  <strong id="tableTitle">视讯注单明细</strong>
+                  <span id="tableSubline">共 12,486 条记录，已结算 12,013 条，异常注单 27 条</span>
+                </div>
+                <div class="meta-right">
+                  <span class="legend-item"><i class="dot positive"></i>玩家盈利</span>
+                  <span class="legend-item"><i class="dot negative"></i>玩家亏损</span>
+                </div>
+              </div>
+
+              <div class="table-shell">
+                <div class="table-wrap">
+                  <table class="record-table" id="recordTable">
+                    <thead>
+                      <tr>
+                        <th>玩家名称 / ID</th>
+                        <th>流水单号</th>
+                        <th>游戏厂商</th>
+                        <th>游戏类型</th>
+                        <th>游戏名称</th>
+                        <th>币种</th>
+                        <th>投注额</th>
+                        <th>有效投注</th>
+                        <th>玩家输赢</th>
+                        <th>派彩</th>
+                        <th>玩家下注</th>
+                        <th>游戏结果</th>
+                        <th>桌号</th>
+                        <th>局号</th>
+                        <th>投注时间</th>
+                        <th>结算时间</th>
+                      </tr>
+                    </thead>
+                    <tbody id="recordTableBody">
+                      <tr>
+                        <td class="player-cell"><strong>Windr</strong><span>P12313</span></td>
+                        <td title="DG202606100001">DG202606100001</td>
+                        <td>DG</td>
+                        <td>视讯</td>
+                        <td>百家乐</td>
+                        <td>USDT</td>
+                        <td class="num">3,000.00</td>
+                        <td class="num">3,000.00</td>
+                        <td class="num negative">-1,250.00</td>
+                        <td class="num">1,750.00</td>
+                        <td>庄 2,000 / 闲 1,000</td>
+                        <td>庄赢</td>
+                        <td>VIP-08</td>
+                        <td>R20260610-88123</td>
+                        <td>2026-06-10 10:18:23</td>
+                        <td>2026-06-10 10:19:02</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <footer class="pagination-bar">
+                <button class="page-btn disabled" type="button" aria-label="首页">|&lsaquo;</button>
+                <button class="page-btn disabled" type="button" aria-label="上一页">&lsaquo;</button>
+                <button class="page-btn current" type="button">1</button>
+                <button class="page-btn" type="button">2</button>
+                <button class="page-btn" type="button">3</button>
+                <button class="page-btn" type="button" aria-label="下一页">&rsaquo;</button>
+                <button class="page-btn" type="button" aria-label="末页">&rsaquo;|</button>
+                <input class="page-input" type="text" value="1" aria-label="当前页" />
+                <span>/ 625</span>
+                <select class="page-size" aria-label="每页条数">
+                  <option>20条/页</option>
+                  <option>50条/页</option>
+                  <option>100条/页</option>
+                </select>
+                <span id="pageTotalText">共 12486 条记录</span>
+              </footer>
+            </section>
+          </div>
+        </main>
+      </div>
+
+      <div class="result-modal" id="resultModal" hidden>
+        <div class="result-modal-backdrop" data-close-result-modal="true"></div>
+        <div class="result-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="resultModalTitle">
+          <div class="result-modal-head">
+            <strong id="resultModalTitle">结果详情</strong>
+            <button class="result-modal-close" id="resultModalClose" type="button" aria-label="关闭">×</button>
+          </div>
+          <div class="result-modal-body">
+            <div class="result-detail-grid" id="resultDetailGrid"></div>
+          </div>
+          <div class="result-modal-foot">
+            <button class="btn ghost" id="resultModalCancel" type="button">关闭</button>
+            <button class="btn primary" id="resultModalConfirm" type="button">确定</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="custom/js/游戏记录.js"></script>
+  </body>
+</html>

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>用户标签管理</title>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+    <meta http-equiv="content-type" content="text/html; charset=utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link href="resources/css/axure_rp_page.css" type="text/css" rel="stylesheet"/>
+    <link href="data/styles.css" type="text/css" rel="stylesheet"/>
+    <link href="files/用户标签管理/styles.css" type="text/css" rel="stylesheet"/>
+    <link href="custom/css/用户标签管理.css" type="text/css" rel="stylesheet"/>
+    <script src="resources/scripts/jquery-3.7.1.min.js"></script>
+    <script src="resources/scripts/axure/axQuery.js"></script>
+    <script src="resources/scripts/axure/globals.js"></script>
+    <script src="resources/scripts/axutils.js"></script>
+    <script src="resources/scripts/axure/annotation.js"></script>
+    <script src="resources/scripts/axure/axQuery.std.js"></script>
+    <script src="resources/scripts/axure/doc.js"></script>
+    <script src="resources/scripts/messagecenter.js"></script>
+    <script src="resources/scripts/axure/events.js"></script>
+    <script src="resources/scripts/axure/recording.js"></script>
+    <script src="resources/scripts/axure/action.js"></script>
+    <script src="resources/scripts/axure/expr.js"></script>
+    <script src="resources/scripts/axure/geometry.js"></script>
+    <script src="resources/scripts/axure/flyout.js"></script>
+    <script src="resources/scripts/axure/model.js"></script>
+    <script src="resources/scripts/axure/repeater.js"></script>
+    <script src="resources/scripts/axure/sto.js"></script>
+    <script src="resources/scripts/axure/utils.temp.js"></script>
+    <script src="resources/scripts/axure/variables.js"></script>
+    <script src="resources/scripts/axure/drag.js"></script>
+    <script src="resources/scripts/axure/move.js"></script>
+    <script src="resources/scripts/axure/visibility.js"></script>
+    <script src="resources/scripts/axure/style.js"></script>
+    <script src="resources/scripts/axure/adaptive.js"></script>
+    <script src="resources/scripts/axure/tree.js"></script>
+    <script src="resources/scripts/axure/init.temp.js"></script>
+    <script src="resources/scripts/axure/legacy.js"></script>
+    <script src="resources/scripts/axure/viewer.js"></script>
+    <script src="resources/scripts/axure/math.js"></script>
+    <script src="resources/scripts/axure/jquery.nicescroll.min.js"></script>
+    <script src="data/document.js"></script>
+    <script src="files/用户标签管理/data.js"></script>
+    <script type="text/javascript">
+      $axure.utils.getTransparentGifPath = function() { return 'resources/images/transparent.gif'; };
+      $axure.utils.getOtherPath = function() { return 'resources/Other.html'; };
+      $axure.utils.getReloadPath = function() { return 'resources/reload.html'; };
+    </script>
+  </head>
+  <body>
+    <div id="base" class="">
+      <div class="user-tag-page">
+        <header class="tag-titlebar"><a class="tag-title-icon" href="所有会员.html" aria-label="返回会员列表">‹</a><span>用户管理</span><b>/</b><strong>标签管理</strong></header>
+        <div class="tag-workspace">
+          <nav class="tag-local-nav" aria-label="标签管理导航">
+            <strong>标签管理</strong>
+            <button class="is-active" type="button" data-view-target="tags">标签列表</button>
+            <button type="button" data-view-target="groups">标签组管理</button>
+            <button type="button" data-view-target="mapping">条件映射</button>
+            <button type="button" data-view-target="business">业务匹配配置</button>
+          </nav>
+          <main class="tag-main">
+            <div class="tag-feedback" data-feedback role="status" hidden></div>
+
+            <section class="tag-view" data-view-panel="tags">
+              <div class="tag-panel-heading"><h1>标签列表</h1></div>
+              <div class="tag-segmented" role="group" aria-label="标签类型">
+                <button class="is-active" type="button" aria-pressed="true" data-tag-type="automatic">规则标签</button>
+                <button type="button" aria-pressed="false" data-tag-type="manual">手动标签</button>
+              </div>
+              <form class="tag-filter-panel" data-tag-filter-form>
+                <label class="tag-filter-field"><span>标签名称</span><input type="search" data-filter-name placeholder="请输入标签名称"/></label>
+                <label class="tag-filter-field"><span>标签组</span><select data-filter-group><option value="">全部标签组</option></select></label>
+                <label class="tag-filter-field" data-rule-filter><span>状态</span><select data-filter-status><option value="">全部状态</option><option value="enabled">启用</option><option value="disabled">停用</option></select></label>
+                <label class="tag-filter-field"><span>来源</span><select data-filter-source><option value="">全部来源</option></select></label>
+                <label class="tag-filter-field" data-rule-filter><span>依赖事件</span><select data-filter-event><option value="">全部事件</option></select></label>
+                <div class="tag-filter-field tag-date-filter" data-rule-filter><span>最近更新时间</span><div class="tag-date-range"><input type="date" data-filter-updated-start aria-label="更新时间开始"/><span>至</span><input type="date" data-filter-updated-end aria-label="更新时间结束"/></div></div>
+                <div class="tag-filter-actions"><button class="tag-primary" type="submit">查询</button><button class="tag-secondary" type="reset">重置</button></div>
+                <p class="tag-filter-error" data-filter-error role="alert" hidden></p>
+              </form>
+              <div class="tag-list-heading"><h2 data-tag-list-title>规则标签列表</h2><button class="tag-primary" type="button" data-open-tag>＋ 新增规则标签</button></div>
+              <div class="tag-table-wrap">
+                <table class="tag-table tag-rule-table">
+                  <thead data-tag-head><tr><th>标签名称</th><th>所属标签组</th><th>会员数</th><th>判定条件摘要</th><th>状态</th><th>来源</th><th>依赖事件</th><th>移除方式</th><th>备注</th><th>最近更新时间</th><th>修改人</th><th>操作</th></tr></thead>
+                  <tbody data-tag-rows><tr><td>近7日活跃投注</td><td>召回人群</td><td>1</td><td>近7天投注次数 ≥ 10</td><td>启用</td><td>规则计算</td><td>投注事件</td><td>打上后 24 小时移除</td><td>近7天投注达到10次的会员</td><td>2026-12-03</td><td>运营管理员</td><td>详情</td></tr></tbody>
+                </table>
+                <div class="tag-empty" data-tag-empty hidden>暂无匹配标签</div>
+              </div>
+              <div class="tag-table-foot"><span data-tag-result-count>显示全部标签</span></div>
+            </section>
+
+            <section class="tag-view" data-view-panel="groups" hidden>
+              <div class="tag-panel-heading"><h1>标签组管理</h1></div>
+              <div class="tag-segmented" role="group" aria-label="标签组类型">
+                <button class="is-active" type="button" aria-pressed="true" data-group-type="rule">规则标签组</button>
+                <button type="button" aria-pressed="false" data-group-type="manual">手动标签组</button>
+              </div>
+              <form class="tag-filter-panel tag-group-filter" data-group-filter-form>
+                <label class="tag-filter-field"><span>标签组名称</span><input type="search" data-group-filter-name placeholder="请输入标签组名称"/></label>
+                <div class="tag-filter-actions"><button class="tag-primary" type="submit">查询</button><button class="tag-secondary" type="reset">重置</button></div>
+              </form>
+              <div class="tag-list-heading"><h2 data-group-list-title>规则标签组列表</h2><button class="tag-primary" type="button" data-open-group>＋ 新增规则标签组</button></div>
+              <div class="tag-table-wrap">
+                <table class="tag-table tag-group-table">
+                  <thead data-group-head><tr><th>标签组名称</th><th>状态</th><th>标签数</th><th>最多命中数</th><th>依赖事件</th><th>业务引用</th><th>来源</th><th>备注</th><th>操作</th></tr></thead>
+                  <tbody data-group-rows><tr><td>召回人群</td><td>启用</td><td>3</td><td>2</td><td>投注事件、登录事件、充值事件</td><td>—</td><td>自定义</td><td>活跃与回访规则标签</td><td>编辑标签组</td></tr></tbody>
+                </table>
+                <div class="tag-empty" data-group-empty hidden>暂无标签组</div>
+              </div>
+              <div class="tag-table-foot"><span data-group-result-count>显示全部标签组</span><span>组内顺序决定标签展示优先级；业务匹配顺序独立配置</span></div>
+            </section>
+
+            <section class="tag-view" data-view-panel="mapping" hidden>
+              <div class="tag-panel-heading"><h1>规则标签条件映射</h1></div>
+              <div data-map-content>
+                <div class="tag-segmented tag-map-events" role="group" aria-label="事件类型">
+                  <button class="is-active" type="button" aria-pressed="true" data-map-event="">全部事件</button>
+                  <button type="button" aria-pressed="false" data-map-event="register">注册事件</button>
+                  <button type="button" aria-pressed="false" data-map-event="login">登录事件</button>
+                  <button type="button" aria-pressed="false" data-map-event="bet">投注事件</button>
+                  <button type="button" aria-pressed="false" data-map-event="deposit">充值事件</button>
+                  <button type="button" aria-pressed="false" data-map-event="withdraw">提现事件</button>
+                  <button type="button" aria-pressed="false" data-map-event="campaign">活动事件</button>
+                  <button type="button" aria-pressed="false" data-map-event="ledger">账变事件</button>
+                  <button type="button" aria-pressed="false" data-map-event="vip">VIP事件</button>
+                </div>
+                <form class="tag-filter-panel tag-map-filter" data-map-filter-form>
+                  <label class="tag-filter-field"><span>条件字段</span><input type="search" data-map-name placeholder="搜索条件字段"/></label>
+                  <label class="tag-filter-field"><span>取值类型</span><select data-map-type><option value="">全部类型</option><option value="number">数值</option><option value="text">文本</option><option value="enum">枚举</option><option value="boolean">是或否</option><option value="datetime">时间</option></select></label>
+                  <div class="tag-filter-actions"><button class="tag-primary" type="submit">查询</button><button class="tag-secondary" type="reset">重置</button></div>
+                </form>
+                <div class="tag-map-summary"><strong data-map-total>57</strong><span>条字段映射</span><span>运算符和值控件按字段类型联动</span></div>
+                <div class="tag-table-wrap">
+                  <table class="tag-table tag-map-table"><thead><tr><th>事件类型</th><th>条件字段</th><th>统计范围</th><th>取值类型</th><th>判断与取值控件</th><th>可用运算符</th></tr></thead>
+                    <tbody data-map-rows><tr><td>注册事件</td><td>会员类型</td><td>长期</td><td>枚举</td><td>单选 / 多选</td><td>=、!=、in、not in</td></tr><tr><td>投注事件</td><td>单笔投注金额众数</td><td>近 N 天</td><td>数值</td><td>单值或最小值 / 最大值</td><td>=、!=、&gt;、&lt;、≥、≤、区间</td></tr></tbody>
+                  </table>
+                  <div class="tag-empty" data-map-empty hidden>没有匹配的字段</div>
+                </div>
+                <div class="tag-table-foot"><span data-map-result-count role="status">显示全部 57 条字段</span><span>时区、统计日切、枚举编码、单位和精度以接口合同为准</span></div>
+              </div>
+            </section>
+
+            <section class="tag-view" data-view-panel="business" hidden>
+              <div class="tag-panel-heading"><h1>业务匹配配置</h1></div>
+              <div class="tag-segmented" role="group" aria-label="业务类型">
+                <button class="is-active" type="button" aria-pressed="true" data-business-type="activity">活动</button>
+                <button type="button" aria-pressed="false" data-business-type="firebase">Firebase 推送</button>
+                <button type="button" aria-pressed="false" data-business-type="risk">数值风控</button>
+              </div>
+              <div class="tag-business-heading" data-business-example="activity"><h2>新人活动</h2><p>同一活动只展示首次命中的配置</p></div>
+              <div class="tag-business-heading" data-business-example="firebase" hidden><h2>召回通知</h2><p>同一任务采用第一条命中的推送版本</p></div>
+              <div class="tag-business-heading" data-business-example="risk" hidden><h2>当局适用策略组</h2><p>命中当前策略后停止向下查找</p></div>
+              <div class="tag-table-wrap">
+                <table class="tag-table tag-business-table"><thead><tr><th>业务匹配顺序</th><th>引用对象</th><th>引用名称</th><th>对应配置</th><th>试算结果</th></tr></thead>
+                  <tbody data-business-example="activity">
+                    <tr><td>1</td><td>规则标签组</td><td>召回人群</td><td>活动版本 A</td><td>首条命中</td></tr>
+                    <tr><td>2</td><td>个人标签</td><td>会员服务</td><td>活动版本 B</td><td>未检查</td></tr>
+                  </tbody>
+                  <tbody data-business-example="firebase" hidden>
+                    <tr><td>1</td><td>规则标签组</td><td>召回人群</td><td>Firebase 推送版本 A</td><td>首条命中</td></tr>
+                    <tr><td>2</td><td>个人标签</td><td>会员服务</td><td>Firebase 推送版本 B</td><td>未检查</td></tr>
+                  </tbody>
+                  <tbody data-business-example="risk" hidden>
+                    <tr><td>1</td><td>规则标签组</td><td>召回人群</td><td>数值风控版本 A</td><td>首条命中</td></tr>
+                    <tr><td>2</td><td>个人标签</td><td>会员服务</td><td>数值风控版本 B</td><td>未检查</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="tag-business-note">演示数据。单标签与标签组的混排顺序待确认。</p>
+            </section>
+          </main>
+        </div>
+
+        <div class="tag-modal-mask" data-modal="tag" hidden>
+          <form class="tag-modal tag-rule-modal" data-tag-form novalidate role="dialog" aria-modal="true" aria-labelledby="tagFormTitle">
+            <header><strong id="tagFormTitle" data-tag-modal-title>新增规则标签</strong><button type="button" aria-label="关闭" data-close-modal>×</button></header>
+            <div class="tag-modal-content">
+              <p class="tag-legacy-note" data-tag-legacy hidden></p>
+              <div class="tag-form-grid tag-basic-grid">
+                <label class="tag-form-row"><span>标签名称</span><input data-tag-name maxlength="40" required placeholder="请输入标签名称"/></label>
+                <label class="tag-form-row" data-manual-tag-group-field hidden><span>所属标签组</span><select data-tag-group required><option value="">请选择手动标签组</option></select></label>
+                <label class="tag-form-row" data-tag-color-row><span>标签颜色</span><input data-tag-color type="color" value="#1683ff"/></label>
+                <label class="tag-form-row" data-rule-tag-status><span>开启状态</span><select data-tag-enabled><option value="true">启用</option><option value="false">停用</option></select></label>
+                <label class="tag-form-row" data-rule-tag-exit>
+                  <span>移除方式</span>
+                  <select data-tag-exit-mode aria-describedby="tagExitHelp">
+                    <option value="long_term">长期保留</option>
+                    <option value="hours">到期移除</option>
+                    <option value="immediate" hidden disabled>不再满足条件时移除（旧版）</option>
+                  </select>
+                  <small id="tagExitHelp">选择到期移除时，从打上标签的时间开始计时。</small>
+                </label>
+                <label class="tag-form-row" data-rule-tag-exit-hours hidden><span>保留时长</span><span class="tag-input-unit"><input data-tag-exit-hours type="number" min="1" step="1" placeholder="请输入小时数" aria-describedby="tagExitHelp" required disabled/><span>小时</span></span></label>
+                <label class="tag-form-row tag-note-row"><span>备注</span><textarea data-tag-note maxlength="160" placeholder="请输入备注"></textarea></label>
+              </div>
+              <p class="tag-rule-note" data-manual-tag-help hidden>此处维护标签字典。为会员添加或移除标签，请前往 <a href="所有会员.html">所有会员</a>。</p>
+              <fieldset class="tag-automatic-fields" data-automatic-fields>
+                <legend>条件配置</legend>
+                <div class="tag-rule-heading"><strong>条件组</strong><button class="text-action" type="button" data-add-group>＋ 新增条件组</button></div>
+                <div class="tag-rule-groups" data-rule-groups>
+                  <section class="tag-rule-group" data-rule-group>
+                    <header><strong data-condition-group-title>条件组 1</strong><label>条件关系<select data-group-logic><option value="AND">AND</option><option value="OR">OR</option></select></label><button class="text-action add-condition" type="button" data-add-condition>＋ 新增条件</button><button class="icon-action" type="button" data-remove-group aria-label="删除条件组" title="删除条件组">×</button></header>
+                    <div class="tag-condition-columns" aria-hidden="true"><span>条件类型</span><span>条件字段</span><span>统计范围</span><span>运算符</span><span>条件值</span><span>操作</span></div>
+                    <div class="tag-condition-list" data-condition-list>
+                      <div class="tag-rule-condition" data-rule-condition>
+                        <label><span>条件类型</span><select data-condition-event><option value="">请选择事件</option><option value="register">注册事件</option><option value="login">登录事件</option><option value="bet">投注事件</option><option value="deposit">充值事件</option><option value="withdraw">提现事件</option><option value="campaign">活动事件</option><option value="ledger">账变事件</option><option value="vip">VIP事件</option></select></label>
+                        <label><span>条件字段</span><select data-condition-field><option value="">请先选择事件</option></select></label>
+                        <div class="tag-condition-range-cell"><span class="tag-scope-label" data-condition-scope>—</span><label class="tag-days-input" data-condition-days-wrap hidden><span>近</span><input data-condition-days type="number" min="1" step="1" placeholder="N" aria-label="统计天数"/><span>天</span></label></div>
+                        <label><span>运算符</span><select data-condition-operator><option value="">请先选择字段</option></select></label>
+                        <div class="tag-condition-value"><span>条件值</span><div class="tag-value-controls" data-condition-value-controls><input data-condition-value type="text" placeholder="请先选择字段" aria-label="条件值"/></div></div>
+                        <button class="icon-action condition-delete" type="button" data-remove-condition aria-label="删除条件" title="删除条件">×</button>
+                      </div>
+                    </div>
+                  </section>
+                </div>
+                <p class="tag-rule-note">更换事件、条件字段或运算符后，请检查并补填已清空的条件项。</p>
+                <button class="text-action tag-map-link" type="button" data-open-field-map>查看八类事件与字段映射</button>
+              </fieldset>
+              <p class="tag-modal-error" data-tag-error role="alert" hidden></p>
+            </div>
+            <footer><button class="tag-secondary" type="button" data-close-modal>取消</button><button class="tag-primary" type="submit">确定</button></footer>
+          </form>
+        </div>
+
+        <div class="tag-modal-mask" data-modal="group" hidden>
+          <form class="tag-modal tag-group-modal" data-group-form novalidate role="dialog" aria-modal="true" aria-labelledby="tagGroupTitle">
+            <header><strong id="tagGroupTitle" data-group-modal-title>新增标签组</strong><button type="button" aria-label="关闭" data-close-modal>×</button></header>
+            <div class="tag-modal-content">
+              <div class="tag-form-grid tag-group-form-grid">
+                <label class="tag-form-row"><span>标签组名称</span><input data-group-name maxlength="40" required placeholder="请输入标签组名称"/></label>
+                <label class="tag-form-row" data-rule-group-status-field><span>开启状态</span><select data-rule-group-enabled><option value="true">启用</option><option value="false">停用</option></select></label>
+                <label class="tag-form-row" data-rule-group-limit-field><span>最多命中个数</span><input data-rule-group-limit type="number" min="1" step="1" value="1"/></label>
+                <label class="tag-form-row" data-manual-group-limit-field hidden><span>会员可打标签数</span><input data-manual-group-limit type="number" min="0" step="1" value="0"/><small>0 表示不限制</small></label>
+                <label class="tag-form-row tag-note-row"><span>备注</span><textarea data-group-note maxlength="160" placeholder="请输入备注"></textarea></label>
+              </div>
+              <section class="tag-group-tags" data-rule-group-tags>
+                <div class="tag-section-heading"><strong>包含规则标签</strong><button class="text-action" type="button" data-create-rule-tag-in-group>＋ 新增规则标签</button></div>
+                <label class="tag-filter-field tag-picker-search"><span>搜索规则标签</span><input type="search" data-group-tag-search placeholder="请输入标签名称"/></label>
+                <div class="tag-group-picker" data-group-tag-options></div>
+                <div class="tag-selected-heading">已选标签 <span>排序越靠前，展示优先级越高</span></div>
+                <ol class="tag-selected-list" data-group-tag-order><li>尚未选择标签</li></ol>
+              </section>
+              <p class="tag-modal-error" data-group-error role="alert" hidden></p>
+            </div>
+            <footer><button class="tag-secondary" type="button" data-close-modal>取消</button><button class="tag-primary" type="submit">确定</button></footer>
+          </form>
+        </div>
+
+        <div class="tag-modal-mask" data-modal="detail" hidden>
+          <section class="tag-modal tag-detail-modal" role="dialog" aria-modal="true" aria-labelledby="tagDetailTitle">
+            <header><strong id="tagDetailTitle" data-detail-title>标签详情</strong><button type="button" aria-label="关闭" data-close-modal>×</button></header>
+            <div class="tag-modal-content" data-detail-content></div>
+            <footer><button class="tag-secondary" type="button" data-close-modal>关闭</button></footer>
+          </section>
+        </div>
+
+        <div class="tag-modal-mask" data-modal="mapping" hidden>
+          <section class="tag-modal tag-mapping-modal" role="dialog" aria-modal="true" aria-labelledby="tagMappingTitle">
+            <header><strong id="tagMappingTitle">规则标签条件映射</strong><button type="button" aria-label="关闭" data-close-modal>×</button></header>
+            <div class="tag-modal-content" data-map-dialog-content></div>
+            <footer><button class="tag-secondary" type="button" data-close-modal data-map-return>返回规则表单</button></footer>
+          </section>
+        </div>
+
+        <div class="tag-modal-mask" data-modal="delete" hidden>
+          <section class="tag-modal tag-delete-modal" role="dialog" aria-modal="true" aria-labelledby="deleteTagTitle">
+            <header><strong id="deleteTagTitle" data-confirm-title>删除确认</strong><button type="button" aria-label="关闭" data-close-modal>×</button></header>
+            <div class="tag-modal-content"><p data-delete-copy>确认删除所选对象？</p><p class="tag-modal-error" data-confirm-error role="alert" hidden></p></div>
+            <footer><button class="tag-secondary" type="button" data-close-modal>取消</button><button class="tag-danger" type="button" data-confirm-delete>确认删除</button></footer>
+          </section>
+        </div>
+      </div>
+    </div>
+    <script src="custom/js/axure-custom-page-ready.js"></script>
+    <script src="resources/scripts/axure/ios.js"></script>
+    <script src="custom/js/user-tag-store.js"></script>
+    <script src="custom/js/用户标签管理.js"></script>
+  </body>
+</html>

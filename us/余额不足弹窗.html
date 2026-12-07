@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>余额限制弹窗配置</title>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+    <meta http-equiv="content-type" content="text/html; charset=utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link href="resources/css/axure_rp_page.css" type="text/css" rel="stylesheet"/>
+    <link href="data/styles.css" type="text/css" rel="stylesheet"/>
+    <link href="files/余额不足弹窗/styles.css" type="text/css" rel="stylesheet"/>
+    <link href="custom/component-library/css/tokens.css" type="text/css" rel="stylesheet"/>
+    <link href="custom/component-library/css/components.css" type="text/css" rel="stylesheet"/>
+    <link href="custom/css/余额不足弹窗.css" type="text/css" rel="stylesheet"/>
+    <script src="resources/scripts/jquery-3.7.1.min.js"></script>
+    <script src="resources/scripts/axure/axQuery.js"></script>
+    <script src="resources/scripts/axure/globals.js"></script>
+    <script src="resources/scripts/axutils.js"></script>
+    <script src="resources/scripts/axure/annotation.js"></script>
+    <script src="resources/scripts/axure/axQuery.std.js"></script>
+    <script src="resources/scripts/axure/doc.js"></script>
+    <script src="resources/scripts/messagecenter.js"></script>
+    <script src="resources/scripts/axure/events.js"></script>
+    <script src="resources/scripts/axure/recording.js"></script>
+    <script src="resources/scripts/axure/action.js"></script>
+    <script src="resources/scripts/axure/expr.js"></script>
+    <script src="resources/scripts/axure/geometry.js"></script>
+    <script src="resources/scripts/axure/flyout.js"></script>
+    <script src="resources/scripts/axure/model.js"></script>
+    <script src="resources/scripts/axure/repeater.js"></script>
+    <script src="resources/scripts/axure/sto.js"></script>
+    <script src="resources/scripts/axure/utils.temp.js"></script>
+    <script src="resources/scripts/axure/variables.js"></script>
+    <script src="resources/scripts/axure/drag.js"></script>
+    <script src="resources/scripts/axure/move.js"></script>
+    <script src="resources/scripts/axure/visibility.js"></script>
+    <script src="resources/scripts/axure/style.js"></script>
+    <script src="resources/scripts/axure/adaptive.js"></script>
+    <script src="resources/scripts/axure/tree.js"></script>
+    <script src="resources/scripts/axure/init.temp.js"></script>
+    <script src="resources/scripts/axure/legacy.js"></script>
+    <script src="resources/scripts/axure/viewer.js"></script>
+    <script src="resources/scripts/axure/math.js"></script>
+    <script src="resources/scripts/axure/jquery.nicescroll.min.js"></script>
+    <script src="data/document.js"></script>
+    <script src="files/余额不足弹窗/data.js"></script>
+    <script type="text/javascript">
+      $axure.utils.getTransparentGifPath = function() { return 'resources/images/transparent.gif'; };
+      $axure.utils.getOtherPath = function() { return 'resources/Other.html'; };
+      $axure.utils.getReloadPath = function() { return 'resources/reload.html'; };
+    </script>
+  </head>
+  <body data-axure-page-id="game_balance_shortage_popup">
+    <div id="base" class="">
+      <main class="custom-page-shell balance-config-page">
+        <header class="page-titlebar">
+          <nav aria-label="当前位置">
+            <span>游戏中心</span>
+            <b>/</b>
+            <strong>余额限制弹窗配置</strong>
+          </nav>
+        </header>
+
+        <section class="content-panel" aria-labelledby="pageTitle">
+          <header class="config-heading">
+            <div>
+              <h1 id="pageTitle">余额限制弹窗配置</h1>
+              <p>配置从大厅进入游戏及游戏中的余额限制提醒；余额不足时引导充值，余额过高时全局拦截并引导提现。</p>
+            </div>
+          </header>
+
+          <div class="cl-tabs balance-tabs" role="tablist" aria-label="余额限制配置分类">
+            <button class="cl-tab is-active" type="button" role="tab" aria-selected="true" data-cl-tab-group="balancePopupTabs" data-cl-tab="shortage">余额不足提醒</button>
+            <button class="cl-tab" type="button" role="tab" aria-selected="false" data-cl-tab-group="balancePopupTabs" data-cl-tab="overlimit">余额过高拦截</button>
+          </div>
+
+          <section class="cl-tab-panel" data-cl-tab-group="balancePopupTabs" data-cl-tab-panel="shortage">
+            <div class="tab-edit-toolbar">
+              <div class="section-actions">
+                <button class="cl-btn cl-btn-primary" type="button" data-action="edit-shortage-config">编辑</button>
+                <button class="cl-btn" type="button" data-action="cancel-shortage-config" hidden>取消</button>
+                <button class="cl-btn cl-btn-primary" type="button" data-action="save-shortage-config" hidden>保存</button>
+              </div>
+            </div>
+            <p class="section-error tab-save-error" data-shortage-save-error role="alert" hidden></p>
+            <section class="config-section basic-config-block" aria-labelledby="triggerTitle">
+              <div class="section-heading">
+                <div>
+                  <h2 id="triggerTitle">基础配置</h2>
+                  <p class="section-hint">从大厅进入游戏或游戏中检测到余额不高于限制金额时弹出充值提醒。</p>
+                </div>
+              </div>
+
+              <div class="inline-rule-grid">
+                <div class="inline-rule-item">
+                  <span class="rule-label">弹窗开关</span>
+                  <label class="switch-field" for="triggerEnabled">
+                    <input class="switch-input" id="triggerEnabled" type="checkbox" checked disabled/>
+                    <span class="switch-track" aria-hidden="true"></span>
+                    <span class="switch-state" data-view-enabled>启用</span>
+                  </label>
+                </div>
+                <div class="inline-rule-item">
+                  <label class="rule-label" for="balanceLimitInput">金额限制</label>
+                  <div class="inline-input-group">
+                    <span class="rule-operator">当前余额 ≤</span>
+                    <input class="cl-input balance-limit-input" id="balanceLimitInput" type="number" min="0" step="0.01" value="20" disabled/>
+                  </div>
+                </div>
+                <div class="inline-rule-item">
+                  <span class="rule-label">触发时机</span>
+                  <strong class="rule-value">从大厅进入游戏、游戏中</strong>
+                </div>
+              </div>
+            </section>
+
+            <div class="tab-bottom-split">
+              <section class="config-section copy-config-block" aria-labelledby="shortageCopyTitle">
+                <div class="section-heading">
+                  <div>
+                    <h2 id="shortageCopyTitle">文本与按钮配置</h2>
+                    <p class="section-hint">配置余额不足弹窗的统一标题、文本及关闭/充值按钮文案，右侧预览会随编辑实时更新。</p>
+                  </div>
+                </div>
+
+                <div class="copy-form-grid">
+                  <div class="cl-form-field">
+                    <label for="shortageTitle"><span class="cl-required">*</span>标题</label>
+                    <input class="cl-input" id="shortageTitle" type="text" maxlength="40" value="余额不足" disabled/>
+                  </div>
+                  <div class="cl-form-field">
+                    <label for="shortageCloseText"><span class="cl-required">*</span>关闭按钮文案</label>
+                    <input class="cl-input" id="shortageCloseText" type="text" maxlength="16" value="关闭" disabled/>
+                  </div>
+                  <div class="cl-form-field">
+                    <label for="shortageRechargeText"><span class="cl-required">*</span>充值按钮文案</label>
+                    <input class="cl-input" id="shortageRechargeText" type="text" maxlength="16" value="立即充值" disabled/>
+                  </div>
+                  <div class="cl-form-field is-wide">
+                    <label for="shortageDescription"><span class="cl-required">*</span>文本</label>
+                    <textarea class="cl-textarea" id="shortageDescription" rows="2" maxlength="160" disabled>余额不足，请充值后继续游戏。</textarea>
+                  </div>
+                </div>
+
+              </section>
+
+              <aside class="preview-block" aria-label="余额不足弹窗预览">
+                <div class="preview-panel">
+                  <div class="preview-panel-head">
+                    <h3>弹窗预览</h3>
+                  </div>
+                  <div class="preview-stage">
+                    <div class="game-popup-preview is-shortage">
+                      <span class="preview-icon" aria-hidden="true">!</span>
+                      <h4 data-shortage-preview-title>余额不足</h4>
+                      <p data-shortage-preview-description>余额不足，请充值后继续游戏。</p>
+                      <div class="preview-actions">
+                        <button class="cl-btn preview-btn-secondary" type="button" data-shortage-preview-close>关闭</button>
+                        <button class="cl-btn cl-btn-primary preview-btn-primary" type="button" data-shortage-preview-primary>立即充值</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </aside>
+            </div>
+
+            <section class="config-section tiers-section" aria-labelledby="tiersTitle">
+              <div class="section-heading">
+                <div>
+                  <h2 id="tiersTitle">充值档位配置</h2>
+                  <p class="section-hint">档位仅决定点击充值按钮后拉起充值面板的预填金额（不影响弹窗文字）；未充值用户按 0 匹配，命中多档时取最高门槛。</p>
+                </div>
+                <button class="cl-btn cl-btn-primary" type="button" data-action="add-tier" hidden>添加档位</button>
+              </div>
+              <div class="table-scroll">
+                <table class="tier-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">上次充值金额 ≥</th>
+                      <th scope="col">预填金额</th>
+                      <th scope="col">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody data-tier-rows>
+                    <tr>
+                      <td><strong class="threshold">≥ 0</strong><small>未充值用户适用</small></td>
+                      <td>10</td>
+                      <td class="tier-row-action">—</td>
+                    </tr>
+                    <tr>
+                      <td><strong class="threshold">≥ 100</strong><small>满足门槛后命中</small></td>
+                      <td>100</td>
+                      <td class="tier-row-action">—</td>
+                    </tr>
+                    <tr>
+                      <td><strong class="threshold">≥ 500</strong><small>满足门槛后命中</small></td>
+                      <td>500</td>
+                      <td class="tier-row-action">—</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="section-error" data-tier-error role="alert" hidden></p>
+            </section>
+          </section>
+
+          <section class="cl-tab-panel" data-cl-tab-group="balancePopupTabs" data-cl-tab-panel="overlimit" hidden>
+            <div class="tab-edit-toolbar">
+              <div class="section-actions">
+                <button class="cl-btn cl-btn-primary" type="button" data-action="edit-overlimit">编辑</button>
+                <button class="cl-btn" type="button" data-action="cancel-overlimit" hidden>取消</button>
+                <button class="cl-btn cl-btn-primary" type="button" data-action="save-overlimit" hidden>保存</button>
+              </div>
+            </div>
+            <section class="config-section basic-config-block" aria-labelledby="overlimitRuleTitle">
+              <div class="section-heading">
+                <div>
+                  <h2 id="overlimitRuleTitle">基础配置</h2>
+                  <p class="section-hint">全平台通用限制；在从大厅进入游戏或游戏中检测到当前余额过高时触发拦截，引导玩家先提现。</p>
+                </div>
+              </div>
+
+              <div class="inline-rule-grid">
+                <div class="inline-rule-item">
+                  <span class="rule-label">拦截开关</span>
+                  <label class="switch-field" for="overlimitEnabled">
+                    <input class="switch-input" id="overlimitEnabled" type="checkbox" checked disabled/>
+                    <span class="switch-track" aria-hidden="true"></span>
+                    <span class="switch-state" data-overlimit-view-enabled>启用</span>
+                  </label>
+                </div>
+                <div class="inline-rule-item">
+                  <label class="rule-label" for="overlimitThresholdInput">金额限制</label>
+                  <div>
+                    <div class="inline-input-group">
+                      <span class="rule-operator">当前余额 ≥</span>
+                      <input class="cl-input balance-limit-input" id="overlimitThresholdInput" type="number" min="0.01" step="0.01" value="10000" disabled/>
+                    </div>
+                    <small class="field-hint">须大于余额不足金额限制（当前为 <span data-shortage-limit-ref>20</span>）</small>
+                  </div>
+                </div>
+                <div class="inline-rule-item">
+                  <span class="rule-label">触发时机</span>
+                  <strong class="rule-value">从大厅进入游戏、游戏中</strong>
+                </div>
+              </div>
+            </section>
+
+            <div class="tab-bottom-split">
+              <section class="config-section copy-config-block" aria-labelledby="overlimitCopyTitle">
+                <div class="section-heading">
+                  <div>
+                    <h2 id="overlimitCopyTitle">文本与按钮配置</h2>
+                    <p class="section-hint">配置拦截弹窗展示的标题、文本及关闭/提现按钮文案，右侧预览会随编辑实时更新。</p>
+                  </div>
+                </div>
+
+                <div class="copy-form-grid">
+                  <div class="cl-form-field">
+                    <label for="overlimitTitle"><span class="cl-required">*</span>标题</label>
+                    <input class="cl-input" id="overlimitTitle" type="text" maxlength="40" value="余额过高" disabled/>
+                  </div>
+                  <div class="cl-form-field">
+                    <label for="overlimitCloseText"><span class="cl-required">*</span>关闭按钮文案</label>
+                    <input class="cl-input" id="overlimitCloseText" type="text" maxlength="16" value="关闭" disabled/>
+                  </div>
+                  <div class="cl-form-field">
+                    <label for="overlimitWithdrawText"><span class="cl-required">*</span>提现按钮文案</label>
+                    <input class="cl-input" id="overlimitWithdrawText" type="text" maxlength="16" value="提现" disabled/>
+                  </div>
+                  <div class="cl-form-field is-wide">
+                    <label for="overlimitDescription"><span class="cl-required">*</span>文本</label>
+                    <textarea class="cl-textarea" id="overlimitDescription" rows="2" maxlength="160" disabled>你的余额过高，继续前请先提现。</textarea>
+                  </div>
+                </div>
+
+                <p class="section-error" data-overlimit-error role="alert" hidden></p>
+              </section>
+
+              <aside class="preview-block" aria-label="余额过高弹窗预览">
+                <div class="preview-panel">
+                  <div class="preview-panel-head">
+                    <h3>弹窗预览</h3>
+                  </div>
+                  <div class="preview-stage">
+                    <div class="game-popup-preview is-overlimit">
+                      <span class="preview-icon" aria-hidden="true">!</span>
+                      <h4 data-overlimit-preview-title>余额过高</h4>
+                      <p data-overlimit-preview-description>你的余额过高，继续前请先提现。</p>
+                      <div class="preview-actions">
+                        <button class="cl-btn preview-btn-secondary" type="button" data-overlimit-preview-close>关闭</button>
+                        <button class="cl-btn cl-btn-primary preview-btn-primary" type="button" data-overlimit-preview-primary>提现</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </aside>
+            </div>
+          </section>
+
+          <p class="page-message" role="status" data-page-message hidden></p>
+        </section>
+      </main>
+
+    </div>
+    <script src="custom/js/axure-custom-page-ready.js"></script>
+    <script src="resources/scripts/axure/ios.js"></script>
+    <script src="custom/component-library/js/components.js"></script>
+    <script src="custom/js/余额不足弹窗.js"></script>
+  </body>
+</html>

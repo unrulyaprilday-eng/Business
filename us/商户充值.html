@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>商户充值</title>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+    <meta http-equiv="content-type" content="text/html; charset=utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link href="resources/css/axure_rp_page.css" type="text/css" rel="stylesheet"/>
+    <link href="data/styles.css" type="text/css" rel="stylesheet"/>
+    <link href="files/商户充值/styles.css" type="text/css" rel="stylesheet"/>
+    <link href="custom/css/merchant-recharge.css" type="text/css" rel="stylesheet"/>
+    <script src="resources/scripts/jquery-3.7.1.min.js"></script>
+    <script src="resources/scripts/axure/axQuery.js"></script>
+    <script src="resources/scripts/axure/globals.js"></script>
+    <script src="resources/scripts/axutils.js"></script>
+    <script src="resources/scripts/axure/annotation.js"></script>
+    <script src="resources/scripts/axure/axQuery.std.js"></script>
+    <script src="resources/scripts/axure/doc.js"></script>
+    <script src="resources/scripts/messagecenter.js"></script>
+    <script src="resources/scripts/axure/events.js"></script>
+    <script src="resources/scripts/axure/recording.js"></script>
+    <script src="resources/scripts/axure/action.js"></script>
+    <script src="resources/scripts/axure/expr.js"></script>
+    <script src="resources/scripts/axure/geometry.js"></script>
+    <script src="resources/scripts/axure/flyout.js"></script>
+    <script src="resources/scripts/axure/model.js"></script>
+    <script src="resources/scripts/axure/repeater.js"></script>
+    <script src="resources/scripts/axure/sto.js"></script>
+    <script src="resources/scripts/axure/utils.temp.js"></script>
+    <script src="resources/scripts/axure/variables.js"></script>
+    <script src="resources/scripts/axure/drag.js"></script>
+    <script src="resources/scripts/axure/move.js"></script>
+    <script src="resources/scripts/axure/visibility.js"></script>
+    <script src="resources/scripts/axure/style.js"></script>
+    <script src="resources/scripts/axure/adaptive.js"></script>
+    <script src="resources/scripts/axure/tree.js"></script>
+    <script src="resources/scripts/axure/init.temp.js"></script>
+    <script src="resources/scripts/axure/legacy.js"></script>
+    <script src="resources/scripts/axure/viewer.js"></script>
+    <script src="resources/scripts/axure/math.js"></script>
+    <script src="resources/scripts/axure/jquery.nicescroll.min.js"></script>
+    <script src="data/document.js"></script>
+    <script src="files/商户充值/data.js"></script>
+    <script type="text/javascript">
+      $axure.utils.getTransparentGifPath = function() { return 'resources/images/transparent.gif'; };
+      $axure.utils.getOtherPath = function() { return 'resources/Other.html'; };
+      $axure.utils.getReloadPath = function() { return 'resources/reload.html'; };
+    </script>
+  </head>
+  <body>
+    <div id="base" class="">
+      <main class="merchant-recharge-page recharge-shell">
+        <section class="recharge-card">
+          <div class="page-tabs" role="tablist" aria-label="充值方式">
+            <button class="tab is-active" type="button">充值</button>
+          </div>
+
+          <div class="channel-title">
+            <span class="coin-mark" aria-hidden="true">T</span>
+            <span>USDT</span>
+          </div>
+
+          <div class="amount-grid" aria-label="快捷金额">
+            <button class="amount-card" type="button" data-amount="1000">
+              <span>1000 U</span>
+              <span class="bonus bonus-rate">+1%</span>
+              <span class="bonus bonus-extra">+2%</span>
+            </button>
+            <button class="amount-card" type="button" data-amount="2000">
+              <span>2000 U</span>
+              <span class="bonus bonus-rate">+1%</span>
+              <span class="bonus bonus-extra">+2U</span>
+            </button>
+            <button class="amount-card" type="button" data-amount="5000">
+              <span>5000 U</span>
+              <span class="bonus bonus-rate">+1%</span>
+              <span class="bonus bonus-extra">+2U</span>
+            </button>
+            <button class="amount-card" type="button" data-amount="10000">
+              <span>10000 U</span>
+              <span class="bonus bonus-rate">+1%</span>
+              <span class="bonus bonus-extra">+2%</span>
+            </button>
+            <button class="amount-card" type="button" data-amount="20000">
+              <span>20000 U</span>
+              <span class="bonus bonus-rate">+1%</span>
+              <span class="bonus bonus-extra">+2U</span>
+            </button>
+            <button class="amount-card" type="button" data-amount="50000">
+              <span>50000 U</span>
+              <span class="bonus bonus-rate">+1%</span>
+              <span class="bonus bonus-extra">+2%</span>
+            </button>
+          </div>
+
+          <p class="danger-copy">实际转账的金额 必须与 输入的充值金额 一致，否则可能无法快速自动到账</p>
+
+          <div class="form-stack">
+            <label class="amount-input">
+              <input id="rechargeAmount" inputmode="decimal" placeholder="请输入充值金额" type="text"/>
+              <span>USDT</span>
+            </label>
+            <div id="bonusHint" class="bonus-hint" hidden>
+              充值以上数量将赠送您 <strong id="giftBonusAmount">0</strong> USDT
+            </div>
+            <input id="rechargeRemark" class="remark-input" maxlength="40" placeholder="备注（可选）" type="text"/>
+            <button id="submitRecharge" class="submit-button" disabled type="button">立即充值</button>
+          </div>
+
+          <div class="notice-block">
+            <h3>温馨提示:</h3>
+            <ol>
+              <li class="is-red">仅支持USDT充值，网络为TRC20协议</li>
+              <li class="is-red">因充币地址不定期更换，请在当前页面充值！切勿保存地址充币，否则自行承担损失！</li>
+              <li>拉取订单后，请勿修改金额。</li>
+            </ol>
+          </div>
+
+          <div class="notice-block rules">
+            <h3>赠送说明:</h3>
+            <ol>
+              <li>笔笔送：每一笔充值都赠送充值金额的1%。</li>
+              <li>
+                额外再送阶梯:
+                <dl>
+                  <div><dt>&gt;= 1000U</dt><dd>赠送 2%</dd></div>
+                  <div><dt>&gt;= 2000U</dt><dd>赠送 2U</dd></div>
+                  <div><dt>&gt;= 5000U</dt><dd>赠送 2U</dd></div>
+                  <div><dt>&gt;= 10000U</dt><dd>赠送 2%</dd></div>
+                  <div><dt>&gt;= 20000U</dt><dd>赠送 2U</dd></div>
+                  <div><dt>&gt;= 50000U</dt><dd>赠送 2%</dd></div>
+                </dl>
+              </li>
+            </ol>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script src="custom/js/merchant-recharge.js"></script>
+    <script src="custom/js/axure-custom-page-ready.js"></script>
+    <script src="resources/scripts/axure/ios.js"></script>
+  </body>
+</html>

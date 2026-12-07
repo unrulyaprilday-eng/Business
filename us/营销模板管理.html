@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>营销模板</title>
+  <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+  <meta http-equiv="content-type" content="text/html; charset=utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <link href="resources/css/axure_rp_page.css" rel="stylesheet"/>
+  <link href="data/styles.css" rel="stylesheet"/>
+  <link href="files/营销模板管理/styles.css" rel="stylesheet"/>
+  <link href="custom/component-library/css/tokens.css" rel="stylesheet"/>
+  <link href="custom/component-library/css/components.css" rel="stylesheet"/>
+  <link href="custom/css/营销运营精简.css" rel="stylesheet"/>
+  <script src="resources/scripts/jquery-3.7.1.min.js"></script>
+  <script src="resources/scripts/axure/axQuery.js"></script>
+  <script src="resources/scripts/axure/globals.js"></script>
+  <script src="resources/scripts/axutils.js"></script>
+  <script src="resources/scripts/axure/annotation.js"></script>
+  <script src="resources/scripts/axure/axQuery.std.js"></script>
+  <script src="resources/scripts/axure/doc.js"></script>
+  <script src="resources/scripts/messagecenter.js"></script>
+  <script src="resources/scripts/axure/events.js"></script>
+  <script src="resources/scripts/axure/recording.js"></script>
+  <script src="resources/scripts/axure/action.js"></script>
+  <script src="resources/scripts/axure/expr.js"></script>
+  <script src="resources/scripts/axure/geometry.js"></script>
+  <script src="resources/scripts/axure/flyout.js"></script>
+  <script src="resources/scripts/axure/model.js"></script>
+  <script src="resources/scripts/axure/repeater.js"></script>
+  <script src="resources/scripts/axure/sto.js"></script>
+  <script src="resources/scripts/axure/utils.temp.js"></script>
+  <script src="resources/scripts/axure/variables.js"></script>
+  <script src="resources/scripts/axure/drag.js"></script>
+  <script src="resources/scripts/axure/move.js"></script>
+  <script src="resources/scripts/axure/visibility.js"></script>
+  <script src="resources/scripts/axure/style.js"></script>
+  <script src="resources/scripts/axure/adaptive.js"></script>
+  <script src="resources/scripts/axure/tree.js"></script>
+  <script src="resources/scripts/axure/init.temp.js"></script>
+  <script src="resources/scripts/axure/legacy.js"></script>
+  <script src="resources/scripts/axure/viewer.js"></script>
+  <script src="resources/scripts/axure/math.js"></script>
+  <script src="resources/scripts/axure/jquery.nicescroll.min.js"></script>
+  <script src="data/document.js"></script>
+  <script src="files/营销模板管理/data.js"></script>
+</head>
+<body>
+  <div id="base" class="">
+    <div class="mo-page">
+      <header class="mo-topbar">
+        <div class="mo-crumbs"><span>智能营销方案</span><i>/</i><span>营销运营</span><i>/</i><strong>营销模板</strong></div>
+        <nav class="mo-links"><a href="自动策略中心.html">营销方案</a></nav>
+      </header>
+      <main class="mo-content">
+        <div class="mo-page-head">
+          <div><h1>营销模板</h1><p>保存常用的人群、执行方式和营销内容，创建方案时可直接套用。</p></div>
+          <button class="cl-btn cl-btn-primary" type="button" data-template-add data-cl-modal-open="templateModal">新建模板</button>
+        </div>
+
+        <section class="mo-panel"><div class="mo-panel-body"><form class="mo-filter mo-filter-compact">
+          <div class="mo-field"><label for="templateKeyword">模板名称</label><input class="cl-input" id="templateKeyword" placeholder="请输入模板名称"/></div>
+          <div class="mo-field"><label for="templateFilterStatus">状态</label><select class="cl-select" id="templateFilterStatus"><option value="">全部</option><option>启用</option><option>停用</option></select></div>
+          <div class="mo-actions"><button class="cl-btn cl-btn-primary" id="templateSearch" type="button">查询</button><button class="cl-btn" id="templateReset" type="button">重置</button></div>
+        </form></div></section>
+
+        <section class="mo-panel">
+          <div class="mo-table-wrap"><table class="mo-table mo-template-table" id="templateTable">
+            <thead><tr><th style="width:160px">模板名称</th><th style="width:120px">适用场景</th><th style="width:150px">默认人群</th><th style="width:110px">默认执行方式</th><th>默认资源</th><th style="width:76px">状态</th><th style="width:150px">操作</th></tr></thead>
+            <tbody>
+              <tr data-status="启用" data-name="新人首充转化" data-scene="新客转化" data-audience="注册7天未首充" data-execution="每日执行" data-task="首充引导任务" data-activity="新人首充加赠" data-popup="新人首充提示"><td><strong>新人首充转化</strong></td><td>新客转化</td><td>注册7天未首充</td><td>每日执行</td><td>首充引导任务、新人首充加赠、新人首充提示</td><td><span class="mo-status on">启用</span></td><td><div class="mo-row-actions"><a class="mo-link" href="自动策略配置.html?template=new-user">使用</a><button class="mo-link" type="button" data-template-edit data-cl-modal-open="templateModal">编辑</button><button class="mo-link danger" type="button">删除</button></div></td></tr>
+              <tr data-status="启用" data-name="每日充值促活" data-scene="付费促活" data-audience="今日活跃未充值" data-execution="每日执行" data-task="每日充值任务" data-activity="每日充值加赠" data-popup="每日充值提醒"><td><strong>每日充值促活</strong></td><td>付费促活</td><td>今日活跃未充值</td><td>每日执行</td><td>每日充值任务、每日充值加赠、每日充值提醒</td><td><span class="mo-status on">启用</span></td><td><div class="mo-row-actions"><a class="mo-link" href="自动策略配置.html?template=recharge">使用</a><button class="mo-link" type="button" data-template-edit data-cl-modal-open="templateModal">编辑</button><button class="mo-link danger" type="button">删除</button></div></td></tr>
+              <tr data-status="启用" data-name="沉默玩家召回" data-scene="玩家召回" data-audience="连续7日未登录" data-execution="每日执行" data-task="回归签到任务" data-activity="老玩家回归礼" data-popup="沉默玩家召回"><td><strong>沉默玩家召回</strong></td><td>玩家召回</td><td>连续7日未登录</td><td>每日执行</td><td>回归签到任务、老玩家回归礼、沉默玩家召回</td><td><span class="mo-status on">启用</span></td><td><div class="mo-row-actions"><a class="mo-link" href="自动策略配置.html?template=return">使用</a><button class="mo-link" type="button" data-template-edit data-cl-modal-open="templateModal">编辑</button><button class="mo-link danger" type="button">删除</button></div></td></tr>
+              <tr data-status="启用" data-name="高价值玩家关怀" data-scene="会员关怀" data-audience="高价值活跃玩家" data-execution="每周执行" data-task="专属回馈任务" data-activity="高价值会员礼" data-popup="会员关怀提示"><td><strong>高价值玩家关怀</strong></td><td>会员关怀</td><td>高价值活跃玩家</td><td>每周执行</td><td>专属回馈任务、高价值会员礼、会员关怀提示</td><td><span class="mo-status on">启用</span></td><td><div class="mo-row-actions"><a class="mo-link" href="自动策略配置.html?template=vip">使用</a><button class="mo-link" type="button" data-template-edit data-cl-modal-open="templateModal">编辑</button><button class="mo-link danger" type="button">删除</button></div></td></tr>
+              <tr data-status="启用" data-name="任务中断提醒" data-scene="任务促成" data-audience="任务进行中玩家" data-execution="事件触发" data-task="连续签到任务" data-activity="不使用" data-popup="任务中断提醒"><td><strong>任务中断提醒</strong></td><td>任务促成</td><td>任务进行中玩家</td><td>事件触发</td><td>连续签到任务、任务中断提醒</td><td><span class="mo-status on">启用</span></td><td><div class="mo-row-actions"><a class="mo-link" href="自动策略配置.html?template=task">使用</a><button class="mo-link" type="button" data-template-edit data-cl-modal-open="templateModal">编辑</button><button class="mo-link danger" type="button">删除</button></div></td></tr>
+              <tr data-status="停用" data-name="周末活跃提升" data-scene="活跃提升" data-audience="近7日低活跃玩家" data-execution="每周执行" data-task="周末挑战任务" data-activity="周末加赠活动" data-popup="周末活动提示"><td><strong>周末活跃提升</strong></td><td>活跃提升</td><td>近7日低活跃玩家</td><td>每周执行</td><td>周末挑战任务、周末加赠活动、周末活动提示</td><td><span class="mo-status off">停用</span></td><td><div class="mo-row-actions"><a class="mo-link" href="自动策略配置.html?template=weekend">使用</a><button class="mo-link" type="button" data-template-edit data-cl-modal-open="templateModal">编辑</button><button class="mo-link danger" type="button">删除</button></div></td></tr>
+            </tbody>
+          </table></div>
+          <div class="mo-pagination"><span>共 6 条记录</span><button class="cl-btn" type="button">上一页</button><button class="cl-btn" type="button">下一页</button></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="cl-modal-layer" data-cl-modal="templateModal" hidden>
+    <div class="cl-modal-mask"></div>
+    <section class="cl-modal mo-modal-wide" role="dialog" aria-modal="true" aria-labelledby="templateModalTitle">
+      <header class="cl-modal-head"><strong id="templateModalTitle">新建模板</strong><button class="cl-close-btn" type="button" data-cl-modal-close="templateModal" aria-label="关闭">×</button></header>
+      <div class="cl-modal-body"><div class="cl-form-grid">
+        <div class="cl-form-field"><label for="templateName"><span class="cl-required">*</span>模板名称</label><input class="cl-input" id="templateName" placeholder="请输入模板名称"/></div>
+        <div class="cl-form-field"><label for="templateScene"><span class="cl-required">*</span>适用场景</label><input class="cl-input" id="templateScene" placeholder="例如：新客转化"/></div>
+        <div class="cl-form-field"><label for="templateAudience"><span class="cl-required">*</span>默认人群</label><select class="cl-select" id="templateAudience"><option>注册7天未首充</option><option>今日活跃未充值</option><option>连续7日未登录</option><option>高价值活跃玩家</option><option>任务进行中玩家</option><option>近7日低活跃玩家</option></select></div>
+        <div class="cl-form-field"><label for="templateExecution"><span class="cl-required">*</span>默认执行方式</label><select class="cl-select" id="templateExecution"><option>立即执行</option><option selected>每日执行</option><option>每周执行</option><option>事件触发</option></select></div>
+        <div class="cl-form-field"><label for="templateTask">默认任务</label><select class="cl-select" id="templateTask"><option>不使用</option><option>首充引导任务</option><option>每日充值任务</option><option>回归签到任务</option><option>专属回馈任务</option><option>连续签到任务</option><option>周末挑战任务</option></select></div>
+        <div class="cl-form-field"><label for="templateActivity">默认活动</label><select class="cl-select" id="templateActivity"><option>不使用</option><option>新人首充加赠</option><option>每日充值加赠</option><option>老玩家回归礼</option><option>高价值会员礼</option><option>周末加赠活动</option></select></div>
+        <div class="cl-form-field"><label for="templatePopup">默认弹窗</label><select class="cl-select" id="templatePopup"><option>不使用</option><option>新人首充提示</option><option>每日充值提醒</option><option>沉默玩家召回</option><option>会员关怀提示</option><option>任务中断提醒</option><option>周末活动提示</option></select></div>
+        <div class="cl-form-field"><label for="templateStatus">状态</label><select class="cl-select" id="templateStatus"><option>启用</option><option>停用</option></select></div>
+      </div></div>
+      <footer class="cl-modal-foot"><button class="cl-btn" type="button" data-cl-modal-close="templateModal">取消</button><button class="cl-btn cl-btn-primary" type="button" data-cl-modal-close="templateModal">确定</button></footer>
+    </section>
+  </div>
+
+  <script src="custom/component-library/js/components.js"></script>
+  <script src="custom/js/营销运营精简.js"></script>
+  <script src="custom/js/axure-custom-page-ready.js"></script>
+  <script src="resources/scripts/axure/ios.js"></script>
+</body>
+</html>

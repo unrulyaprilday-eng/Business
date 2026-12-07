@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>分享配置</title>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+    <meta http-equiv="content-type" content="text/html; charset=utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link href="resources/css/axure_rp_page.css" type="text/css" rel="stylesheet"/>
+    <link href="data/styles.css" type="text/css" rel="stylesheet"/>
+    <link href="files/分享配置/styles.css" type="text/css" rel="stylesheet"/>
+    <link href="custom/css/分享配置.css" type="text/css" rel="stylesheet"/>
+    <script src="resources/scripts/jquery-3.7.1.min.js"></script>
+    <script src="resources/scripts/axure/axQuery.js"></script>
+    <script src="resources/scripts/axure/globals.js"></script>
+    <script src="resources/scripts/axutils.js"></script>
+    <script src="resources/scripts/axure/annotation.js"></script>
+    <script src="resources/scripts/axure/axQuery.std.js"></script>
+    <script src="resources/scripts/axure/doc.js"></script>
+    <script src="resources/scripts/messagecenter.js"></script>
+    <script src="resources/scripts/axure/events.js"></script>
+    <script src="resources/scripts/axure/recording.js"></script>
+    <script src="resources/scripts/axure/action.js"></script>
+    <script src="resources/scripts/axure/expr.js"></script>
+    <script src="resources/scripts/axure/geometry.js"></script>
+    <script src="resources/scripts/axure/flyout.js"></script>
+    <script src="resources/scripts/axure/model.js"></script>
+    <script src="resources/scripts/axure/repeater.js"></script>
+    <script src="resources/scripts/axure/sto.js"></script>
+    <script src="resources/scripts/axure/utils.temp.js"></script>
+    <script src="resources/scripts/axure/variables.js"></script>
+    <script src="resources/scripts/axure/drag.js"></script>
+    <script src="resources/scripts/axure/move.js"></script>
+    <script src="resources/scripts/axure/visibility.js"></script>
+    <script src="resources/scripts/axure/style.js"></script>
+    <script src="resources/scripts/axure/adaptive.js"></script>
+    <script src="resources/scripts/axure/tree.js"></script>
+    <script src="resources/scripts/axure/init.temp.js"></script>
+    <script src="resources/scripts/axure/legacy.js"></script>
+    <script src="resources/scripts/axure/viewer.js"></script>
+    <script src="resources/scripts/axure/math.js"></script>
+    <script src="resources/scripts/axure/jquery.nicescroll.min.js"></script>
+    <script src="data/document.js"></script>
+    <script src="files/分享配置/data.js"></script>
+    <script type="text/javascript">
+      $axure.utils.getTransparentGifPath = function() { return 'resources/images/transparent.gif'; };
+      $axure.utils.getOtherPath = function() { return 'resources/Other.html'; };
+      $axure.utils.getReloadPath = function() { return 'resources/reload.html'; };
+    </script>
+  </head>
+  <body>
+    <div id="base" class="">
+      <main class="custom-page-shell share-page">
+        <header class="share-titlebar">
+          <button class="icon-btn" type="button" aria-label="返回">‹</button>
+          <button class="icon-btn refresh" type="button" aria-label="刷新">↻</button>
+          <span>站点配置</span>
+          <b>/</b>
+          <strong>分享配置</strong>
+        </header>
+
+        <section class="share-shell">
+          <div class="share-heading">
+            <div>
+              <h1>分享配置</h1>
+              <p>固定社媒分享渠道，分享链接由前端根据当前页面自动拼接，点击后拉起用户自己的账号完成分享。</p>
+            </div>
+          </div>
+
+          <section class="table-card">
+            <div class="table-toolbar">
+              <div>
+                <strong>社媒渠道</strong>
+                <span>Telegram、WhatsApp、Facebook、X / Twitter、Line</span>
+              </div>
+            </div>
+
+            <table class="share-table">
+              <thead>
+                <tr>
+                  <th>排序</th>
+                  <th>渠道</th>
+                  <th>图标</th>
+                  <th>渠道标识</th>
+                  <th>状态</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="shareRows">
+                <tr>
+                  <td>1</td>
+                  <td><strong>Telegram</strong></td>
+                  <td><img class="channel-icon" src="custom/assets/share-config/telegram.svg" alt="Telegram"/></td>
+                  <td><code>telegram</code></td>
+                  <td><button class="switch is-on" data-row-toggle="telegram" type="button" aria-label="启用状态"></button></td>
+                  <td><button class="link-btn" type="button">编辑</button></td>
+                </tr>
+                <tr>
+                  <td>2</td>
+                  <td><strong>WhatsApp</strong></td>
+                  <td><img class="channel-icon" src="custom/assets/share-config/whatsapp.svg" alt="WhatsApp"/></td>
+                  <td><code>whatsapp</code></td>
+                  <td><button class="switch is-on" data-row-toggle="whatsapp" type="button" aria-label="启用状态"></button></td>
+                  <td><button class="link-btn" type="button">编辑</button></td>
+                </tr>
+                <tr>
+                  <td>3</td>
+                  <td><strong>Facebook</strong></td>
+                  <td><img class="channel-icon" src="custom/assets/share-config/facebook.svg" alt="Facebook"/></td>
+                  <td><code>facebook</code></td>
+                  <td><button class="switch is-on" data-row-toggle="facebook" type="button" aria-label="启用状态"></button></td>
+                  <td><button class="link-btn" type="button">编辑</button></td>
+                </tr>
+                <tr>
+                  <td>4</td>
+                  <td><strong>X / Twitter</strong></td>
+                  <td><img class="channel-icon" src="custom/assets/share-config/x.svg" alt="X / Twitter"/></td>
+                  <td><code>x_twitter</code></td>
+                  <td><button class="switch" data-row-toggle="x_twitter" type="button" aria-label="启用状态"></button></td>
+                  <td><button class="link-btn" type="button">编辑</button></td>
+                </tr>
+                <tr>
+                  <td>5</td>
+                  <td><strong>Line</strong></td>
+                  <td><img class="channel-icon" src="custom/assets/share-config/line.svg" alt="Line"/></td>
+                  <td><code>line</code></td>
+                  <td><button class="switch is-on" data-row-toggle="line" type="button" aria-label="启用状态"></button></td>
+                  <td><button class="link-btn" type="button">编辑</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+        </section>
+
+        <div class="modal-mask" data-modal="edit" hidden>
+          <div class="modal edit-modal">
+            <div class="modal-head">
+              <strong id="modalTitle">编辑分享渠道</strong>
+              <button class="close-btn" data-close type="button" aria-label="关闭">×</button>
+            </div>
+            <div class="modal-body">
+              <label class="field">
+                <span>渠道名称</span>
+                <input id="channelName" type="text" readonly/>
+              </label>
+              <label class="field">
+                <span>渠道标识</span>
+                <input id="channelKey" type="text" readonly/>
+              </label>
+              <div class="facebook-app-field" id="facebookAppIdField" hidden>
+                <label class="field">
+                  <span>Facebook App ID</span>
+                  <input id="facebookAppId" type="text" inputmode="numeric" autocomplete="off" placeholder="请输入 Facebook App ID"/>
+                </label>
+                <div class="app-id-help">
+                  <strong>Facebook 分享 App ID 配置</strong>
+                  <ol>
+                    <li>登录 <a href="https://developers.facebook.com/" target="_blank" rel="noopener noreferrer">Meta for Developers</a> → <b>My Apps → Create App</b> → 选择 <b>Other → Business</b>，创建应用。</li>
+                    <li>进入应用 → <b>Settings → Basic</b>，填写 <b>App Domains</b>；如果站点有多个域名，都需要添加到应用域名。<b>隐私政策</b>、<b>服务条款</b>以及<b>用户数据删除</b>网址随意填个网址即可，然后将应用发布。</li>
+                    <li>复制应用的 <b>App ID</b>，填写到本后台的 <b>Facebook App ID</b> 配置项并保存。</li>
+                  </ol>
+                  <p class="app-id-note"><b>注意：</b>App ID 必须使用已发布（Live）的 Facebook App。</p>
+                </div>
+              </div>
+              <label class="field">
+                <span>图标</span>
+                <div class="icon-picker">
+                  <img id="channelIconPreview" src="custom/assets/share-config/telegram.svg" alt="渠道图标"/>
+                  <button class="btn" id="replaceIcon" type="button">更换图标</button>
+                  <em>原型示意：选择后更新预览</em>
+                </div>
+              </label>
+              <label class="field">
+                <span>排序</span>
+                <input id="channelSort" min="1" max="99" type="number"/>
+              </label>
+              <label class="field switch-field">
+                <span>启用状态</span>
+                <button class="switch is-on" id="channelEnabled" type="button" aria-label="启用状态"></button>
+              </label>
+              <div class="readonly-rule">
+                <strong>链接地址</strong>
+                <span>不可编辑，由前端按渠道标识和当前页面 URL 自动拼接。</span>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn" data-close type="button">取消</button>
+              <button class="btn primary" id="saveChannel" type="button">确定</button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+    <script src="custom/js/axure-custom-page-ready.js"></script>
+    <script src="resources/scripts/axure/ios.js"></script>
+    <script src="custom/js/分享配置.js"></script>
+  </body>
+</html>
