@@ -140,8 +140,7 @@
         }
         var excluded = Boolean(exclusions.getActive(siteId, memberId));
         row.dataset.balanceExcluded = excluded ? "true" : "false";
-        action.textContent = excluded ? "恢复余额过高拦截" : "排除余额过高拦截";
-        action.title = excluded ? "恢复按余额上限判断是否拦截" : "该会员余额达到上限时可跳过这项拦截";
+        action.textContent = excluded ? "恢复余额拦截" : "排除余额拦截";
       });
     }
 

@@ -59,7 +59,7 @@ th { background: #f7f7f9; color: #3e4650; font-weight: 600; }
 .member-select-cell input { width: 16px; height: 16px; min-width: 0; margin: 0; padding: 0; vertical-align: middle; accent-color: #1683ff; cursor: pointer; }
 .member-select-cell input:disabled { cursor: default; }
 .member-table tr.is-selected td { background: #f3f8ff; }
-.sticky-action { position: sticky; right: 0; width: 290px; background: #fff; z-index: 2; box-shadow: -10px 0 18px rgba(31, 41, 55, .13); }
+.sticky-action { position: sticky; right: 0; width: 260px; background: #fff; z-index: 2; box-shadow: -10px 0 18px rgba(31, 41, 55, .13); }
 thead .sticky-action { background: #f7f7f9; z-index: 3; }
 .sticky-action button { border: 0; background: transparent; color: #1683ff; cursor: pointer; margin: 0 5px; padding-inline: 2px; white-space: nowrap; }
 .green { color: #12a000; }
