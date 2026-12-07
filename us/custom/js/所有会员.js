@@ -120,7 +120,62 @@
 
     function readMemberCell(row, column) {
       var cell = memberCell(row, column);
+      if (column === "balance" && cell) {
+        var balanceValue = $("[data-member-balance-value]", cell);
+        if (balanceValue) return balanceValue.textContent.trim();
+      }
       return cell ? cell.textContent.trim() : "";
+    }
+
+    function renderBalanceExclusions() {
+      var exclusions = window.UsBalanceExclusions;
+      if (!exclusions) return;
+      memberRows().forEach(function (row) {
+        var member = getMemberFromRow(row);
+        var cell = memberCell(row, "balance");
+        var actions = $(".sticky-action", row);
+        var siteId = readMemberCell(row, "site");
+        if (!cell || !actions || !siteId || !member.memberId) return;
+        var value = $("[data-member-balance-value]", cell);
+        if (!value) {
+          value = document.createElement("span");
+          value.setAttribute("data-member-balance-value", "");
+          value.textContent = member.balance;
+          cell.textContent = "";
+          cell.appendChild(value);
+        }
+        var state = $("[data-member-balance-exclusion-state]", cell);
+        if (!state) {
+          state = document.createElement("span");
+          state.className = "member-balance-exclusion-state";
+          state.setAttribute("data-member-balance-exclusion-state", "");
+          cell.appendChild(state);
+        }
+        var action = $("[data-member-balance-exclusion]", actions);
+        if (!action) {
+          action = document.createElement("button");
+          action.type = "button";
+          action.setAttribute("data-member-balance-exclusion", "");
+          actions.appendChild(action);
+        }
+        var record = exclusions.getActive(siteId, member.memberId);
+        row.dataset.balanceExcluded = record ? "true" : "false";
+        action.textContent = record ? "恢复拦截" : "排除拦截";
+        action.title = record ? "恢复该会员的余额过高拦截" : "将该会员加入余额过高拦截排除名单";
+        state.hidden = !record;
+        state.textContent = "";
+        if (record) {
+          var label = document.createElement("span");
+          label.className = "member-balance-exclusion-label";
+          label.textContent = "余额拦截已排除";
+          var validity = document.createElement("span");
+          validity.className = "member-balance-exclusion-validity";
+          validity.textContent = record.expiresAt == null ? "长期有效" : exclusions.formatDate(record.expiresAt) + " 到期";
+          state.appendChild(label);
+          state.appendChild(validity);
+        }
+      });
+      notifyPlayer();
     }
 
     function getMemberFromRow(row) {
@@ -848,6 +903,22 @@
     }
 
     document.addEventListener("click", function (event) {
+      var exclusionButton = event.target.closest("[data-member-balance-exclusion]");
+      if (exclusionButton) {
+        var exclusions = window.UsBalanceExclusions;
+        var exclusionRow = exclusionButton.closest("tr");
+        if (!exclusions || !exclusionRow) return;
+        var exclusionMember = getMemberFromRow(exclusionRow);
+        var siteId = readMemberCell(exclusionRow, "site");
+        var record = exclusions.getActive(siteId, exclusionMember.memberId);
+        if (record) exclusions.openRemove(record, exclusionButton);
+        else exclusions.openAdd({
+          siteId: siteId,
+          memberId: exclusionMember.memberId,
+          memberName: exclusionMember.memberName
+        }, exclusionButton);
+        return;
+      }
       var removeTagButton = event.target.closest("[data-remove-member-tag]");
       if (removeTagButton) {
         removeMemberTag(removeTagButton.getAttribute("data-remove-member-tag"));
@@ -955,6 +1026,9 @@
 
     var channelFilter = document.querySelector("[data-channel-filter]");
     var tagFilter = document.querySelector("[data-tag-filter]");
+    var memberIdFilter = document.querySelector("[data-member-id-filter]");
+    var memberNameFilter = document.querySelector("[data-member-name-filter]");
+    var excludedFilter = document.querySelector("[data-member-excluded-filter]");
     var tagResults = document.querySelector("[data-member-tag-results]");
     var pager = document.querySelector("[data-member-pager]");
     var memberSearch = document.querySelector("[data-member-search]");
@@ -974,36 +1048,64 @@
     function applyMemberFilters() {
       var channel = channelFilter ? channelFilter.value : "";
       var tagId = tagFilter ? tagFilter.value : "";
+      var requestedId = memberIdFilter ? memberIdFilter.value.trim() : "";
+      var requestedName = memberNameFilter ? memberNameFilter.value.trim().toLowerCase() : "";
+      var excludedOnly = Boolean(excludedFilter && excludedFilter.checked);
+      var showMatchCount = Boolean(channel || tagId || requestedId || requestedName || excludedOnly);
       var count = 0;
       memberRows().forEach(function (row) {
         var memberChannel = readMemberCell(row, "channel");
         var channelMatches = !channel || (channel === "none" ? !memberChannel : channel === memberChannel);
         var memberId = readMemberCell(row, "id");
         var tagMatches = !tagId || getTagsForMember(memberId).some(function (tag) { return tag.id === tagId; });
-        var shouldShow = channelMatches && tagMatches;
+        var idMatches = !requestedId || memberId === requestedId;
+        var nameMatches = !requestedName || readMemberCell(row, "username").toLowerCase().includes(requestedName);
+        var exclusionMatches = !excludedOnly || row.dataset.balanceExcluded === "true";
+        var shouldShow = channelMatches && tagMatches && idMatches && nameMatches && exclusionMatches;
         row.hidden = !shouldShow;
         if (shouldShow) count += 1;
       });
       if (tagResults) {
-        tagResults.hidden = !tagId;
+        tagResults.hidden = !showMatchCount;
         tagResults.textContent = count ? "共 " + count + " 位匹配会员（演示数据）" : "没有匹配的会员";
       }
-      if (pager) pager.hidden = !!tagId;
+      if (pager) pager.hidden = showMatchCount;
       syncTagFilterPicker();
       syncBatchTags();
       schedulePlayerRefresh();
     }
 
     if (memberSearch) memberSearch.addEventListener("click", applyMemberFilters);
+    [memberIdFilter, memberNameFilter].forEach(function (input) {
+      if (input) input.addEventListener("keydown", function (event) {
+        if (event.key === "Enter" && !event.isComposing) applyMemberFilters();
+      });
+    });
     if (tagFilter) tagFilter.addEventListener("change", applyMemberFilters);
+    if (excludedFilter) excludedFilter.addEventListener("change", refreshBalanceExclusions);
     if (memberReset) {
       memberReset.addEventListener("click", function () {
-        $all(".filterbar input").forEach(function (input) { input.value = ""; });
+        $all(".filterbar input").forEach(function (input) {
+          if (input.type === "checkbox") input.checked = false;
+          else input.value = "";
+        });
         $all(".filterbar select").forEach(function (select) { select.selectedIndex = 0; });
         applyMemberFilters();
       });
     }
-    applyMemberFilters();
+    var refreshingBalanceExclusions = false;
+    function refreshBalanceExclusions() {
+      if (refreshingBalanceExclusions) return;
+      refreshingBalanceExclusions = true;
+      try {
+        renderBalanceExclusions();
+        applyMemberFilters();
+      } finally {
+        refreshingBalanceExclusions = false;
+      }
+    }
+    refreshBalanceExclusions();
+    document.addEventListener("us-balance-exclusions:change", refreshBalanceExclusions);
 
     window.addEventListener("storage", function (event) {
       if (!event.key || event.key.indexOf("business-user-tag") === 0 || event.key === "business-user-auto-tag-assignments-v1") {
@@ -1016,7 +1118,7 @@
     window.addEventListener("pageshow", function (event) {
       if (event.persisted && tagStore && tagStore.refresh) tagStore.refresh();
       refreshMemberTags();
-      applyMemberFilters();
+      refreshBalanceExclusions();
     });
 
     schedulePlayerRefresh();

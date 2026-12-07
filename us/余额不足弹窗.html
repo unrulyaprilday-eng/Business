@@ -11,6 +11,7 @@
     <link href="custom/component-library/css/tokens.css" type="text/css" rel="stylesheet"/>
     <link href="custom/component-library/css/components.css" type="text/css" rel="stylesheet"/>
     <link href="custom/css/余额不足弹窗.css" type="text/css" rel="stylesheet"/>
+    <link href="custom/css/balance-overlimit-exclusions.css" type="text/css" rel="stylesheet"/>
     <script src="resources/scripts/jquery-3.7.1.min.js"></script>
     <script src="resources/scripts/axure/axQuery.js"></script>
     <script src="resources/scripts/axure/globals.js"></script>
@@ -72,6 +73,7 @@
             <button class="cl-tab is-active" type="button" role="tab" aria-selected="true" data-cl-tab-group="balancePopupTabs" data-cl-tab="shortage">余额不足提醒</button>
             <button class="cl-tab" type="button" role="tab" aria-selected="false" data-cl-tab-group="balancePopupTabs" data-cl-tab="overlimit">余额过高拦截</button>
           </div>
+          <p class="page-message" role="status" data-page-message hidden></p>
 
           <section class="cl-tab-panel" data-cl-tab-group="balancePopupTabs" data-cl-tab-panel="shortage">
             <div class="tab-edit-toolbar">
@@ -204,6 +206,11 @@
           </section>
 
           <section class="cl-tab-panel" data-cl-tab-group="balancePopupTabs" data-cl-tab-panel="overlimit" hidden>
+            <div class="cl-tabs overlimit-view-tabs" role="tablist" aria-label="余额过高拦截视图">
+              <button class="cl-tab is-active" type="button" role="tab" aria-selected="true" data-cl-tab-group="overlimitViews" data-cl-tab="config">拦截配置</button>
+              <button class="cl-tab" type="button" role="tab" aria-selected="false" data-cl-tab-group="overlimitViews" data-cl-tab="exclusions">排除名单</button>
+            </div>
+            <section class="cl-tab-panel" data-cl-tab-group="overlimitViews" data-cl-tab-panel="config">
             <div class="tab-edit-toolbar">
               <div class="section-actions">
                 <button class="cl-btn cl-btn-primary" type="button" data-action="edit-overlimit">编辑</button>
@@ -295,9 +302,46 @@
                 </div>
               </aside>
             </div>
-          </section>
 
-          <p class="page-message" role="status" data-page-message hidden></p>
+            </section>
+            <section class="cl-tab-panel config-section overlimit-exclusions" data-cl-tab-group="overlimitViews" data-cl-tab-panel="exclusions" aria-labelledby="overlimitExclusionsTitle" data-overlimit-exclusions hidden>
+              <div class="section-heading">
+                <div>
+                  <h2 id="overlimitExclusionsTitle">排除名单</h2>
+                  <p class="section-hint">生效中的会员不受余额过高拦截；到期或手动恢复后重新执行拦截规则。可直接添加排除，也可前往所有会员选择会员操作。</p>
+                </div>
+                <div class="overlimit-exclusion-actions">
+                  <button class="cl-btn cl-btn-primary" type="button" data-exclusion-add>添加排除</button>
+                  <a class="cl-btn" href="所有会员.html" target="_self">前往所有会员</a>
+                </div>
+              </div>
+              <div class="cl-tabs overlimit-exclusion-tabs" role="tablist" aria-label="排除记录分类">
+                <button class="cl-tab is-active" type="button" role="tab" aria-selected="true" data-exclusion-view="active">生效中</button>
+                <button class="cl-tab" type="button" role="tab" aria-selected="false" data-exclusion-view="history">历史记录</button>
+              </div>
+              <form class="cl-filter-bar overlimit-exclusion-filters" data-exclusion-filter>
+                <div class="cl-filter-field">
+                  <label for="exclusionMemberQuery">会员 ID / 账号</label>
+                  <input class="cl-input" id="exclusionMemberQuery" name="member" type="search" placeholder="输入会员 ID 或账号" maxlength="100"/>
+                </div>
+                <div class="cl-filter-actions">
+                  <button class="cl-btn cl-btn-primary" type="submit">查询</button>
+                  <button class="cl-btn" type="reset">重置</button>
+                </div>
+              </form>
+              <div class="cl-table-wrap">
+                <table class="cl-table overlimit-exclusion-table">
+                  <colgroup><col class="exclusion-site-col"/><col class="exclusion-member-col"/><col class="exclusion-reason-col"/><col class="exclusion-time-col"/><col class="exclusion-status-col"/><col class="exclusion-operator-col"/><col class="exclusion-action-col"/></colgroup>
+                  <thead><tr><th scope="col">站点</th><th scope="col">会员</th><th scope="col">排除原因</th><th scope="col" data-exclusion-time-heading>有效期 / 添加时间</th><th scope="col">状态</th><th scope="col">操作人</th><th scope="col" data-exclusion-action-heading>操作</th></tr></thead>
+                  <tbody data-exclusion-rows>
+                    <tr><td colspan="7"><div class="cl-empty-state"><strong>暂无生效中的排除记录</strong><p>点击“添加排除”选择会员，或前往所有会员添加。</p></div></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="overlimit-exclusion-count" data-exclusion-count role="status">共 0 条记录 · 时间均为北京时间</p>
+              <p class="section-error" data-exclusion-error role="alert" hidden></p>
+            </section>
+          </section>
         </section>
       </main>
 
@@ -306,5 +350,7 @@
     <script src="resources/scripts/axure/ios.js"></script>
     <script src="custom/component-library/js/components.js"></script>
     <script src="custom/js/余额不足弹窗.js"></script>
+    <script src="custom/js/balance-overlimit-exclusions.js"></script>
+    <script src="custom/js/余额过高排除名单.js"></script>
   </body>
 </html>

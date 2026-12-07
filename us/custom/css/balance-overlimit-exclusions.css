@@ -1,0 +1,270 @@
+.us-be-dialog[hidden],
+.us-be-dialog [hidden] {
+  display: none !important;
+}
+
+.us-be-dialog {
+  box-sizing: border-box;
+  width: min(480px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 0;
+  border: 1px solid #dbe4ef;
+  border-radius: 8px;
+  background: #fff;
+  color: #25354a;
+  font: 14px/1.5 "Microsoft YaHei", Arial, sans-serif;
+  box-shadow: 0 12px 32px rgba(23, 39, 64, .16);
+}
+
+.us-be-dialog::backdrop {
+  background: rgba(22, 35, 54, .42);
+}
+
+.us-be-head,
+.us-be-foot {
+  display: flex;
+  align-items: center;
+  padding: 12px 20px;
+}
+
+.us-be-head {
+  justify-content: space-between;
+  border-bottom: 1px solid #e7edf4;
+}
+
+.us-be-head h2 {
+  margin: 0;
+  color: #203047;
+  font: 600 16px/1.45 "Microsoft YaHei", Arial, sans-serif;
+}
+
+.us-be-close {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #536681;
+  font: 22px/1 sans-serif;
+  cursor: pointer;
+}
+
+.us-be-close:hover {
+  background: #edf2f8;
+}
+
+.us-be-body {
+  padding: 16px 20px;
+}
+
+.us-be-lookup {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: end;
+  margin: 0 0 14px;
+}
+
+.us-be-lookup .us-be-field {
+  min-width: 0;
+  margin: 0;
+}
+
+.us-be-lookup .us-be-field :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 32px;
+}
+
+.us-be-member {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+  gap: 8px 14px;
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border: 1px solid #e1e9f4;
+  border-radius: 6px;
+  background: #f7f9fd;
+}
+
+.us-be-member dt {
+  color: #607187;
+  font-size: 12px;
+}
+
+.us-be-member dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.us-be-duration {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  min-width: 0;
+  margin: 0 0 12px;
+  padding: 4px 0 0;
+  border: 0;
+}
+
+.us-be-duration legend,
+.us-be-field label {
+  color: #34475f;
+  font-weight: 600;
+}
+
+.us-be-duration label {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  cursor: pointer;
+}
+
+.us-be-duration input[type="radio"] {
+  appearance: none;
+  box-sizing: border-box;
+  display: inline-grid;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  place-items: center;
+  border: 1px solid #b8c7d9;
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+}
+
+.us-be-duration input[type="radio"]:checked {
+  border-color: #2464c9;
+}
+
+.us-be-duration input[type="radio"]:checked::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2464c9;
+  content: "";
+}
+
+.us-be-dialog :focus-visible {
+  outline: 2px solid #a8c8f2;
+  outline-offset: 2px;
+}
+
+.us-be-field {
+  display: grid;
+  gap: 5px;
+  margin: 0 0 12px;
+}
+
+.us-be-required {
+  margin-right: 3px;
+  color: #b32e38;
+}
+
+.us-be-hours-input {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.us-be-field input,
+.us-be-field select,
+.us-be-field textarea {
+  box-sizing: border-box;
+  padding: 6px 9px;
+  border: 1px solid #cbd7e5;
+  border-radius: 4px;
+  background: #fff;
+  color: #25354a;
+  font: inherit;
+}
+
+.us-be-field input {
+  width: 146px;
+  max-width: 100%;
+}
+
+.us-be-field textarea {
+  width: 100%;
+  min-height: 66px;
+  resize: vertical;
+}
+
+.us-be-hint,
+.us-be-notice,
+.us-be-error {
+  margin: 0;
+}
+
+.us-be-hint {
+  color: #607187;
+  font-size: 12px;
+}
+
+.us-be-notice {
+  color: #4a5c74;
+}
+
+.us-be-error {
+  margin-top: 12px;
+  color: #b32e38;
+}
+
+.us-be-foot {
+  justify-content: flex-end;
+  gap: 8px;
+  border-top: 1px solid #e7edf4;
+}
+
+.us-be-button {
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 1px solid #cbd7e5;
+  border-radius: 4px;
+  background: #fff;
+  color: #34475f;
+  font: inherit;
+  cursor: pointer;
+}
+
+.us-be-button:hover {
+  background: #f3f6fa;
+}
+
+.us-be-button.us-be-primary {
+  border-color: #2464c9;
+  background: #2464c9;
+  color: #fff;
+}
+
+.us-be-primary:hover {
+  filter: brightness(.92);
+}
+
+.us-be-button.us-be-danger {
+  border-color: #b32e38;
+  background: #b32e38;
+}
+
+.us-be-button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+  filter: none;
+}
+
+@media (max-width: 360px) {
+  .us-be-lookup {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .us-be-lookup .us-be-field:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .us-be-lookup select {
+    max-width: 100px;
+  }
+}

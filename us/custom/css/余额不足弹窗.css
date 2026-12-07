@@ -376,6 +376,114 @@ button {
   margin-top: 14px;
 }
 
+.balance-config-page .overlimit-exclusions {
+  margin-top: 0;
+}
+
+.balance-config-page .overlimit-view-tabs {
+  margin: 0 0 12px;
+}
+
+.overlimit-exclusions .overlimit-exclusion-tabs {
+  margin-bottom: 12px;
+}
+
+.overlimit-view-tabs .cl-tab,
+.overlimit-exclusion-tabs .cl-tab {
+  min-height: 32px;
+  padding: 5px 12px;
+}
+
+.overlimit-exclusion-table.is-history .exclusion-action-col,
+.overlimit-exclusion-table.is-history [data-exclusion-action-heading] {
+  display: none;
+}
+
+.overlimit-exclusions .section-heading {
+  align-items: flex-start;
+}
+
+.overlimit-exclusions .overlimit-exclusion-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.overlimit-exclusion-actions a {
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.overlimit-exclusions .overlimit-exclusion-filters {
+  align-items: flex-end;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.overlimit-exclusion-filters .cl-filter-field {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.overlimit-exclusion-filters input {
+  width: 210px;
+}
+
+.overlimit-exclusions .overlimit-exclusion-table {
+  width: 860px;
+  table-layout: fixed;
+}
+
+.overlimit-exclusion-table .exclusion-site-col { width: 80px; }
+.overlimit-exclusion-table .exclusion-member-col { width: 130px; }
+.overlimit-exclusion-table .exclusion-reason-col { width: 160px; }
+.overlimit-exclusion-table .exclusion-time-col { width: 210px; }
+.overlimit-exclusion-table .exclusion-status-col { width: 78px; }
+.overlimit-exclusion-table .exclusion-operator-col { width: 135px; }
+.overlimit-exclusion-table .exclusion-action-col { width: 82px; }
+
+.overlimit-exclusion-table th,
+.overlimit-exclusion-table td {
+  padding: 9px 10px;
+  font-size: 12px;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.overlimit-exclusion-table td small {
+  display: block;
+  margin-top: 3px;
+  color: #7b8797;
+  line-height: 18px;
+}
+
+.overlimit-exclusion-table .exclusion-date {
+  white-space: nowrap;
+}
+
+.overlimit-exclusion-table .cl-empty-state {
+  min-height: 110px;
+  padding: 24px 12px;
+}
+
+.overlimit-exclusion-table .exclusion-status-expired,
+.overlimit-exclusion-table .exclusion-status-removed {
+  border-color: #dce2ea;
+  background: #f1f4f8;
+  color: #687589;
+}
+
+.overlimit-exclusion-count {
+  margin: 9px 0 0;
+  color: #7b8797;
+  font-size: 12px;
+}
+
 .tiers-section .section-heading {
   align-items: flex-start;
 }
@@ -629,7 +737,7 @@ button {
 }
 
 .page-message {
-  margin: 12px 0 0;
+  margin: 0 0 12px;
   padding: 8px 12px;
   border: 1px solid #cfe7d8;
   border-radius: 4px;
