@@ -101,12 +101,14 @@ button {
 }
 
 .balance-tabs {
+  flex-wrap: wrap;
   margin-bottom: 12px;
 }
 
 .balance-tabs .cl-tab {
   min-height: 36px;
   padding: 7px 14px;
+  white-space: nowrap;
 }
 
 .cl-tab-panel {
@@ -376,24 +378,6 @@ button {
   margin-top: 14px;
 }
 
-.balance-config-page .overlimit-exclusions {
-  margin-top: 0;
-}
-
-.balance-config-page .overlimit-view-tabs {
-  margin: 0 0 12px;
-}
-
-.overlimit-exclusions .overlimit-exclusion-tabs {
-  margin-bottom: 12px;
-}
-
-.overlimit-view-tabs .cl-tab,
-.overlimit-exclusion-tabs .cl-tab {
-  min-height: 32px;
-  padding: 5px 12px;
-}
-
 .overlimit-exclusion-table.is-history .exclusion-action-col,
 .overlimit-exclusion-table.is-history [data-exclusion-action-heading] {
   display: none;
@@ -432,6 +416,10 @@ button {
 
 .overlimit-exclusion-filters input {
   width: 210px;
+}
+
+.overlimit-exclusion-filters select {
+  width: 112px;
 }
 
 .overlimit-exclusions .overlimit-exclusion-table {

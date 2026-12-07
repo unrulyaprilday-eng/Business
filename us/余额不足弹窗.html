@@ -69,13 +69,14 @@
             </div>
           </header>
 
-          <div class="cl-tabs balance-tabs" role="tablist" aria-label="余额限制配置分类">
-            <button class="cl-tab is-active" type="button" role="tab" aria-selected="true" data-cl-tab-group="balancePopupTabs" data-cl-tab="shortage">余额不足提醒</button>
-            <button class="cl-tab" type="button" role="tab" aria-selected="false" data-cl-tab-group="balancePopupTabs" data-cl-tab="overlimit">余额过高拦截</button>
+          <div class="cl-tabs balance-tabs" role="tablist" aria-label="余额限制管理">
+            <button class="cl-tab is-active" id="balanceShortageTab" type="button" role="tab" aria-selected="true" aria-controls="balanceShortagePanel" data-cl-tab-group="balancePopupTabs" data-cl-tab="shortage">余额不足提醒</button>
+            <button class="cl-tab" id="balanceOverlimitTab" type="button" role="tab" aria-selected="false" aria-controls="balanceOverlimitPanel" data-cl-tab-group="balancePopupTabs" data-cl-tab="overlimit">余额过高拦截</button>
+            <button class="cl-tab" id="balanceExclusionsTab" type="button" role="tab" aria-selected="false" aria-controls="balanceExclusionsPanel" data-cl-tab-group="balancePopupTabs" data-cl-tab="exclusions">拦截排除名单</button>
           </div>
           <p class="page-message" role="status" data-page-message hidden></p>
 
-          <section class="cl-tab-panel" data-cl-tab-group="balancePopupTabs" data-cl-tab-panel="shortage">
+          <section class="cl-tab-panel" id="balanceShortagePanel" role="tabpanel" aria-labelledby="balanceShortageTab" data-cl-tab-group="balancePopupTabs" data-cl-tab-panel="shortage">
             <div class="tab-edit-toolbar">
               <div class="section-actions">
                 <button class="cl-btn cl-btn-primary" type="button" data-action="edit-shortage-config">编辑</button>
@@ -205,12 +206,7 @@
             </section>
           </section>
 
-          <section class="cl-tab-panel" data-cl-tab-group="balancePopupTabs" data-cl-tab-panel="overlimit" hidden>
-            <div class="cl-tabs overlimit-view-tabs" role="tablist" aria-label="余额过高拦截视图">
-              <button class="cl-tab is-active" type="button" role="tab" aria-selected="true" data-cl-tab-group="overlimitViews" data-cl-tab="config">拦截配置</button>
-              <button class="cl-tab" type="button" role="tab" aria-selected="false" data-cl-tab-group="overlimitViews" data-cl-tab="exclusions">排除名单</button>
-            </div>
-            <section class="cl-tab-panel" data-cl-tab-group="overlimitViews" data-cl-tab-panel="config">
+          <section class="cl-tab-panel" id="balanceOverlimitPanel" role="tabpanel" aria-labelledby="balanceOverlimitTab" data-cl-tab-group="balancePopupTabs" data-cl-tab-panel="overlimit" hidden>
             <div class="tab-edit-toolbar">
               <div class="section-actions">
                 <button class="cl-btn cl-btn-primary" type="button" data-action="edit-overlimit">编辑</button>
@@ -302,27 +298,32 @@
                 </div>
               </aside>
             </div>
+          </section>
 
-            </section>
-            <section class="cl-tab-panel config-section overlimit-exclusions" data-cl-tab-group="overlimitViews" data-cl-tab-panel="exclusions" aria-labelledby="overlimitExclusionsTitle" data-overlimit-exclusions hidden>
+          <section class="cl-tab-panel" id="balanceExclusionsPanel" role="tabpanel" aria-labelledby="balanceExclusionsTab" data-cl-tab-group="balancePopupTabs" data-cl-tab-panel="exclusions" hidden>
+            <section class="config-section overlimit-exclusions" aria-labelledby="overlimitExclusionsTitle" data-overlimit-exclusions>
               <div class="section-heading">
                 <div>
                   <h2 id="overlimitExclusionsTitle">排除名单</h2>
-                  <p class="section-hint">生效中的会员不受余额过高拦截；到期或手动恢复后重新执行拦截规则。可直接添加排除，也可前往所有会员选择会员操作。</p>
+                  <p class="section-hint">排除生效期间，会员不受余额过高拦截；到期或手动恢复后，按拦截配置执行。</p>
                 </div>
                 <div class="overlimit-exclusion-actions">
                   <button class="cl-btn cl-btn-primary" type="button" data-exclusion-add>添加排除</button>
                   <a class="cl-btn" href="所有会员.html" target="_self">前往所有会员</a>
                 </div>
               </div>
-              <div class="cl-tabs overlimit-exclusion-tabs" role="tablist" aria-label="排除记录分类">
-                <button class="cl-tab is-active" type="button" role="tab" aria-selected="true" data-exclusion-view="active">生效中</button>
-                <button class="cl-tab" type="button" role="tab" aria-selected="false" data-exclusion-view="history">历史记录</button>
-              </div>
               <form class="cl-filter-bar overlimit-exclusion-filters" data-exclusion-filter>
                 <div class="cl-filter-field">
                   <label for="exclusionMemberQuery">会员 ID / 账号</label>
                   <input class="cl-input" id="exclusionMemberQuery" name="member" type="search" placeholder="输入会员 ID 或账号" maxlength="100"/>
+                </div>
+                <div class="cl-filter-field">
+                  <label for="exclusionStatus">状态</label>
+                  <select class="cl-select" id="exclusionStatus" name="status">
+                    <option value="active" selected>生效中</option>
+                    <option value="expired">已到期</option>
+                    <option value="removed">手动恢复</option>
+                  </select>
                 </div>
                 <div class="cl-filter-actions">
                   <button class="cl-btn cl-btn-primary" type="submit">查询</button>

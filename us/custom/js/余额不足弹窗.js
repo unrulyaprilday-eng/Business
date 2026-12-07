@@ -37,7 +37,6 @@
   var config;
   var shortageDraft = null;
   var editingIndex = null;
-  var activeTab = "shortage";
   var isShortageEditing = false;
   var isOverlimitEditing = false;
 
@@ -559,13 +558,10 @@
 
   // Guard before the component library's target listeners hide a draft's controls.
   document.addEventListener("click", function (event) {
-    var tab = event.target.closest("[data-cl-tab][data-cl-tab-group]");
+    var tab = event.target.closest('[data-cl-tab-group="balancePopupTabs"][data-cl-tab]');
     if (!tab) return;
-    var group = tab.getAttribute("data-cl-tab-group");
     var next = tab.getAttribute("data-cl-tab");
-    var blocked = group === "balancePopupTabs" &&
-      ((isShortageEditing && next !== "shortage") || (isOverlimitEditing && next !== "overlimit"));
-    blocked = blocked || (group === "overlimitViews" && isOverlimitEditing && next !== "config");
+    var blocked = (isShortageEditing && next !== "shortage") || (isOverlimitEditing && next !== "overlimit");
     if (!blocked) return;
     event.preventDefault();
     event.stopImmediatePropagation();
@@ -573,18 +569,8 @@
   }, true);
 
   document.addEventListener("click", function (event) {
-    var viewTab = event.target.closest('[data-cl-tab-group="overlimitViews"][data-cl-tab]');
-    if (viewTab) {
-      page.querySelectorAll('[data-cl-tab-group="overlimitViews"][data-cl-tab]').forEach(function (item) {
-        item.setAttribute("aria-selected", item === viewTab ? "true" : "false");
-      });
-      setMessage("", false);
-      return;
-    }
     var tab = event.target.closest('[data-cl-tab-group="balancePopupTabs"][data-cl-tab]');
     if (tab) {
-      var nextTab = tab.getAttribute("data-cl-tab") || "shortage";
-      activeTab = nextTab;
       page.querySelectorAll('[data-cl-tab-group="balancePopupTabs"][data-cl-tab]').forEach(function (item) {
         item.setAttribute("aria-selected", item === tab ? "true" : "false");
       });
