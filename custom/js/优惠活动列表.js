@@ -10,14 +10,20 @@
   var LUCKY_WHEEL_STORAGE_KEY = 'promoLuckyWheelActivities';
   var REWARD_WHEEL_STORAGE_KEY = 'promoRewardWheelActivities';
   var activeActivityType = '全部类型';
+  var activeActivityName = '';
 
   function applyActivityFilter() {
     var tbody = document.getElementById('promoActivityRows');
+    var listPage = document.querySelector('.promo-list-page');
     var count = 0;
     if (!tbody) { return; }
+    if (listPage) { listPage.classList.toggle('bargain-list-mode', activeActivityType === '砍一刀'); }
     Array.prototype.forEach.call(tbody.rows, function (row) {
-      var matches = activeActivityType === '全部类型' ||
+      var matchesType = activeActivityType === '全部类型' ||
         (row.cells.length > 3 && row.cells[3].textContent.trim() === activeActivityType);
+      var matchesName = !activeActivityName ||
+        (row.cells.length > 0 && row.cells[0].textContent.trim().toLowerCase().indexOf(activeActivityName.toLowerCase()) >= 0);
+      var matches = matchesType && matchesName;
       row.hidden = !matches;
       if (matches) { count += 1; }
     });
@@ -27,9 +33,55 @@
     }
   }
 
+  function defaultBargainRecord() {
+    return {
+      id: 'free-cash-prototype',
+      template: '砍一刀',
+      name: 'Free Cash',
+      title: 'Free cash',
+      startTime: '2026-11-04T00:00',
+      endTime: '2029-01-13T00:00',
+      longTerm: false,
+      enabled: true,
+      rewardTarget: '余额',
+      participationDurationMinutes: 720,
+      agentRestriction: { mode: 'unlimited', targets: [] },
+      userTagRestriction: { mode: 'unlimited', tags: [] },
+      participationApps: [],
+      sameDeviceLimit: 0,
+      appTypes: [],
+      wagerMultiple: '1',
+      wagerGameTypes: ['电子', '棋牌', '捕鱼'],
+      rewardAmount: '100',
+      initialPercentMin: '80',
+      initialPercentMax: '88',
+      totalCutsMin: 18,
+      totalCutsMax: 22,
+      initialTasks: [
+        { id: 'initial-official', name: '官方赠送', description: '活动开始后可手动领取', rewardCuts: 1 },
+        { id: 'initial-premium', name: '精英玩家赠送', description: '活动开始后可手动领取', rewardCuts: 1 }
+      ],
+      personalTasks: [
+        { id: 'default-deposit', type: 'depositCount', threshold: '3', rewardCuts: 1, isDefault: true },
+        { id: 'default-wager', type: 'wagerCount', threshold: '3', rewardCuts: 1, isDefault: true }
+      ],
+      invitationTasks: [
+        { id: 'invite-deposit', name: '邀请任务 1', conditions: [{ type: 'depositAmount', threshold: '99' }], rewardCuts: 1 },
+        { id: 'invite-wager', name: '邀请任务 2', conditions: [{ type: 'wagerAmount', threshold: '299' }], rewardCuts: 1 }
+      ],
+      description: 'Free cash',
+      descriptionHtml: '<p>Free cash</p>'
+    };
+  }
+
   function getBargainRecords() {
     try {
-      var records = JSON.parse(window.localStorage.getItem(BARGAIN_STORAGE_KEY) || '[]');
+      var stored = window.localStorage.getItem(BARGAIN_STORAGE_KEY);
+      var records = JSON.parse(stored || '[]');
+      if (stored === null) {
+        records = [defaultBargainRecord()];
+        window.localStorage.setItem(BARGAIN_STORAGE_KEY, JSON.stringify(records));
+      }
       var ids = new Set();
       if (!Array.isArray(records) || records.some(function (record) {
         if (!record || typeof record !== 'object' || typeof record.id !== 'string' || !record.id || ids.has(record.id)) { return true; }
@@ -71,10 +123,10 @@
         '<td>' + (record.longTerm ? '长期有效' : escapeHtml(formatRechargeGiftTime(record.endTime))) + '</td>',
         '<td>' + escapeHtml(record.wagerMultiple == null ? '1' : record.wagerMultiple) + '</td>',
         '<td>-</td>',
-        '<td><button class="switch' + (enabled ? ' on' : '') + '" type="button" data-bargain-toggle role="switch" aria-checked="' + enabled + '" aria-label="' + (enabled ? '关闭活动' : '启用活动') + '"></button></td>',
-        '<td>' + escapeHtml(record.sort == null ? '0' : record.sort) + '</td>',
+        '<td><button class="switch' + (enabled ? ' on' : '') + '" type="button" data-bargain-toggle role="switch" aria-checked="' + enabled + '" aria-label="' + (enabled ? '关闭活动' : '启用活动') + '"></button><span class="bargain-status ' + (enabled ? 'is-enabled' : 'is-disabled') + '">' + (enabled ? '已启用' : '已关闭') + '</span></td>',
+        '<td>-</td>',
         '<td>admin</td>',
-        '<td class="actions"><button type="button" data-bargain-edit>编辑</button><button class="danger" type="button" data-bargain-delete>删除</button></td>'
+        '<td class="actions"><button type="button" data-bargain-view>查看</button><button type="button" data-bargain-edit>编辑</button><button class="danger" type="button" data-bargain-delete>删除</button></td>'
       ].join('');
       tbody.insertBefore(row, tbody.firstChild);
     });
@@ -721,6 +773,7 @@
     var createButton = document.getElementById('createActivityBtn');
     var tbody = document.getElementById('promoActivityRows');
     var typeFilter = document.getElementById('activityTypeFilter');
+    var nameFilter = document.getElementById('activityNameFilter');
     var searchButton = document.getElementById('searchActivitiesBtn');
     var resetButton = document.getElementById('resetActivitiesBtn');
     if (typeFilter && !Array.prototype.some.call(typeFilter.options, function (option) { return option.textContent.trim() === '幸运转盘'; })) {
@@ -732,6 +785,11 @@
       var rewardWheelOption = document.createElement('option');
       rewardWheelOption.textContent = '奖励转盘';
       typeFilter.appendChild(rewardWheelOption);
+    }
+    var requestedType = new URLSearchParams(window.location.search).get('activityType');
+    if (requestedType === '砍一刀' && typeFilter) {
+      typeFilter.value = requestedType;
+      activeActivityType = requestedType;
     }
     renderChallengeRows();
     renderRedPacketRows();
@@ -755,14 +813,22 @@
     if (searchButton && typeFilter) {
       searchButton.addEventListener('click', function () {
         activeActivityType = typeFilter.value;
+        activeActivityName = nameFilter ? nameFilter.value.trim() : '';
         applyActivityFilter();
       });
     }
     if (resetButton && typeFilter) {
       resetButton.addEventListener('click', function () {
         typeFilter.selectedIndex = 0;
+        if (nameFilter) { nameFilter.value = ''; }
         activeActivityType = '全部类型';
+        activeActivityName = '';
         applyActivityFilter();
+      });
+    }
+    if (nameFilter && searchButton) {
+      nameFilter.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter') { event.preventDefault(); searchButton.click(); }
       });
     }
 
@@ -802,6 +868,10 @@
         }
         if (bargainRow) {
           id = bargainRow.getAttribute('data-bargain-id');
+          if (event.target.closest('[data-bargain-view]')) {
+            window.location.href = '新增活动.html?template=' + encodeURIComponent('砍一刀') + '&bargainId=' + encodeURIComponent(id) + '&mode=view';
+            return;
+          }
           if (event.target.closest('[data-bargain-edit]')) {
             window.location.href = '新增活动.html?template=' + encodeURIComponent('砍一刀') + '&bargainId=' + encodeURIComponent(id);
             return;

@@ -13,7 +13,7 @@
     <link href="custom/css/weekly-card-activity.css" type="text/css" rel="stylesheet"/>
     <link href="custom/css/lucky-wheel-activity.css" type="text/css" rel="stylesheet"/>
     <link href="custom/css/reward-wheel-activity.css" type="text/css" rel="stylesheet"/>
-    <link href="custom/css/flash-rebate-activity.css" type="text/css" rel="stylesheet"/>
+    <link href="custom/css/flash-rebate-activity.css?v=20261208-no-duplicate-header" type="text/css" rel="stylesheet"/>
     <link href="custom/css/special-pack-activity.css" type="text/css" rel="stylesheet"/>
     <link href="custom/css/bargain-activity.css" type="text/css" rel="stylesheet"/>
     <link href="custom/css/new-activity-layout.css" type="text/css" rel="stylesheet"/>
@@ -25780,8 +25780,9 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
 
         <div id="u6_state11" class="panel_state" data-label="打码赠金" style="visibility: hidden; display: none;" aria-hidden="true">
           <div id="u6_state11_content" class="panel_state_content">
-            <section class="fra-dialog" role="dialog" aria-modal="true" aria-labelledby="fraDialogTitle">
-              <header class="fra-head"><h2 id="fraDialogTitle"><span id="fraDialogHeading">新增打码赠金活动</span> <span>Flash Rebate</span></h2><button type="button" data-fra-cancel aria-label="关闭并返回活动列表">×</button></header>
+            <section class="fra-dialog fra-page" aria-label="Flash Rebate 活动配置">
+              <main class="fra-main">
+                <h1 class="fra-sr-only">Flash Rebate 活动配置</h1>
               <form id="flashRebateForm" class="fra-scroll" novalidate>
                 <p id="fraError" class="fra-error" role="alert" hidden></p>
                 <section class="fra-section fra-basic-section">
@@ -25814,9 +25815,7 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
                     <label class="fra-field"><span>游戏配套文字</span><textarea id="fraSingleCopy" maxlength="2000" rows="3" placeholder="请输入游戏展示文案，最多 2000 字"></textarea></label>
                   </div>
                   <div class="fra-binding-panel" data-fra-binding-panel="manual">
-                    <div class="fra-game-search"><input id="fraGameSearch" type="search" placeholder="输入游戏名称或 ID 搜索" aria-label="输入游戏名称或 ID 搜索"></div>
-                    <div id="fraGames" class="fra-choice-grid" aria-live="polite"><p class="fra-empty-selection">输入游戏名称或 ID 搜索。</p></div>
-                    <p class="fra-selection" id="fraSelectionSummary" aria-live="polite">已添加 0 款游戏</p>
+                    <div class="fra-manual-picker-control"><button id="fraGamePickerTrigger" class="fra-search-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="fraGamePickerModal"><span id="fraGamePickerSummary">请选择游戏</span><span class="fra-search-arrow" aria-hidden="true">⌄</span></button><p class="fra-help">按名称或编码搜索，最多选择 100 款游戏。</p></div>
                     <div class="fra-selected-games"><div class="fra-pick-head"><strong>已选游戏及配套文字</strong><span>最多添加 100 款，每款配套文字最多 2000 字</span></div><div id="fraSelectedGames" class="fra-selected-game-list"><p class="fra-empty-selection">请从上方游戏列表添加游戏。</p></div></div>
                     <p class="fra-help">Go 进入当前活动游戏列表，再选择游戏开始。</p>
                   </div>
@@ -25827,17 +25826,17 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
                   <div class="fra-section-title"><div><h3>奖励配置</h3><p>最多 20 档，门槛须逐档递增，固定奖励金额最多两位小数。所有档位共用活动游戏累计有效流水；领取奖励不扣减累计流水。</p></div></div>
                   <div class="fra-tier-wrap">
                     <table class="fra-tier-table">
-                      <thead><tr><th>档位</th><th>累计有效流水</th><th>固定奖励金额</th><th>操作</th></tr></thead>
+                      <thead><tr><th>档位</th><th>累计有效流水门槛</th><th>固定奖励金额</th><th>操作</th></tr></thead>
                       <tbody id="fraTierRows">
-                        <tr><td class="fra-tier-index">第1档</td><td><input data-fra-threshold type="number" min="0" step="any" placeholder="请输入流水门槛" required aria-label="第1档累计有效流水"></td><td><input data-fra-reward type="number" min="0.01" step="0.01" placeholder="请输入固定金额" required aria-label="第1档固定奖励金额"></td><td class="fra-tier-actions"><button type="button" data-fra-insert-tier>向下新增</button><button type="button" data-fra-remove-tier disabled>删除</button></td></tr>
+                        <tr><td class="fra-tier-index">第1档</td><td><input data-fra-threshold type="number" min="0" step="any" placeholder="请输入流水门槛" required aria-label="第1档累计有效流水"></td><td><input data-fra-reward type="number" min="0.01" step="0.01" placeholder="请输入固定金额" required aria-label="第1档固定奖励金额"></td><td class="fra-tier-actions"><button type="button" data-fra-insert-tier aria-label="在第1档下方新增">＋</button><button type="button" data-fra-remove-tier aria-label="删除第1档" disabled>−</button></td></tr>
                       </tbody>
                     </table>
-                    <div class="fra-tier-footer"><button id="fraAddTier" class="fra-add-tier" type="button">＋ 添加奖励档位</button></div>
+                    <div class="fra-tier-footer"><button id="fraAddTier" class="fra-add-tier" type="button">＋ 新增档位</button></div>
                   </div>
                 </section>
                 <section class="fra-section fra-description-section">
                   <h3>活动说明</h3>
-                  <label class="fra-field fra-locale-field"><span>语言</span><select id="fraLocale"><option value="en">English</option><option value="pt">Português</option><option value="es">Español</option></select></label>
+                  <div class="fra-locale-field"><span>语言</span><div class="fra-locale-tabs" role="tablist" aria-label="活动说明语言"><button type="button" role="tab" data-fra-locale-tab="en" aria-selected="true">English</button><button type="button" role="tab" data-fra-locale-tab="pt" aria-selected="false">Português</button><button type="button" role="tab" data-fra-locale-tab="es" aria-selected="false">Español</button></div><select id="fraLocale" class="fra-locale-value" aria-hidden="true" tabindex="-1"><option value="en">English</option><option value="pt">Português</option><option value="es">Español</option></select></div>
                   <label class="fra-field fra-intro"><span>活动介绍</span><textarea id="fraIntro" rows="3" placeholder="请输入当前语言的活动介绍"></textarea></label>
                   <div class="fra-common-image-grid">
                     <div class="fra-common-image-field">
@@ -25863,7 +25862,19 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
                   </div>
                 </section>
               </form>
-              <footer class="fra-foot"><button id="fraCancel" type="button" data-fra-cancel>取消</button><button id="fraSubmit" class="fra-primary" type="submit" form="flashRebateForm">确定</button></footer>
+              <div id="fraGamePickerModal" class="fra-game-picker-mask" hidden>
+                <section class="fra-game-picker-dialog" role="dialog" aria-modal="true" aria-labelledby="fraGamePickerTitle">
+                  <header><h3 id="fraGamePickerTitle">活动游戏</h3><button type="button" data-fra-close-game-picker aria-label="关闭游戏选择">×</button></header>
+                  <div class="fra-game-picker-body">
+                    <label class="fra-game-search"><span>按游戏名称或编码搜索</span><input id="fraGameSearch" type="search" placeholder="输入游戏名称或 ID 搜索" aria-label="输入游戏名称或 ID 搜索"></label>
+                    <div id="fraGames" class="fra-choice-grid" aria-live="polite"><p class="fra-empty-selection">输入游戏名称或 ID 搜索。</p></div>
+                    <p class="fra-selection" id="fraSelectionSummary" aria-live="polite">已添加 0 款游戏</p>
+                  </div>
+                  <footer><button type="button" data-fra-close-game-picker>完成</button></footer>
+                </section>
+              </div>
+              <footer class="fra-foot"><button id="fraCancel" type="button" data-fra-cancel>取消</button><button id="fraSubmit" class="fra-primary" type="submit" form="flashRebateForm">保存</button></footer>
+              </main>
             </section>
           </div>
         </div>
@@ -25920,70 +25931,106 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
         <div id="u6_state13" class="panel_state" data-label="砍一刀" style="visibility: hidden; display: none;" aria-hidden="true">
           <div id="u6_state13_content" class="panel_state_content">
             <form id="bargainForm" class="ba-form" novalidate>
+              <header class="ba-page-heading">
+                <div><p class="ba-breadcrumb">优惠活动 <span>/</span> Free Cash</p><h1 id="bargainPageTitle">Free Cash</h1><p class="ba-subtitle">砍一刀活动配置</p></div>
+                <span id="bargainViewBadge" class="ba-view-badge" hidden>查看模式</span>
+              </header>
               <p id="bargainError" class="ba-error" role="alert" hidden></p>
               <section class="ba-section">
-                <h3>基础配置</h3>
+                <div class="ba-section-heading"><div><h2>基本配置</h2><p>设置活动信息、参与限制和奖金流水规则</p></div></div>
                 <div class="ba-grid">
-                  <label class="ba-field ba-required"><span>活动名称</span><input id="bargainName" maxlength="40" placeholder="请输入活动名称" required></label>
-                  <label class="ba-field ba-required"><span>活动标题</span><input id="bargainTitle" maxlength="60" placeholder="请输入活动标题" required></label>
-                  <div class="ba-field ba-wide ba-required"><span>活动时间</span><div class="ba-time"><input id="bargainStartTime" type="datetime-local" required aria-label="活动开始时间"><em>至</em><input id="bargainEndTime" type="datetime-local" required aria-label="活动结束时间"><label class="ba-check"><input id="bargainLongTerm" type="checkbox">长期有效</label></div></div>
-                  <div class="ba-field ba-wide"><span>注册后倒计时</span><label class="ba-check"><input id="bargainRegistrationCountdownEnabled" type="checkbox" aria-controls="bargainRegistrationCountdownFields" aria-expanded="false">启用</label></div>
-                  <div id="bargainRegistrationCountdownFields" class="ba-field ba-wide" hidden><span>倒计时时长</span><div class="ba-duration" role="group" aria-label="注册后倒计时时长"><label><input id="bargainRegistrationCountdownDays" type="number" min="0" step="1" value="1" aria-label="倒计时天数" disabled><span>天</span></label><label><input id="bargainRegistrationCountdownHours" type="number" min="0" max="23" step="1" value="0" aria-label="倒计时小时数" disabled><span>小时</span></label></div></div>
-                  <p id="bargainRegistrationCountdownHint" class="ba-hint ba-countdown-hint ba-wide" aria-live="polite">未设置玩家个人倒计时，玩家参与仅受活动有效期限制。启用后从玩家注册时间开始计算。</p>
-                  <label class="ba-field ba-required"><span>打码倍数</span><input id="bargainWagerMultiple" type="number" min="0" step="0.01" value="1" required></label>
-                  <div class="ba-field"><span id="bargainTargetLabel">奖励金额目标</span><div class="ba-options" role="radiogroup" aria-labelledby="bargainTargetLabel"><label><input type="radio" name="bargainRewardTarget" value="余额" checked>余额</label><label><input type="radio" name="bargainRewardTarget" value="存钱罐">存钱罐</label></div></div>
-                  <label class="ba-field"><span>活动排序</span><input id="bargainSort" type="number" min="0" step="1" value="0" required></label>
-                  <div class="ba-field"><span>启用状态</span><label class="ba-check"><input id="bargainEnabled" type="checkbox" checked><span id="bargainEnabledText">开启</span></label></div>
+                  <div class="ba-field"><span>活动模板</span><span class="ba-static-value">砍一刀</span></div>
+                  <label class="ba-field ba-required"><span>活动名称</span><input id="bargainName" maxlength="40" value="Free Cash" placeholder="请输入活动名称" required></label>
+                  <label class="ba-field ba-required"><span>活动标题</span><input id="bargainTitle" maxlength="60" value="Free cash" placeholder="请输入活动标题" required></label>
+                  <div class="ba-field"><span>中奖金额目标</span><div class="ba-options" role="radiogroup" aria-label="中奖金额目标"><label><input type="radio" name="bargainRewardTarget" value="余额" checked>余额</label><label><input type="radio" name="bargainRewardTarget" value="存钱罐">存钱罐</label></div></div>
+                  <div class="ba-field ba-wide"><span>活动时间</span><div class="ba-time"><input id="bargainStartTime" type="datetime-local" aria-label="活动开始时间" value="2026-11-04T00:00"><em>至</em><input id="bargainEndTime" type="datetime-local" aria-label="活动结束时间" value="2029-01-13T00:00"><label class="ba-check"><input id="bargainLongTerm" type="checkbox">长期有效</label></div></div>
+                  <div class="ba-field"><span>活动状态</span><label class="ba-check"><input id="bargainEnabled" type="checkbox" checked><span id="bargainEnabledText">开启</span></label></div>
                 </div>
               </section>
               <section class="ba-section">
-                <h3>奖励与砍刀进度</h3>
-                <div class="ba-grid">
-                  <label class="ba-field ba-required"><span>最终奖励金额</span><input id="bargainRewardAmount" type="number" min="0.01" step="0.01" placeholder="进度达到 100% 时获得" required></label>
-                  <label class="ba-field ba-required"><span>初始百分比</span><span class="ba-inline"><input id="bargainInitialPercent" type="number" min="0" max="99.99" step="0.01" value="85" aria-describedby="bargainProgressHint" required><span>%</span></span></label>
-                  <label class="ba-field ba-required"><span>获奖总刀数</span><span class="ba-inline"><input id="bargainTotalCuts" type="number" min="3" step="1" value="20" aria-describedby="bargainProgressHint" required><span>刀</span></span></label>
-                  <div class="ba-field"><span>初始赠送合计</span><span id="bargainInitialCuts" class="ba-gift-value" aria-live="polite">2 刀（由下方两项任务合计）</span></div>
+                <div class="ba-section-heading"><div><h2>活动限制</h2><p>未设置限制时，符合活动时间的会员均可参与</p></div></div>
+                <div class="ba-restriction-list">
+                  <div class="ba-restriction-row"><span class="ba-row-label">代理限制</span><div class="ba-row-content">
+                    <div class="ba-radio-group" role="radiogroup" aria-label="代理限制">
+                      <label><input type="radio" name="bargainAgentMode" value="unlimited" checked>不限</label>
+                      <label><input type="radio" name="bargainAgentMode" value="excludeChannel">排除渠道</label>
+                      <label><input type="radio" name="bargainAgentMode" value="includeChannel">包含渠道</label>
+                      <label><input type="radio" name="bargainAgentMode" value="excludeAgent">排除总代</label>
+                      <label><input type="radio" name="bargainAgentMode" value="includeAgent">包含总代</label>
+                    </div>
+                    <label id="bargainAgentObjectsField" class="ba-dependent-field" hidden><span>限制对象</span><input id="bargainAgentObjects" placeholder="请输入代理名称，多个名称用逗号分隔"></label>
+                  </div></div>
+                  <div class="ba-restriction-row"><span class="ba-row-label">用户标签限制</span><div class="ba-row-content">
+                    <div class="ba-radio-group" role="radiogroup" aria-label="用户标签限制">
+                      <label><input type="radio" name="bargainTagMode" value="unlimited" checked>不限</label>
+                      <label><input type="radio" name="bargainTagMode" value="exclude">排除标签</label>
+                      <label><input type="radio" name="bargainTagMode" value="include">包含标签</label>
+                    </div>
+                    <div id="bargainUserTagsField" class="ba-tag-select" hidden><span>限制标签</span><div id="bargainUserTagOptions" class="ba-tag-options"><span class="ba-hint">暂无可选标签</span></div></div>
+                    <small class="ba-hint">包含模式命中任一标签即可参与；排除模式命中任一标签不可参与。</small>
+                  </div></div>
+                  <div class="ba-restriction-row"><span class="ba-row-label">参与活动 APP</span><div class="ba-row-content ba-check-group"><label class="ba-check"><input type="checkbox" data-ba-app="iOS">iOS</label><label class="ba-check"><input type="checkbox" data-ba-app="Android">Android</label><label class="ba-check"><input type="checkbox" data-ba-app="PC">PC</label><small class="ba-hint">未选择时不限制参与端。</small></div></div>
+                  <div class="ba-restriction-row"><label class="ba-row-label" for="bargainSameDeviceLimit">同设备参与限制</label><div class="ba-row-content ba-inline-control"><input id="bargainSameDeviceLimit" type="number" min="0" step="1" value="0"><span>人</span><small class="ba-hint">0 表示不限制。</small></div></div>
+                  <div class="ba-restriction-row"><label class="ba-row-label" for="bargainAppTypes">App 类型限制</label><div class="ba-row-content"><input id="bargainAppTypes" placeholder="请输入适用 App 类型，留空不限"></div></div>
                 </div>
-                <p id="bargainProgressHint" class="ba-rule-note" aria-live="polite">官方赠送和精英玩家赠送共提供 2 刀，全部使用后进度达到 85%；获奖总刀数包含这些赠送刀数，还需使用 18 刀达到 100% 并领取最终奖励。</p>
-                <p id="bargainProgressCurveHint" class="ba-hint">进度按渐近曲线增长：初始赠送任务所赠刀数使用后达到初始百分比，后续每刀提升的百分比逐步递减，越接近目标增幅越小；达到获奖总刀数时，最后一刀补足至 100%。</p>
               </section>
               <section class="ba-section">
-                <h3>初始赠送任务</h3>
-                <div class="ba-table-wrap"><table class="ba-table"><thead><tr><th scope="col">任务名称</th><th scope="col">领取说明</th><th scope="col">赠送刀数</th><th scope="col">操作</th></tr></thead><tbody id="bargainInitialRows">
-                  <tr><td>官方赠送</td><td>初始赠送，每轮领取一次</td><td>1 刀</td><td><span class="ba-hint">加载后可编辑</span></td></tr>
-                  <tr><td>精英玩家赠送</td><td>初始赠送，每轮领取一次</td><td>1 刀</td><td><span class="ba-hint">加载后可编辑</span></td></tr>
-                </tbody></table></div>
-                <p class="ba-hint">分别配置两项任务的赠送刀数；初始赠送合计由这两项任务计算，全部使用后达到上方配置的初始百分比。</p>
-              </section>
-              <section class="ba-section">
-                <div class="ba-toolbar"><h3>个人任务</h3><button class="ba-button" type="button" data-ba-add="personal">+ 添加个人任务</button></div>
-                <div class="ba-table-wrap"><table class="ba-table"><thead><tr><th scope="col">任务类型</th><th scope="col">完成条件</th><th scope="col">赠送刀数</th><th scope="col">操作</th></tr></thead><tbody id="bargainPersonalRows">
-                  <tr><td>完成充值<span class="ba-tag">默认</span></td><td>累计完成充值 3 次</td><td>1 刀</td><td><span class="ba-hint">加载后可编辑</span></td></tr>
-                  <tr><td>完成打码<span class="ba-tag">默认</span></td><td>累计完成打码 3 次</td><td>1 刀</td><td><span class="ba-hint">加载后可编辑</span></td></tr>
-                  <tr><td>累计充值</td><td>累计充值达到 50000</td><td>3 刀</td><td><span class="ba-hint">加载后可编辑</span></td></tr>
-                  <tr><td>累计打码</td><td>累计打码达到 100000</td><td>5 刀</td><td><span class="ba-hint">加载后可编辑</span></td></tr>
-                </tbody></table></div>
-                <p class="ba-hint">完成充值、完成打码为默认任务，可编辑达标次数和赠送刀数。还可添加累计充值、累计打码、绑定手机、绑定邮箱及下载 / 使用官方 App 任务；每轮每项任务达标后赠送一次。</p>
-              </section>
-              <section class="ba-section">
-                <div class="ba-toolbar"><h3>邀请任务</h3><button class="ba-button" type="button" data-ba-add="invitation">+ 添加邀请任务</button></div>
-                <div class="ba-table-wrap"><table class="ba-table"><thead><tr><th scope="col">任务</th><th scope="col">被邀请人完成条件（全部满足）</th><th scope="col">赠送刀数</th><th scope="col">操作</th></tr></thead><tbody id="bargainInvitationRows">
-                  <tr><td>邀请任务 1</td><td>绑定手机</td><td>1 刀</td><td><span class="ba-hint">加载后可编辑</span></td></tr>
-                  <tr><td>邀请任务 2</td><td>绑定邮箱</td><td>1 刀</td><td><span class="ba-hint">加载后可编辑</span></td></tr>
-                  <tr><td>邀请任务 3</td><td>累计充值达到 50000</td><td>3 刀</td><td><span class="ba-hint">加载后可编辑</span></td></tr>
-                  <tr><td>邀请任务 4</td><td>累计打码达到 100000</td><td>5 刀</td><td><span class="ba-hint">加载后可编辑</span></td></tr>
-                  <tr><td>邀请任务 5</td><td>绑定手机 + 绑定邮箱</td><td>2 刀</td><td><span class="ba-hint">加载后可编辑</span></td></tr>
-                  <tr><td>邀请任务 6</td><td>绑定手机 + 绑定邮箱 + 累计充值达到 50000 + 累计打码达到 100000</td><td>8 刀</td><td><span class="ba-hint">加载后可编辑</span></td></tr>
-                </tbody></table></div>
-                <p class="ba-hint">绑定手机、绑定邮箱、累计充值、累计打码可任意组合，共 15 种非空组合。被邀请人满足同一任务的全部条件后，邀请人获得配置刀数；同一好友在同一任务中仅计一次。</p>
-              </section>
-              <section class="ba-section">
-                <h3>通用配置</h3>
-                <div class="ba-grid">
-                  <div class="ba-upload"><span>活动 Banner</span><div><input id="bargainBannerFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><button class="ba-upload-button" type="button" data-ba-upload="Banner" aria-label="上传或更换活动 Banner"><span id="bargainBannerPlaceholder" class="ba-upload-placeholder"><b aria-hidden="true">＋</b><span>点击上传 Banner</span></span><img id="bargainBannerPreview" alt="活动 Banner 预览" hidden></button><button class="ba-link" type="button" data-ba-remove-image="Banner" hidden>移除图片</button><p class="ba-hint">建议尺寸 800 × 400；支持 JPG、PNG、WebP，最大 500KB。点击图片可更换。</p></div></div>
-                  <div class="ba-upload"><span>活动内页图</span><div><input id="bargainDetailFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><button class="ba-upload-button" type="button" data-ba-upload="Detail" aria-label="上传或更换活动内页图"><span id="bargainDetailPlaceholder" class="ba-upload-placeholder"><b aria-hidden="true">＋</b><span>点击上传内页图</span></span><img id="bargainDetailPreview" alt="活动内页图预览" hidden></button><button class="ba-link" type="button" data-ba-remove-image="Detail" hidden>移除图片</button><p class="ba-hint">支持 JPG、PNG、WebP，最大 1MB。点击图片可更换。</p></div></div>
-                  <div class="ba-field ba-wide ba-description-field"><span id="bargainDescriptionLabel">活动文本</span><div><div class="ba-editor"><div class="ba-editor-toolbar" role="toolbar" aria-label="活动文本格式"><button type="button" data-ba-command="bold" title="加粗" aria-label="加粗"><b>B</b></button><button type="button" data-ba-command="italic" title="斜体" aria-label="斜体"><i>I</i></button><button type="button" data-ba-command="underline" title="下划线" aria-label="下划线"><u>U</u></button><button type="button" data-ba-command="insertUnorderedList" title="项目符号列表" aria-label="项目符号列表">•</button><button type="button" data-ba-command="insertOrderedList" title="编号列表" aria-label="编号列表">1.</button><button type="button" data-ba-command="undo" title="撤销" aria-label="撤销">↶</button><button type="button" data-ba-command="redo" title="重做" aria-label="重做">↷</button></div><div id="bargainDescription" class="ba-editor-body" contenteditable="true" role="textbox" aria-labelledby="bargainDescriptionLabel" aria-describedby="bargainDescriptionHint" aria-multiline="true"><ol><li>完成官方赠送和精英玩家赠送任务，获得配置的初始赠送刀数，使用后达到配置的初始进度。</li><li>完成个人任务或邀请好友完成指定条件，获得更多砍刀次数。</li><li>进度按渐近曲线增长，后续每刀提升的百分比逐步递减；达到获奖总刀数时，最后一刀补足至 100%。</li><li>进度达到 100% 后，可领取最终奖励。</li></ol></div></div><p id="bargainDescriptionHint" class="ba-hint">最多 4000 字，支持加粗、斜体、下划线及列表格式。</p></div></div>
+                <div class="ba-section-heading"><div><h2>奖金流水规则</h2><p>按实际到账奖金与打码倍数计算流水要求</p></div></div>
+                <div class="ba-grid ba-flow-grid">
+                  <label class="ba-field ba-required"><span>打码倍数</span><span class="ba-inline"><input id="bargainWagerMultiple" type="number" min="0" step="0.01" value="1" required><span>倍</span></span></label>
+                  <div class="ba-field ba-wide"><span>适用游戏类型</span><div class="ba-game-types">
+                    <label class="ba-game-chip"><input type="checkbox" data-ba-game-type="电子" checked><span>电子</span></label>
+                    <label class="ba-game-chip"><input type="checkbox" data-ba-game-type="棋牌" checked><span>棋牌</span></label>
+                    <label class="ba-game-chip"><input type="checkbox" data-ba-game-type="捕鱼" checked><span>捕鱼</span></label>
+                    <label class="ba-game-chip"><input type="checkbox" data-ba-game-type="视讯"><span>视讯</span></label>
+                    <label class="ba-game-chip"><input type="checkbox" data-ba-game-type="体育"><span>体育</span></label>
+                    <label class="ba-game-chip"><input type="checkbox" data-ba-game-type="彩票"><span>彩票</span></label>
+                    <label class="ba-game-chip"><input type="checkbox" data-ba-game-type="小游戏"><span>小游戏</span></label>
+                  </div></div>
+                  <p class="ba-hint ba-wide">仅所选游戏类型的有效投注计入流水；打码倍数为 0 时免流水。</p>
                 </div>
+              </section>
+              <section class="ba-section">
+                <div class="ba-section-heading"><div><h2>活动配置</h2><p>会员每个活动 ID 仅参与一轮</p></div></div>
+                <div class="ba-config-panel">
+                  <h3>活动参与时长</h3>
+                  <label class="ba-duration-field"><input id="bargainParticipationMinutes" type="number" min="1" step="1" value="60" required><span>分钟</span></label>
+                  <p class="ba-hint">活动启用后，会员首次符合条件并登录时开始计时；离线、关闭页面或重新登录不会延长时限。默认 60 分钟。</p>
+                </div>
+                <div class="ba-config-panel ba-progress-panel">
+                  <h3>砍刀进度</h3>
+                  <div class="ba-range-grid">
+                    <div class="ba-range-field"><span>初始百分比</span><div class="ba-range-inputs"><input id="bargainInitialPercentMin" type="number" min="0" max="99.99" step="0.01" value="80" required><em>至</em><input id="bargainInitialPercentMax" type="number" min="0" max="99.99" step="0.01" value="88" required><span>%</span></div><small>首次进入活动页时随机抽取，保留两位小数。</small></div>
+                    <div class="ba-range-field"><span>获奖总刀数</span><div class="ba-range-inputs"><input id="bargainTotalCutsMin" type="number" min="1" step="1" value="18" required><em>至</em><input id="bargainTotalCutsMax" type="number" min="1" step="1" value="22" required><span>刀</span></div><small>随机抽取整数，包含本轮初始赠送刀数。</small></div>
+                  </div>
+                  <div class="ba-progress-summary"><span>初始赠送合计</span><strong id="bargainInitialCuts" aria-live="polite">2 刀</strong></div>
+                  <p id="bargainProgressHint" class="ba-hint" aria-live="polite">随机区间由服务端按会员参与记录抽取并保存；配置修改不影响已参与会员。</p>
+                </div>
+              </section>
+              <section class="ba-section">
+                <div class="ba-section-heading"><div><h2>奖金配置</h2><p>配置最终奖励及获取砍刀任务</p></div></div>
+                <div class="ba-config-panel ba-reward-panel">
+                  <h3>最终奖励</h3>
+                  <label class="ba-field ba-reward-amount ba-required"><span>最终奖励金额</span><input id="bargainRewardAmount" type="number" min="0.01" step="0.01" value="100" placeholder="进度达到 100% 时获得" required></label>
+                </div>
+                <div class="ba-config-panel ba-task-panel">
+                  <div class="ba-toolbar"><div><h3>初始赠送任务</h3><p class="ba-hint">会员手动领取；每项任务每轮仅可领取一次。</p></div><button class="ba-button" type="button" data-ba-add="initial">新增任务</button></div>
+                  <div class="ba-table-wrap"><table class="ba-table"><thead><tr><th scope="col">任务名称</th><th scope="col">领取说明</th><th scope="col">赠送刀数</th><th scope="col">操作</th></tr></thead><tbody id="bargainInitialRows"><tr><td>官方赠送</td><td>活动开始后可手动领取</td><td>1 刀</td><td><span class="ba-hint">加载后可编辑</span></td></tr><tr><td>精英玩家赠送</td><td>活动开始后可手动领取</td><td>1 刀</td><td><span class="ba-hint">加载后可编辑</span></td></tr></tbody></table></div>
+                  <div class="ba-total-row">初始赠送合计 <strong id="bargainInitialTotal">2 刀</strong></div>
+                </div>
+                <div class="ba-config-panel ba-task-panel">
+                  <div class="ba-toolbar"><div><h3>个人任务</h3><p class="ba-hint">每项任务本轮达标后可领取一次；打码按本轮结算有效投注统计。</p></div><button class="ba-button" type="button" data-ba-add="personal">添加任务</button></div>
+                  <div class="ba-table-wrap"><table class="ba-table"><thead><tr><th scope="col">任务类型</th><th scope="col">完成条件</th><th scope="col">赠送刀数</th><th scope="col">操作</th></tr></thead><tbody id="bargainPersonalRows"><tr><td>完成充值<span class="ba-tag">默认</span></td><td>累计完成充值 3 次</td><td>1 刀</td><td><span class="ba-hint">加载后可编辑</span></td></tr><tr><td>完成打码<span class="ba-tag">默认</span></td><td>累计有效投注 3 次</td><td>1 刀</td><td><span class="ba-hint">加载后可编辑</span></td></tr></tbody></table></div>
+                </div>
+                <div class="ba-config-panel ba-task-panel">
+                  <div class="ba-toolbar"><div><h3>邀请任务</h3><p class="ba-hint">直属好友完成同一任务的全部条件后，邀请人可手动领取一次。</p></div><button class="ba-button" type="button" data-ba-add="invitation">添加任务</button></div>
+                  <div class="ba-table-wrap"><table class="ba-table"><thead><tr><th scope="col">任务名称</th><th scope="col">好友完成条件（全部满足）</th><th scope="col">赠送刀数</th><th scope="col">操作</th></tr></thead><tbody id="bargainInvitationRows"><tr><td>邀请任务 1</td><td>累计充值达到 99</td><td>1 刀</td><td><span class="ba-hint">加载后可编辑</span></td></tr><tr><td>邀请任务 2</td><td>累计有效打码达到 299</td><td>1 刀</td><td><span class="ba-hint">加载后可编辑</span></td></tr></tbody></table></div>
+                  <p class="ba-hint">绑定手机、绑定邮箱、累计充值和累计有效打码可组合配置；同一条件组合仅配置一次，最多 15 种。</p>
+                </div>
+              </section>
+              <section class="ba-section">
+                <div class="ba-section-heading"><div><h2>活动说明</h2><p>会员端按活动 ID 加载并展示规则内容</p></div></div>
+                <div class="ba-description-field"><span id="bargainDescriptionLabel">活动描述</span><div><div class="ba-editor"><div class="ba-editor-toolbar" role="toolbar" aria-label="活动描述格式"><button type="button" data-ba-command="bold" title="加粗" aria-label="加粗"><b>B</b></button><button type="button" data-ba-command="italic" title="斜体" aria-label="斜体"><i>I</i></button><button type="button" data-ba-command="underline" title="下划线" aria-label="下划线"><u>U</u></button><button type="button" data-ba-command="insertUnorderedList" title="项目符号列表" aria-label="项目符号列表">•</button><button type="button" data-ba-command="insertOrderedList" title="编号列表" aria-label="编号列表">1.</button><button type="button" data-ba-command="undo" title="撤销" aria-label="撤销">↶</button><button type="button" data-ba-command="redo" title="重做" aria-label="重做">↷</button></div><div id="bargainDescription" class="ba-editor-body" contenteditable="true" role="textbox" aria-labelledby="bargainDescriptionLabel" aria-describedby="bargainDescriptionHint" aria-multiline="true"><ol><li>初始赠送任务可领取配置的砍刀数。</li><li>完成个人任务或邀请好友完成指定条件，可获得更多砍刀次数。</li><li>达到获奖总刀数后进度补足至 100%，可领取最终奖励。</li></ol></div></div><p id="bargainDescriptionHint" class="ba-hint">最多 4000 字，支持加粗、斜体、下划线及列表格式。</p></div></div>
               </section>
             </form>
           </div>
@@ -26051,14 +26098,15 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
         <form id="bargainTaskForm" novalidate>
           <div class="ba-modal-body">
             <p id="bargainTaskError" class="ba-error" role="alert" hidden></p>
-            <div id="bargainGiftTaskField" class="ba-field" hidden><span>任务名称</span><span id="bargainGiftTaskName" class="ba-gift-value"></span></div>
-            <label id="bargainTaskTypeField" class="ba-field ba-required"><span>任务类型</span><select id="bargainTaskType"><option value="depositCount">完成充值</option><option value="wagerCount">完成打码</option><option value="depositAmount">累计充值</option><option value="wagerAmount">累计打码</option><option value="phone">绑定手机</option><option value="email">绑定邮箱</option><option value="app">下载 / 使用官方 App</option></select></label>
+            <label id="bargainTaskNameField" class="ba-field ba-required" hidden><span>任务名称</span><input id="bargainTaskName" maxlength="40" placeholder="请输入任务名称"></label>
+            <label id="bargainTaskDescriptionField" class="ba-field ba-required" hidden><span>领取说明</span><textarea id="bargainTaskDescription" maxlength="200" placeholder="请输入领取说明"></textarea></label>
+            <label id="bargainTaskTypeField" class="ba-field ba-required"><span>任务类型</span><select id="bargainTaskType"><option value="depositCount">完成充值</option><option value="wagerCount">完成打码</option><option value="depositAmount">累计充值</option><option value="wagerAmount">累计有效打码</option><option value="phone">绑定手机</option><option value="email">绑定邮箱</option><option value="app">下载 / 使用官方 App</option></select></label>
             <label id="bargainTaskThresholdField" class="ba-field ba-required"><span id="bargainTaskThresholdLabel">达标次数</span><input id="bargainTaskThreshold" type="number" min="1" step="1" value="1" required></label>
             <fieldset id="bargainInviteConditions" class="ba-conditions" hidden><legend>好友完成条件（至少选择一项）</legend>
               <div class="ba-condition"><label class="ba-check"><input type="checkbox" data-ba-condition="phone">绑定手机</label><span class="ba-hint">好友完成手机绑定</span></div>
               <div class="ba-condition"><label class="ba-check"><input type="checkbox" data-ba-condition="email">绑定邮箱</label><span class="ba-hint">好友完成邮箱绑定</span></div>
               <div class="ba-condition"><label class="ba-check"><input type="checkbox" data-ba-condition="depositAmount">累计充值</label><input id="bargainInviteDeposit" type="number" min="0.01" step="0.01" placeholder="请输入累计充值门槛" aria-label="好友累计充值门槛" disabled></div>
-              <div class="ba-condition"><label class="ba-check"><input type="checkbox" data-ba-condition="wagerAmount">累计打码</label><input id="bargainInviteWager" type="number" min="0.01" step="0.01" placeholder="请输入累计打码门槛" aria-label="好友累计打码门槛" disabled></div>
+              <div class="ba-condition"><label class="ba-check"><input type="checkbox" data-ba-condition="wagerAmount">累计有效打码</label><input id="bargainInviteWager" type="number" min="0.01" step="0.01" placeholder="请输入累计有效打码门槛" aria-label="好友累计有效打码门槛" disabled></div>
               <p class="ba-hint">勾选的条件需由同一位好友全部完成；未勾选条件不参与本任务判断。</p>
             </fieldset>
             <label class="ba-field ba-required"><span>赠送刀数</span><span class="ba-inline"><input id="bargainTaskRewardCuts" type="number" min="1" step="1" value="1" required><span>刀</span></span></label>

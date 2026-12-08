@@ -1762,6 +1762,9 @@
       if (!select.value) {
         select.value = "\u5206\u4eab\u6d3b\u52a8";
       }
+      if (new URLSearchParams(window.location.search).get("template") === "\u6253\u7801\u8d60\u91d1") {
+        select.value = "\u6253\u7801\u8d60\u91d1";
+      }
       if (new URLSearchParams(window.location.search).has("challengeId")) {
         select.value = "\u8fde\u7eed\u6311\u6218";
       }

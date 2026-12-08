@@ -260,12 +260,20 @@
     content.intro = byId('fraIntro').value;
     content.descriptionHtml = getDescriptionHtml();
   }
+  function syncLocaleTabs(locale) {
+    all('[data-fra-locale-tab]').forEach(function (button) {
+      var active = button.getAttribute('data-fra-locale-tab') === locale;
+      button.setAttribute('aria-selected', String(active));
+      button.classList.toggle('is-active', active);
+    });
+  }
   function showLocale(locale) {
     activeLocale = locale;
     var content = localeDraft(locale);
     byId('fraIntro').value = content.intro;
     setDescriptionMode('', content.descriptionHtml);
     renderActivityImage();
+    syncLocaleTabs(locale);
   }
   function initLocalizedContent(record) {
     var select = byId('fraLocale');
@@ -291,6 +299,12 @@
       if (!viewOnly) { rememberLocale(); }
       showLocale(select.value);
       clearError();
+    });
+    all('[data-fra-locale-tab]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        select.value = button.getAttribute('data-fra-locale-tab');
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+      });
     });
   }
   function readLocal(key) {
@@ -564,6 +578,9 @@
     var container = byId('fraSelectedGames');
     var enabledIds = new Set(allGames().map(function (game) { return game.id; }));
     byId('fraSelectionSummary').textContent = '已选 ' + selectedGames.length + ' / ' + MAX_GAMES + ' 款游戏';
+    byId('fraGamePickerSummary').textContent = selectedGames.length ?
+      (selectedGames.length <= 3 ? selectedGames.map(function (game) { return game.name; }).join('、') :
+        selectedGames.slice(0, 3).map(function (game) { return game.name; }).join('、') + ' 等 ' + selectedGames.length + ' 款游戏') : '请选择游戏';
     container.innerHTML = selectedGames.map(function (game) {
       return '<article class="fra-selected-game">' +
         '<div class="fra-selected-game-head"><span class="fra-game-number">' + escapeHtml(game.name) + '</span>' +
@@ -591,6 +608,7 @@
     if (mode === 'manual') {
       renderSelectedGames();
       if (!viewOnly) { renderGameSearch('manual'); }
+      else { byId('fraGamePickerTrigger').disabled = true; }
     }
     if (mode === 'type') { renderTypeSummary(); }
   }
@@ -599,8 +617,8 @@
     return '<tr><td class="fra-tier-index">第' + (index + 1) + '档</td>' +
       '<td><input data-fra-threshold type="number" min="0" step="any" placeholder="请输入流水门槛" required value="' + escapeHtml(tier.threshold == null ? '' : tier.threshold) + '" aria-label="第' + (index + 1) + '档累计有效流水"></td>' +
       '<td><input data-fra-reward type="number" min="0.01" step="0.01" placeholder="请输入固定金额" required value="' + escapeHtml(tier.reward == null ? '' : tier.reward) + '" aria-label="第' + (index + 1) + '档固定奖励金额"></td>' +
-      '<td class="fra-tier-actions"><button type="button" data-fra-insert-tier>向下新增</button>' +
-      '<button type="button" data-fra-remove-tier>删除</button></td></tr>';
+      '<td class="fra-tier-actions"><button type="button" data-fra-insert-tier aria-label="在第' + (index + 1) + '档下方新增">＋</button>' +
+      '<button type="button" data-fra-remove-tier aria-label="删除第' + (index + 1) + '档">−</button></td></tr>';
   }
   function syncTierRows() {
     var rows = all('tr', byId('fraTierRows'));
@@ -608,11 +626,13 @@
       row.querySelector('.fra-tier-index').textContent = '第' + (index + 1) + '档';
       row.querySelector('[data-fra-threshold]').setAttribute('aria-label', '第' + (index + 1) + '档累计有效流水');
       row.querySelector('[data-fra-reward]').setAttribute('aria-label', '第' + (index + 1) + '档固定奖励金额');
+      row.querySelector('[data-fra-insert-tier]').setAttribute('aria-label', '在第' + (index + 1) + '档下方新增');
+      row.querySelector('[data-fra-remove-tier]').setAttribute('aria-label', '删除第' + (index + 1) + '档');
       row.querySelector('[data-fra-insert-tier]').disabled = viewOnly || rows.length >= MAX_TIERS;
       row.querySelector('[data-fra-remove-tier]').disabled = viewOnly || rows.length <= 1;
     });
     byId('fraAddTier').disabled = viewOnly || rows.length >= MAX_TIERS;
-    byId('fraAddTier').textContent = rows.length >= MAX_TIERS ? '已达档位上限' : '＋ 添加奖励档位';
+    byId('fraAddTier').textContent = rows.length >= MAX_TIERS ? '已达档位上限' : '＋ 新增档位';
   }
   function renderTiers(tiers) {
     var values = Array.isArray(tiers) && tiers.length ? tiers : [{}];
@@ -632,7 +652,6 @@
     var games = gamesForRecord(record);
     byId('fraActivityIdField').hidden = false;
     byId('fraActivityId').value = record.id;
-    byId('fraDialogHeading').textContent = viewOnly ? '查看打码赠金活动' : '编辑打码赠金活动';
     byId('fraName').value = record.name || '';
     byId('fraTitle').value = record.title || '';
     byId('fraStart').value = record.startTime || '';
@@ -810,7 +829,7 @@
   function enableViewMode(form) {
     form.closest('.fra-dialog').classList.add('is-view');
     all('input, textarea, select, button', form).forEach(function (control) {
-      if (control.id === 'fraLocale' || control.hasAttribute('data-fra-copy-id')) { return; }
+      if (control.id === 'fraLocale' || control.hasAttribute('data-fra-locale-tab') || control.hasAttribute('data-fra-copy-id')) { return; }
       if (control.tagName === 'TEXTAREA' || control.type === 'text' || control.type === 'number') {
         control.readOnly = true;
       } else { control.disabled = true; }
@@ -863,7 +882,6 @@
       enableViewMode(form);
       form.addEventListener('submit', function (event) { event.preventDefault(); });
       if (!existing) {
-        byId('fraDialogHeading').textContent = '打码赠金活动';
         setError('该打码赠金活动不存在或已删除。');
       }
       return;
@@ -876,6 +894,29 @@
     }
     byId('fraGameSearch').addEventListener('input', function () { renderGameSearch('manual'); });
     byId('fraSingleSearch').addEventListener('input', function () { renderGameSearch('single'); });
+    byId('fraGamePickerTrigger').addEventListener('click', function () {
+      var dialog = byId('fraGamePickerModal');
+      dialog.hidden = false;
+      byId('fraGameSearch').focus();
+    });
+    all('[data-fra-close-game-picker]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        byId('fraGamePickerModal').hidden = true;
+        byId('fraGamePickerTrigger').focus();
+      });
+    });
+    byId('fraGamePickerModal').addEventListener('click', function (event) {
+      if (event.target === byId('fraGamePickerModal')) {
+        byId('fraGamePickerModal').hidden = true;
+        byId('fraGamePickerTrigger').focus();
+      }
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && !byId('fraGamePickerModal').hidden) {
+        byId('fraGamePickerModal').hidden = true;
+        byId('fraGamePickerTrigger').focus();
+      }
+    });
     window.addEventListener('storage', function (event) {
       if (event.key === GAME_CONFIG_KEY || event.key === null) { syncBinding(); }
     });
