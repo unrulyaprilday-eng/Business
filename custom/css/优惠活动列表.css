@@ -210,7 +210,8 @@ td:last-child {
   cursor: pointer;
 }
 
-.challenge-row-actions button {
+.challenge-row-actions button,
+tr[data-flash-rebate-id] .actions button {
   margin: 0 5px;
   padding: 0;
   border: 0;
@@ -220,7 +221,8 @@ td:last-child {
   cursor: pointer;
 }
 
-.challenge-row-actions button.danger {
+.challenge-row-actions button.danger,
+tr[data-flash-rebate-id] .actions button.danger {
   color: #ff5c5c;
 }
 

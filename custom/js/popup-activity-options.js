@@ -51,12 +51,13 @@
     { key: "promoBargainActivities", id: "bargain", type: "砍一刀" },
     { key: "promoLuckyWheelActivities", id: "lucky-wheel", type: "幸运转盘", jumpPosition: "activity.turntable" },
     { key: "promoRewardWheelActivities", id: "reward-wheel", type: "奖励转盘" },
-    { key: "promoFlashRebateActivities", id: "flash-rebate", type: "打码赠金" }
+    { key: "business.promo.flash-rebate.v2", legacyKey: "promoFlashRebateActivities", id: "flash-rebate", type: "打码赠金" }
   ];
 
   function readSource(source) {
     try {
       var raw = window.localStorage.getItem(source.key);
+      if (raw === null && source.legacyKey) raw = window.localStorage.getItem(source.legacyKey);
       if (raw === null) return source.defaults || [];
       var records = JSON.parse(raw);
       return Array.isArray(records) ? (source.limit ? records.slice(0, source.limit) : records) : [];

@@ -1,25 +1,44 @@
 (function () {
   'use strict';
 
-  var STORAGE_KEY = 'promoFlashRebateActivities';
+  var STORAGE_KEY = 'business.promo.flash-rebate.v2';
+  var LEGACY_STORAGE_KEY = 'promoFlashRebateActivities';
+  var GAME_CONFIG_KEY = 'business.subgames.config.v1';
+  var CHANNEL_CONFIG_KEY = 'business.channel-management.v1';
   var LIST_URL = '优惠活动列表.html';
-  var MAX_TIERS = 10;
-  var selectedGames = {};
-  var imageState = {
-    Banner: { source: '', busy: false, version: 0 },
-    Detail: { source: '', busy: false, version: 0 }
-  };
+  var MAX_TIERS = 20;
+  var MAX_GAMES = 100;
+  var MAX_GAME_TEXT = 2000;
+  var selectedGames = [];
+  var singleGame = null;
+  var activeLocale = '';
+  var languageDrafts = Object.create(null);
+  var pendingImages = new Map();
   var descriptionImageBusy = false;
   var descriptionImageVersion = 0;
+  var savedTagIds = null;
+  var viewOnly = false;
+  var invalidControl = null;
+  // Same sample catalog as the subgame list. Its local status overrides apply below.
   var GAME_CATALOG = [
-    { id: 'slot-yellowbat::tigerboom', name: 'Tiger Boom' },
-    { id: '60096', name: 'Crash Touchdown' },
-    { id: 'wg_3025', name: 'Black Myth: Wukong' },
-    { id: 'wg_3032', name: 'Mahjong Ways 2' },
-    { id: 'wg_3031', name: 'Fortune Tiger' },
-    { id: 'wg_3029', name: 'Mahjong Ways' },
-    { id: 'wg_3028', name: "Dragon's Treasure2" }
-  ].map(function (game) { return { id: game.id, name: game.name, key: game.id }; });
+    { id: 'slot-yellowbat::tigerboom', name: 'Tiger Boom', type: '电子', supplier: 'GX-INR', vendor: 'GXgame' },
+    { id: '60096', name: 'Crash Touchdown', type: '区块链', supplier: 'GB-USD', vendor: 'JL' },
+    { id: 'wg_3025', name: 'Black Myth: Wukong', type: '电子', supplier: 'HG-USD', vendor: 'WG' },
+    { id: 'wg_3032', name: 'Mahjong Ways 2', type: '电子', supplier: 'HG-USD', vendor: 'WG' },
+    { id: 'wg_3031', name: 'Fortune Tiger', type: '电子', supplier: 'HG-USD', vendor: 'WG' },
+    { id: 'wg_3029', name: 'Mahjong Ways', type: '电子', supplier: 'HG-USD', vendor: 'WG' },
+    { id: 'wg_3028', name: "Dragon's Treasure2", type: '电子', supplier: 'HG-USD', vendor: 'WG' }
+  ];
+  var GAME_TYPES = Array.from(new Set(GAME_CATALOG.map(function (game) { return game.type; })));
+  var APP_TYPES = [['native', '原生包'], ['pwa', 'PWA 快捷 APP'], ['fast', '极速包']];
+  var DEMO_CHANNELS = [
+    ['CH1001', 'Facebook 印度主渠道（AAAA）'],
+    ['CH1002', 'TikTok 短视频渠道（CCCC）'],
+    ['CH1003', 'Google 品牌搜索（DDDD）'],
+    ['CH1004', 'PWA 自然推广（PWA01）'],
+    ['CH1005', 'Facebook 游戏试玩（APK01）']
+  ];
+  var DEMO_ROOT_AGENTS = [['demo-agent-1', '总代 A（示例）'], ['demo-agent-2', '总代 B（示例）']];
 
   function byId(id) { return document.getElementById(id); }
   function all(selector, root) { return Array.prototype.slice.call((root || document).querySelectorAll(selector)); }
@@ -64,89 +83,81 @@
     var text = editor.classList.contains('is-source') ? editor.textContent : editor.innerText;
     byId('fraDescriptionCharCount').textContent = '字符数：' + String(text || '').replace(/\s/g, '').length;
   }
-  function renderActivityImage(kind, dataUrl) {
-    var state = imageState[kind];
-    var prefix = 'fra' + kind;
-    var preview = byId(prefix + 'Preview');
-    var hint = byId(prefix + 'Hint');
-    var remove = byId(prefix + 'Remove');
-    state.source = dataUrl || '';
-    if (!state.source) {
-      preview.removeAttribute('src');
-      preview.hidden = true;
-      hint.hidden = false;
-      remove.hidden = true;
-      return;
-    }
-    preview.src = state.source;
-    preview.hidden = false;
-    hint.hidden = true;
-    remove.hidden = false;
+  function localeDraft(locale) {
+    if (!languageDrafts[locale]) { languageDrafts[locale] = { image: '', intro: '', descriptionHtml: '' }; }
+    return languageDrafts[locale];
   }
-  function uploadActivityImage(kind, file) {
+  function renderActivityImage() {
+    var source = localeDraft(activeLocale).image;
+    var preview = byId('fraBannerPreview');
+    if (source) { preview.src = source; }
+    else { preview.removeAttribute('src'); }
+    preview.hidden = !source;
+    byId('fraBannerHint').hidden = Boolean(source);
+    byId('fraBannerRemove').hidden = !source || viewOnly;
+  }
+  function uploadActivityImage(file) {
     if (!file) { return; }
-    var state = imageState[kind];
-    var version = ++state.version;
-    var maxSize = kind === 'Banner' ? 500 * 1024 : 1024 * 1024;
-    if (!/^image\/(png|jpeg|webp)$/.test(file.type) || file.size > maxSize) {
-      state.busy = false;
-      setError(kind === 'Banner' ? '请上传 JPG、PNG 或 WebP 图片，Banner 最大 500KB。' : '请上传 JPG、PNG 或 WebP 图片，活动内页图最大 1MB。');
+    var locale = activeLocale;
+    var control = byId('fraBannerUpload');
+    pendingImages.delete(locale);
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type) || file.size > 500 * 1024) {
+      setError('请上传 JPG、PNG 或 WebP 图片，活动图片最大 500 KB。', control);
       return;
     }
-    state.busy = true;
     var reader = new FileReader();
+    pendingImages.set(locale, reader);
     function failImage() {
-      if (version !== state.version) { return; }
-      state.busy = false;
-      setError('图片读取失败，请更换有效图片后重试。');
+      if (pendingImages.get(locale) !== reader) { return; }
+      pendingImages.delete(locale);
+      setError('活动图片读取失败，请更换有效图片后重试。', locale === activeLocale ? control : byId('fraLocale'));
     }
     reader.onerror = failImage;
     reader.onload = function () {
-      if (version !== state.version) { return; }
+      if (pendingImages.get(locale) !== reader) { return; }
       var image = new Image();
       image.onerror = failImage;
       image.onload = function () {
-        if (version !== state.version) { return; }
-        state.busy = false;
-        renderActivityImage(kind, reader.result);
-        clearError();
+        if (pendingImages.get(locale) !== reader) { return; }
+        pendingImages.delete(locale);
+        localeDraft(locale).image = reader.result;
+        if (locale === activeLocale) { renderActivityImage(); }
       };
       image.src = reader.result;
     };
     reader.readAsDataURL(file);
   }
-  function bindActivityImages(form) {
-    ['Banner', 'Detail'].forEach(function (kind) {
-      var prefix = 'fra' + kind;
-      var input = byId(prefix + 'File');
-      var upload = byId(prefix + 'Upload');
-      var remove = byId(prefix + 'Remove');
-      upload.addEventListener('click', function () { input.click(); });
-      upload.addEventListener('dragover', function (event) { event.preventDefault(); });
-      upload.addEventListener('drop', function (event) {
-        var file = event.dataTransfer && event.dataTransfer.files[0];
-        event.preventDefault();
-        if (file) { uploadActivityImage(kind, file); }
-      });
-      input.addEventListener('change', function () {
-        uploadActivityImage(kind, input.files && input.files[0]);
-        input.value = '';
-      });
-      remove.addEventListener('click', function () {
-        imageState[kind].version += 1;
-        imageState[kind].busy = false;
-        input.value = '';
-        renderActivityImage(kind, '');
-        clearError();
-      });
+  function bindActivityImage() {
+    var input = byId('fraBannerFile');
+    var upload = byId('fraBannerUpload');
+    upload.addEventListener('click', function () { input.click(); });
+    upload.addEventListener('dragover', function (event) { event.preventDefault(); });
+    upload.addEventListener('drop', function (event) {
+      event.preventDefault();
+      if (viewOnly) { return; }
+      clearError();
+      uploadActivityImage(event.dataTransfer && event.dataTransfer.files[0]);
+    });
+    input.addEventListener('change', function () {
+      clearError();
+      uploadActivityImage(input.files && input.files[0]);
+      input.value = '';
+    });
+    byId('fraBannerRemove').addEventListener('click', function () {
+      pendingImages.delete(activeLocale);
+      localeDraft(activeLocale).image = '';
+      input.value = '';
+      renderActivityImage();
+      clearError();
     });
   }
   function insertDescriptionImage(file, editor) {
     if (!file) { return; }
     var version = ++descriptionImageVersion;
+    var locale = activeLocale;
     if (!/^image\/(png|jpeg|webp)$/.test(file.type) || file.size > 1024 * 1024) {
       descriptionImageBusy = false;
-      setError(file.size > 1024 * 1024 ? '描述图片不能超过 1MB。' : '请使用 PNG、JPG 或 WebP 图片。');
+      setError(file.size > 1024 * 1024 ? '说明内的图片不能超过 1 MB。' : '请使用 PNG、JPG 或 WebP 图片。', editor);
       return;
     }
     descriptionImageBusy = true;
@@ -154,27 +165,53 @@
     reader.onload = function () {
       if (version !== descriptionImageVersion) { return; }
       descriptionImageBusy = false;
-      editor.focus();
-      document.execCommand('insertImage', false, reader.result);
-      updateDescriptionCount();
-      clearError();
+      if (locale === activeLocale && editor.isContentEditable && !editor.classList.contains('is-source')) {
+        editor.focus();
+        document.execCommand('insertImage', false, reader.result);
+        updateDescriptionCount();
+        return;
+      }
+      var content = localeDraft(locale);
+      var source = '<p><img src="' + escapeHtml(reader.result) + '" alt=""></p>';
+      content.descriptionHtml = (locale === activeLocale ? getDescriptionHtml() : content.descriptionHtml) + source;
+      if (locale === activeLocale) {
+        if (editor.classList.contains('is-source')) { editor.textContent = content.descriptionHtml; }
+        else { editor.innerHTML = content.descriptionHtml; }
+        updateDescriptionCount();
+      }
     };
     reader.onerror = function () {
       if (version !== descriptionImageVersion) { return; }
       descriptionImageBusy = false;
-      setError('图片读取失败，请重试。');
+      setError('说明图片读取失败，请重试。', locale === activeLocale ? editor : byId('fraLocale'));
     };
     reader.readAsDataURL(file);
+  }
+  function setDescriptionMode(mode, html) {
+    var editor = byId('fraDescription');
+    var sourceMode = mode === 'source';
+    var previewMode = mode === 'preview';
+    var content = html == null ? getDescriptionHtml() : sanitizeDescription(html);
+    editor.classList.toggle('is-source', sourceMode);
+    editor.classList.toggle('is-preview', previewMode);
+    editor.setAttribute('contenteditable', String(!viewOnly && !previewMode));
+    if (sourceMode) { editor.textContent = content; }
+    else { editor.innerHTML = content; }
+    all('[data-fra-mode]', byId('flashRebateForm')).forEach(function (button) {
+      button.setAttribute('aria-pressed', String(button.getAttribute('data-fra-mode') === mode));
+    });
+    updateDescriptionCount();
   }
   function bindDescriptionEditor(form) {
     var editor = byId('fraDescription');
     var imageInput = byId('fraDescriptionImage');
-    var sourceMode = false;
-    var previewMode = false;
+    function canFormat() {
+      return !viewOnly && !editor.classList.contains('is-source') && !editor.classList.contains('is-preview');
+    }
     Array.prototype.forEach.call(form.querySelectorAll('[data-fra-command]'), function (button) {
       button.addEventListener('mousedown', function (event) { event.preventDefault(); });
       button.addEventListener('click', function () {
-        if (sourceMode || previewMode) { return; }
+        if (!canFormat()) { return; }
         editor.focus();
         document.execCommand(button.getAttribute('data-fra-command'), false, button.getAttribute('data-fra-value') || null);
         updateDescriptionCount();
@@ -183,7 +220,7 @@
     Array.prototype.forEach.call(form.querySelectorAll('[data-fra-action]'), function (button) {
       button.addEventListener('mousedown', function (event) { event.preventDefault(); });
       button.addEventListener('click', function () {
-        if (sourceMode || previewMode) { return; }
+        if (!canFormat()) { return; }
         var action = button.getAttribute('data-fra-action');
         if (action === 'link') {
           var url = window.prompt('请输入链接地址');
@@ -203,38 +240,7 @@
       button.addEventListener('mousedown', function (event) { event.preventDefault(); });
       button.addEventListener('click', function () {
         var mode = button.getAttribute('data-fra-mode');
-        if (mode === 'source') {
-          if (previewMode) {
-            previewMode = false;
-            editor.classList.remove('is-preview');
-            editor.setAttribute('contenteditable', 'true');
-          }
-          if (sourceMode) {
-            editor.innerHTML = sanitizeDescription(editor.textContent);
-            editor.classList.remove('is-source');
-            sourceMode = false;
-          } else {
-            editor.textContent = editor.innerHTML;
-            editor.classList.add('is-source');
-            sourceMode = true;
-          }
-          editor.setAttribute('contenteditable', 'true');
-          button.setAttribute('aria-pressed', String(sourceMode));
-          var previewButton = form.querySelector('[data-fra-mode="preview"]');
-          if (previewButton) { previewButton.setAttribute('aria-pressed', 'false'); }
-        } else {
-          if (sourceMode) {
-            editor.innerHTML = sanitizeDescription(editor.textContent);
-            editor.classList.remove('is-source');
-            sourceMode = false;
-            form.querySelector('[data-fra-mode="source"]').setAttribute('aria-pressed', 'false');
-          }
-          previewMode = !previewMode;
-          editor.classList.toggle('is-preview', previewMode);
-          editor.setAttribute('contenteditable', String(!previewMode));
-          button.setAttribute('aria-pressed', String(previewMode));
-        }
-        updateDescriptionCount();
+        setDescriptionMode(editor.classList.contains('is-' + mode) ? '' : mode);
       });
     });
     imageInput.addEventListener('change', function () {
@@ -244,19 +250,67 @@
     editor.addEventListener('input', updateDescriptionCount);
     editor.addEventListener('paste', function (event) {
       var html = event.clipboardData && event.clipboardData.getData('text/html');
-      if (!html || sourceMode || previewMode) { return; }
+      if (!html || !canFormat()) { return; }
       event.preventDefault();
       document.execCommand('insertHTML', false, sanitizeDescription(html));
       updateDescriptionCount();
     });
     updateDescriptionCount();
   }
-  function allGames() { return GAME_CATALOG.slice(); }
+  function rememberLocale() {
+    var content = localeDraft(activeLocale);
+    content.intro = byId('fraIntro').value;
+    content.descriptionHtml = getDescriptionHtml();
+  }
+  function showLocale(locale) {
+    activeLocale = locale;
+    var content = localeDraft(locale);
+    byId('fraIntro').value = content.intro;
+    setDescriptionMode('', content.descriptionHtml);
+    renderActivityImage();
+  }
+  function initLocalizedContent(record) {
+    var select = byId('fraLocale');
+    var localized = record && record.localizedContent;
+    if (localized && typeof localized === 'object') {
+      Object.keys(localized).forEach(function (locale) {
+        var source = localized[locale];
+        if (!source || typeof source !== 'object') { return; }
+        languageDrafts[locale] = {
+          image: /^data:image\/(png|jpeg|webp);base64,/i.test(source.image) ? source.image : '',
+          intro: typeof source.intro === 'string' ? source.intro : '',
+          descriptionHtml: sanitizeDescription(source.descriptionHtml)
+        };
+      });
+    } else {
+      var legacy = localeDraft(select.value);
+      var image = record && (record.banner || record.bannerImage || record.detailImage);
+      legacy.image = /^data:image\/(png|jpeg|webp);base64,/i.test(image) ? image : '';
+      legacy.descriptionHtml = record && typeof record.descriptionHtml === 'string' ? sanitizeDescription(record.descriptionHtml) : getDescriptionHtml();
+    }
+    showLocale(select.value);
+    select.addEventListener('change', function () {
+      if (!viewOnly) { rememberLocale(); }
+      showLocale(select.value);
+      clearError();
+    });
+  }
+  function readLocal(key) {
+    try { return JSON.parse(window.localStorage.getItem(key)); }
+    catch (error) { return null; }
+  }
+  function allGames() {
+    var saved = readLocal(GAME_CONFIG_KEY);
+    return GAME_CATALOG.filter(function (game) {
+      return !Array.isArray(saved) || !saved.some(function (entry) {
+        return entry && entry.id === game.id && entry.supplier === game.supplier && entry.vendor === game.vendor && entry.enabled === false;
+      });
+    });
+  }
   function readRecords() {
-    try {
-      var records = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || '[]');
-      return Array.isArray(records) ? records.filter(function (record) { return record && typeof record.id === 'string'; }) : [];
-    } catch (error) { return []; }
+    var records = readLocal(STORAGE_KEY);
+    if (records === null) { records = readLocal(LEGACY_STORAGE_KEY); }
+    return Array.isArray(records) ? records.filter(function (record) { return record && typeof record.id === 'string'; }) : [];
   }
   function writeRecords(records) {
     try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); return true; }
@@ -265,76 +319,220 @@
   function setError(message, control) {
     var node = byId('fraError');
     if (!node) { window.alert(message); return; }
+    clearError();
     node.textContent = message;
     node.hidden = false;
-    if (control) { control.focus(); }
-    node.scrollIntoView({ block: 'nearest' });
+    if (control) {
+      invalidControl = control;
+      control.setAttribute('aria-invalid', 'true');
+      control.setAttribute('aria-errormessage', 'fraError');
+      control.focus({ preventScroll: true });
+      control.scrollIntoView({ block: 'nearest' });
+    }
   }
-  function clearError() { var node = byId('fraError'); if (node) { node.hidden = true; } }
+  function clearError() {
+    var node = byId('fraError');
+    if (node) { node.hidden = true; }
+    if (invalidControl) {
+      invalidControl.removeAttribute('aria-invalid');
+      invalidControl.removeAttribute('aria-errormessage');
+      invalidControl = null;
+    }
+  }
   function syncLongTerm() {
     var longTerm = byId('fraLongTerm').checked;
-    byId('fraEnd').disabled = longTerm;
+    byId('fraEnd').disabled = longTerm || viewOnly;
     byId('fraEnd').required = !longTerm;
   }
-  function makeChoice(item) {
-    var key = item.key;
-    var added = Boolean(selectedGames[key]);
-    return '<div class="fra-choice"><span class="fra-choice-copy"><strong>' + escapeHtml(item.name) + '</strong><small>ID：' + escapeHtml(item.id) + '</small></span><button type="button" data-fra-add-game="' + escapeHtml(key) + '" ' + (added ? 'disabled' : '') + '>' + (added ? '已添加' : '添加') + '</button></div>';
+  function radioValue(name) {
+    var control = byId('flashRebateForm').querySelector('input[name="' + name + '"]:checked');
+    return control ? control.value : '';
   }
-  function renderGames() {
-    var query = byId('fraGameSearch').value.trim().toLowerCase();
-    var container = byId('fraGames');
+  function selectRadio(name, value) {
+    all('input[name="' + name + '"]', byId('flashRebateForm')).forEach(function (control) {
+      control.checked = control.value === value;
+    });
+  }
+  function checkedValues(id) {
+    return all('input[type="checkbox"]:checked', byId(id)).map(function (input) { return input.value; });
+  }
+  function renderChecks(id, options, selected) {
+    var values = Array.isArray(selected) ? selected : [];
+    var available = new Set(options.map(function (option) { return option[0]; }));
+    var choices = options.concat(values.filter(function (value) { return !available.has(value); }).map(function (value) {
+      return [value, value + '（当前不可用）'];
+    }));
+    byId(id).innerHTML = choices.map(function (option) {
+      return '<label class="fra-option"><input type="checkbox" value="' + escapeHtml(option[0]) + '"' +
+        (values.indexOf(option[0]) !== -1 ? ' checked' : '') + '>' + escapeHtml(option[1]) + '</label>';
+    }).join('') || '<p class="fra-help">暂无可选项。</p>';
+  }
+  function addSelectOptions(id, options) {
+    var select = byId(id);
+    options.forEach(function (item) {
+      var option = document.createElement('option');
+      option.value = item[0];
+      option.textContent = item[1];
+      select.appendChild(option);
+    });
+  }
+  function channelOptions() {
+    var config = readLocal(CHANNEL_CONFIG_KEY);
+    if (!config || !Array.isArray(config.channels)) { return DEMO_CHANNELS; }
+    return config.channels.filter(function (item) {
+      return item && typeof item.id === 'string' && item.name && item.status !== 'disabled';
+    }).map(function (item) { return [item.id, item.name + (item.code ? '（' + item.code + '）' : '')]; });
+  }
+  function tagOptions() {
+    var store = window.MemberTagStore;
+    if (!store) { return []; }
+    return store.getTags().filter(function (tag) { return tag.enabled !== false; })
+      .map(function (tag) { return [String(tag.id), tag.name]; });
+  }
+  function syncRestrictions() {
+    byId('fraAgentSelector').hidden = radioValue('fraAgentMode') === 'all';
+    byId('fraTagSelector').hidden = radioValue('fraTagMode') === 'all';
+    if (!byId('fraTagSelector').hidden && savedTagIds !== null) {
+      renderChecks('fraPlayerTags', tagOptions(), savedTagIds);
+      savedTagIds = null;
+    }
+  }
+  function populateRestrictions(restrictions) {
+    var saved = restrictions || {};
+    var agent = saved.agent || {};
+    var tags = saved.tags || {};
+    selectRadio('fraAgentMode', agent.mode === 'include' || agent.mode === 'exclude' ? agent.mode : 'all');
+    selectRadio('fraTagMode', tags.mode === 'include' || tags.mode === 'exclude' ? tags.mode : 'all');
+    renderChecks('fraAgentChannels', channelOptions(), agent.channelIds);
+    renderChecks('fraAgentRoots', DEMO_ROOT_AGENTS, agent.rootIds);
+    savedTagIds = tags.tagIds || [];
+    all('input[type="checkbox"]', byId('fraAppTargets')).forEach(function (control) {
+      control.checked = !Array.isArray(saved.appTargets) || saved.appTargets.indexOf(control.value) !== -1;
+    });
+    byId('fraDeviceLimit').checked = saved.sameDeviceLimit === true;
+    byId('fraAppType').value = saved.appType || '';
+    syncRestrictions();
+  }
+  function collectRestrictions() {
+    var agent = radioValue('fraAgentMode');
+    var tags = radioValue('fraTagMode');
+    return {
+      agent: {
+        mode: agent, channelIds: agent === 'all' ? [] : checkedValues('fraAgentChannels'),
+        rootIds: agent === 'all' ? [] : checkedValues('fraAgentRoots')
+      },
+      tags: { mode: tags, tagIds: tags === 'all' ? [] : checkedValues('fraPlayerTags') },
+      appTargets: checkedValues('fraAppTargets'),
+      sameDeviceLimit: byId('fraDeviceLimit').checked,
+      appType: byId('fraAppType').value
+    };
+  }
+  function goPath(id) { return 'play/' + encodeURIComponent(id); }
+  function goMatches(link, id) {
+    var match = /^(?:\.\/|\/)?play\/([^/?#\\]+)\/?(?:[?#].*)?$/.exec(link);
+    try { return Boolean(match) && decodeURIComponent(match[1]) === id; }
+    catch (error) { return false; }
+  }
+  function bindingOf(record) {
+    var binding = record.binding;
+    return binding && ['single', 'manual', 'type'].indexOf(binding.mode) !== -1 ? binding : { mode: 'manual' };
+  }
+  function gamesForRecord(record) {
+    var hasGames = Array.isArray(record.selectedGames) && record.selectedGames.length;
+    var ids = Array.isArray(record.selectedIds) ? record.selectedIds : [];
+    var games = hasGames ? record.selectedGames : ids.map(function (id, index) {
+      return { id: id, name: (record.selectedNames || [])[index] };
+    });
+    return games.filter(function (game) { return game && (game.id || game.key || game.name); }).map(function (game) {
+      var id = String(game.id || game.key || game.name);
+      var known = GAME_CATALOG.find(function (item) { return item.id === id; });
+      if (!known && !record.binding) { known = GAME_CATALOG.find(function (item) { return item.name === game.name; }); }
+      return { id: known ? known.id : id, name: known ? known.name : game.name || id, text: String(game.text || '') };
+    });
+  }
+  function renderGameSearch(mode) {
+    var single = mode === 'single';
+    var input = byId(single ? 'fraSingleSearch' : 'fraGameSearch');
+    var container = byId(single ? 'fraSingleResults' : 'fraGames');
+    var query = input.value.trim().toLowerCase();
     if (!query) {
       container.innerHTML = '<p class="fra-empty-selection">输入游戏名称或 ID 搜索。</p>';
       return;
     }
-    var games = allGames().filter(function (item) {
-      return (item.name + ' ' + item.id).toLowerCase().indexOf(query) >= 0;
+    var games = allGames().filter(function (game) {
+      return (game.name + ' ' + game.id).toLowerCase().indexOf(query) !== -1;
     });
-    container.innerHTML = games.map(function (item) { return makeChoice(item); }).join('') || '<p class="fra-empty-selection">没有匹配的游戏。</p>';
+    container.innerHTML = games.map(function (game) {
+      var name = '<span class="fra-choice-copy"><strong>' + escapeHtml(game.name) + '</strong><small>ID：' + escapeHtml(game.id) + '</small></span>';
+      if (single) {
+        var chosen = Boolean(singleGame && singleGame.id === game.id);
+        return '<div class="fra-choice">' + name + '<button type="button" data-fra-single-game="' +
+          escapeHtml(game.id) + '"' + (chosen ? ' disabled' : '') + '>' + (chosen ? '已绑定' : '选择') + '</button></div>';
+      }
+      var checked = selectedGames.some(function (selected) { return selected.id === game.id; });
+      return '<label class="fra-choice fra-option">' + name + '<input type="checkbox" data-fra-manual-game="' +
+        escapeHtml(game.id) + '" aria-label="选择 ' + escapeHtml(game.name) + '"' + (checked ? ' checked' : '') +
+        (!checked && selectedGames.length >= MAX_GAMES ? ' disabled' : '') + '></label>';
+    }).join('') || '<p class="fra-empty-selection">没有匹配的可绑定游戏。</p>';
   }
-  function syncSelectionSummary() {
-    var count = Object.keys(selectedGames).length;
-    byId('fraSelectionSummary').textContent = '已添加 ' + count + ' 款游戏';
-    renderSelectedGames();
+  function renderSingleGame() {
+    var summary = byId('fraSingleSelected');
+    summary.textContent = singleGame ? '已绑定：' + singleGame.name + '（' + singleGame.id + '）' +
+      (allGames().some(function (game) { return game.id === singleGame.id; }) ? '' : ' · 当前不可用') : '尚未绑定游戏。';
+    if (!viewOnly) { renderGameSearch('single'); }
   }
   function renderSelectedGames() {
     var container = byId('fraSelectedGames');
-    var games = Object.keys(selectedGames).map(function (key) { return selectedGames[key]; });
-    if (!container) { return; }
-    if (!games.length) {
-      container.innerHTML = '<p class="fra-empty-selection">请从上方游戏列表添加游戏。</p>';
-      return;
-    }
-    container.innerHTML = games.map(function (game) {
-      return '<article class="fra-selected-game" data-fra-selected-game="' + escapeHtml(game.key) + '">' +
-        '<div class="fra-selected-game-head"><span class="fra-game-number">' + escapeHtml(game.name) + '</span><button type="button" data-fra-remove-game="' + escapeHtml(game.key) + '" title="移除游戏" aria-label="移除 ' + escapeHtml(game.name) + '">移除</button><small>ID：' + escapeHtml(game.id || '-') + '</small></div>' +
-        '<label><span>配套文字</span><textarea data-fra-copy="' + escapeHtml(game.key) + '" maxlength="500" rows="2" placeholder="请输入该游戏专属的活动文案">' + escapeHtml(game.text || '') + '</textarea></label>' +
+    var enabledIds = new Set(allGames().map(function (game) { return game.id; }));
+    byId('fraSelectionSummary').textContent = '已选 ' + selectedGames.length + ' / ' + MAX_GAMES + ' 款游戏';
+    container.innerHTML = selectedGames.map(function (game) {
+      return '<article class="fra-selected-game">' +
+        '<div class="fra-selected-game-head"><span class="fra-game-number">' + escapeHtml(game.name) + '</span>' +
+        (viewOnly ? '' : '<button type="button" data-fra-remove-game="' + escapeHtml(game.id) +
+          '" aria-label="移除 ' + escapeHtml(game.name) + '">移除</button>') +
+        '<small>ID：' + escapeHtml(game.id) + (enabledIds.has(game.id) ? '' : ' · 当前不可用') + '</small></div>' +
+        '<label><span>配套文字</span><textarea data-fra-copy="' + escapeHtml(game.id) + '" maxlength="' + MAX_GAME_TEXT +
+        '" rows="2" placeholder="请输入该游戏专属的活动文案"' + (viewOnly ? ' readonly' : '') + '>' + escapeHtml(game.text) + '</textarea></label>' +
         '</article>';
-    }).join('');
+    }).join('') || '<p class="fra-empty-selection">' + (viewOnly ? '未选择游戏。' : '请从上方搜索并勾选游戏。') + '</p>';
   }
-  function getSelectedGameData() {
-    var games = Object.keys(selectedGames).map(function (key) { return selectedGames[key]; });
-    var names = games.map(function (game) { return game.name; });
-    var label = '游戏：' + (names.join('、') || '未选择');
-    return { scopeLabel: label, selectedIds: games.map(function (game) { return game.id || game.key; }), selectedNames: names, selectedGames: games };
+  function renderTypeSummary() {
+    var type = byId('fraGameType').value;
+    var count = type ? allGames().filter(function (game) { return game.type === type; }).length : 0;
+    byId('fraTypeSummary').textContent = type ?
+      ('当前目录有 ' + count + ' 款可用游戏。' + (count ? '名单随游戏目录更新。' : '该类型暂无可展示游戏。')) :
+      '请选择游戏类型，活动游戏名单将随当前目录更新。';
+  }
+  function syncBinding() {
+    var mode = radioValue('fraBindingMode');
+    all('[data-fra-binding-panel]', byId('flashRebateForm')).forEach(function (panel) {
+      panel.hidden = panel.getAttribute('data-fra-binding-panel') !== mode;
+    });
+    if (mode === 'single') { renderSingleGame(); }
+    if (mode === 'manual') {
+      renderSelectedGames();
+      if (!viewOnly) { renderGameSearch('manual'); }
+    }
+    if (mode === 'type') { renderTypeSummary(); }
   }
   function createTierRow(tier, index) {
     tier = tier || {};
     return '<tr><td class="fra-tier-index">第' + (index + 1) + '档</td>' +
-      '<td><input data-fra-threshold type="number" min="0.01" step="0.01" placeholder="请输入打码量" required value="' + escapeHtml(tier.threshold == null ? '' : tier.threshold) + '" aria-label="第' + (index + 1) + '档累计有效打码量"></td>' +
+      '<td><input data-fra-threshold type="number" min="0" step="any" placeholder="请输入流水门槛" required value="' + escapeHtml(tier.threshold == null ? '' : tier.threshold) + '" aria-label="第' + (index + 1) + '档累计有效流水"></td>' +
       '<td><input data-fra-reward type="number" min="0.01" step="0.01" placeholder="请输入固定金额" required value="' + escapeHtml(tier.reward == null ? '' : tier.reward) + '" aria-label="第' + (index + 1) + '档固定奖励金额"></td>' +
-      '<td><button type="button" data-fra-remove-tier>删除</button></td></tr>';
+      '<td class="fra-tier-actions"><button type="button" data-fra-insert-tier>向下新增</button>' +
+      '<button type="button" data-fra-remove-tier>删除</button></td></tr>';
   }
   function syncTierRows() {
-    var rows = all('#fraTierRows tr');
+    var rows = all('tr', byId('fraTierRows'));
     rows.forEach(function (row, index) {
       row.querySelector('.fra-tier-index').textContent = '第' + (index + 1) + '档';
-      row.querySelector('[data-fra-threshold]').setAttribute('aria-label', '第' + (index + 1) + '档累计有效打码量');
+      row.querySelector('[data-fra-threshold]').setAttribute('aria-label', '第' + (index + 1) + '档累计有效流水');
       row.querySelector('[data-fra-reward]').setAttribute('aria-label', '第' + (index + 1) + '档固定奖励金额');
-      row.querySelector('[data-fra-remove-tier]').disabled = rows.length <= 1;
+      row.querySelector('[data-fra-insert-tier]').disabled = viewOnly || rows.length >= MAX_TIERS;
+      row.querySelector('[data-fra-remove-tier]').disabled = viewOnly || rows.length <= 1;
     });
-    byId('fraAddTier').disabled = rows.length >= MAX_TIERS;
+    byId('fraAddTier').disabled = viewOnly || rows.length >= MAX_TIERS;
     byId('fraAddTier').textContent = rows.length >= MAX_TIERS ? '已达档位上限' : '＋ 添加奖励档位';
   }
   function renderTiers(tiers) {
@@ -343,7 +541,7 @@
     syncTierRows();
   }
   function readTiers() {
-    return all('#fraTierRows tr').map(function (row) {
+    return all('tr', byId('fraTierRows')).map(function (row) {
       return {
         threshold: row.querySelector('[data-fra-threshold]').value.trim(),
         reward: row.querySelector('[data-fra-reward]').value.trim()
@@ -351,6 +549,11 @@
     });
   }
   function populateForm(record) {
+    var binding = bindingOf(record);
+    var games = gamesForRecord(record);
+    byId('fraActivityIdField').hidden = false;
+    byId('fraActivityId').value = record.id;
+    byId('fraDialogHeading').textContent = viewOnly ? '查看打码赠金活动' : '编辑打码赠金活动';
     byId('fraName').value = record.name || '';
     byId('fraTitle').value = record.title || '';
     byId('fraStart').value = record.startTime || '';
@@ -358,164 +561,295 @@
     byId('fraLongTerm').checked = record.longTerm === true;
     byId('fraWagerMultiple').value = record.wagerMultiple == null ? '1' : record.wagerMultiple;
     byId('fraSort').value = record.sort == null ? '0' : record.sort;
-    selectedGames = {};
-    var storedGames = Array.isArray(record.selectedGames) ? record.selectedGames : [];
-    if (!storedGames.length && Array.isArray(record.selectedIds)) {
-      var catalog = allGames();
-      storedGames = record.selectedIds.reduce(function (games, key, index) {
-        var directMatch = catalog.find(function (game) { return game.id === key || game.key === key || game.name === (record.selectedNames || [])[index]; });
-        if (directMatch) { games.push(directMatch); }
-        return games;
-      }, []);
+    selectRadio('fraEnabled', record.enabled !== false ? 'on' : 'off');
+    selectRadio('fraBindingMode', binding.mode);
+    if (binding.mode === 'manual') { selectedGames = games; }
+    if (binding.mode === 'single' && binding.gameId) {
+      singleGame = games.find(function (game) { return game.id === binding.gameId; }) ||
+        { id: binding.gameId, name: binding.gameId, text: '' };
+      byId('fraGoLink').value = binding.goLink || '';
+      byId('fraSingleCopy').value = singleGame.text;
     }
-    storedGames.forEach(function (game) {
-      var name = game.name || String(game.key || '').split('|')[0];
-      var catalogGame = allGames().find(function (item) { return item.id === game.id || item.name === name; });
-      var id = catalogGame ? catalogGame.id : (game.id || '');
-      var key = catalogGame ? catalogGame.key : (game.key || id || name);
-      if (name) { selectedGames[key] = { key: key, id: id, name: name, text: game.text || '' }; }
-    });
-    renderActivityImage('Banner', record.banner || record.bannerImage || '');
-    renderActivityImage('Detail', record.detailImage || '');
-    if (typeof record.descriptionHtml === 'string') {
-      byId('fraDescription').innerHTML = sanitizeDescription(record.descriptionHtml);
-    }
-    updateDescriptionCount();
+    if (binding.mode === 'type') { byId('fraGameType').value = binding.gameType || ''; }
     renderTiers(record.tiers);
   }
   function collectRecord(existing) {
-    var scopeData = getSelectedGameData();
-    var startTime = byId('fraStart').value;
-    var endTime = byId('fraEnd').value;
-    var wagerMultiple = byId('fraWagerMultiple').value.trim();
-    var sort = Number(byId('fraSort').value || 0);
-    var record = {
+    var mode = radioValue('fraBindingMode');
+    var binding = { mode: mode };
+    var games = [];
+    if (mode === 'manual') { games = selectedGames.slice(); }
+    if (mode === 'single') {
+      binding.gameId = singleGame ? singleGame.id : '';
+      binding.goLink = byId('fraGoLink').value.trim();
+      if (singleGame) {
+        games = [{ id: singleGame.id, name: singleGame.name, text: byId('fraSingleCopy').value }];
+      }
+    }
+    if (mode === 'type') { binding.gameType = byId('fraGameType').value; }
+    rememberLocale();
+    var record = Object.assign({}, existing, {
       id: existing ? existing.id : 'flash-rebate-' + Date.now(),
       name: byId('fraName').value.trim(),
       title: byId('fraTitle').value.trim(),
       template: '打码赠金',
-      startTime: startTime,
-      endTime: endTime,
+      startTime: byId('fraStart').value,
+      endTime: byId('fraEnd').value,
       longTerm: byId('fraLongTerm').checked,
-      wagerMultiple: wagerMultiple,
-      sort: sort,
-      enabled: existing ? existing.enabled !== false : true,
+      wagerMultiple: byId('fraWagerMultiple').value.trim(),
+      sort: Number(byId('fraSort').value || 0),
+      enabled: radioValue('fraEnabled') === 'on',
+      visible: !existing || existing.visible !== false,
       createdAt: existing ? existing.createdAt : new Date().toISOString(),
-      scopeLabel: scopeData.scopeLabel,
-      selectedIds: scopeData.selectedIds,
-      selectedNames: scopeData.selectedNames,
-      selectedGames: scopeData.selectedGames,
+      binding: binding,
+      scopeLabel: mode === 'type' ? '游戏类型：' + binding.gameType : '游戏：' + games.map(function (game) { return game.name; }).join('、'),
+      selectedIds: games.map(function (game) { return game.id; }),
+      selectedNames: games.map(function (game) { return game.name; }),
+      selectedGames: games,
+      restrictions: collectRestrictions(),
       tiers: readTiers(),
-      banner: imageState.Banner.source,
-      detailImage: imageState.Detail.source,
-      descriptionHtml: getDescriptionHtml()
-    };
+      localizedContent: languageDrafts
+    });
+    // Legacy single-language content was migrated into localizedContent.
+    delete record.banner;
+    delete record.bannerImage;
+    delete record.descriptionHtml;
     return record;
   }
-  function validateRecord(record) {
-    if (imageState.Banner.busy || imageState.Detail.busy || descriptionImageBusy) { setError('图片仍在读取，请完成后再保存。'); return false; }
-    if (!record.name) { setError('请输入活动名称。', byId('fraName')); return false; }
-    if (!record.title) { setError('请输入活动标题。', byId('fraTitle')); return false; }
-    if (!record.startTime) { setError('请选择活动开始时间。', byId('fraStart')); return false; }
-    if (!record.longTerm && !record.endTime) { setError('请选择活动结束时间，或勾选长期有效。', byId('fraEnd')); return false; }
-    if (!record.longTerm && new Date(record.endTime) <= new Date(record.startTime)) { setError('活动结束时间必须晚于开始时间。', byId('fraEnd')); return false; }
-    var wagerMultiple = Number(record.wagerMultiple);
-    if (record.wagerMultiple === '' || !Number.isFinite(wagerMultiple) || wagerMultiple < 0) { setError('请输入大于或等于 0 的打码倍数。', byId('fraWagerMultiple')); return false; }
-    if (!Number.isInteger(record.sort) || record.sort < 0) { setError('排序请输入大于或等于 0 的整数。', byId('fraSort')); return false; }
-    record.wagerMultiple = String(wagerMultiple);
-    if (!record.selectedIds.length) { setError('请至少添加一款游戏。'); return false; }
-    if (!record.tiers.length) { setError('请至少配置一个奖励档位。', byId('fraAddTier')); return false; }
-    for (var index = 0; index < record.tiers.length; index += 1) {
-      var tier = record.tiers[index];
+  function bindingIssue(record) {
+    var binding = bindingOf(record);
+    var available = new Set(allGames().map(function (game) { return game.id; }));
+    if (binding.mode === 'type') {
+      return GAME_TYPES.indexOf(binding.gameType) !== -1 ? null :
+        ['fraGameType', '请选择当前目录中的游戏类型。'];
+    }
+    if (binding.mode === 'single') {
+      if (!binding.gameId) { return ['fraSingleSearch', '请绑定一款游戏。']; }
+      if (!available.has(binding.gameId)) { return ['fraSingleSearch', '已绑定游戏当前不可用，请重新选择。']; }
+      if (!binding.goLink) { return ['fraGoLink', '请输入绑定游戏的 Go 链接。']; }
+      if (!goMatches(binding.goLink, binding.gameId)) { return ['fraGoLink', 'Go 链接须指向已绑定的游戏。']; }
+      var single = gamesForRecord(record)[0];
+      return single && single.text.length > MAX_GAME_TEXT ? ['fraSingleCopy', '游戏配套文字最多 2,000 字。'] : null;
+    }
+    var games = gamesForRecord(record);
+    if (!games.length) { return ['fraGameSearch', '请至少选择一款游戏。']; }
+    if (games.length > MAX_GAMES) { return ['fraGameSearch', '最多手选 100 款游戏。']; }
+    for (var index = 0; index < games.length; index += 1) {
+      var game = games[index];
+      if (!available.has(game.id)) { return ['fraGameSearch', '游戏「' + game.name + '」当前不可用，请移除或重新选择。']; }
+      if (game.text.length > MAX_GAME_TEXT) { return ['fraGameSearch', '游戏「' + game.name + '」的配套文字最多 2,000 字。']; }
+    }
+    return null;
+  }
+  function tierIssue(tiers) {
+    if (!Array.isArray(tiers) || !tiers.length || tiers.length > MAX_TIERS) { return [null, 0, '请配置 1 至 20 个奖励档位。']; }
+    for (var index = 0; index < tiers.length; index += 1) {
+      var tier = tiers[index] || {};
       var threshold = Number(tier.threshold);
       var reward = Number(tier.reward);
-      if (tier.threshold === '' || !Number.isFinite(threshold) || threshold <= 0) {
-        setError('第' + (index + 1) + '档累计有效打码量须大于 0。', all('[data-fra-threshold]')[index]);
-        return false;
+      var rowNumber = '第 ' + (index + 1) + ' 档';
+      if (!Number.isFinite(threshold) || threshold <= 0) {
+        return ['threshold', index, rowNumber + '累计有效打码量须大于 0。'];
       }
-      if (tier.reward === '' || !Number.isFinite(reward) || reward <= 0) {
-        setError('第' + (index + 1) + '档固定奖励金额须大于 0。', all('[data-fra-reward]')[index]);
-        return false;
+      if (index > 0 && threshold <= Number(tiers[index - 1].threshold)) {
+        return ['threshold', index, rowNumber + '累计有效打码量须高于上一档。'];
       }
-      if (index > 0 && threshold <= Number(record.tiers[index - 1].threshold)) {
-        setError('累计有效打码量须按档位逐档递增。', all('[data-fra-threshold]')[index]);
-        return false;
+      if (!Number.isFinite(reward) || reward <= 0) {
+        return ['reward', index, rowNumber + '固定奖励金额须大于 0。'];
       }
-      tier.threshold = String(threshold);
-      tier.reward = String(reward);
+      if (!/^(?:\d+(?:\.\d{1,2})?|\.\d{1,2})$/.test(String(tier.reward))) {
+        return ['reward', index, rowNumber + '固定奖励金额最多两位小数。'];
+      }
     }
+    return null;
+  }
+  function configIssue(record) {
+    var wagerMultiple = Number(record.wagerMultiple);
+    var restrictions = record.restrictions || {};
+    var agent = restrictions.agent || {};
+    var tags = restrictions.tags || {};
+    if (!record.name) { return ['fraName', '请输入活动名称。']; }
+    if (!record.title) { return ['fraTitle', '请输入活动标题。']; }
+    if (!record.startTime) { return ['fraStart', '请选择活动开始时间。']; }
+    if (!record.longTerm && !record.endTime) { return ['fraEnd', '请选择活动结束时间，或勾选长期有效。']; }
+    if (!record.longTerm && record.endTime <= record.startTime) { return ['fraEnd', '活动结束时间必须晚于开始时间。']; }
+    if (record.sort != null && (!Number.isSafeInteger(Number(record.sort)) || Number(record.sort) < 0)) { return ['fraSort', '排序请输入大于或等于 0 的整数。']; }
+    if (agent.mode && agent.mode !== 'all' && !(agent.channelIds || []).length && !(agent.rootIds || []).length) {
+      return ['fraAgentSelector', '请选择要包含或排除的渠道或总代。'];
+    }
+    if (tags.mode && tags.mode !== 'all' && !(tags.tagIds || []).length) {
+      return ['fraPlayerTags', '请选择要包含或排除的玩家标签。'];
+    }
+    if (restrictions.appTargets && !restrictions.appTargets.length) {
+      return ['fraAppTargets', '请至少选择一个参与终端。'];
+    }
+    var invalidBinding = bindingIssue(record);
+    if (invalidBinding) { return invalidBinding; }
+    if (record.wagerMultiple === '' || !Number.isFinite(wagerMultiple) || wagerMultiple < 0) {
+      return ['fraWagerMultiple', '请输入大于或等于 0 的奖金打码倍数。'];
+    }
+    var rewardIssue = tierIssue(record.tiers);
+    if (rewardIssue) { return ['fraAddTier', rewardIssue[2], rewardIssue[0], rewardIssue[1]]; }
+    return null;
+  }
+  function showConfigIssue(issue) {
+    var control = byId(issue[0]);
+    if (issue[2]) {
+      control = all('[data-fra-' + issue[2] + ']', byId('fraTierRows'))[issue[3]] || control;
+    } else if (issue[0] === 'fraAgentSelector' || issue[0] === 'fraPlayerTags' || issue[0] === 'fraAppTargets') {
+      control = control.querySelector('input') || byId('flashRebateForm').querySelector('input[name="fraTagMode"]:checked');
+    }
+    setError(issue[1], control);
+  }
+  function validateRecord(record) {
+    var issue = configIssue(record);
+    if (issue) { showConfigIssue(issue); return false; }
+    if (pendingImages.size || descriptionImageBusy) { setError('图片仍在读取，请完成后再保存。'); return false; }
     return true;
+  }
+  function copyActivityId() {
+    var id = byId('fraActivityId');
+    var status = byId('fraCopyStatus');
+    function fallback() {
+      id.focus();
+      id.select();
+      try {
+        status.textContent = document.execCommand('copy') ? '已复制' : '请手动复制选中的活动 ID';
+      } catch (error) { status.textContent = '请手动复制选中的活动 ID'; }
+    }
+    if (window.navigator.clipboard && window.navigator.clipboard.writeText) {
+      window.navigator.clipboard.writeText(id.value).then(function () { status.textContent = '已复制'; }, fallback);
+    } else { fallback(); }
+  }
+  function insertTier(after) {
+    var rows = byId('fraTierRows');
+    if (rows.children.length >= MAX_TIERS) { return; }
+    if (after) { after.insertAdjacentHTML('afterend', createTierRow(null, after.rowIndex)); }
+    else { rows.insertAdjacentHTML('beforeend', createTierRow(null, rows.children.length)); }
+    syncTierRows();
+    (after ? after.nextElementSibling : rows.lastElementChild).querySelector('[data-fra-threshold]').focus();
+  }
+  function enableViewMode(form) {
+    form.closest('.fra-dialog').classList.add('is-view');
+    all('input, textarea, select, button', form).forEach(function (control) {
+      if (control.id === 'fraLocale' || control.hasAttribute('data-fra-copy-id')) { return; }
+      if (control.tagName === 'TEXTAREA' || control.type === 'text' || control.type === 'number') {
+        control.readOnly = true;
+      } else { control.disabled = true; }
+    });
+    byId('fraGameSearch').closest('.fra-game-search').hidden = true;
+    byId('fraGames').hidden = true;
+    byId('fraSingleSearch').closest('label').hidden = true;
+    byId('fraSingleResults').hidden = true;
+    byId('fraBannerHint').querySelector('small').textContent = '暂无活动图片';
+    byId('fraDescription').setAttribute('contenteditable', 'false');
+    byId('fraDescription').setAttribute('aria-readonly', 'true');
+    byId('fraSubmit').hidden = true;
+    byId('fraCancel').textContent = '关闭';
   }
   function bindForm() {
     var form = byId('flashRebateForm');
     if (!form) { return; }
-    var editId = new URLSearchParams(window.location.search).get('flashRebateId');
-    var records = readRecords();
-    var existing = editId ? records.find(function (record) { return record.id === editId; }) : null;
-    if (editId && !existing) { setError('该打码赠金活动不存在或已删除。'); return; }
+    var params = new URLSearchParams(window.location.search);
+    var editId = params.get('flashRebateId');
+    var existing = editId ? readRecords().find(function (record) { return record.id === editId; }) : null;
+    viewOnly = Boolean(editId && (params.get('flashRebateView') === '1' || !existing));
+    all('[data-fra-cancel]', form.closest('.fra-dialog')).forEach(function (button) {
+      button.addEventListener('click', function () { window.location.href = LIST_URL; });
+    });
+    form.querySelector('[data-fra-copy-id]').addEventListener('click', copyActivityId);
+    addSelectOptions('fraGameType', GAME_TYPES.map(function (type) { return [type, type]; }));
+    addSelectOptions('fraAppType', APP_TYPES);
     if (existing) { populateForm(existing); }
+    populateRestrictions(existing && existing.restrictions);
+    initLocalizedContent(existing);
     syncLongTerm();
-    syncSelectionSummary();
-    byId('fraGameSearch').addEventListener('input', renderGames);
-    renderGames();
-    bindActivityImages(form);
+    syncBinding();
+    if (viewOnly) {
+      enableViewMode(form);
+      form.addEventListener('submit', function (event) { event.preventDefault(); });
+      if (!existing) {
+        byId('fraDialogHeading').textContent = '打码赠金活动';
+        setError('该打码赠金活动不存在或已删除。');
+      }
+      return;
+    }
+    bindActivityImage();
     bindDescriptionEditor(form);
-    byId('fraLongTerm').addEventListener('change', function () { syncLongTerm(); clearError(); });
+    if (existing && params.get('flashRebateCheck') === 'enable') {
+      var issue = configIssue(existing);
+      if (issue) { showConfigIssue(issue); }
+    }
+    byId('fraGameSearch').addEventListener('input', function () { renderGameSearch('manual'); });
+    byId('fraSingleSearch').addEventListener('input', function () { renderGameSearch('single'); });
+    window.addEventListener('storage', function (event) {
+      if (event.key === GAME_CONFIG_KEY || event.key === null) { syncBinding(); }
+    });
     form.addEventListener('input', function (event) {
-      var copyKey = event.target.getAttribute('data-fra-copy');
-      if (copyKey && selectedGames[copyKey]) { selectedGames[copyKey].text = event.target.value; }
+      var id = event.target.getAttribute('data-fra-copy');
+      var game = id && selectedGames.find(function (item) { return item.id === id; });
+      if (game) { game.text = event.target.value; }
+      if (event.target === invalidControl) { clearError(); }
+    });
+    form.addEventListener('change', function (event) {
+      var target = event.target;
+      var manualId = target.getAttribute('data-fra-manual-game');
+      if (manualId) {
+        var game = allGames().find(function (item) { return item.id === manualId; });
+        if (target.checked && game && selectedGames.length < MAX_GAMES && !selectedGames.some(function (item) { return item.id === manualId; })) {
+          selectedGames.push({ id: game.id, name: game.name, text: '' });
+        } else if (!target.checked) { selectedGames = selectedGames.filter(function (item) { return item.id !== manualId; }); }
+        renderSelectedGames();
+        // Update the visible checkboxes in place so the checked item keeps keyboard focus.
+        all('[data-fra-manual-game]', byId('fraGames')).forEach(function (input) {
+          input.checked = selectedGames.some(function (item) { return item.id === input.getAttribute('data-fra-manual-game'); });
+          input.disabled = !input.checked && selectedGames.length >= MAX_GAMES;
+        });
+      } else if (target.id === 'fraLongTerm') { syncLongTerm(); }
+      else if (target.name === 'fraAgentMode' || target.name === 'fraTagMode') { syncRestrictions(); }
+      else if (target.name === 'fraBindingMode') { syncBinding(); }
+      else if (target.id === 'fraGameType') { renderTypeSummary(); }
       clearError();
     });
     form.addEventListener('click', function (event) {
-      var removeButton = event.target.closest('[data-fra-remove-tier]');
-      var removeGameButton = event.target.closest('[data-fra-remove-game]');
-      var addGameButton = event.target.closest('[data-fra-add-game]');
-      if (addGameButton) {
-        var key = addGameButton.getAttribute('data-fra-add-game');
-        var game = allGames().find(function (item) { return item.key === key; });
-        if (game && !selectedGames[key]) {
-          selectedGames[key] = { key: game.key, id: game.id, name: game.name, text: '' };
-          renderGames();
-          syncSelectionSummary();
-        }
-        clearError();
-      } else if (removeGameButton) {
-        delete selectedGames[removeGameButton.getAttribute('data-fra-remove-game')];
-        renderGames();
-        syncSelectionSummary();
-      } else if (event.target.closest('#fraAddTier')) {
-        clearError();
-        var rows = byId('fraTierRows');
-        if (rows.children.length < MAX_TIERS) {
-          rows.insertAdjacentHTML('beforeend', createTierRow({}, rows.children.length));
-          syncTierRows();
-        }
-      } else if (removeButton && byId('fraTierRows').children.length > 1) {
-        clearError();
-        removeButton.closest('tr').remove();
+      var single = event.target.closest('[data-fra-single-game]');
+      var removeGame = event.target.closest('[data-fra-remove-game]');
+      var insertAfter = event.target.closest('[data-fra-insert-tier]');
+      var removeTier = event.target.closest('[data-fra-remove-tier]');
+      if (single) {
+        var game = allGames().find(function (item) { return item.id === single.getAttribute('data-fra-single-game'); });
+        if (!game) { setError('该游戏当前不可用，请重新搜索。', byId('fraSingleSearch')); return; }
+        singleGame = game;
+        byId('fraGoLink').value = goPath(game.id);
+        byId('fraSingleCopy').value = '';
+        renderSingleGame();
+        byId('fraGoLink').focus();
+      } else if (removeGame) {
+        selectedGames = selectedGames.filter(function (item) { return item.id !== removeGame.getAttribute('data-fra-remove-game'); });
+        renderSelectedGames();
+        renderGameSearch('manual');
+        byId('fraGameSearch').focus();
+      } else if (insertAfter || event.target.closest('#fraAddTier')) {
+        insertTier(insertAfter ? insertAfter.closest('tr') : null);
+      } else if (removeTier && byId('fraTierRows').children.length > 1) {
+        var row = removeTier.closest('tr');
+        var next = row.nextElementSibling || row.previousElementSibling;
+        row.remove();
         syncTierRows();
-      }
+        next.querySelector('[data-fra-threshold]').focus();
+      } else { return; }
+      clearError();
     });
-    document.addEventListener('click', function (event) {
-      if (event.target.closest('[data-fra-cancel]') && document.body.classList.contains('flash-rebate-template-active')) {
-        event.preventDefault();
-        window.location.href = LIST_URL;
-      }
-    }, true);
     form.addEventListener('submit', function (event) {
-      var record;
-      var currentRecords;
       event.preventDefault();
       clearError();
-      record = collectRecord(existing);
+      var current = readRecords();
+      var saved = existing && current.find(function (item) { return item.id === existing.id; });
+      if (existing && !saved) { setError('该活动已删除，无法保存。'); return; }
+      var record = collectRecord(saved);
       if (!validateRecord(record)) { return; }
-      currentRecords = readRecords();
-      if (existing) {
-        currentRecords = currentRecords.map(function (item) { return item.id === existing.id ? record : item; });
-      } else {
-        currentRecords.unshift(record);
-      }
-      if (writeRecords(currentRecords)) { window.location.href = LIST_URL; }
+      if (saved) { current = current.map(function (item) { return item.id === record.id ? record : item; }); }
+      else { current.unshift(record); }
+      if (writeRecords(current)) { window.location.href = LIST_URL; }
     });
   }
   function formatTime(value) { return value ? String(value).replace('T', ' ') : '-'; }
@@ -528,6 +862,7 @@
     records.slice().reverse().forEach(function (record) {
       var row = document.createElement('tr');
       var enabled = record.enabled !== false;
+      var visible = record.visible !== false;
       var details = record.scopeLabel || (record.selectedNames || []).join('、') || '-';
       row.hidden = Boolean(typeFilter && typeFilter.value !== '全部类型' && typeFilter.value !== '打码赠金');
       row.setAttribute('data-flash-rebate-id', record.id);
@@ -538,13 +873,21 @@
         '<td>打码赠金</td>',
         '<td>' + escapeHtml(formatTime(record.startTime)) + '</td>',
         '<td>' + escapeHtml(record.longTerm ? '长期有效' : formatTime(record.endTime)) + '</td>',
-        '<td>-</td><td><span class="switch on" aria-label="活动可见"></span></td>',
-        '<td><button class="switch' + (enabled ? ' on' : '') + '" type="button" data-fra-toggle role="switch" aria-checked="' + enabled + '" aria-label="' + (enabled ? '关闭活动' : '启用活动') + '"></button></td>',
+        '<td>' + escapeHtml(record.wagerMultiple == null ? '-' : record.wagerMultiple) + '</td>',
+        '<td>' + listSwitch('visible', visible, '是否可见') + '</td>',
+        '<td>' + listSwitch('enabled', enabled, '启用状态') + '</td>',
         '<td>' + escapeHtml(record.sort == null ? '0' : record.sort) + '</td><td>admin</td>',
-        '<td class="actions"><button type="button" data-fra-edit>编辑</button><button class="danger" type="button" data-fra-delete>删除</button></td>'
+        '<td class="actions"><button type="button" data-fra-view>查看</button><button type="button" data-fra-edit>编辑</button><button class="danger" type="button" data-fra-delete>删除</button></td>'
       ].join('');
       tbody.insertBefore(row, tbody.firstChild);
     });
+    updateListCount(tbody);
+  }
+  function listSwitch(key, on, label) {
+    return '<button class="switch' + (on ? ' on' : '') + '" type="button" data-fra-toggle="' + key +
+      '" role="switch" aria-checked="' + on + '" aria-label="' + label + '"></button>';
+  }
+  function updateListCount(tbody) {
     var count = Array.prototype.filter.call(tbody.rows, function (row) { return !row.hidden; }).length;
     var spans = document.querySelectorAll('.pagination > span');
     if (spans.length) { spans[spans.length - 1].textContent = '共 ' + count + ' 条记录'; }
@@ -555,24 +898,38 @@
     renderActivityRows();
     tbody.addEventListener('click', function (event) {
       var row = event.target.closest('[data-flash-rebate-id]');
-      var id;
-      var records;
       if (!row) { return; }
       event.preventDefault();
       event.stopImmediatePropagation();
-      id = row.getAttribute('data-flash-rebate-id');
-      if (event.target.closest('[data-fra-edit]')) {
-        window.location.href = '新增活动.html?flashRebateId=' + encodeURIComponent(id);
+      var id = row.getAttribute('data-flash-rebate-id');
+      var inspect = event.target.closest('[data-fra-view]');
+      if (inspect || event.target.closest('[data-fra-edit]')) {
+        window.location.href = '新增活动.html?flashRebateId=' + encodeURIComponent(id) + (inspect ? '&flashRebateView=1' : '');
         return;
       }
-      if (event.target.closest('[data-fra-toggle]')) {
-        records = readRecords().map(function (record) { if (record.id === id) { record.enabled = record.enabled === false; } return record; });
-        if (writeRecords(records)) { renderActivityRows(); }
+      var toggle = event.target.closest('[data-fra-toggle]');
+      var records = readRecords();
+      if (toggle) {
+        var field = toggle.getAttribute('data-fra-toggle');
+        var record = records.find(function (item) { return item.id === id; });
+        if (!record || (field !== 'enabled' && field !== 'visible')) { return; }
+        var next = record[field] === false;
+        if (field === 'enabled' && next && configIssue(record)) {
+          window.location.href = '新增活动.html?flashRebateId=' + encodeURIComponent(id) + '&flashRebateCheck=enable';
+          return;
+        }
+        record[field] = next;
+        if (writeRecords(records)) {
+          toggle.classList.toggle('on', next);
+          toggle.setAttribute('aria-checked', String(next));
+        }
         return;
       }
       if (event.target.closest('[data-fra-delete]') && window.confirm('确定删除该打码赠金活动吗？删除后不可恢复。')) {
-        records = readRecords().filter(function (record) { return record.id !== id; });
-        if (writeRecords(records)) { renderActivityRows(); }
+        if (writeRecords(records.filter(function (record) { return record.id !== id; }))) {
+          row.remove();
+          updateListCount(tbody);
+        }
       }
     }, true);
   }

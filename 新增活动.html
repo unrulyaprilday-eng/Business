@@ -25781,78 +25781,87 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
         <div id="u6_state11" class="panel_state" data-label="打码赠金" style="visibility: hidden; display: none;" aria-hidden="true">
           <div id="u6_state11_content" class="panel_state_content">
             <section class="fra-dialog" role="dialog" aria-modal="true" aria-labelledby="fraDialogTitle">
-              <header class="fra-head"><h2 id="fraDialogTitle">新增打码赠金活动 <span>Flash Rebate</span></h2><button type="button" data-fra-cancel aria-label="关闭">×</button></header>
+              <header class="fra-head"><h2 id="fraDialogTitle"><span id="fraDialogHeading">新增打码赠金活动</span> <span>Flash Rebate</span></h2><button type="button" data-fra-cancel aria-label="关闭并返回活动列表">×</button></header>
               <form id="flashRebateForm" class="fra-scroll" novalidate>
                 <p id="fraError" class="fra-error" role="alert" hidden></p>
                 <section class="fra-section">
                   <h3>基础配置</h3>
                   <div class="fra-grid">
                     <label class="fra-field"><span>活动模板</span><input value="打码赠金（Flash Rebate）" readonly></label>
+                    <div id="fraActivityIdField" class="fra-field" hidden><label for="fraActivityId">活动 ID</label><div class="fra-inline-control"><input id="fraActivityId" readonly><button type="button" data-fra-copy-id>复制</button></div><span id="fraCopyStatus" class="fra-help" role="status"></span></div>
                     <label class="fra-field fra-required"><span>活动名称</span><input id="fraName" maxlength="60" placeholder="请输入活动名称" required></label>
                     <label class="fra-field fra-required"><span>活动标题</span><input id="fraTitle" maxlength="100" placeholder="请输入活动标题" required></label>
                     <div class="fra-field fra-wide fra-required"><span>活动时间</span><div class="fra-time-control"><div class="fra-time"><input id="fraStart" type="datetime-local" aria-label="开始时间" required><em>至</em><input id="fraEnd" type="datetime-local" aria-label="结束时间" required></div><label class="fra-long-term"><input id="fraLongTerm" type="checkbox">长期有效</label></div></div>
-                    <label class="fra-field fra-required"><span>打码倍数</span><input id="fraWagerMultiple" type="number" min="0" step="0.01" value="1" required></label>
                     <label class="fra-field"><span>排序</span><input id="fraSort" type="number" min="0" step="1" value="0"></label>
+                    <div class="fra-field"><span id="fraEnabledLabel">活动状态</span><div class="fra-choice-set" role="radiogroup" aria-labelledby="fraEnabledLabel"><label class="fra-option"><input type="radio" name="fraEnabled" value="off" checked>停用</label><label class="fra-option"><input type="radio" name="fraEnabled" value="on">启用</label></div></div>
+                    <div class="fra-field fra-wide"><span id="fraAgentModeLabel">代理限制</span><div class="fra-choice-set" role="radiogroup" aria-labelledby="fraAgentModeLabel"><label class="fra-option"><input type="radio" name="fraAgentMode" value="all" checked>不限制</label><label class="fra-option"><input type="radio" name="fraAgentMode" value="include">包含</label><label class="fra-option"><input type="radio" name="fraAgentMode" value="exclude">排除</label></div><div id="fraAgentSelector" class="fra-condition" hidden><div class="fra-condition-grid"><div><strong>渠道</strong><div id="fraAgentChannels" class="fra-choice-set"><p class="fra-help">暂无可选渠道。</p></div></div><div><strong>总代</strong><div id="fraAgentRoots" class="fra-choice-set"><p class="fra-help">暂无可选总代。</p></div></div></div></div></div>
+                    <div class="fra-field fra-wide"><span id="fraTagModeLabel">玩家标签限制</span><div class="fra-choice-set" role="radiogroup" aria-labelledby="fraTagModeLabel"><label class="fra-option"><input type="radio" name="fraTagMode" value="all" checked>不限制</label><label class="fra-option"><input type="radio" name="fraTagMode" value="include">包含</label><label class="fra-option"><input type="radio" name="fraTagMode" value="exclude">排除</label></div><div id="fraTagSelector" class="fra-condition" hidden><div id="fraPlayerTags" class="fra-choice-set"><p class="fra-help">暂无可选玩家标签。</p></div></div></div>
+                    <div class="fra-field fra-wide"><span id="fraAppTargetsLabel">参与终端</span><div id="fraAppTargets" class="fra-choice-set" role="group" aria-labelledby="fraAppTargetsLabel"><label class="fra-option"><input type="checkbox" value="web" checked>Web</label><label class="fra-option"><input type="checkbox" value="ios" checked>iOS</label><label class="fra-option"><input type="checkbox" value="android" checked>Android</label></div></div>
+                    <div class="fra-field"><span>同设备限制</span><label class="fra-option"><input id="fraDeviceLimit" type="checkbox">同一设备仅允许一个账号参与</label></div>
+                    <label class="fra-field"><span>APP 类型</span><select id="fraAppType"><option value="">不限</option></select></label>
                   </div>
                 </section>
                 <section class="fra-section">
-                  <div class="fra-section-title"><div><h3>活动游戏</h3><p>搜索游戏并逐个添加；每款游戏可配置自己的展示文案。</p></div></div>
-                  <div class="fra-game-search"><input id="fraGameSearch" type="search" placeholder="输入游戏名称或 ID 搜索" aria-label="输入游戏名称或 ID 搜索"></div>
-                  <div id="fraGames" class="fra-choice-grid" aria-live="polite"><p class="fra-empty-selection">输入游戏名称或 ID 搜索。</p></div>
-                  <p class="fra-selection" id="fraSelectionSummary" aria-live="polite">已添加 0 款游戏</p>
-                  <div class="fra-selected-games">
-                    <div class="fra-pick-head"><strong>已选游戏及配套文字</strong><span>每款游戏可填写独立展示文案</span></div>
-                    <div id="fraSelectedGames" class="fra-selected-game-list"><p class="fra-empty-selection">请从上方游戏列表添加游戏。</p></div>
+                  <div class="fra-section-title"><div><h3>活动配置</h3><p>选择活动游戏范围，仅统计活动游戏在有效期内的有效流水。</p></div></div>
+                  <div class="fra-field fra-wide"><span id="fraBindingModeLabel">游戏绑定方式</span><div class="fra-choice-set" role="radiogroup" aria-labelledby="fraBindingModeLabel"><label class="fra-option"><input type="radio" name="fraBindingMode" value="single">单个游戏</label><label class="fra-option"><input type="radio" name="fraBindingMode" value="manual" checked>手选多款</label><label class="fra-option"><input type="radio" name="fraBindingMode" value="type">按类型绑定</label></div></div>
+                  <div class="fra-binding-panel" data-fra-binding-panel="single" hidden>
+                    <label class="fra-field fra-required"><span>绑定游戏</span><input id="fraSingleSearch" type="search" placeholder="输入游戏名称或 ID 搜索"></label>
+                    <div id="fraSingleResults" class="fra-choice-grid" aria-live="polite"><p class="fra-empty-selection">输入游戏名称或 ID 搜索。</p></div>
+                    <div id="fraSingleSelected" class="fra-selection-box" aria-live="polite">尚未绑定游戏。</div>
+                    <label class="fra-field fra-required"><span>Go 链接</span><input id="fraGoLink" type="text" placeholder="请输入绑定游戏的相对路径"><small class="fra-help">Go 链接须指向绑定游戏，支持相对路径。</small></label>
+                    <label class="fra-field"><span>游戏配套文字</span><textarea id="fraSingleCopy" maxlength="2000" rows="3" placeholder="请输入游戏展示文案，最多 2000 字"></textarea></label>
                   </div>
+                  <div class="fra-binding-panel" data-fra-binding-panel="manual">
+                    <div class="fra-game-search"><input id="fraGameSearch" type="search" placeholder="输入游戏名称或 ID 搜索" aria-label="输入游戏名称或 ID 搜索"></div>
+                    <div id="fraGames" class="fra-choice-grid" aria-live="polite"><p class="fra-empty-selection">输入游戏名称或 ID 搜索。</p></div>
+                    <p class="fra-selection" id="fraSelectionSummary" aria-live="polite">已添加 0 款游戏</p>
+                    <div class="fra-selected-games"><div class="fra-pick-head"><strong>已选游戏及配套文字</strong><span>最多添加 100 款，每款配套文字最多 2000 字</span></div><div id="fraSelectedGames" class="fra-selected-game-list"><p class="fra-empty-selection">请从上方游戏列表添加游戏。</p></div></div>
+                    <p class="fra-help">Go 进入当前活动游戏列表，再选择游戏开始。</p>
+                  </div>
+                  <div class="fra-binding-panel" data-fra-binding-panel="type" hidden><label class="fra-field fra-required"><span>游戏类型</span><select id="fraGameType"><option value="">请选择游戏类型</option></select></label><div id="fraTypeSummary" class="fra-selection-box" aria-live="polite">请选择游戏类型，游戏名单随当前盘口游戏目录更新。</div><p class="fra-help">Go 进入当前活动游戏列表。</p></div>
+                  <label class="fra-field fra-required"><span>奖金打码倍数</span><input id="fraWagerMultiple" type="number" min="0" step="0.01" value="1" required><small class="fra-help">用于计算奖金的流水要求，与活动累计有效流水分开。</small></label>
                 </section>
                 <section class="fra-section">
-                  <div class="fra-section-title"><div><h3>档位奖励</h3><p>达到对应累计有效打码量后，发放该档固定金额；档位门槛须逐档递增。</p></div></div>
+                  <div class="fra-section-title"><div><h3>奖励配置</h3><p>最多 20 档，门槛须逐档递增，固定奖励金额最多两位小数。所有档位共用活动游戏累计有效流水；领取奖励不扣减累计流水。</p></div></div>
                   <div class="fra-tier-wrap">
                     <table class="fra-tier-table">
-                      <thead><tr><th>档位</th><th>累计有效打码量</th><th>固定奖励金额</th><th>操作</th></tr></thead>
+                      <thead><tr><th>档位</th><th>累计有效流水</th><th>固定奖励金额</th><th>操作</th></tr></thead>
                       <tbody id="fraTierRows">
-                        <tr><td class="fra-tier-index">第1档</td><td><input data-fra-threshold type="number" min="0.01" step="0.01" placeholder="请输入打码量" required aria-label="第1档累计有效打码量"></td><td><input data-fra-reward type="number" min="0.01" step="0.01" placeholder="请输入固定金额" required aria-label="第1档固定奖励金额"></td><td><button type="button" data-fra-remove-tier disabled>删除</button></td></tr>
+                        <tr><td class="fra-tier-index">第1档</td><td><input data-fra-threshold type="number" min="0" step="any" placeholder="请输入流水门槛" required aria-label="第1档累计有效流水"></td><td><input data-fra-reward type="number" min="0.01" step="0.01" placeholder="请输入固定金额" required aria-label="第1档固定奖励金额"></td><td class="fra-tier-actions"><button type="button" data-fra-insert-tier>向下新增</button><button type="button" data-fra-remove-tier disabled>删除</button></td></tr>
                       </tbody>
                     </table>
-                    <button id="fraAddTier" class="fra-add-tier" type="button">＋ 添加奖励档位</button>
+                    <div class="fra-tier-footer"><button id="fraAddTier" class="fra-add-tier" type="button">＋ 添加奖励档位</button></div>
                   </div>
                 </section>
                 <section class="fra-section fra-description-section">
-                  <h3>活动展示与说明</h3>
+                  <h3>活动说明</h3>
+                  <label class="fra-field fra-locale-field"><span>语言</span><select id="fraLocale"><option value="en">English</option><option value="pt">Português</option><option value="es">Español</option></select></label>
+                  <label class="fra-field fra-intro"><span>活动介绍</span><textarea id="fraIntro" rows="3" placeholder="请输入当前语言的活动介绍"></textarea></label>
                   <div class="fra-common-image-grid">
                     <div class="fra-common-image-field">
-                      <span>活动 Banner</span>
+                      <span>活动图片</span>
                       <div class="lw-upload-wrap">
                         <input id="fraBannerFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
-                        <button id="fraBannerUpload" class="lw-upload" type="button" aria-label="上传活动 Banner"><span id="fraBannerHint"><b aria-hidden="true">⇧</b><small>点击或拖拽上传图片</small></span><img id="fraBannerPreview" alt="活动 Banner 预览" hidden></button>
+                        <button id="fraBannerUpload" class="lw-upload" type="button" aria-label="上传活动图片"><span id="fraBannerHint"><b aria-hidden="true">⇧</b><small>点击或拖拽上传图片</small></span><img id="fraBannerPreview" alt="活动图片预览" hidden></button>
                         <button id="fraBannerRemove" class="lw-link" type="button" hidden>移除图片</button>
-                        <p>建议尺寸 800 × 400，支持 JPG、PNG、WebP，最大 500KB。</p>
-                      </div>
-                    </div>
-                    <div class="fra-common-image-field">
-                      <span>活动内页图</span>
-                      <div class="lw-upload-wrap">
-                        <input id="fraDetailFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
-                        <button id="fraDetailUpload" class="lw-upload" type="button" aria-label="上传活动内页图"><span id="fraDetailHint"><b aria-hidden="true">⇧</b><small>点击或拖拽上传图片</small></span><img id="fraDetailPreview" alt="活动内页图预览" hidden></button>
-                        <button id="fraDetailRemove" class="lw-link" type="button" hidden>移除图片</button>
-                        <p>支持 JPG、PNG、WebP，最大 1MB。</p>
+                        <p>建议尺寸 500 × 262，支持 JPG、PNG、WebP，最大 500KB。</p>
                       </div>
                     </div>
                   </div>
                   <div class="fra-common-description-field">
-                    <span id="fraDescriptionLabel">文字说明</span>
+                    <span id="fraDescriptionLabel">活动说明</span>
                     <div class="lw-editor">
                       <div class="lw-editor-toolbar" role="toolbar" aria-label="活动描述格式">
                         <button type="button" data-fra-command="bold" title="加粗"><b>B</b></button><button type="button" data-fra-command="underline" title="下划线"><u>U</u></button><button type="button" data-fra-command="italic" title="斜体"><i>I</i></button><button type="button" data-fra-command="strikeThrough" title="删除线"><s>S</s></button><button type="button" data-fra-command="formatBlock" data-fra-value="h3" title="标题">H</button><button type="button" data-fra-command="subscript" title="下标">x₂</button><button type="button" data-fra-command="superscript" title="上标">x²</button><button type="button" data-fra-command="formatBlock" data-fra-value="blockquote" title="引用">❞</button><button type="button" data-fra-command="insertUnorderedList" title="项目符号列表">☷</button><button type="button" data-fra-command="insertOrderedList" title="编号列表">1≡</button><button type="button" data-fra-action="link" title="插入链接">↗</button><button type="button" data-fra-action="image" title="插入图片">▧</button><button type="button" data-fra-action="table" title="插入表格">▦</button><button type="button" data-fra-command="undo" title="撤销">↶</button><button type="button" data-fra-command="redo" title="重做">↷</button><button type="button" data-fra-mode="source" title="源码" aria-pressed="false">‹›</button><button type="button" data-fra-mode="preview" title="预览" aria-pressed="false">◉</button>
                       </div>
                       <input id="fraDescriptionImage" type="file" accept="image/png,image/jpeg,image/webp" hidden>
-                      <div id="fraDescription" class="lw-editor-body" contenteditable="true" role="textbox" aria-labelledby="fraDescriptionLabel" aria-multiline="true"><ol><li>Only the effective coding volume completed within the activity duration will be calculated into the cumulative progress</li><li>When the activity expires or ends, if there are rewards that have not been received, it will be deemed that the rewards have been automatically waived</li><li>Only unique games corresponding to the task will accumulate effective coding volume, and other non-task corresponding games will not be counted</li><li>Each task can only be completed once during the activity duration.</li></ol></div>
+                      <div id="fraDescription" class="lw-editor-body" contenteditable="true" role="textbox" aria-labelledby="fraDescriptionLabel" aria-multiline="true"><ol><li>Valid wagers from all games in this activity's game list add to one total during the activity period. Valid wagers also count when the game is opened from the lobby.</li><li>Reach a tier target to unlock its fixed reward. Each unlocked tier must be claimed manually and can be claimed only once per activity.</li><li>Claiming a reward does not reduce the cumulative wagering progress shared by all tiers.</li><li>Rewards cannot be claimed while the activity is disabled or after it ends.</li></ol></div>
                       <div class="lw-editor-foot"><span id="fraDescriptionCharCount">字符数：0</span></div>
                     </div>
                   </div>
                 </section>
               </form>
-              <footer class="fra-foot"><button type="button" data-fra-cancel>取消</button><button class="fra-primary" type="submit" form="flashRebateForm">确定</button></footer>
+              <footer class="fra-foot"><button id="fraCancel" type="button" data-fra-cancel>取消</button><button id="fraSubmit" class="fra-primary" type="submit" form="flashRebateForm">确定</button></footer>
             </section>
           </div>
         </div>
@@ -26062,6 +26071,7 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
     <script src="custom/js/recharge-gift-activity.js"></script>
     <script src="custom/js/weekly-card-activity.js"></script>
     <script src="custom/js/lucky-wheel-activity.js"></script>
+    <script src="custom/js/user-tag-store.js"></script>
     <script src="custom/js/flash-rebate-activity.js"></script>
     <script src="custom/js/special-pack-activity.js"></script>
     <script src="custom/js/bargain-activity.js"></script>
