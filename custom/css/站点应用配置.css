@@ -682,6 +682,19 @@ textarea {
   padding: 0 12px;
 }
 
+.floating-button-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 12px;
+  border-top: 1px solid #e7ebf2;
+  color: #40516a;
+  font-size: 12px;
+}
+
+.floating-button-option-state { margin-left: auto; color: #5a687b; }
+
 .floating-button-icon {
   display: grid;
   width: 26px;

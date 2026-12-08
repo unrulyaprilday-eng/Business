@@ -8,6 +8,9 @@
     var save = panel.querySelector('#floatingButtonsSave');
     var error = panel.querySelector('#floatingButtonsError');
     var status = panel.querySelector('#floatingButtonsStatus');
+    var forcePopupOption = panel.querySelector('[data-download-force-popup]');
+    var forcePopupInput = forcePopupOption.querySelector('input');
+    var forcePopupState = forcePopupOption.querySelector('.floating-button-option-state');
     var controls = Array.from(panel.querySelectorAll('[data-floating-button]')).map(function (card) {
       return {
         id: card.dataset.floatingButton,
@@ -43,6 +46,7 @@
     }
 
     var saved = readConfig(storageKey);
+    var forcePopupEnabled = Boolean(saved && saved.downloadForcePopup === true);
     if (saved) {
       controls.forEach(function (item) {
         if (typeof saved[item.id] === 'boolean') enabled[item.id] = saved[item.id];
@@ -65,6 +69,11 @@
         item.state.textContent = enabled[item.id] ? '已开启' : '已关闭';
         item.state.dataset.enabled = String(enabled[item.id]);
       });
+      forcePopupInput.checked = forcePopupEnabled;
+      forcePopupInput.disabled = !editing;
+      forcePopupOption.querySelector('.floating-button-switch').hidden = !editing;
+      forcePopupState.hidden = editing;
+      forcePopupState.textContent = forcePopupEnabled ? '已开启' : '已关闭';
     }
 
     function finish(message) {
@@ -84,12 +93,14 @@
     controls.forEach(function (item) {
       item.input.addEventListener('change', function () { showError(''); });
     });
+    forcePopupInput.addEventListener('change', function () { showError(''); });
     cancel.addEventListener('click', function () {
       finish('已取消，恢复上次保存的状态。');
     });
     save.addEventListener('click', function () {
       if (!editing) return;
       var next = Object.fromEntries(controls.map(function (item) { return [item.id, item.input.checked]; }));
+      next.downloadForcePopup = forcePopupInput.checked;
       try {
         window.localStorage.setItem(storageKey, JSON.stringify(next));
       } catch (error) {
@@ -97,6 +108,7 @@
         return;
       }
       enabled = next;
+      forcePopupEnabled = next.downloadForcePopup;
       finish('首页悬浮按钮配置已保存。');
     });
 
