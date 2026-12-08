@@ -81,7 +81,7 @@
   }
 
   const money = new Intl.NumberFormat('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const clock = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai', dateStyle: 'short', timeStyle: 'medium', hourCycle: 'h23' });
+  const clock = new Intl.DateTimeFormat('sv-SE', { dateStyle: 'short', timeStyle: 'medium', hourCycle: 'h23' });
   const percent = (value) => `${Number(value).toFixed(2)}%`;
   const stateText = (status) => status === 'enabled' ? '启用' : '停用';
   const marketName = (id) => catalog.markets.find((row) => row.id === id)?.name || '';

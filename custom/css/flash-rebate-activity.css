@@ -85,6 +85,34 @@ body.flash-rebate-template-active {
 .fra-section-title h3 { margin: 0; }
 .fra-section-title p { margin: 4px 0 0; color: #8591a5; font-size: 12px; }
 .fra-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 28px; align-items: start; }
+.fra-basic-grid { grid-template-columns: minmax(0, 1fr); gap: 22px; max-width: 820px; }
+.fra-basic-grid > .fra-field { grid-template-columns: 164px minmax(0, 500px); gap: 12px; }
+.fra-basic-grid > .fra-field > :is(span, label):first-child { text-align: left; }
+.fra-basic-grid > .fra-field > input,
+.fra-basic-grid > .fra-field > select { height: 32px; }
+.fra-basic-grid > .fra-field > input,
+.fra-basic-grid > .fra-field > select,
+.fra-basic-grid > .fra-field > .fra-choice-set,
+.fra-basic-grid > .fra-field > .fra-inline-control,
+.fra-basic-grid > .fra-field > .fra-time-control { width: 500px; max-width: 100%; }
+.fra-basic-grid > .fra-field > .fra-time-control { width: 620px; grid-template-columns: minmax(0, 500px) auto; gap: 16px; }
+.fra-range-control { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 26px; align-items: center; gap: 6px; width: 500px; max-width: 100%; height: 32px; padding: 0 7px 0 10px; border: 1px solid #d4deef; border-radius: 6px; background: #fff; }
+.fra-range-control:focus-within { border-color: #7395ff; outline: 2px solid #edf2ff; }
+.fra-range-control input[type="datetime-local"] { width: 100%; min-width: 0; height: 30px; padding: 0; border: 0; border-radius: 0; background: transparent; }
+.fra-range-control input[type="datetime-local"]:focus { outline: 0; }
+.fra-range-control input[type="datetime-local"]::-webkit-calendar-picker-indicator { width: 0; margin: 0; padding: 0; opacity: 0; }
+.fra-range-control em { color: #75869a; font-style: normal; }
+.fra-range-control button { width: 26px; height: 28px; padding: 0; border: 0; background: transparent; color: #62788b; font-size: 15px; }
+.fra-range-control button:focus-visible { outline: 2px solid #8fbdf0; outline-offset: -2px; }
+.fra-range-control button:disabled { color: #a4a9b3; cursor: not-allowed; }
+.fra-range-control[aria-invalid="true"] { border-color: #d75751; outline: 2px solid #fbe5e3; }
+.fra-basic-grid > .fra-field > .fra-long-term { justify-self: start; }
+.fra-basic-grid input[readonly] { background: #f2f5f5; }
+.fra-basic-grid .fra-choice-set { min-height: 32px; justify-content: flex-start; gap: 8px 26px; }
+.fra-basic-grid .fra-dependent-field { margin-top: -4px; }
+.fra-basic-section { margin: 0 -8px; padding: 0; border: 0; border-radius: 0; background: transparent; }
+.fra-basic-section > h3 { display: flex; align-items: center; gap: 12px; margin: 0 -8px 12px; padding: 0 8px 14px; border-bottom: 1px solid #e0e7f3; color: #34495b; font-size: 16px; }
+.fra-basic-section > h3::before { width: 3px; height: 16px; border-radius: 2px; background: #3264f5; content: ""; }
 .fra-field { display: grid; grid-template-columns: 94px minmax(0, 1fr); align-items: center; gap: 12px; min-width: 0; }
 .fra-field > :is(span, label):first-child { align-self: start; padding-top: 7px; color: #4d5f80; text-align: right; }
 .fra-required > span::before { content: "*"; margin-right: 4px; color: #d44b4b; }
@@ -253,6 +281,11 @@ body.flash-rebate-template-active {
   .fra-grid { grid-template-columns: minmax(0, 1fr); gap: 11px; }
   .fra-wide { grid-column: auto; }
   .fra-field { grid-template-columns: 94px minmax(0, 1fr); }
+  .fra-basic-grid > .fra-field { grid-template-columns: 94px minmax(0, 1fr); }
+  .fra-basic-grid > .fra-field > :is(input, select, .fra-choice-set, .fra-inline-control, .fra-time-control),
+  .fra-basic-grid > .fra-field > .fra-time-control { width: 100%; }
+  .fra-basic-grid > .fra-field > .fra-time-control { grid-template-columns: minmax(0, 1fr); }
+  .fra-range-control { width: 100%; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 26px; }
   .fra-time-control { grid-template-columns: minmax(0, 1fr); }
   .fra-time { grid-template-columns: minmax(0, 1fr); }
   .fra-time em { display: none; }
@@ -273,6 +306,7 @@ body.flash-rebate-template-active {
 
 @media (max-width: 480px) {
   .fra-field { grid-template-columns: 78px minmax(0, 1fr); gap: 8px; }
+  .fra-basic-grid > .fra-field { grid-template-columns: 78px minmax(0, 1fr); }
   .fra-scroll { padding: 12px 9px 16px; scroll-padding-top: 84px; }
   .fra-section { padding: 10px; }
   .fra-dialog :is(input, select, textarea, [contenteditable], .fra-condition, .fra-binding-panel) { scroll-margin-top: 86px; }

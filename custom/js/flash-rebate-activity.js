@@ -16,7 +16,6 @@
   var pendingImages = new Map();
   var descriptionImageBusy = false;
   var descriptionImageVersion = 0;
-  var savedTagIds = null;
   var viewOnly = false;
   var invalidControl = null;
   // Same sample catalog as the subgame list. Its local status overrides apply below.
@@ -38,7 +37,6 @@
     ['CH1004', 'PWA 自然推广（PWA01）'],
     ['CH1005', 'Facebook 游戏试玩（APK01）']
   ];
-  var DEMO_ROOT_AGENTS = [['demo-agent-1', '总代 A（示例）'], ['demo-agent-2', '总代 B（示例）']];
 
   function byId(id) { return document.getElementById(id); }
   function all(selector, root) { return Array.prototype.slice.call((root || document).querySelectorAll(selector)); }
@@ -312,6 +310,11 @@
     if (records === null) { records = readLocal(LEGACY_STORAGE_KEY); }
     return Array.isArray(records) ? records.filter(function (record) { return record && typeof record.id === 'string'; }) : [];
   }
+  function nextActivityId(records) {
+    var sequence = 1024;
+    while ((records || []).some(function (record) { return record.id === 'FR-' + sequence; })) { sequence += 1; }
+    return 'FR-' + sequence;
+  }
   function writeRecords(records) {
     try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); return true; }
     catch (error) { window.alert('打码赠金活动保存失败，请检查浏览器存储空间后重试。'); return false; }
@@ -343,6 +346,7 @@
     var longTerm = byId('fraLongTerm').checked;
     byId('fraEnd').disabled = longTerm || viewOnly;
     byId('fraEnd').required = !longTerm;
+    byId('fraTimePickerButton').disabled = longTerm || viewOnly;
   }
   function radioValue(name) {
     var control = byId('flashRebateForm').querySelector('input[name="' + name + '"]:checked');
@@ -356,16 +360,18 @@
   function checkedValues(id) {
     return all('input[type="checkbox"]:checked', byId(id)).map(function (input) { return input.value; });
   }
-  function renderChecks(id, options, selected) {
-    var values = Array.isArray(selected) ? selected : [];
-    var available = new Set(options.map(function (option) { return option[0]; }));
-    var choices = options.concat(values.filter(function (value) { return !available.has(value); }).map(function (value) {
-      return [value, value + '（当前不可用）'];
-    }));
-    byId(id).innerHTML = choices.map(function (option) {
-      return '<label class="fra-option"><input type="checkbox" value="' + escapeHtml(option[0]) + '"' +
-        (values.indexOf(option[0]) !== -1 ? ' checked' : '') + '>' + escapeHtml(option[1]) + '</label>';
-    }).join('') || '<p class="fra-help">暂无可选项。</p>';
+  function renderSelectOptions(id, options, placeholder, selected) {
+    var select = byId(id);
+    var values = options.slice();
+    var value = selected == null ? '' : String(selected);
+    if (value && !values.some(function (option) { return String(option[0]) === value; })) {
+      values.push([value, value + '（当前不可用）']);
+    }
+    select.innerHTML = '<option value="">' + escapeHtml(placeholder) + '</option>' +
+      values.map(function (option) {
+        return '<option value="' + escapeHtml(option[0]) + '">' + escapeHtml(option[1]) + '</option>';
+      }).join('');
+    select.value = value;
   }
   function addSelectOptions(id, options) {
     var select = byId(id);
@@ -390,24 +396,31 @@
       .map(function (tag) { return [String(tag.id), tag.name]; });
   }
   function syncRestrictions() {
-    byId('fraAgentSelector').hidden = radioValue('fraAgentMode') === 'all';
+    var agentMode = radioValue('fraAgentMode');
+    byId('fraAgentChannelField').hidden = agentMode.indexOf('-channel') === -1;
     byId('fraTagSelector').hidden = radioValue('fraTagMode') === 'all';
-    if (!byId('fraTagSelector').hidden && savedTagIds !== null) {
-      renderChecks('fraPlayerTags', tagOptions(), savedTagIds);
-      savedTagIds = null;
-    }
   }
   function populateRestrictions(restrictions) {
     var saved = restrictions || {};
     var agent = saved.agent || {};
     var tags = saved.tags || {};
-    selectRadio('fraAgentMode', agent.mode === 'include' || agent.mode === 'exclude' ? agent.mode : 'all');
+    var channelIds = Array.isArray(agent.channelIds) ? agent.channelIds : (agent.channelId ? [agent.channelId] : []);
+    var agentMode = agent.mode;
+    if (['all', 'include-channel', 'exclude-channel'].indexOf(agentMode) === -1) {
+      if (agentMode === 'include' || agentMode === 'exclude') {
+        agentMode = channelIds.length ? agentMode + '-channel' : 'all';
+      } else { agentMode = 'all'; }
+    }
+    selectRadio('fraAgentMode', agentMode);
     selectRadio('fraTagMode', tags.mode === 'include' || tags.mode === 'exclude' ? tags.mode : 'all');
-    renderChecks('fraAgentChannels', channelOptions(), agent.channelIds);
-    renderChecks('fraAgentRoots', DEMO_ROOT_AGENTS, agent.rootIds);
-    savedTagIds = tags.tagIds || [];
+    renderSelectOptions('fraAgentChannel', channelOptions(), '请选择渠道', channelIds[0]);
+    renderSelectOptions('fraPlayerTag', tagOptions(), '请选择用户标签', (tags.tagIds || [])[0]);
     all('input[type="checkbox"]', byId('fraAppTargets')).forEach(function (control) {
-      control.checked = !Array.isArray(saved.appTargets) || saved.appTargets.indexOf(control.value) !== -1;
+      var targets = saved.appTargets;
+      if (Array.isArray(targets) && targets.indexOf('web') !== -1 && targets.indexOf('pc') === -1) {
+        targets = targets.concat('pc');
+      }
+      control.checked = !Array.isArray(targets) || targets.indexOf(control.value) !== -1;
     });
     byId('fraDeviceLimit').checked = saved.sameDeviceLimit === true;
     byId('fraAppType').value = saved.appType || '';
@@ -416,12 +429,14 @@
   function collectRestrictions() {
     var agent = radioValue('fraAgentMode');
     var tags = radioValue('fraTagMode');
+    var channelMode = agent.indexOf('-channel') !== -1;
+    var tagId = byId('fraPlayerTag').value;
     return {
       agent: {
-        mode: agent, channelIds: agent === 'all' ? [] : checkedValues('fraAgentChannels'),
-        rootIds: agent === 'all' ? [] : checkedValues('fraAgentRoots')
+        mode: agent,
+        channelIds: channelMode && byId('fraAgentChannel').value ? [byId('fraAgentChannel').value] : []
       },
-      tags: { mode: tags, tagIds: tags === 'all' ? [] : checkedValues('fraPlayerTags') },
+      tags: { mode: tags, tagIds: tags !== 'all' && tagId ? [tagId] : [] },
       appTargets: checkedValues('fraAppTargets'),
       sameDeviceLimit: byId('fraDeviceLimit').checked,
       appType: byId('fraAppType').value
@@ -560,7 +575,7 @@
     byId('fraEnd').value = record.endTime || '';
     byId('fraLongTerm').checked = record.longTerm === true;
     byId('fraWagerMultiple').value = record.wagerMultiple == null ? '1' : record.wagerMultiple;
-    byId('fraSort').value = record.sort == null ? '0' : record.sort;
+    byId('fraSort').value = record.sort == null ? '' : record.sort;
     selectRadio('fraEnabled', record.enabled !== false ? 'on' : 'off');
     selectRadio('fraBindingMode', binding.mode);
     if (binding.mode === 'manual') { selectedGames = games; }
@@ -588,7 +603,7 @@
     if (mode === 'type') { binding.gameType = byId('fraGameType').value; }
     rememberLocale();
     var record = Object.assign({}, existing, {
-      id: existing ? existing.id : 'flash-rebate-' + Date.now(),
+      id: existing ? existing.id : byId('fraActivityId').value,
       name: byId('fraName').value.trim(),
       title: byId('fraTitle').value.trim(),
       template: '打码赠金',
@@ -673,11 +688,11 @@
     if (!record.longTerm && !record.endTime) { return ['fraEnd', '请选择活动结束时间，或勾选长期有效。']; }
     if (!record.longTerm && record.endTime <= record.startTime) { return ['fraEnd', '活动结束时间必须晚于开始时间。']; }
     if (record.sort != null && (!Number.isSafeInteger(Number(record.sort)) || Number(record.sort) < 0)) { return ['fraSort', '排序请输入大于或等于 0 的整数。']; }
-    if (agent.mode && agent.mode !== 'all' && !(agent.channelIds || []).length && !(agent.rootIds || []).length) {
-      return ['fraAgentSelector', '请选择要包含或排除的渠道或总代。'];
+    if ((agent.mode === 'include-channel' || agent.mode === 'exclude-channel') && !(agent.channelIds || []).length) {
+      return ['fraAgentChannel', '请选择要' + (agent.mode === 'exclude-channel' ? '排除' : '包含') + '的渠道。'];
     }
     if (tags.mode && tags.mode !== 'all' && !(tags.tagIds || []).length) {
-      return ['fraPlayerTags', '请选择要包含或排除的玩家标签。'];
+      return ['fraPlayerTag', '请选择要' + (tags.mode === 'exclude' ? '排除' : '包含') + '的用户标签。'];
     }
     if (restrictions.appTargets && !restrictions.appTargets.length) {
       return ['fraAppTargets', '请至少选择一个参与终端。'];
@@ -695,8 +710,8 @@
     var control = byId(issue[0]);
     if (issue[2]) {
       control = all('[data-fra-' + issue[2] + ']', byId('fraTierRows'))[issue[3]] || control;
-    } else if (issue[0] === 'fraAgentSelector' || issue[0] === 'fraPlayerTags' || issue[0] === 'fraAppTargets') {
-      control = control.querySelector('input') || byId('flashRebateForm').querySelector('input[name="fraTagMode"]:checked');
+    } else if (issue[0] === 'fraAppTargets') {
+      control = control.querySelector('input');
     }
     setError(issue[1], control);
   }
@@ -751,15 +766,29 @@
     if (!form) { return; }
     var params = new URLSearchParams(window.location.search);
     var editId = params.get('flashRebateId');
-    var existing = editId ? readRecords().find(function (record) { return record.id === editId; }) : null;
+    var records = readRecords();
+    var existing = editId ? records.find(function (record) { return record.id === editId; }) : null;
     viewOnly = Boolean(editId && (params.get('flashRebateView') === '1' || !existing));
     all('[data-fra-cancel]', form.closest('.fra-dialog')).forEach(function (button) {
       button.addEventListener('click', function () { window.location.href = LIST_URL; });
     });
     form.querySelector('[data-fra-copy-id]').addEventListener('click', copyActivityId);
+    byId('fraTimePickerButton').addEventListener('click', function () {
+      if (byId('fraLongTerm').checked || viewOnly) { return; }
+      var start = byId('fraStart');
+      start.focus();
+      if (typeof start.showPicker === 'function') {
+        try { start.showPicker(); return; } catch (error) { /* Continue with the native input click. */ }
+      }
+      start.click();
+    });
     addSelectOptions('fraGameType', GAME_TYPES.map(function (type) { return [type, type]; }));
     addSelectOptions('fraAppType', APP_TYPES);
     if (existing) { populateForm(existing); }
+    else if (!editId) {
+      byId('fraActivityIdField').hidden = false;
+      byId('fraActivityId').value = nextActivityId(records);
+    }
     populateRestrictions(existing && existing.restrictions);
     initLocalizedContent(existing);
     syncLongTerm();
