@@ -43,7 +43,6 @@
       endTime: '2029-01-13T00:00',
       longTerm: false,
       enabled: true,
-      rewardTarget: '余额',
       participationDurationMinutes: 720,
       agentRestriction: { mode: 'unlimited', targets: [] },
       userTagRestriction: { mode: 'unlimited', tags: [] },
