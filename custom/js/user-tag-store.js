@@ -60,7 +60,7 @@
       exitHours: "",
       description: "注册不超过7天且近7天充值次数为0",
       ruleGroups: [{ logic: "AND", conditions: [
-        { eventType: "register", eventField: "注册时间", statRange: "long_term", operator: "days_lte", value: "7" },
+        { eventType: "register", eventField: "距注册天数", statRange: "", operator: "<=", value: "7" },
         { eventType: "deposit", eventField: "充值次数", statRange: "n_days", statDays: "7", operator: "=", value: "0" }
       ] }]
     },
@@ -111,7 +111,7 @@
       enabled: true,
       exitHours: "",
       description: "VIP积分不高于100",
-      ruleGroups: [{ logic: "AND", conditions: [{ eventType: "vip", eventField: "VIP积分", statRange: "real_time", operator: "<=", value: "100" }] }]
+      ruleGroups: [{ logic: "AND", conditions: [{ eventType: "vip", eventField: "VIP积分", statRange: "", operator: "<=", value: "100" }] }]
     },
     {
       id: "tag-auto-withdraw-watch",

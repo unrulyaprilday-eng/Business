@@ -72,17 +72,15 @@
                 <label class="tag-filter-field"><span>标签名称</span><input type="search" data-filter-name placeholder="请输入标签名称"/></label>
                 <label class="tag-filter-field"><span>标签组</span><select data-filter-group><option value="">全部标签组</option></select></label>
                 <label class="tag-filter-field" data-rule-filter><span>状态</span><select data-filter-status><option value="">全部状态</option><option value="enabled">启用</option><option value="disabled">停用</option></select></label>
-                <label class="tag-filter-field"><span>来源</span><select data-filter-source><option value="">全部来源</option></select></label>
                 <label class="tag-filter-field" data-rule-filter><span>依赖事件</span><select data-filter-event><option value="">全部事件</option></select></label>
-                <div class="tag-filter-field tag-date-filter" data-rule-filter><span>最近更新时间</span><div class="tag-date-range"><input type="date" data-filter-updated-start aria-label="更新时间开始"/><span>至</span><input type="date" data-filter-updated-end aria-label="更新时间结束"/></div></div>
                 <div class="tag-filter-actions"><button class="tag-primary" type="submit">查询</button><button class="tag-secondary" type="reset">重置</button></div>
                 <p class="tag-filter-error" data-filter-error role="alert" hidden></p>
               </form>
               <div class="tag-list-heading"><h2 data-tag-list-title>规则标签列表</h2><button class="tag-primary" type="button" data-open-tag>＋ 新增规则标签</button></div>
               <div class="tag-table-wrap">
                 <table class="tag-table tag-rule-table">
-                  <thead data-tag-head><tr><th>标签名称</th><th>所属标签组</th><th>会员数</th><th>判定条件摘要</th><th>状态</th><th>来源</th><th>依赖事件</th><th>移除方式</th><th>备注</th><th>最近更新时间</th><th>修改人</th><th>操作</th></tr></thead>
-                  <tbody data-tag-rows><tr><td>近7日活跃投注</td><td>召回人群</td><td>1</td><td>近7天投注次数 ≥ 10</td><td>启用</td><td>规则计算</td><td>投注事件</td><td>打上后 24 小时移除</td><td>近7天投注达到10次的会员</td><td>2026-12-03</td><td>运营管理员</td><td>详情</td></tr></tbody>
+                  <thead data-tag-head><tr><th>标签名称</th><th>所属标签组</th><th>会员数</th><th>判定条件摘要</th><th>状态</th><th>退出时间</th><th>操作</th></tr></thead>
+                  <tbody data-tag-rows><tr><td>近7日活跃投注</td><td>召回人群</td><td>1</td><td>近 7 天投注次数 ≥ 10</td><td>启用</td><td>24 小时</td><td>详情</td></tr></tbody>
                 </table>
                 <div class="tag-empty" data-tag-empty hidden>暂无匹配标签</div>
               </div>
@@ -129,14 +127,14 @@
                   <label class="tag-filter-field"><span>取值类型</span><select data-map-type><option value="">全部类型</option><option value="number">数值</option><option value="text">文本</option><option value="enum">枚举</option><option value="boolean">是或否</option><option value="datetime">时间</option></select></label>
                   <div class="tag-filter-actions"><button class="tag-primary" type="submit">查询</button><button class="tag-secondary" type="reset">重置</button></div>
                 </form>
-                <div class="tag-map-summary"><strong data-map-total>57</strong><span>条字段映射</span><span>运算符和值控件按字段类型联动</span></div>
+                <div class="tag-map-summary"><strong data-map-total>80</strong><span>条字段映射</span><span>运算符和值控件按字段类型联动</span></div>
                 <div class="tag-table-wrap">
                   <table class="tag-table tag-map-table"><thead><tr><th>事件类型</th><th>条件字段</th><th>统计范围</th><th>取值类型</th><th>判断与取值控件</th><th>可用运算符</th></tr></thead>
-                    <tbody data-map-rows><tr><td>注册事件</td><td>会员类型</td><td>长期</td><td>枚举</td><td>单选 / 多选</td><td>=、!=、in、not in</td></tr><tr><td>投注事件</td><td>单笔投注金额众数</td><td>近 N 天</td><td>数值</td><td>单值或最小值 / 最大值</td><td>=、!=、&gt;、&lt;、≥、≤、区间</td></tr></tbody>
+                    <tbody data-map-rows><tr><td>注册事件</td><td>会员类型</td><td>—</td><td>枚举</td><td>单选下拉</td><td>=、!=</td></tr><tr><td>投注事件</td><td>单笔投注金额众数</td><td>近 N 天</td><td>数值</td><td>单值输入</td><td>&gt;、≥、=、≤、&lt;</td></tr></tbody>
                   </table>
                   <div class="tag-empty" data-map-empty hidden>没有匹配的字段</div>
                 </div>
-                <div class="tag-table-foot"><span data-map-result-count role="status">显示全部 57 条字段</span><span>时区、统计日切、枚举编码、单位和精度以接口合同为准</span></div>
+                <div class="tag-table-foot"><span data-map-result-count role="status">显示全部 80 条字段</span><span>时区、统计日切、枚举编码、单位和精度以接口合同为准</span></div>
               </div>
             </section>
 
@@ -186,7 +184,7 @@
                   <select data-tag-exit-mode aria-describedby="tagExitHelp">
                     <option value="long_term">长期保留</option>
                     <option value="hours">到期移除</option>
-                    <option value="immediate" hidden disabled>不再满足条件时移除（旧版）</option>
+                    <option value="immediate" hidden disabled>条件不满足时移除</option>
                   </select>
                   <small id="tagExitHelp">选择到期移除时，从打上标签的时间开始计时。</small>
                 </label>
@@ -196,10 +194,11 @@
               <p class="tag-rule-note" data-manual-tag-help hidden>此处维护标签字典。为会员添加或移除标签，请前往 <a href="所有会员.html">所有会员</a>。</p>
               <fieldset class="tag-automatic-fields" data-automatic-fields>
                 <legend>条件配置</legend>
+                <p class="tag-rule-note tag-logic-note">同一条件组按所选关系组合；多个条件组之间按 OR 组合。</p>
                 <div class="tag-rule-heading"><strong>条件组</strong><button class="text-action" type="button" data-add-group>＋ 新增条件组</button></div>
                 <div class="tag-rule-groups" data-rule-groups>
                   <section class="tag-rule-group" data-rule-group>
-                    <header><strong data-condition-group-title>条件组 1</strong><label>条件关系<select data-group-logic><option value="AND">AND</option><option value="OR">OR</option></select></label><button class="text-action add-condition" type="button" data-add-condition>＋ 新增条件</button><button class="icon-action" type="button" data-remove-group aria-label="删除条件组" title="删除条件组">×</button></header>
+                    <header><strong data-condition-group-title>条件组 1</strong><label>条件关系<select data-group-logic><option value="AND">AND</option><option value="OR">OR</option><option value="NOT_AND">NOT (AND)</option><option value="NOT_OR">NOT (OR)</option></select></label><button class="text-action add-condition" type="button" data-add-condition>＋ 新增条件</button><button class="icon-action" type="button" data-remove-group aria-label="删除条件组" title="删除条件组">×</button></header>
                     <div class="tag-condition-columns" aria-hidden="true"><span>条件类型</span><span>条件字段</span><span>统计范围</span><span>运算符</span><span>条件值</span><span>操作</span></div>
                     <div class="tag-condition-list" data-condition-list>
                       <div class="tag-rule-condition" data-rule-condition>

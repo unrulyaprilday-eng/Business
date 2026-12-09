@@ -6,18 +6,28 @@ const html = fs.readFileSync('新增活动.html', 'utf8');
 const source = fs.readFileSync('custom/js/special-offer-activity.js', 'utf8');
 const css = fs.readFileSync('custom/css/special-offer-activity.css', 'utf8');
 assert(!/\uFFFD|\?{3,}/.test(html + source + css), 'UTF-8 integrity');
+assert(html.includes('id="specialPackActivityId" class="sp-readonly-field" type="text" readonly="readonly" aria-readonly="true"'), 'activity ID is displayed as read-only');
+assert(html.includes('系统生成，不可修改'), 'activity ID explains its read-only state');
+assert(!html.includes('specialPackRestrictionTitle'), 'audience restrictions belong to the basic configuration section');
 assert(html.includes('custom/css/special-offer-activity.css'));
 assert(html.includes('custom/js/special-offer-activity.js'));
+assert(html.includes('未设置限制时，符合活动时间的会员均可参与'));
+assert(html.includes('包含模式命中任一标签即可参与；排除模式命中任一标签不可参与。'));
+assert(html.includes('未选择时不限制参与端。'));
+assert(html.includes('0 表示不限制。'));
+assert(html.includes('data-sp-locale-tab="en"') && html.includes('data-sp-locale-tab="pt"') && html.includes('data-sp-locale-tab="es"'));
+assert(html.includes('id="specialPackLocaleImageFile"'), 'each language has an activity image control');
 assert(css.includes('[hidden]'));
+assert(css.includes('.sp-form input[readonly]') && css.includes('cursor: not-allowed'), 'read-only inputs have a non-editable appearance');
 
-function makeDom(htmlText) {
+function makeDom(htmlText, initialRecords = [], search = '', channelConfig = null) {
   const nodes = Object.create(null), attributeNodes = [], allNodes = [];
   const selectorListeners = [];
   const eventTargets = [];
   let active = null;
   function element(tag = 'div') {
     const node = {
-      tagName: tag.toUpperCase(), id: '', value: '', checked: false, hidden: false, disabled: false, required: false,
+      tagName: tag.toUpperCase(), id: '', value: '', checked: false, hidden: false, disabled: false, required: false, readOnly: false,
       attributes: {}, children: [], listeners: {}, parent: null, text: '', innerHTML: '', className: '', classList: {
         toggle(name, enabled) { const names = new Set(node.className.split(/\s+/).filter(Boolean)); if (enabled) names.add(name); else names.delete(name); node.className = [...names].join(' '); }
       },
@@ -74,12 +84,12 @@ function makeDom(htmlText) {
 
   for (const match of htmlText.matchAll(/<([a-z][\w:-]*)\b[^>]*>/gi)) {
     const node = element(match[1]);
-    for (const attribute of match[0].matchAll(/\b(id|data-[\w-]+|name|value|class|type|aria-[\w-]+|role|hidden|checked|selected|disabled|scope|colspan|for)="([^"]*)"/g)) {
+    for (const attribute of match[0].matchAll(/\b(id|data-[\w-]+|name|value|class|type|aria-[\w-]+|role|hidden|checked|selected|disabled|readonly|scope|colspan|for)="([^"]*)"/g)) {
       const name = attribute[1], value = attribute[2];
       if (name === 'id') { node.id = value; nodes[value] = node; }
       else if (name === 'class') node.className = value;
       else if (name === 'value') node.value = value;
-      else node.setAttribute(name, value);
+      else { node.setAttribute(name, value); if (name === 'readonly') node.readOnly = true; }
       if (name.startsWith('data-')) attributeNodes.push(node);
     }
   }
@@ -104,27 +114,37 @@ function makeDom(htmlText) {
     createElement(tag) { return element(tag); }
   };
   for (const id of ['u4', 'u5', 'u1']) nodes[id].id = id;
-  for (const [name, values] of Object.entries({ specialPackStatus: ['enabled', 'disabled'], specialPackAudienceMode: ['all', 'exclude', 'include'], spOneClickDaily: ['yes', 'no'], spOneClickWeekly: ['yes', 'no'], spOneClickMonthly: ['yes', 'no'] })) {
+  for (const [name, values] of Object.entries({ specialPackStatus: ['enabled', 'disabled'], specialPackAgentMode: ['unlimited', 'excludeChannel', 'includeChannel'], specialPackAudienceMode: ['all', 'exclude', 'include'], spOneClickDaily: ['yes', 'no'], spOneClickWeekly: ['yes', 'no'], spOneClickMonthly: ['yes', 'no'] })) {
     values.forEach((value, index) => { const radio = element('input'); radio.setAttribute('name', name); radio.value = value; radio.checked = index === 0; });
   }
-  nodes.specialPackDescriptionBody.value = '活动说明示例内容';
   const form = nodes.specialPackForm; form.setAttribute('data-sp-bound', 'false');
-  const window = { location: { search: '', href: '' }, localStorage: new Map(), MemberTagStore: { getTags() { return [{ id: 'tag-new', name: '新注册', enabled: true }, { id: 'tag-return', name: '回访用户', enabled: true }]; } } };
+  const window = { location: { search, href: '' }, localStorage: new Map(), MemberTagStore: { getTags() { return [{ id: 'tag-new', name: '新注册', enabled: true }, { id: 'tag-return', name: '回访用户', enabled: true }]; } } };
   window.localStorage = {
     getItem(key) { return storage.has(key) ? storage.get(key) : null; },
     setItem(key, value) { if (failWrite) throw Error('quota'); storage.set(key, value); }
   };
-  const storage = new Map(); let failWrite = false;
+  const storage = new Map([['promoSpecialPackActivities', JSON.stringify(initialRecords)]]); let failWrite = false;
+  if (channelConfig) storage.set('business.channel-management.v1', JSON.stringify(channelConfig));
+  class FileReaderStub {
+    readAsDataURL(file) { this.result = file.previewData || 'data:image/png;base64,dGVzdA=='; if (this.onload) this.onload(); }
+    abort() { if (this.onabort) this.onabort(); }
+  }
   const exposed = '  window.testApi = { parseHundredths, computeTier, summarizeCycle, makeSampleCycles, normalizeCycles, collectRecord, firstIssue, saveActivity, updateCycleSummary };\n';
-  vm.runInNewContext(source.replace("  if (document.readyState === 'loading')", exposed + "  if (document.readyState === 'loading')"), { window, document, URLSearchParams, console });
+  vm.runInNewContext(source.replace("  if (document.readyState === 'loading')", exposed + "  if (document.readyState === 'loading')"), { window, document, URLSearchParams, FileReader: FileReaderStub, console });
   document.ready();
   function queryAttr(name, value) { return attributeNodes.find(node => node.getAttribute(name) === value); }
   function click(node) { form.dispatch('click', node); }
   return { nodes, window, document, classNames, click, queryAttr, storage, setFailWrite(value) { failWrite = value; }, setSearch(value) { window.location.search = value; } };
 }
 
-const test = makeDom(html);
+const test = makeDom(html, [], '', { channels: [
+  { id: 'ch-1', name: 'Facebook 主渠道', code: 'FB01', status: 'enabled' },
+  { id: 'ch-2', name: 'TikTok 渠道', code: 'TT02', status: 'enabled' },
+  { id: 'ch-disabled', name: '已停用渠道', status: 'disabled' }
+] });
 const api = test.window.testApi;
+assert.equal(test.nodes.specialPackActivityId.readOnly, true, 'activity ID input cannot be edited');
+assert.match(test.nodes.specialPackActivityId.value, /^SO-\d+-[a-z0-9]+$/, 'new activity ID is visible on initialization');
 assert.equal(api.parseHundredths('12.34', false), 1234);
 assert.equal(api.parseHundredths('0', true), 0);
 assert.equal(api.parseHundredths('1.001', true), null);
@@ -149,6 +169,15 @@ assert.equal(legacyCycles.daily.tiers[0].wagerMultiple, '3');
 assert.equal(legacyCycles.daily.oneClickEnabled, false);
 assert.equal(legacyCycles.daily.duration, '24');
 assert.equal(test.nodes.specialPackTagsField.hidden, true, 'all-audience mode hides tags');
+assert.equal(test.nodes.specialPackChannelsField.hidden, true, 'unlimited agent mode hides channel picker');
+assert.equal(test.nodes.specialPackSameDeviceLimit.value, '0', 'device limit defaults to unlimited');
+assert.equal(test.nodes.specialPackAppType.value, '', 'app type defaults to unlimited');
+assert.equal(test.queryAttr('data-sp-locale-tab', 'en').getAttribute('aria-selected'), 'true');
+assert.equal(test.nodes.specialPackDescriptionHeading.value, 'Special Offer Gift Packs');
+assert.deepEqual(test.document.querySelectorAll('[data-sp-app]').map(input => [input.getAttribute('data-sp-app'), input.checked]), [['ios', false], ['android', false], ['pc', false]], 'no selected app leaves all platforms unrestricted');
+assert(test.nodes.specialPackChannelsOptions.textContent.includes('Facebook 主渠道（FB01）'));
+assert(test.nodes.specialPackChannelsOptions.textContent.includes('TikTok 渠道（TT02）'));
+assert(!test.nodes.specialPackChannelsOptions.textContent.includes('已停用渠道'), 'disabled channels are excluded from shared options');
 assert.equal(test.queryAttr('data-sp-summary', 'daily').hidden, false, 'one-click summary is initially visible');
 assert.equal(test.queryAttr('data-sp-output', 'daily:receipt').textContent, '480.00');
 
@@ -160,7 +189,6 @@ test.nodes.specialPackForm.dispatch('change', disableCombo);
 assert.equal(test.queryAttr('data-sp-combo-field', 'daily').hidden, true);
 assert.equal(test.queryAttr('data-sp-summary', 'daily').hidden, true);
 
-const activity = test.nodes.specialPackActivityId; activity.value = 'SO-DEMO-001';
 for (const key of ['daily', 'weekly', 'monthly']) {
   const rows = test.queryAttr('data-sp-rows', key);
   rows.children.splice(0);
@@ -179,12 +207,28 @@ for (const key of ['daily', 'weekly', 'monthly']) {
   test.queryAttr('data-sp-combo-price', key).value = key === 'daily' ? '270' : key === 'weekly' ? '540' : '1080';
 }
 
+const agentMode = test.document.querySelectorAll('input[name="specialPackAgentMode"]').find(node => node.value === 'includeChannel');
+test.document.querySelectorAll('input[name="specialPackAgentMode"]').forEach(node => { node.checked = node === agentMode; });
+agentMode.dispatch('change', agentMode);
+assert.equal(test.nodes.specialPackChannelsField.hidden, false);
+assert.equal(api.firstIssue(api.collectRecord(), []).message, '请选择代理限制对应的渠道。');
+test.nodes.specialPackChannelsTrigger.dispatch('click');
+test.nodes.specialPackChannelsSearch.value = 'TikTok';
+test.nodes.specialPackChannelsSearch.dispatch('input');
+assert(test.nodes.specialPackChannelsOptions.textContent.includes('TikTok 渠道（TT02）'));
+assert(!test.nodes.specialPackChannelsOptions.textContent.includes('Facebook 主渠道'), 'channel picker search filters shared channel options');
+test.nodes.specialPackChannelsSearch.value = '';
+test.nodes.specialPackChannelsSearch.dispatch('input');
+const channel = test.document.createElement('input'); channel.setAttribute('data-sp-option-kind', 'channels'); channel.value = 'ch-1'; channel.checked = true;
+test.nodes.specialPackForm.dispatch('change', channel);
+assert.equal(test.nodes.specialPackChannelsSummary.textContent, 'Facebook 主渠道（FB01）');
+
 let mode = test.document.querySelector('input[name="specialPackAudienceMode"]:checked'); mode.checked = false;
 const include = test.document.querySelectorAll('input[name="specialPackAudienceMode"]').find(node => node.value === 'include'); include.checked = true;
 include.dispatch('change', include);
 test.nodes.specialPackForm.dispatch('change', include);
 assert.equal(test.nodes.specialPackTagsField.hidden, false);
-assert.equal(api.firstIssue(api.collectRecord(), []).message, '请选择限定展示人群对应的用户标签。');
+assert.equal(api.firstIssue(api.collectRecord(), []).message, '请选择用户标签限制对应的用户标签。');
 
 const tag = test.document.createElement('input'); tag.setAttribute('data-sp-option-kind', 'tags'); tag.value = 'tag-new'; tag.checked = true;
 test.nodes.specialPackForm.dispatch('change', tag);
@@ -192,23 +236,88 @@ assert.equal(test.nodes.specialPackTagsSummary.textContent, '新注册');
 const game = test.document.createElement('input'); game.setAttribute('data-sp-option-kind', 'games'); game.value = 'slot-games'; game.checked = true;
 test.nodes.specialPackForm.dispatch('change', game);
 assert.equal(test.nodes.specialPackGamesSummary.textContent, '老虎机、真人游戏');
+test.queryAttr('data-sp-app', 'ios').checked = true;
+test.nodes.specialPackSameDeviceLimit.value = '2';
+test.nodes.specialPackAppType.value = 'pwa';
+
+test.nodes.specialPackDescriptionHeading.value = 'Special Offer English';
+test.nodes.specialPackDescriptionHeading.dispatch('input');
+test.nodes.specialPackDescriptionBody.value = 'English activity rules';
+test.nodes.specialPackDescriptionBody.dispatch('input');
+test.nodes.specialPackLocaleImageFile.files = [{ type: 'image/png', size: 20, previewData: 'data:image/png;base64,ZW4=' }];
+test.nodes.specialPackLocaleImageFile.dispatch('change');
+assert.equal(test.nodes.specialPackLocaleImagePreview.getAttribute('src'), 'data:image/png;base64,ZW4=');
+test.queryAttr('data-sp-locale-tab', 'pt').dispatch('click');
+assert.equal(test.nodes.specialPackDescriptionHeading.value, '', 'Portuguese starts with its own translation fields');
+test.nodes.specialPackDescriptionHeading.value = 'Oferta especial';
+test.nodes.specialPackDescriptionHeading.dispatch('input');
+test.nodes.specialPackDescriptionBody.value = 'Regras da oferta';
+test.nodes.specialPackDescriptionBody.dispatch('input');
+test.nodes.specialPackLocaleImageFile.files = [{ type: 'image/jpeg', size: 24, previewData: 'data:image/jpeg;base64,cHQ=' }];
+test.nodes.specialPackLocaleImageFile.dispatch('change');
+test.queryAttr('data-sp-locale-tab', 'es').dispatch('click');
+test.nodes.specialPackDescriptionHeading.value = 'Oferta especial';
+test.nodes.specialPackDescriptionHeading.dispatch('input');
+test.nodes.specialPackDescriptionBody.value = 'Reglas de la oferta';
+test.nodes.specialPackDescriptionBody.dispatch('input');
+test.queryAttr('data-sp-locale-tab', 'en').dispatch('click');
+assert.equal(test.nodes.specialPackDescriptionBody.value, 'English activity rules', 'switching languages restores the selected language content');
 
 const validRecord = api.collectRecord();
+assert.equal(validRecord.activityId, validRecord.id);
+assert.match(validRecord.activityId, /^SO-\d+-[a-z0-9]+$/);
+assert.equal(test.nodes.specialPackActivityId.value, validRecord.activityId, 'displayed ID matches the collected record');
+assert.equal(api.collectRecord().activityId, validRecord.activityId, 'new activity ID remains stable while editing the draft');
 assert.equal(api.firstIssue(validRecord, []), null);
+const collisionCheckedRecord = api.collectRecord([validRecord]);
+assert.notEqual(collisionCheckedRecord.activityId, validRecord.activityId, 'generated activity IDs avoid existing IDs');
+assert.equal(api.firstIssue(collisionCheckedRecord, [validRecord]), null);
+const duplicateIdRecord = Object.assign({}, collisionCheckedRecord, { activityId: validRecord.activityId });
+assert.match(api.firstIssue(duplicateIdRecord, [validRecord]).message, /活动标识冲突/);
 assert.match(api.firstIssue(Object.assign({}, validRecord, { cycles: Object.assign({}, validRecord.cycles, { daily: Object.assign({}, validRecord.cycles.daily, { oneClickEnabled: true, comboPrice: '300' }) }) }), []).message, /必须大于 0 且低于/);
-assert.equal(api.firstIssue(validRecord, [Object.assign({}, validRecord, { id: 'other' })]).message, '活动 ID 已存在，请使用其他 ID。');
 
 test.nodes.specialPackForm.dispatch('submit', test.nodes.specialPackForm);
 assert.equal(test.window.location.href, '优惠活动列表.html?specialPackSaved=1');
 const saved = JSON.parse(test.storage.get('promoSpecialPackActivities'))[0];
-assert.equal(saved.activityId, 'SO-DEMO-001');
+assert.equal(saved.activityId, saved.id);
+assert.match(saved.activityId, /^SO-\d+-[a-z0-9]+$/);
 assert.equal(saved.audience.tagIds[0], 'tag-new');
+assert.deepEqual(JSON.parse(JSON.stringify(saved.agentRestriction)), { mode: 'includeChannel', targets: ['ch-1'] });
+assert.deepEqual(JSON.parse(JSON.stringify(saved.userTagRestriction)), { mode: 'include', tags: ['tag-new'] });
+assert.deepEqual(JSON.parse(JSON.stringify(saved.participationApps)), ['ios']);
+assert.equal(saved.sameDeviceLimit, 2);
+assert.deepEqual(JSON.parse(JSON.stringify(saved.appTypes)), ['pwa']);
+assert.deepEqual(JSON.parse(JSON.stringify(saved.localizedContent.en)), { title: 'Special Offer English', body: 'English activity rules', image: 'data:image/png;base64,ZW4=' });
+assert.deepEqual(JSON.parse(JSON.stringify(saved.localizedContent.pt)), { title: 'Oferta especial', body: 'Regras da oferta', image: 'data:image/jpeg;base64,cHQ=' });
+assert.deepEqual(JSON.parse(JSON.stringify(saved.localizedContent.es)), { title: 'Oferta especial', body: 'Reglas de la oferta', image: '' });
 assert.equal(saved.cycles.daily.tiers[0].paid, '60');
 assert.equal(saved.cycles.daily.tiers[0].bonus, '40');
 assert.equal(saved.cycles.daily.tiers[0].wagerMultiple, '3');
 for (const key of ['startTime', 'endTime', 'wagerMultiple', 'sameIpOnce', 'sameWithdrawalAccountOnce', 'bannerImage', 'detailImage']) assert(!Object.hasOwn(saved, key));
 
-const failure = makeDom(html); failure.nodes.specialPackActivityId.value = 'SO-FAIL'; failure.setFailWrite(true);
+const edit = makeDom(html, [saved], '?specialPackId=' + encodeURIComponent(saved.id));
+assert.equal(edit.nodes.specialPackActivityId.readOnly, true);
+assert.equal(edit.nodes.specialPackActivityId.value, saved.activityId, 'editing displays the existing activity ID');
+edit.nodes.specialPackForm.dispatch('submit', edit.nodes.specialPackForm);
+const edited = JSON.parse(edit.storage.get('promoSpecialPackActivities'))[0];
+assert.equal(edited.id, saved.id, 'editing preserves the system activity ID');
+assert.equal(edited.activityId, saved.activityId, 'editing preserves the displayed activity ID');
+assert.deepEqual(JSON.parse(JSON.stringify(edited.agentRestriction)), JSON.parse(JSON.stringify(saved.agentRestriction)));
+assert.deepEqual(JSON.parse(JSON.stringify(edited.userTagRestriction)), JSON.parse(JSON.stringify(saved.userTagRestriction)));
+assert.deepEqual(JSON.parse(JSON.stringify(edited.participationApps)), ['ios']);
+assert.equal(edited.sameDeviceLimit, 2);
+assert.deepEqual(JSON.parse(JSON.stringify(edited.appTypes)), ['pwa']);
+assert.equal(edit.window.location.href, '优惠活动列表.html?specialPackSaved=1');
+
+const legacy = Object.assign({}, saved); delete legacy.activityId; delete legacy.localizedContent;
+const legacyEdit = makeDom(html, [legacy], '?specialPackId=' + encodeURIComponent(saved.id));
+legacyEdit.nodes.specialPackForm.dispatch('submit', legacyEdit.nodes.specialPackForm);
+const migrated = JSON.parse(legacyEdit.storage.get('promoSpecialPackActivities'))[0];
+assert.equal(migrated.id, saved.id, 'editing a legacy record preserves its internal ID');
+assert.equal(migrated.activityId, saved.id, 'legacy records fall back to their internal ID for display');
+assert.equal(migrated.localizedContent.en.title, saved.description.title, 'legacy English text is migrated into localized content');
+
+const failure = makeDom(html); failure.setFailWrite(true);
 for (const key of ['daily', 'weekly', 'monthly']) {
   const rows = failure.queryAttr('data-sp-rows', key); rows.children.splice(0);
   const row = failure.document.createElement('tr'); row.setAttribute('data-sp-tier-id', key + '-one'); row.setAttribute('data-sp-panel', key);
@@ -218,4 +327,4 @@ for (const key of ['daily', 'weekly', 'monthly']) {
 failure.nodes.specialPackForm.dispatch('submit', failure.nodes.specialPackForm);
 assert.equal(failure.window.location.href, '');
 assert.match(failure.nodes.specialPackError.textContent, /当前配置已保留/);
-console.log('PASS: Special Offer calculations, group price validation, audience/game selection, save, and storage failure retention.');
+console.log('PASS: Special Offer calculations, activity restrictions, system-generated IDs, create/edit, and storage failure retention.');

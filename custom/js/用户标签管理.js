@@ -15,92 +15,125 @@
     "会员类型": ["会员", "代理"],
     "注册应用类型": ["h5", "pwa", "官方app", "马甲包", "原生apk", "原生apk（IOS）"],
     "注册操作系统类型": ["未知", "PC", "Android", "IOS"],
-    "注册类型": ["手机号注册", "第三方注册", "账号注册", "邮箱注册", "体验金注册", "测试账号", "受限测试账号", "高级测试账号", "google包审核人员"]
+    "注册类型": ["手机号注册", "第三方注册", "账号注册", "邮箱注册", "体验金注册", "测试账号", "受限测试账号", "高级测试账号", "google包审核人员"],
+    "注册方式": [{ value: "web", label: "网页" }, { value: "app", label: "APP" }, { value: "third_party", label: "第三方" }],
+    "注册设备": [{ value: "desktop", label: "电脑" }, { value: "mobile", label: "手机" }, { value: "tablet", label: "平板" }],
+    "最近登录设备": [{ value: "desktop", label: "电脑" }, { value: "mobile", label: "手机" }, { value: "tablet", label: "平板" }],
+    "游戏类型": [{ value: "slot", label: "老虎机" }, { value: "live", label: "真人" }, { value: "sport", label: "体育" }, { value: "fish", label: "捕鱼" }],
+    "充值渠道": [{ value: "online", label: "线上" }, { value: "offline", label: "线下" }, { value: "third_party", label: "第三方" }],
+    "最近提现状态": [{ value: "success", label: "成功" }, { value: "pending", label: "处理中" }, { value: "failed", label: "失败" }],
+    "活动参与状态": [{ value: "participating", label: "参与中" }, { value: "completed", label: "已完成" }, { value: "expired", label: "已过期" }],
+    "账变类型": [{ value: "deposit", label: "充值" }, { value: "withdraw", label: "提现" }, { value: "bet", label: "投注" }, { value: "reward", label: "奖励" }],
+    "变动方向": [{ value: "in", label: "增加" }, { value: "out", label: "减少" }]
   };
   var fieldRows = [
-    ["register", "总代", "number", "long_term"],
-    ["register", "渠道", "number", "long_term"],
-    ["register", "用户ID", "number", "long_term"],
-    ["register", "会员类型", "enum", "long_term"],
-    ["register", "注册应用类型", "enum", "long_term"],
-    ["register", "注册操作系统类型", "enum", "long_term"],
-    ["register", "注册类型", "enum", "long_term"],
-    ["register", "注册IP", "text", "long_term"],
-    ["register", "注册国家", "text", "long_term"],
-    ["register", "注册地区", "text", "long_term"],
-    ["register", "注册域名", "text", "long_term"],
-    ["register", "注册设备ID", "text", "long_term"],
-    ["register", "注册设备型号", "text", "long_term"],
-    ["register", "用户昵称", "text", "long_term"],
-    ["register", "是否KYC认证", "boolean", "long_term"],
-    ["register", "注册时间", "datetime", "long_term"],
-    ["login", "最后登录地区", "text", "real_time"],
-    ["login", "最后登录时间", "datetime", "real_time"],
+    ["register", "总代", "number", ""],
+    ["register", "渠道编码", "text", "", "", "channel_code", ["渠道", "channel_code"]],
+    ["register", "用户ID", "number", "", "identifier"],
+    ["register", "会员类型", "enum", ""],
+    ["register", "注册应用类型", "enum", ""],
+    ["register", "注册操作系统类型", "enum", ""],
+    ["register", "注册类型", "enum", ""],
+    ["register", "注册IP", "text", ""],
+    ["register", "注册国家", "text", ""],
+    ["register", "注册地区", "text", ""],
+    ["register", "注册域名", "text", ""],
+    ["register", "注册设备ID", "text", ""],
+    ["register", "注册设备型号", "text", ""],
+    ["register", "用户昵称", "text", ""],
+    ["register", "是否KYC认证", "boolean", ""],
+    ["register", "注册时间", "datetime", "", "", "register_time"],
+    ["register", "距注册天数", "number", "", "", "days_since_register"],
+    ["register", "注册方式", "enum", "", "", "register_method"],
+    ["register", "注册设备", "enum", "", "", "device_type"],
+    ["register", "邀请码", "text", "", "", "invite_code"],
+    ["login", "最后登录地区", "text", ""],
+    ["login", "最近登录时间", "datetime", "", "", "last_login_time", ["最后登录时间"]],
     ["login", "连续登录天数", "number", "n_days"],
+    ["login", "登录次数", "number", "n_days", "", "login_count"],
+    ["login", "最近登录IP", "text", "", "", "last_login_ip", ["最后登录IP"]],
+    ["login", "登录设备数", "number", "n_days", "", "device_count"],
+    ["login", "最近登录设备", "enum", "", "", "device_type"],
     ["bet", "亏损金额", "number", "n_days"],
     ["bet", "单笔平均投注金额", "number", "n_days"],
-    ["bet", "单笔最大投注金额", "number", "n_days"],
+    ["bet", "单笔最高投注", "number", "n_days", "", "max_single_bet", ["单笔最大投注金额"]],
     ["bet", "单笔投注金额众数", "number", "n_days"],
     ["bet", "完成打码量", "number", "n_days"],
     ["bet", "打码倍数", "number", "n_days"],
     ["bet", "打码完成率", "number", "n_days"],
     ["bet", "投注天数", "number", "n_days"],
-    ["bet", "投注次数", "number", "n_days"],
-    ["bet", "投注金额", "number", "n_days"],
+    ["bet", "投注次数", "number", "n_days", "", "bet_count"],
+    ["bet", "投注金额", "number", "n_days", "", "bet_amount"],
     ["bet", "盈利金额", "number", "n_days"],
     ["bet", "连续亏损天数", "number", "n_days"],
     ["bet", "连续盈利天数", "number", "n_days"],
-    ["bet", "本金余额", "number", "real_time"],
-    ["bet", "最后投注时间", "datetime", "real_time"],
+    ["bet", "本金余额", "number", ""],
+    ["bet", "最后投注时间", "datetime", ""],
+    ["bet", "有效投注", "number", "n_days", "", "valid_bet"],
+    ["bet", "游戏类型", "enum", "n_days", "", "game_type"],
+    ["bet", "游戏名称", "text", "n_days", "", "game_name"],
     ["deposit", "打码倍数", "number", "n_days"],
-    ["deposit", "充值次数", "number", "n_days"],
-    ["deposit", "充值金额", "number", "n_days"],
-    ["deposit", "单笔最大充值金额", "number", "n_days"],
-    ["deposit", "最后充值时间", "datetime", "real_time"],
-    ["deposit", "首次充值时间", "datetime", "real_time"],
+    ["deposit", "充值次数", "number", "n_days", "", "deposit_count"],
+    ["deposit", "充值金额", "number", "n_days", "", "deposit_amount"],
+    ["deposit", "单笔最大充值金额", "number", "n_days", "", "max_single_deposit"],
+    ["deposit", "最近充值时间", "datetime", "", "", "latest_deposit_time", ["最后充值时间"]],
+    ["deposit", "首次充值时间", "datetime", "", "", "first_deposit_time"],
+    ["deposit", "充值渠道", "enum", "n_days", "", "deposit_channel"],
     ["withdraw", "发起提现次数", "number", "n_days"],
-    ["withdraw", "提现成功率", "number", "n_days"],
-    ["withdraw", "提现次数", "number", "n_days"],
-    ["withdraw", "提现金额", "number", "n_days"],
-    ["withdraw", "最后提现时间", "datetime", "real_time"],
-    ["campaign", "奖励领取金额", "number", "n_days"],
-    ["campaign", "活动参与次数", "number", "n_days"],
-    ["campaign", "最后参与活动时间", "datetime", "real_time"],
+    ["withdraw", "提现成功率", "number", "n_days", "", "withdraw_success_rate"],
+    ["withdraw", "提现次数", "number", "n_days", "", "withdraw_count"],
+    ["withdraw", "提现金额", "number", "n_days", "", "withdraw_amount"],
+    ["withdraw", "最近提现时间", "datetime", "", "", "latest_withdraw_time", ["最后提现时间"]],
+    ["withdraw", "最近提现状态", "enum", "", "", "withdraw_status"],
+    ["campaign", "奖励领取金额", "number", "n_days", "", "reward_amount"],
+    ["campaign", "活动参与次数", "number", "n_days", "", "participation_count"],
+    ["campaign", "最近参与时间", "datetime", "", "", "latest_participation_time", ["最后参与活动时间"]],
+    ["campaign", "活动名称", "text", "n_days", "", "campaign_name"],
+    ["campaign", "活动参与状态", "enum", "n_days", "", "campaign_status"],
     ["ledger", "亏损金额", "number", "n_days"],
     ["ledger", "打码完成率", "number", "n_days"],
     ["ledger", "盈利金额", "number", "n_days"],
     ["ledger", "连续亏损天数", "number", "n_days"],
     ["ledger", "连续盈利天数", "number", "n_days"],
     ["ledger", "需求打码量", "number", "n_days"],
-    ["ledger", "本金余额", "number", "real_time"],
-    ["vip", "VIP积分", "number", "real_time"],
-    ["vip", "VIP等级", "number", "real_time"]
+    ["ledger", "本金余额", "number", ""],
+    ["ledger", "账变次数", "number", "n_days", "", "ledger_count"],
+    ["ledger", "变动金额", "number", "n_days", "", "ledger_amount"],
+    ["ledger", "最近账变时间", "datetime", "", "", "latest_ledger_time"],
+    ["ledger", "账变类型", "enum", "n_days", "", "ledger_type"],
+    ["ledger", "变动方向", "enum", "n_days", "", "ledger_direction"],
+    ["vip", "VIP积分", "number", ""],
+    ["vip", "VIP等级", "number", "", "", "vip_level"],
+    ["vip", "VIP经验值", "number", "", "", "vip_experience"],
+    ["vip", "VIP升级次数", "number", "n_days", "", "vip_upgrade_count"],
+    ["vip", "最近升级时间", "datetime", "", "", "vip_upgrade_time"]
   ];
   var typeLabels = { number: "数值", text: "文本", enum: "枚举", boolean: "是或否", datetime: "时间" };
   var operatorOptions = {
     number: [
-      { value: "=", label: "=" }, { value: "!=", label: "!=" }, { value: ">", label: ">" },
-      { value: "<", label: "<" }, { value: ">=", label: ">=" }, { value: "<=", label: "<=" },
-      { value: "between", label: "区间" }
+      { value: ">", label: ">" }, { value: ">=", label: ">=" }, { value: "=", label: "=" },
+      { value: "<=", label: "<=" }, { value: "<", label: "<" }
     ],
-    text: [{ value: "=", label: "=" }, { value: "!=", label: "!=" }, { value: "like", label: "like" }, { value: "not_like", label: "not like" }],
-    enum: [{ value: "=", label: "=" }, { value: "!=", label: "!=" }, { value: "in", label: "in" }, { value: "not_in", label: "not in" }],
+    identifier: [{ value: "=", label: "=" }, { value: "!=", label: "!=" }],
+    text: [{ value: "=", label: "=" }, { value: "!=", label: "!=" }, { value: "contains", label: "包含" }, { value: "not_contains", label: "不包含" }],
+    enum: [{ value: "=", label: "=" }, { value: "!=", label: "!=" }],
     boolean: [{ value: "=", label: "=" }],
     datetime: [
-      { value: ">", label: "晚于" }, { value: "<", label: "早于" }, { value: ">=", label: "晚于或等于" },
-      { value: "<=", label: "早于或等于" }, { value: "between", label: "时间区间" },
-      { value: "days_gte", label: "距今天数 ≥" }, { value: "days_lte", label: "距今天数 ≤" },
-      { value: "days_between", label: "距今天数区间" }
+      { value: ">", label: "晚于" }, { value: ">=", label: "晚于或等于" }, { value: "=", label: "=" },
+      { value: "<=", label: "早于或等于" }, { value: "<", label: "早于" }, { value: "between", label: "介于" }
     ]
   };
   var fieldCatalog = fieldRows.map(function (row) {
     return {
       eventType: row[0],
-      eventField: row[1],
-      value: row[1],
+      eventField: row[5] || row[1],
+      value: row[5] || row[1],
       label: row[1],
       type: row[2],
       range: row[3],
+      operatorGroup: row[4] || "",
+      code: row[5] || "",
+      aliases: [row[1]].concat(row[6] || []),
       choices: enumOptions[row[1]] || []
     };
   });
@@ -229,12 +262,20 @@
 
     function getField(eventType, fieldName) {
       return fieldCatalog.find(function (field) {
-        return field.eventType === eventType && field.eventField === fieldName;
+        return field.eventType === eventType && (field.eventField === fieldName || field.value === fieldName || field.code === fieldName || field.aliases.indexOf(fieldName) !== -1);
       }) || null;
     }
 
+    function choiceValue(choice) {
+      return choice && typeof choice === "object" ? choice.value : choice;
+    }
+
+    function choiceLabel(choice) {
+      return choice && typeof choice === "object" ? choice.label : choice;
+    }
+
     function getFieldOperators(field) {
-      return field ? operatorOptions[field.type] || [] : [];
+      return field ? operatorOptions[field.operatorGroup || field.type] || [] : [];
     }
 
     function scopeLabel(scope) {
@@ -314,7 +355,7 @@
     function displayStatRange(condition, field) {
       if (field) {
         if (field.range === "n_days") return condition.statDays ? "近 " + condition.statDays + " 天" : "近 N 天";
-        return scopeLabel(field.range);
+        return field.range ? scopeLabel(field.range) : "";
       }
       var legacy = { "all": "累计", "24h": "近24小时", "7d": "近7天", "30d": "近30天", "90d": "近90天", "latest": "最近一次" };
       return legacy[condition.statRange] || "";
@@ -324,13 +365,23 @@
       return Array.isArray(value) ? value.join("、") : String(value == null ? "" : value);
     }
 
+    function conditionValueText(field, value) {
+      function show(item) {
+        if (!field || field.type !== "enum") return item;
+        var option = field.choices.find(function (choice) { return choiceValue(choice) === item; });
+        return option ? choiceLabel(option) : item;
+      }
+      return Array.isArray(value) ? value.map(show).join("、") : show(value);
+    }
+
     function conditionSummary(condition) {
       var field = getField(condition.eventType, condition.eventField);
       var operator = getFieldOperators(field).find(function (item) { return item.value === condition.operator; });
       var summary = (condition.negate ? "NOT " : "") + eventLabel(condition.eventType) + " · " + (field ? field.label : legacyFieldLabel(condition.eventField));
       var range = displayStatRange(condition, field);
       if (range) summary += " · " + range;
-      summary += " " + (operator ? operator.label : (condition.operator || "待配置")) + " " + (valueText(condition.value) || "待配置");
+      var value = conditionValueText(field, condition.value);
+      summary += " " + (operator ? operator.label : (condition.operator || "待配置")) + " " + (valueText(value) || "待配置");
       if (condition.valueEnd) summary += " 至 " + condition.valueEnd;
       return summary;
     }
@@ -347,14 +398,16 @@
         var contents = (group.conditions || []).map(conditionSummary).join(logic);
         if (group.logic === "NOT_AND" || group.logic === "NOT_OR") return "NOT (" + contents + ")";
         return groups.length > 1 ? "(" + contents + ")" : contents;
-      }).join("；");
+      }).join(" OR ");
     }
 
     function hasLegacyRule(tag) {
       return (tag.ruleGroups || []).some(function (group) {
-        return group.logic === "NOT_AND" || group.logic === "NOT_OR" || (group.conditions || []).some(function (condition) {
+        return ["AND", "OR", "NOT_AND", "NOT_OR"].indexOf(group.logic) === -1 || (group.conditions || []).some(function (condition) {
           var field = getField(condition.eventType, condition.eventField);
-          return !field || condition.negate || !getFieldOperators(field).some(function (option) { return option.value === condition.operator; });
+          var expectedRange = field && field.range || "";
+          return !field || condition.negate || !getFieldOperators(field).some(function (option) { return option.value === condition.operator; }) ||
+            String(condition.statRange || "") !== expectedRange;
         });
       });
     }
@@ -367,8 +420,14 @@
 
     function exitLabel(tag) {
       var mode = exitModeForTag(tag);
-      if (mode === "hours") return "打上后 " + tag.exitHours + " 小时移除";
-      return mode === "long_term" ? "长期保留" : "不再满足条件时移除（旧版）";
+      if (mode === "hours") return tag.exitHours + " 小时";
+      return mode === "long_term" ? "长期" : "条件不满足时";
+    }
+
+    function exitDetailLabel(tag) {
+      var mode = exitModeForTag(tag);
+      if (mode === "hours") return "打上标签后 " + tag.exitHours + " 小时移除";
+      return mode === "long_term" ? "长期保留" : "不再满足规则条件时移除";
     }
 
     function setView(name) {
@@ -388,9 +447,6 @@
       var select = root.querySelector("[data-filter-group]");
       var groups = allGroups(tagType === "manual" ? "manual" : "rule");
       fillSelect(select, groups.map(function (group) { return { value: group.id, label: group.name }; }), "全部标签组", select.value);
-      var sourceSelect = root.querySelector("[data-filter-source]");
-      var sources = new Set(store.getTags().filter(function (tag) { return tag.type === tagType; }).map(function (tag) { return tag.source; }));
-      fillSelect(sourceSelect, Array.from(sources).map(function (source) { return { value: source, label: source }; }), "全部来源", sourceSelect.value);
     }
 
     function setTagType(type) {
@@ -413,14 +469,7 @@
       var nameQuery = (form.querySelector("[data-filter-name]").value || "").trim().toLowerCase();
       var groupId = form.querySelector("[data-filter-group]").value;
       var status = tagType === "automatic" ? form.querySelector("[data-filter-status]").value : "";
-      var source = form.querySelector("[data-filter-source]").value;
       var eventType = tagType === "automatic" ? form.querySelector("[data-filter-event]").value : "";
-      var dateStart = tagType === "automatic" ? form.querySelector("[data-filter-updated-start]").value : "";
-      var dateEnd = tagType === "automatic" ? form.querySelector("[data-filter-updated-end]").value : "";
-      if (dateStart && dateEnd && dateStart > dateEnd) {
-        showFormError("[data-filter-error]", "更新时间的开始日期不能晚于结束日期");
-        return;
-      }
       showFormError("[data-filter-error]", "");
       var rowsNode = root.querySelector("[data-tag-rows]");
       var headNode = root.querySelector("[data-tag-head]");
@@ -437,17 +486,12 @@
           if (!belongs) return false;
         }
         if (status && (tag.enabled ? "enabled" : "disabled") !== status) return false;
-        if (source && tag.source !== source) return false;
         if (eventType && tagEvents(tag).indexOf(eventType) === -1) return false;
-        var updatedDate = String(tag.updatedAt || "").slice(0, 10);
-        if ((dateStart || dateEnd) && !updatedDate) return false;
-        if (dateStart && updatedDate < dateStart) return false;
-        if (dateEnd && updatedDate > dateEnd) return false;
         return true;
       });
       var headerRow = document.createElement("tr");
       var headers = tagType === "automatic"
-        ? ["标签名称", "所属标签组", "会员数", "判定条件摘要", "状态", "来源", "依赖事件", "移除方式", "备注", "最近更新时间", "修改人", "操作"]
+        ? ["标签名称", "所属标签组", "会员数", "判定条件摘要", "状态", "退出时间", "操作"]
         : ["标签名称", "所属标签组", "会员数", "来源", "备注", "最近更新时间", "修改人", "操作"];
       headers.forEach(function (label) {
         var th = document.createElement("th");
@@ -489,17 +533,17 @@
           }
           addCell(row, statusBadge(tag.enabled));
         }
-        addCell(row, tag.source);
         if (tagType === "automatic") {
-          addCell(row, tagEvents(tag).map(eventLabel).join("、") || "—");
           addCell(row, exitLabel(tag));
+        } else {
+          addCell(row, tag.source);
+          addCell(row, tag.note || "—");
+          addCell(row, String(tag.updatedAt || "").slice(0, 16));
+          addCell(row, tag.modifiedBy || "—");
         }
-        addCell(row, tag.note || "—");
-        addCell(row, String(tag.updatedAt || "").slice(0, 16));
-        addCell(row, tag.modifiedBy || "—");
         var actions = document.createElement("div");
         actions.className = "tag-row-actions";
-        actions.appendChild(actionButton("详情", "view-tag"));
+        actions.appendChild(actionButton(tagType === "automatic" ? "查看规则" : "详情", "view-tag"));
         actions.lastChild.dataset.id = tag.id;
         actions.appendChild(actionButton("编辑", "edit-tag"));
         actions.lastChild.dataset.id = tag.id;
@@ -513,13 +557,13 @@
         rowsNode.appendChild(row);
       });
       root.querySelector("[data-tag-empty]").hidden = tags.length > 0;
-      root.querySelector("[data-tag-result-count]").textContent = "共 " + tags.length + " 条" + (nameQuery || groupId || status || source || eventType || dateStart || dateEnd ? "筛选结果" : "标签");
+      root.querySelector("[data-tag-result-count]").textContent = "共 " + tags.length + " 条" + (nameQuery || groupId || status || eventType ? "筛选结果" : "标签");
       refreshAxureHeight();
     }
 
     function controlKind(field, operator) {
       if (!field || !operator) return "";
-      if (field.type === "enum") return operator === "in" || operator === "not_in" ? "set" : "enum";
+      if (field.type === "enum") return "enum";
       if (field.type === "datetime" && operator.indexOf("days_") === 0) return operator === "days_between" ? "day-interval" : "days";
       return field.type + (operator === "between" ? "-interval" : "");
     }
@@ -536,14 +580,14 @@
       if (tagName === "select") {
         if (!multiple) control.appendChild(makeOption("", "请选择"));
         choices.forEach(function (choice) {
-          control.appendChild(makeOption(choice.value, choice.label));
+          control.appendChild(makeOption(choiceValue(choice), choiceLabel(choice)));
         });
         if (multiple) {
           var values = Array.isArray(value) ? value : (value ? [String(value)] : []);
           Array.prototype.forEach.call(control.options, function (option) {
             option.selected = values.indexOf(option.value) !== -1;
           });
-        } else if (choices.some(function (choice) { return choice.value === value; })) {
+        } else if (choices.some(function (choice) { return choiceValue(choice) === value; })) {
           control.value = String(value);
         }
       } else {
@@ -561,23 +605,22 @@
       var value = condition && condition.value != null ? condition.value : "";
       var valueEnd = condition && condition.valueEnd || "";
       var rangeOperator = operator === "between" || operator === "days_between";
-      var choices = (field && field.choices || []).map(function (choice) { return { value: choice, label: choice }; });
+      var choices = field && field.choices || [];
       var primary;
       if (!field || !operator) {
         primary = createConditionControl("input", "text", "", [], false);
         primary.disabled = true;
         primary.placeholder = field ? "请先选择运算符" : "请先选择字段";
-      } else if (field.type === "enum" && (operator === "in" || operator === "not_in")) {
-        primary = createConditionControl("select", "", value, choices, true);
-        primary.title = "按 Ctrl 或 ⌘ 可选择多项";
       } else if (field.type === "enum") {
         primary = createConditionControl("select", "", value, choices, false);
       } else if (field.type === "boolean") {
         primary = createConditionControl("select", "", value, [{ value: "是", label: "是" }, { value: "否", label: "否" }], false);
       } else {
         var isDayValue = operator.indexOf("days_") === 0;
-        var inputType = field.type === "datetime" && !isDayValue ? "datetime-local" : (field.type === "number" || isDayValue ? "number" : "text");
+        var inputType = field.type === "datetime" && !isDayValue ? "datetime-local" : (field.type === "number" && field.operatorGroup !== "identifier" || isDayValue ? "number" : "text");
         primary = createConditionControl("input", inputType, value, [], false);
+        if (field.operatorGroup === "identifier") primary.inputMode = "numeric";
+        if (field.type === "text") primary.maxLength = 160;
         if (isDayValue) {
           primary.min = "0";
           primary.step = "1";
@@ -635,10 +678,11 @@
       });
       fillSelect(select, rows, "请选择条件字段", "");
       select.disabled = !eventType;
-      if (fieldName && !rows.some(function (item) { return item.value === fieldName; })) {
+      var resolvedField = getField(eventType, fieldName);
+      if (fieldName && !resolvedField) {
         select.appendChild(makeOption(fieldName, legacyFieldLabel(fieldName) + "（不可用）"));
       }
-      select.value = fieldName || "";
+      select.value = resolvedField ? resolvedField.value : (fieldName || "");
       refreshCondition(row, condition || {});
     }
 
@@ -654,11 +698,11 @@
       var node = ruleGroupTemplate.cloneNode(true);
       node.querySelector("[data-condition-group-title]").textContent = "条件组 " + (index + 1);
       var logic = node.querySelector("[data-group-logic]");
-      if (group && (group.logic === "NOT_AND" || group.logic === "NOT_OR")) {
+      if (group && ["AND", "OR", "NOT_AND", "NOT_OR"].indexOf(group.logic) === -1) {
         logic.insertBefore(makeOption("", "请重新选择条件关系"), logic.firstChild);
         logic.value = "";
       } else {
-        logic.value = group && group.logic === "OR" ? "OR" : "AND";
+        logic.value = group && group.logic ? group.logic : "AND";
       }
       var conditions = group && Array.isArray(group.conditions) && group.conditions.length ? group.conditions : [{}];
       var list = node.querySelector("[data-condition-list]");
@@ -707,7 +751,7 @@
       if (!groups.length) return "请至少添加一个条件组";
       for (var groupIndex = 0; groupIndex < groups.length; groupIndex += 1) {
         var group = groups[groupIndex];
-        if (group.logic !== "AND" && group.logic !== "OR") return "请为条件组 " + (groupIndex + 1) + " 选择 AND 或 OR";
+        if (["AND", "OR", "NOT_AND", "NOT_OR"].indexOf(group.logic) === -1) return "请为条件组 " + (groupIndex + 1) + " 选择条件关系";
         if (!group.conditions.length) return "每个条件组至少保留一条条件";
         for (var conditionIndex = 0; conditionIndex < group.conditions.length; conditionIndex += 1) {
           var condition = group.conditions[conditionIndex];
@@ -720,8 +764,10 @@
           var isInterval = condition.operator === "between" || condition.operator === "days_between";
           if (isInterval && !condition.valueEnd) return "请填写区间的两个端点";
           if (isInterval) values = values.concat(condition.valueEnd);
-          if (field.type === "number" && values.some(function (value) { return !Number.isFinite(Number(value)); })) return "数值条件必须填写有效数字";
-          if (field.type === "enum" && values.some(function (value) { return field.choices.indexOf(value) === -1; })) return "枚举条件只能选择映射中的选项";
+          if (field.operatorGroup === "identifier" && values.some(function (value) { return !/^\d+$/.test(String(value)); })) return "ID 只能输入数字";
+          if (field.type === "number" && field.operatorGroup !== "identifier" && values.some(function (value) { return !Number.isFinite(Number(value)); })) return "数值条件必须填写有效数字";
+          if (field.type === "text" && values.some(function (value) { return String(value).length > 160; })) return "文本条件最多输入 160 个字符";
+          if (field.type === "enum" && values.some(function (value) { return !field.choices.some(function (choice) { return choiceValue(choice) === value; }); })) return "枚举条件只能选择映射中的选项";
           if (field.type === "boolean" && values[0] !== "是" && values[0] !== "否") return "请选择“是”或“否”";
           var compareDays = condition.operator.indexOf("days_") === 0;
           if (compareDays && values.some(function (value) { return !Number.isSafeInteger(Number(value)) || Number(value) < 0; })) return "距今天数请输入有效的非负整数";
@@ -860,7 +906,7 @@
         heading.className = "tag-detail-heading";
         heading.textContent = "基本信息";
         content.appendChild(heading);
-        details.splice(5, 0, ["开启状态", tag.enabled ? "启用" : "停用"], ["移除方式", exitLabel(tag)],
+        details.splice(5, 0, ["开启状态", tag.enabled ? "启用" : "停用"], ["移除方式", exitDetailLabel(tag)],
           ["依赖事件", tagEvents(tag).map(eventLabel).join("、")]);
       }
       appendDetails(content, details);
@@ -913,7 +959,7 @@
           var field = getField(condition.eventType, condition.eventField);
           var operator = getFieldOperators(field).find(function (item) { return item.value === condition.operator; });
           var row = document.createElement("tr");
-          var value = valueText(condition.value);
+          var value = conditionValueText(field, condition.value);
           var valueEnd = valueText(condition.valueEnd);
           addCell(row, eventLabel(condition.eventType));
           addCell(row, field ? field.label : legacyFieldLabel(condition.eventField));
@@ -1187,10 +1233,11 @@
     }
 
     function mappingInput(field) {
-      if (field.type === "enum") return field.choices.length > 1 ? "单选 / 多选" : "下拉选择";
+      if (field.operatorGroup === "identifier") return "数字 ID 精确匹配";
+      if (field.type === "enum") return field.choices.length > 1 ? "单选下拉" : "下拉选择";
       if (field.type === "boolean") return "是 / 否";
-      if (field.type === "datetime") return "日期时间 / 距今天数";
-      return field.type === "number" ? "数字或最小值 / 最大值" : "文本输入";
+      if (field.type === "datetime") return "日期时间";
+      return field.type === "number" ? "数字输入" : "文本输入";
     }
 
     function operatorText(field) {
@@ -1208,15 +1255,16 @@
       var fields = fieldCatalog.filter(function (field) {
         return (!mapEvent || field.eventType === mapEvent) &&
           (!type || field.type === type) &&
-          (!query || field.eventField.toLowerCase().indexOf(query) !== -1);
+          (!query || field.label.toLowerCase().indexOf(query) !== -1 || field.eventField.toLowerCase().indexOf(query) !== -1 ||
+            field.aliases.some(function (alias) { return alias.toLowerCase().indexOf(query) !== -1; }));
       });
       var body = root.querySelector("[data-map-rows]");
       body.textContent = "";
       fields.forEach(function (field) {
         var row = document.createElement("tr");
         addCell(row, eventLabel(field.eventType));
-        var fieldCell = addCell(row, field.eventField);
-        if (field.eventField === "单笔投注金额众数") fieldCell.title = "在近 N 天内出现次数最多的单笔投注金额";
+        var fieldCell = addCell(row, field.label);
+        if (field.label === "单笔投注金额众数") fieldCell.title = "在近 N 天内出现次数最多的单笔投注金额";
         addCell(row, field.range === "n_days" ? "近 N 天" : scopeLabel(field.range));
         addCell(row, typeLabel(field.type));
         addCell(row, mappingInput(field));
