@@ -14,7 +14,8 @@
     "\u5956\u52b1\u8f6c\u76d8": 10,
     "\u6253\u7801\u8d60\u91d1": 11,
     "\u7279\u60e0\u793c\u5305": 12,
-    "\u780d\u4e00\u5200": 13
+    "\u780d\u4e00\u5200": 13,
+    "\u6392\u884c\u699c": 0
   };
 
   var CHALLENGE_NAME_OPTIONS = [
@@ -192,6 +193,7 @@
     var isFlashRebate = template === "\u6253\u7801\u8d60\u91d1";
     var isSpecialPack = template === "\u7279\u60e0\u793c\u5305";
     var isBargain = template === "\u780d\u4e00\u5200";
+    var isRankActivity = template === "\u6392\u884c\u699c";
 
     // Change the template classes together, preserving the shared frame classes.
     var templateClasses = {
@@ -207,7 +209,8 @@
       "reward-wheel-template-active": isRewardWheel,
       "flash-rebate-template-active": isFlashRebate,
       "special-pack-template-active": isSpecialPack,
-      "bargain-template-active": isBargain
+      "bargain-template-active": isBargain,
+      "rank-activity-template-active": isRankActivity
     };
     var previousClasses = document.body.className;
     var nextClasses = previousClasses.split(/\s+/).filter(function (name) {
@@ -215,7 +218,266 @@
     }).concat(Object.keys(templateClasses).filter(function (name) { return templateClasses[name]; })).join(" ");
     if (previousClasses !== nextClasses) { document.body.className = nextClasses; }
     showPanelState("u6", state);
+    var rankEditor = document.getElementById("rankActivityEditor");
+    if (rankEditor) { rankEditor.hidden = !isRankActivity; }
+    if (isRankActivity) { syncRankType(); }
     syncChallengeFooter(isChallenge || isRedPacket || isMonthlyCheckin || isWeeklyCard || isLuckyWheel || isRewardWheel || isSpecialPack || isBargain);
+  }
+
+  function syncRankType() {
+    var type = document.getElementById("rankType");
+    var name = document.getElementById("rankName");
+    if (!type || !name) { return; }
+    name.value = type.value === "bet" ? "\u6253\u7801\u6392\u884c\u699c" :
+      (type.value === "recharge" ? "\u5145\u503c\u6392\u884c\u699c" : "\u9080\u8bf7\u6392\u884c\u699c");
+  }
+
+  function bindRankActivity() {
+    var body = document.getElementById("rankRewardTiers");
+    var form = document.getElementById("rankActivityForm");
+    var error = document.getElementById("rankActivityError");
+    var add = document.getElementById("rankAddTier");
+    var rankType = document.getElementById("rankType");
+    var rankPeriod = document.getElementById("rankPeriod");
+    var activityStart = document.getElementById("rankActivityStart");
+    var activityEnd = document.getElementById("rankActivityEnd");
+    var longTerm = document.getElementById("rankActivityLongTerm");
+    var awardDays = document.getElementById("rankAwardDays");
+    var demoOccupiedKeys = { "bet:month": true, "recharge:week": true, "invite:day": true };
+    var restrictionCatalog = { channels: [], tags: [] };
+    var restrictionValues = { channels: [], tags: [] };
+    var demoChannels = [
+      ["CH1001", "Facebook 印度主渠道（AAAA）"],
+      ["CH1002", "TikTok 短视频渠道（CCCC）"],
+      ["CH1003", "Google 品牌搜索（DDDD）"],
+      ["CH1004", "PWA 自然推广（PWA01）"],
+      ["CH1005", "Facebook 游戏试玩（APK01）"]
+    ];
+    if (!body || !form || !error || !add) { return; }
+    if (rankType) { rankType.addEventListener("change", syncRankType); }
+    function syncLongTermFields() {
+      if (!activityEnd || !longTerm) { return; }
+      activityEnd.disabled = longTerm.checked;
+      activityEnd.required = !longTerm.checked;
+      if (longTerm.checked) { activityEnd.value = ""; }
+    }
+    if (longTerm) {
+      longTerm.addEventListener("change", syncLongTermFields);
+      syncLongTermFields();
+    }
+    function prepareRestrictionCatalog() {
+      try {
+        var channelConfig = JSON.parse(window.localStorage.getItem("business.channel-management.v1") || "null");
+        if (channelConfig && Array.isArray(channelConfig.channels)) {
+          restrictionCatalog.channels = channelConfig.channels.filter(function (item) {
+            return item && typeof item.id === "string" && item.name && item.status !== "disabled";
+          }).map(function (item) {
+            return [item.id, item.name + (item.code ? "（" + item.code + "）" : "")];
+          });
+        }
+      } catch (channelError) { restrictionCatalog.channels = []; }
+      if (!restrictionCatalog.channels.length) { restrictionCatalog.channels = demoChannels.slice(); }
+      try {
+        var tagStore = window.MemberTagStore;
+        var tags = tagStore && typeof tagStore.getTags === "function" ? tagStore.getTags() : [];
+        restrictionCatalog.tags = Array.isArray(tags) ? tags.filter(function (tag) {
+          return tag && tag.id != null && typeof tag.name === "string" && tag.enabled !== false;
+        }).map(function (tag) { return [String(tag.id), tag.name]; }) : [];
+      } catch (tagError) { restrictionCatalog.tags = []; }
+    }
+    function restrictionDefinition(kind) {
+      return kind === "channels" ? {
+        values: restrictionCatalog.channels, selected: restrictionValues.channels,
+        options: "rankChannelsOptions", search: "rankChannelsSearch", trigger: "rankChannelsTrigger",
+        summary: "rankChannelsSummary", dropdown: "rankChannelsDropdown", emptyText: "暂无可选渠道。"
+      } : {
+        values: restrictionCatalog.tags, selected: restrictionValues.tags,
+        options: "rankTagsOptions", search: "rankTagsSearch", trigger: "rankTagsTrigger",
+        summary: "rankTagsSummary", dropdown: "rankTagsDropdown", emptyText: "暂无可用用户标签。"
+      };
+    }
+    function restrictionLabel(kind, id) {
+      var definition = restrictionDefinition(kind);
+      var item = definition.values.find(function (option) { return String(option[0]) === String(id); });
+      return item ? item[1] : String(id) + "（当前不可用）";
+    }
+    function renderRestrictionOptions(kind) {
+      var definition = restrictionDefinition(kind);
+      var target = document.getElementById(definition.options);
+      var needle = String(document.getElementById(definition.search).value || "").trim().toLowerCase();
+      if (!target) { return; }
+      var options = definition.values.slice();
+      definition.selected.forEach(function (id) {
+        if (!options.some(function (item) { return String(item[0]) === String(id); })) {
+          options.push([id, String(id) + "（当前不可用）"]);
+        }
+      });
+      options = options.filter(function (item) {
+        return !needle || (String(item[0]) + " " + String(item[1])).toLowerCase().indexOf(needle) >= 0;
+      });
+      target.innerHTML = options.length ? options.map(function (item) {
+        var id = String(item[0]);
+        var selected = definition.selected.indexOf(id) >= 0;
+        return '<label class="ra-select-option" role="option" aria-selected="' + selected + '"><input type="checkbox" data-rank-select-option data-rank-select-kind="' + kind + '" value="' + escapeHtml(id) + '"' + (selected ? " checked" : "") + '><span>' + escapeHtml(item[1]) + "</span></label>";
+      }).join("") : '<p class="ra-select-empty">' + (needle ? "没有匹配项。" : definition.emptyText) + "</p>";
+    }
+    function syncRestrictionSummary(kind) {
+      var definition = restrictionDefinition(kind);
+      var names = definition.selected.map(function (id) { return restrictionLabel(kind, id); });
+      var summary = document.getElementById(definition.summary);
+      var trigger = document.getElementById(definition.trigger);
+      if (summary) { summary.textContent = !names.length ? (kind === "channels" ? "请选择渠道" : "请选择限制标签") : names.length <= 2 ? names.join("、") : names.slice(0, 2).join("、") + " 等 " + names.length + " 项"; }
+      if (trigger) { trigger.setAttribute("aria-label", names.length ? "已选择 " + names.length + " 项：" + names.join("、") : (kind === "channels" ? "请选择渠道" : "请选择限制标签")); }
+    }
+    function setRestrictionOpen(kind, open) {
+      var definition = restrictionDefinition(kind);
+      var dropdown = document.getElementById(definition.dropdown);
+      var trigger = document.getElementById(definition.trigger);
+      if (!dropdown || !trigger) { return; }
+      dropdown.hidden = !open;
+      trigger.setAttribute("aria-expanded", String(open));
+      if (open) {
+        renderRestrictionOptions(kind);
+        document.getElementById(definition.search).focus();
+      }
+    }
+    function syncRestrictionFields() {
+      var agentMode = form.querySelector('input[name="rankAgentMode"]:checked');
+      var tagMode = form.querySelector('input[name="rankTagMode"]:checked');
+      document.getElementById("rankAgentChannelField").hidden = !agentMode || agentMode.value === "unlimited";
+      document.getElementById("rankUserTagsField").hidden = !tagMode || tagMode.value === "unlimited";
+    }
+    prepareRestrictionCatalog();
+    ["channels", "tags"].forEach(function (kind) {
+      syncRestrictionSummary(kind);
+      renderRestrictionOptions(kind);
+      var definition = restrictionDefinition(kind);
+      document.getElementById(definition.trigger).addEventListener("click", function () {
+        var opening = document.getElementById(definition.dropdown).hidden;
+        setRestrictionOpen(kind === "channels" ? "tags" : "channels", false);
+        setRestrictionOpen(kind, opening);
+      });
+      document.getElementById(definition.search).addEventListener("input", function () { renderRestrictionOptions(kind); });
+    });
+    Array.prototype.forEach.call(form.querySelectorAll('input[name="rankAgentMode"],input[name="rankTagMode"]'), function (input) {
+      input.addEventListener("change", syncRestrictionFields);
+    });
+    syncRestrictionFields();
+    form.addEventListener("change", function (event) {
+      var option = event.target.closest("[data-rank-select-option]");
+      if (!option) { return; }
+      var kind = option.getAttribute("data-rank-select-kind");
+      var values = restrictionValues[kind].slice();
+      if (option.checked && values.indexOf(option.value) < 0) { values.push(option.value); }
+      if (!option.checked) { values = values.filter(function (id) { return id !== option.value; }); }
+      restrictionValues[kind] = values;
+      syncRestrictionSummary(kind);
+      renderRestrictionOptions(kind);
+    });
+    document.addEventListener("click", function (event) {
+      if (!event.target.closest(".ra-multiselect")) {
+        setRestrictionOpen("channels", false);
+        setRestrictionOpen("tags", false);
+      }
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") {
+        setRestrictionOpen("channels", false);
+        setRestrictionOpen("tags", false);
+      }
+    });
+    [
+      { key: "banner", inputId: "rankActivityBanner", previewId: "rankActivityBannerPreview", maxBytes: 512000 },
+      { key: "detail", inputId: "rankActivityDetailImage", previewId: "rankActivityDetailPreview", maxBytes: 1048576 }
+    ].forEach(function (imageConfig) {
+      var input = document.getElementById(imageConfig.inputId);
+      var preview = document.getElementById(imageConfig.previewId);
+      var upload = form.querySelector('[data-rank-upload="' + imageConfig.key + '"]');
+      var remove = form.querySelector('[data-rank-remove-image="' + imageConfig.key + '"]');
+      var objectUrl = "";
+      if (!input || !preview || !upload || !remove) { return; }
+      upload.addEventListener("click", function () { input.click(); });
+      input.addEventListener("change", function () {
+        var file = input.files && input.files[0];
+        if (!file) { return; }
+        if (["image/png", "image/jpeg", "image/webp"].indexOf(file.type) < 0 || file.size > imageConfig.maxBytes) {
+          error.textContent = imageConfig.key === "banner" ? "\u6d3b\u52a8 Banner \u4ec5\u652f\u6301 JPG\u3001PNG\u3001WebP\uff0c\u6587\u4ef6\u4e0d\u5f97\u8d85\u8fc7 500KB\u3002" : "\u6d3b\u52a8\u5185\u9875\u56fe\u4ec5\u652f\u6301 JPG\u3001PNG\u3001WebP\uff0c\u6587\u4ef6\u4e0d\u5f97\u8d85\u8fc7 1MB\u3002";
+          error.hidden = false;
+          error.classList.remove("ra-success");
+          input.value = "";
+          return;
+        }
+        if (objectUrl) { window.URL.revokeObjectURL(objectUrl); }
+        objectUrl = window.URL.createObjectURL(file);
+        preview.src = objectUrl;
+        preview.hidden = false;
+        remove.hidden = false;
+        upload.textContent = "\u66f4\u6362\u56fe\u7247";
+      });
+      remove.addEventListener("click", function () {
+        if (objectUrl) { window.URL.revokeObjectURL(objectUrl); objectUrl = ""; }
+        input.value = "";
+        preview.removeAttribute("src");
+        preview.hidden = true;
+        remove.hidden = true;
+        upload.textContent = imageConfig.key === "banner" ? "\uff0b \u70b9\u51fb\u4e0a\u4f20 Banner" : "\uff0b \u70b9\u51fb\u4e0a\u4f20\u5185\u9875\u56fe";
+      });
+    });
+    function syncButtons() {
+      Array.prototype.forEach.call(body.querySelectorAll("[data-rank-remove]"), function (button) { button.disabled = body.rows.length <= 1; });
+    }
+    function validate() {
+      var rankKey = rankType && rankPeriod ? rankType.value + ":" + rankPeriod.value : "";
+      var tiers = Array.prototype.map.call(body.rows, function (row) {
+        return { from: Number(row.querySelector("[data-rank-from]").value), to: Number(row.querySelector("[data-rank-to]").value), reward: Number(row.querySelector("[data-rank-reward]").value) };
+      }).sort(function (a, b) { return a.from - b.from; });
+      var agentMode = form.querySelector('input[name="rankAgentMode"]:checked');
+      var tagMode = form.querySelector('input[name="rankTagMode"]:checked');
+      var participationApps = form.querySelectorAll('input[name="rankParticipationApp"]:checked');
+      var message = "";
+      if (!form.checkValidity()) { message = "\u8bf7\u8865\u5168\u5fc5\u586b\u9879\u5e76\u68c0\u67e5\u6570\u503c\u8303\u56f4\u3002"; }
+      else if (!longTerm.checked && !(activityStart.value < activityEnd.value)) { message = "\u6d3b\u52a8\u7ed3\u675f\u65f6\u95f4\u5fc5\u987b\u665a\u4e8e\u6d3b\u52a8\u5f00\u59cb\u65f6\u95f4\u3002"; }
+      else if (!awardDays || Number(awardDays.value) < 1) { message = "\u8bf7\u8bbe\u7f6e\u6bcf\u671f\u7ed3\u675f\u540e\u7684\u6709\u6548\u9886\u5956\u5929\u6570\u3002"; }
+      else if (agentMode && agentMode.value !== "unlimited" && !restrictionValues.channels.length) { message = "\u8bf7\u9009\u62e9\u4ee3\u7406\u9650\u5236\u5bf9\u5e94\u7684\u6e20\u9053\u3002"; }
+      else if (tagMode && tagMode.value !== "unlimited" && !restrictionValues.tags.length) { message = "\u8bf7\u9009\u62e9\u7528\u6237\u6807\u7b7e\u3002"; }
+      else if (!participationApps.length) { message = "\u8bf7\u81f3\u5c11\u9009\u62e9\u4e00\u4e2a\u53ef\u53c2\u4e0e\u6d3b\u52a8\u7684 APP\u7aef\u3002"; }
+      else if (demoOccupiedKeys[rankKey]) { message = "\u540c\u4e00\u5468\u671f\u7684\u540c\u4e00\u699c\u5355\u5b50\u7c7b\u578b\u53ea\u80fd\u914d\u7f6e\u4e00\u4e2a\uff1b\u8be5\u7ec4\u5408\u5df2\u5728\u9759\u6001\u793a\u4f8b\u4e2d\u5360\u7528\u3002"; }
+      else if (tiers.some(function (tier, index) { return tier.from < 1 || tier.to < tier.from || tier.reward < 0 || (index > 0 && tier.from <= tiers[index - 1].to); })) { message = "\u5956\u52b1\u6863\u4f4d\u540d\u6b21\u4e0d\u80fd\u91cd\u53e0\uff0c\u4e14\u7ed3\u675f\u540d\u6b21\u4e0d\u5f97\u5c0f\u4e8e\u8d77\u59cb\u540d\u6b21\u3002"; }
+      error.textContent = message || "\u914d\u7f6e\u6821\u9a8c\u901a\u8fc7\uff1b\u6b64\u539f\u578b\u9875\u5c1a\u672a\u63a5\u5165\u4fdd\u5b58\u63a5\u53e3\uff0c\u914d\u7f6e\u4e0d\u4f1a\u6301\u4e45\u5316\u3002";
+      error.hidden = false;
+      error.classList.toggle("ra-success", !message);
+      if (message) {
+        var invalid = form.querySelector(":invalid");
+        if (invalid) { invalid.focus(); }
+        else if (agentMode && agentMode.value !== "unlimited" && !restrictionValues.channels.length) { document.getElementById("rankChannelsTrigger").focus(); }
+        else if (tagMode && tagMode.value !== "unlimited" && !restrictionValues.tags.length) { document.getElementById("rankTagsTrigger").focus(); }
+        else if (!participationApps.length) { form.querySelector('input[name="rankParticipationApp"]').focus(); }
+      }
+      return !message;
+    }
+    add.addEventListener("click", function () {
+      var row = body.insertRow(-1);
+      var index = body.rows.length;
+      var lastTo = Number(body.rows[index - 2].querySelector("[data-rank-to]").value) || 0;
+      row.innerHTML = '<td><input data-rank-from type="number" min="1" step="1" value="' + (lastTo + 1) + '" required aria-label="\u7b2c' + index + '\u6863\u8d77\u59cb\u540d\u6b21"></td><td><input data-rank-to type="number" min="1" step="1" value="' + (lastTo + 1) + '" required aria-label="\u7b2c' + index + '\u6863\u7ed3\u675f\u540d\u6b21"></td><td><input data-rank-reward type="number" min="0" step="any" value="0" required aria-label="\u7b2c' + index + '\u6863\u5956\u52b1\u91d1\u989d"></td><td><button type="button" data-rank-remove>\u5220\u9664</button></td>';
+      syncButtons();
+      row.querySelector("[data-rank-from]").focus();
+    });
+    body.addEventListener("click", function (event) {
+      var button = event.target.closest("[data-rank-remove]");
+      if (button && body.rows.length > 1) { button.closest("tr").remove(); syncButtons(); }
+    });
+    form.addEventListener("submit", function (event) { event.preventDefault(); validate(); });
+    ["u4", "u5", "u1"].forEach(function (id) {
+      var button = document.getElementById(id);
+      if (!button) { return; }
+      button.addEventListener("click", function (event) {
+        if (!document.body.classList.contains("rank-activity-template-active")) { return; }
+        event.preventDefault(); event.stopImmediatePropagation();
+        if (id === "u4") { validate(); } else { window.location.href = "\u4f18\u60e0\u6d3b\u52a8\u5217\u8868.html"; }
+      }, true);
+    });
+    syncButtons();
   }
 
   function bindTemplateSelect(select) {
@@ -1756,6 +2018,7 @@
     bindChallengeActivity();
     bindRedPacketActivity();
     bindMonthlyCheckinActivity();
+    bindRankActivity();
 
     if (select) {
       select.setAttribute("aria-label", "\u6d3b\u52a8\u6a21\u677f");

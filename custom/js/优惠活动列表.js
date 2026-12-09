@@ -12,6 +12,22 @@
   var activeActivityType = '全部类型';
   var activeActivityName = '';
 
+  function ensureRankSummaryCells(row) {
+    if (!row) { return; }
+    var activityType = row.cells[3] ? row.cells[3].textContent.trim() : '';
+    var isRankingActivity = activityType === '排行榜';
+    var rankSubtype = isRankingActivity ? (row.getAttribute('data-rank-subtype') || '待配置') : '—';
+    var period = isRankingActivity ? (row.getAttribute('data-rank-period') || '待配置') : '—';
+    var awardDuration = isRankingActivity ? (row.getAttribute('data-award-duration') || '待配置') : '—';
+    if (row.cells.length === 12) {
+      row.insertCell(4).textContent = rankSubtype;
+      row.insertCell(7).textContent = period;
+      row.insertCell(8).textContent = awardDuration;
+    } else if (row.cells.length === 14) {
+      row.insertCell(4).textContent = rankSubtype;
+    }
+  }
+
   function applyActivityFilter() {
     var tbody = document.getElementById('promoActivityRows');
     var listPage = document.querySelector('.promo-list-page');
@@ -19,6 +35,7 @@
     if (!tbody) { return; }
     if (listPage) { listPage.classList.toggle('bargain-list-mode', activeActivityType === '砍一刀'); }
     Array.prototype.forEach.call(tbody.rows, function (row) {
+      ensureRankSummaryCells(row);
       var matchesType = activeActivityType === '全部类型' ||
         (row.cells.length > 3 && row.cells[3].textContent.trim() === activeActivityType);
       var matchesName = !activeActivityName ||
@@ -178,15 +195,23 @@
     records.slice().reverse().forEach(function (record) {
       var row = document.createElement('tr');
       var enabled = record.enabled !== false;
+      var activityId = record.activityId || record.id;
+      var descriptionTitle = record.description && record.description.title || record.descriptionTitle || record.title || 'Special Offer 活动特惠礼包';
+      var games = Array.isArray(record.wagerGames) ? record.wagerGames.map(function (id) {
+        var labels = { 'slot-games': '老虎机', 'live-games': '真人游戏', 'chess-games': '棋牌', 'fishing-games': '捕鱼', 'sports-games': '体育', 'lottery-games': '彩票', 'blockchain-games': '区块链' };
+        return labels[id] || id;
+      }).join('、') : '-';
       row.setAttribute('data-special-pack-id', record.id);
       row.innerHTML = [
-        '<td>' + escapeHtml(record.name) + '</td>',
-        '<td>-</td>',
-        '<td title="' + escapeHtml(record.title) + '">' + escapeHtml(record.title) + '</td>',
+        '<td title="' + escapeHtml(activityId) + '">' + escapeHtml(activityId) + '</td>',
+        '<td title="' + escapeHtml(games) + '">' + escapeHtml(games) + '</td>',
+        '<td title="' + escapeHtml(descriptionTitle) + '">' + escapeHtml(descriptionTitle) + '</td>',
         '<td>特惠礼包</td>',
-        '<td>' + escapeHtml(formatRechargeGiftTime(record.startTime)) + '</td>',
-        '<td>' + (record.longTerm ? '长期有效' : escapeHtml(formatRechargeGiftTime(record.endTime))) + '</td>',
-        '<td>' + escapeHtml(record.wagerMultiple == null ? '1' : record.wagerMultiple) + '</td>',
+        '<td>活动本次开启</td>',
+        '<td>按礼包组时长</td>',
+        '<td>日、周、月</td>',
+        '<td>-</td>',
+        '<td>各档分别设置</td>',
         '<td>-</td>',
         '<td><button class="switch' + (enabled ? ' on' : '') + '" type="button" data-special-pack-toggle role="switch" aria-checked="' + enabled + '" aria-label="' + (enabled ? '关闭活动' : '启用活动') + '"></button></td>',
         '<td>' + escapeHtml(record.sort == null ? '0' : record.sort) + '</td>',
@@ -208,6 +233,7 @@
       return;
     }
     record.enabled = record.enabled === false;
+    record.status = record.enabled ? 'enabled' : 'disabled';
     if (setSpecialPackRecords(records)) { renderSpecialPackRows(records); }
   }
 
@@ -771,6 +797,8 @@
   document.addEventListener('DOMContentLoaded', function () {
     var createButton = document.getElementById('createActivityBtn');
     var tbody = document.getElementById('promoActivityRows');
+    var specialPackFeedback = document.getElementById('specialPackSaveFeedback');
+    if (specialPackFeedback && new URLSearchParams(window.location.search).get('specialPackSaved') === '1') { specialPackFeedback.hidden = false; }
     var typeFilter = document.getElementById('activityTypeFilter');
     var nameFilter = document.getElementById('activityNameFilter');
     var searchButton = document.getElementById('searchActivitiesBtn');

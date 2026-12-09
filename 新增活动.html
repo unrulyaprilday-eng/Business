@@ -14,7 +14,7 @@
     <link href="custom/css/lucky-wheel-activity.css" type="text/css" rel="stylesheet"/>
     <link href="custom/css/reward-wheel-activity.css" type="text/css" rel="stylesheet"/>
     <link href="custom/css/flash-rebate-activity.css?v=20261208-no-duplicate-header" type="text/css" rel="stylesheet"/>
-    <link href="custom/css/special-pack-activity.css" type="text/css" rel="stylesheet"/>
+    <link href="custom/css/special-offer-activity.css" type="text/css" rel="stylesheet"/>
     <link href="custom/css/bargain-activity.css" type="text/css" rel="stylesheet"/>
     <link href="custom/css/new-activity-layout.css" type="text/css" rel="stylesheet"/>
     <link href="https://demo.axureux.com/fontawesome/5.7.2/pro/css/all.min.css" type="text/css" rel="stylesheet" media="print" onload="this.media='all'"/>
@@ -146,6 +146,123 @@
                     <div class="fr-upload"><span>活动内页图</span><div><input id="firstRechargeDetailFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><button class="fr-upload-button" type="button" data-fr-upload="Detail">＋ 点击上传内页图</button><img id="firstRechargeDetailPreview" alt="活动内页图预览" hidden><button class="fr-link" type="button" data-fr-remove-image="Detail" hidden>移除图片</button><p class="fr-hint">支持 JPG、PNG、WebP，最大 1MB。</p></div></div>
                     <div class="fr-field fr-description-field"><span id="firstRechargeDescriptionLabel">活动文本</span><div class="fr-editor"><div class="fr-editor-toolbar" role="toolbar" aria-label="活动文本格式"><button type="button" data-fr-command="bold" title="加粗"><b>B</b></button><button type="button" data-fr-command="italic" title="斜体"><i>I</i></button><button type="button" data-fr-command="underline" title="下划线"><u>U</u></button><button type="button" data-fr-command="insertUnorderedList" title="项目符号列表">•</button><button type="button" data-fr-command="insertOrderedList" title="编号列表">1.</button><button type="button" data-fr-command="undo" title="撤销">↶</button><button type="button" data-fr-command="redo" title="重做">↷</button></div><div id="firstRechargeDescription" class="fr-editor-body" contenteditable="true" role="textbox" aria-labelledby="firstRechargeDescriptionLabel" aria-multiline="true"><p>活动期间完成首充档位，即可领取对应奖励。</p></div><div class="fr-editor-foot" id="firstRechargeDescriptionCount">Character Count: 0</div></div></div>
                   </div>
+                </section>
+              </form>
+            </section>
+
+            <section id="rankActivityEditor" class="ra-form" hidden>
+              <form id="rankActivityForm" novalidate>
+                <p id="rankActivityError" class="ra-error" role="alert" hidden></p>
+                <section class="ra-section">
+                  <h3>基础配置</h3>
+                  <div class="ra-grid">
+                    <label class="ra-field"><span>活动名称</span><input id="rankActivityName" maxlength="40" value="排行榜" required></label>
+                    <label class="ra-field"><span>活动标题</span><input id="rankActivityTitle" maxlength="60" value="争第一赚大钱" required></label>
+                    <label class="ra-field"><span>活动开始时间</span><input id="rankActivityStart" type="datetime-local" required></label>
+                    <label class="ra-field"><span>活动结束时间</span><div class="ra-end-time"><input id="rankActivityEnd" type="datetime-local" required><label class="ra-check"><input id="rankActivityLongTerm" type="checkbox"><b>长期有效</b></label></div></label>
+                    <label class="ra-field"><span>活动排序</span><input id="rankActivitySort" type="number" min="0" step="1" value="0" required></label>
+                    <label class="ra-field"><span>启用状态</span><span class="ra-check-value"><input id="rankActivityEnabled" type="checkbox" checked><b>开启</b></span></label>
+                  </div>
+                </section>
+                <section class="ra-section">
+                  <h3>活动限制</h3>
+                  <p class="ra-hint ra-hint-top">未设置限制时，符合活动时间的会员均可参与。</p>
+                  <div class="ra-restriction-list">
+                    <div class="ra-restriction-row">
+                      <span class="ra-restriction-label">代理限制</span>
+                      <div class="ra-restriction-content">
+                        <div class="ra-radio-group" role="radiogroup" aria-label="代理限制">
+                          <label><input type="radio" name="rankAgentMode" value="unlimited" checked>不限</label>
+                          <label><input type="radio" name="rankAgentMode" value="excludeChannel">排除渠道</label>
+                          <label><input type="radio" name="rankAgentMode" value="includeChannel">包含渠道</label>
+                        </div>
+                        <div id="rankAgentChannelField" class="ra-dependent-field" hidden>
+                          <span>限制渠道</span>
+                          <div class="ra-multiselect" data-rank-multiselect="channels">
+                            <button id="rankChannelsTrigger" class="ra-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="rankChannelsSummary">请选择渠道</span><span class="ra-select-arrow" aria-hidden="true">⌄</span></button>
+                            <div id="rankChannelsDropdown" class="ra-select-dropdown" hidden><label class="ra-select-search"><span class="ra-sr-only">搜索渠道</span><input id="rankChannelsSearch" type="search" placeholder="按渠道名称或编码搜索"></label><div id="rankChannelsOptions" class="ra-select-options" role="listbox" aria-multiselectable="true"></div></div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="ra-restriction-row">
+                      <span class="ra-restriction-label">用户标签限制</span>
+                      <div class="ra-restriction-content">
+                        <div class="ra-radio-group" role="radiogroup" aria-label="用户标签限制">
+                          <label><input type="radio" name="rankTagMode" value="unlimited" checked>不限</label>
+                          <label><input type="radio" name="rankTagMode" value="exclude">排除标签</label>
+                          <label><input type="radio" name="rankTagMode" value="include">包含标签</label>
+                        </div>
+                        <div id="rankUserTagsField" class="ra-dependent-field" hidden>
+                          <span>限制标签</span>
+                          <div class="ra-multiselect" data-rank-multiselect="tags">
+                            <button id="rankTagsTrigger" class="ra-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="rankTagsSummary">请选择限制标签</span><span class="ra-select-arrow" aria-hidden="true">⌄</span></button>
+                            <div id="rankTagsDropdown" class="ra-select-dropdown" hidden><label class="ra-select-search"><span class="ra-sr-only">搜索标签</span><input id="rankTagsSearch" type="search" placeholder="搜索标签名称"></label><div id="rankTagsOptions" class="ra-select-options" role="listbox" aria-multiselectable="true"></div></div>
+                          </div>
+                          <small>包含模式命中任一标签即可参与；排除模式命中任一标签不可参与。</small>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="ra-restriction-row">
+                      <span class="ra-restriction-label">参与活动 APP</span>
+                      <div class="ra-restriction-content ra-app-checks" role="group" aria-label="参与活动 APP">
+                        <label class="ra-app-check"><input type="checkbox" name="rankParticipationApp" value="iOS" checked><span>iOS</span></label>
+                        <label class="ra-app-check"><input type="checkbox" name="rankParticipationApp" value="Android" checked><span>Android</span></label>
+                        <label class="ra-app-check"><input type="checkbox" name="rankParticipationApp" value="PC" checked><span>PC</span></label>
+                      </div>
+                    </div>
+                    <div class="ra-restriction-row">
+                      <span class="ra-restriction-label">同设备参与限制</span>
+                      <div class="ra-restriction-content">
+                        <label class="ra-app-check"><input id="rankSameDeviceEnabled" type="checkbox"><span>开启</span></label>
+                      </div>
+                    </div>
+                    <div class="ra-restriction-row">
+                      <label class="ra-restriction-label" for="rankAppType">APP 类型限制</label>
+                      <div class="ra-restriction-content">
+                        <select id="rankAppType" class="ra-app-type"><option value="">请选择 APP 类型</option><option value="native">原生包</option><option value="pwa">PWA 快捷 APP</option><option value="fast">极速包</option></select>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+                <section class="ra-section">
+                  <h3>排行榜规则</h3>
+                  <div class="ra-grid">
+                    <label class="ra-field"><span>榜单名称</span><input id="rankName" maxlength="40" value="打码排行榜" required></label>
+                    <label class="ra-field"><span>榜单子类型</span><select id="rankType"><option value="bet" selected>打码排行榜</option><option value="recharge">充值排行榜</option><option value="invite">邀请排行榜</option></select></label>
+                    <label class="ra-field"><span>榜单周期</span><select id="rankPeriod"><option value="day">每日</option><option value="week" selected>每周</option><option value="month">每月</option></select></label>
+                    <label class="ra-field"><span>周期标签</span><span class="ra-check-value"><input id="rankPeriodLabelEnabled" type="checkbox" checked><b>前台显示周期标签</b></span></label>
+                    <label class="ra-field"><span>领奖有效期</span><span class="ra-duration"><input id="rankAwardDays" type="number" min="1" max="90" step="1" value="3" required><b>天（榜期结束后起算）</b></span></label>
+                    <label class="ra-field"><span>展示人数</span><input id="rankDisplayCount" type="number" min="1" max="1000" step="1" value="100" required></label>
+                    <label class="ra-field"><span>上榜最低要求</span><input id="rankThreshold" type="number" min="0" step="any" value="0" required></label>
+                    <label class="ra-field ra-wide"><span>同分处理</span><input id="rankTieRule" value="积分相同则先达到者排名靠前" maxlength="120" required></label>
+                  </div>
+                  <p class="ra-hint">同一周期的同一榜单子类型只能配置一个。打码排行榜默认统计全部游戏；有效投注口径由服务端确定。</p>
+                  <p class="ra-hint">榜单周期决定榜期；活动有效时间内按自然日、自然周或自然月生成，不用逐期手填排名起止时间。周期标签只控制前台是否显示，不改变统计周期。领奖截止按每期结束后配置的天数计算；接口按每期生成排名区间和领奖截止。站点时区及活动跨期时的首末期处理需与服务端一致。</p>
+                </section>
+                <section class="ra-section">
+                  <h3>奖励通用设置</h3>
+                  <div class="ra-grid">
+                    <div class="ra-field"><span>奖励到账目标</span><span class="ra-radio-group"><label><input type="radio" name="rankRewardTarget" value="balance" checked><b>余额</b></label><label><input type="radio" name="rankRewardTarget" value="piggy-bank"><b>存钱罐</b></label></span></div>
+                    <label class="ra-field"><span>活动奖励打码量倍数</span><span class="ra-duration"><input id="rankActivityWagerMultiple" type="number" min="0" step="0.1" value="1" required><b>×</b></span></label>
+                  </div>
+                </section>
+                <section class="ra-section">
+                  <h3>活动展示与说明</h3>
+                  <div class="ra-grid">
+                    <div class="ra-field"><span>活动 Banner</span><div class="ra-upload"><input id="rankActivityBanner" type="file" accept="image/png,image/jpeg,image/webp" hidden><button type="button" data-rank-upload="banner">＋ 点击上传 Banner</button><img id="rankActivityBannerPreview" alt="活动 Banner 预览" hidden><button type="button" data-rank-remove-image="banner" hidden>移除图片</button><small>建议尺寸 800 × 400，支持 JPG、PNG、WebP，最大 500KB。</small></div></div>
+                    <div class="ra-field"><span>活动内页图</span><div class="ra-upload"><input id="rankActivityDetailImage" type="file" accept="image/png,image/jpeg,image/webp" hidden><button type="button" data-rank-upload="detail">＋ 点击上传内页图</button><img id="rankActivityDetailPreview" alt="活动内页图预览" hidden><button type="button" data-rank-remove-image="detail" hidden>移除图片</button><small>支持 JPG、PNG、WebP，最大 1MB。</small></div></div>
+                    <label class="ra-field ra-wide"><span>活动说明标题</span><input id="rankActivityDescriptionTitle" maxlength="120" value="排行榜活动说明" required></label>
+                    <label class="ra-field ra-wide"><span>活动说明正文</span><textarea id="rankActivityDescription" maxlength="2000" rows="5" required>按活动设置的日、周或月周期统计。每个周期、每种榜单子类型仅开放一张榜单；榜期结束后，请在领奖期限内领取奖励。</textarea></label>
+                  </div>
+                </section>
+                <section class="ra-section">
+                  <div class="ra-head"><h3>名次奖励档位</h3><button id="rankAddTier" class="ra-add" type="button">＋ 添加档位</button></div>
+                  <p class="ra-hint">档位按名次区间填写；奖金额不带币种单位，币种由站点配置决定。</p>
+                  <div class="ra-table-wrap"><table class="ra-table"><thead><tr><th>起始名次</th><th>结束名次</th><th>奖励金额</th><th>操作</th></tr></thead><tbody id="rankRewardTiers">
+                    <tr><td><input data-rank-from type="number" min="1" step="1" value="1" required aria-label="第1档起始名次"></td><td><input data-rank-to type="number" min="1" step="1" value="1" required aria-label="第1档结束名次"></td><td><input data-rank-reward type="number" min="0" step="any" value="1000" required aria-label="第1档奖励金额"></td><td><button type="button" data-rank-remove disabled>删除</button></td></tr>
+                    <tr><td><input data-rank-from type="number" min="1" step="1" value="2" required aria-label="第2档起始名次"></td><td><input data-rank-to type="number" min="1" step="1" value="10" required aria-label="第2档结束名次"></td><td><input data-rank-reward type="number" min="0" step="any" value="500" required aria-label="第2档奖励金额"></td><td><button type="button" data-rank-remove>删除</button></td></tr>
+                  </tbody></table></div>
                 </section>
               </form>
             </section>
@@ -26094,8 +26211,7 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
           <option class="u3012_input_option" value="打码返水">打码返水</option>
           <option class="u3012_input_option" value="优惠券赠送">优惠券赠送</option>
           <option class="u3012_input_option" value="会员礼包">会员礼包</option>
-          <option class="u3012_input_option" value="游戏排行榜">游戏排行榜</option>
-          <option class="u3012_input_option" value="充值排行榜">充值排行榜</option>
+          <option class="u3012_input_option" value="排行榜">排行榜</option>
           <option class="u3012_input_option" selected value="分享活动">分享活动</option>
           <option class="u3012_input_option" value="自定义活动">自定义活动</option>
           <option class="u3012_input_option" value="连续挑战">连续挑战</option>
@@ -26133,7 +26249,7 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
     <script src="custom/js/lucky-wheel-activity.js"></script>
     <script src="custom/js/user-tag-store.js"></script>
     <script src="custom/js/flash-rebate-activity.js"></script>
-    <script src="custom/js/special-pack-activity.js"></script>
+    <script src="custom/js/special-offer-activity.js"></script>
     <script src="custom/js/bargain-activity.js"></script>
     <script src="resources/scripts/axure/ios.js"></script>
   </body>

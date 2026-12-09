@@ -78,6 +78,10 @@ input {
   width: 180px;
 }
 
+.cycle-select {
+  width: 112px;
+}
+
 .select-trigger {
   display: flex;
   align-items: center;
@@ -191,6 +195,9 @@ input {
 }
 
 .rank-tip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   height: 36px;
   margin-bottom: 16px;
   padding: 0 18px;
@@ -198,8 +205,18 @@ input {
   border: 1px solid #409eff;
   background: #eaf7ff;
   color: #004995;
-  line-height: 34px;
   font-size: 13px;
+}
+
+.rank-demo-badge {
+  flex: none;
+  padding: 2px 7px;
+  border: 1px solid #b7d9f7;
+  border-radius: 3px;
+  background: #fff;
+  color: #3979b7;
+  font-size: 12px;
+  font-weight: 400;
 }
 
 .table-wrap {
@@ -238,7 +255,29 @@ input {
 
 .rank-table th:first-child,
 .rank-table td:first-child {
+  width: 250px;
+}
+
+.rank-table th:nth-child(2),
+.rank-table td:nth-child(2) {
   width: 72px;
+}
+
+.rank-table th:nth-child(3),
+.rank-table td:nth-child(3) {
+  width: 22%;
+}
+
+.rank-table th:nth-child(4),
+.rank-table td:nth-child(4),
+.rank-table th:nth-child(5),
+.rank-table td:nth-child(5) {
+  width: 20%;
+}
+
+.rank-table th:nth-child(6),
+.rank-table td:nth-child(6) {
+  width: 128px;
 }
 
 .rank-table td {
@@ -277,6 +316,36 @@ input {
 .reward {
   color: #2563eb;
   font-weight: 700;
+}
+
+.status-tag {
+  display: inline-block;
+  min-width: 56px;
+  padding: 3px 7px;
+  border-radius: 3px;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.status-tag.is-received {
+  background: #f0f9eb;
+  color: #67c23a;
+}
+
+.status-tag.is-pending {
+  background: #fdf6ec;
+  color: #e6a23c;
+}
+
+.status-tag.is-expired {
+  background: #f4f4f5;
+  color: #909399;
+}
+
+.rank-table .empty-row td {
+  height: 96px;
+  color: #909399;
+  text-align: center;
 }
 
 .pagination {

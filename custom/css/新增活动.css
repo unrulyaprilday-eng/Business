@@ -2823,3 +2823,81 @@ body.red-packet-template-active #u6 > #u6_state6 {
   border-color: #409eff;
   outline: none;
 }
+.rank-activity-template-active #u6_state0_content > :not(#rankActivityEditor) { display: none !important; }
+.ra-form, .ra-form * { box-sizing: border-box; }
+.ra-form { display: block; width: 100%; max-width: 1080px; margin: 0 auto; padding: 18px 24px 28px; color: #40526c; font: 13px/1.5 "Microsoft YaHei", sans-serif; text-align: left; }
+.ra-form[hidden], .ra-form [hidden] { display: none !important; }
+.ra-section { margin: 0 0 22px; }
+.ra-section h3 { margin: 0 0 13px; color: #2e4058; font-size: 14px; }
+.ra-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 30px; max-width: 940px; }
+.ra-field { display: grid; grid-template-columns: 126px minmax(0, 1fr); align-items: center; gap: 10px; min-width: 0; }
+.ra-field > span { color: #5d6d84; text-align: right; white-space: nowrap; }
+.ra-field input, .ra-field select, .ra-table input { box-sizing: border-box; width: 100%; min-width: 0; height: 34px; padding: 5px 9px; border: 1px solid #d5deeb; border-radius: 4px; background: #fff; color: #35465d; font: inherit; }
+.ra-field input:focus, .ra-field select:focus, .ra-table input:focus { border-color: #5b91d8; outline: 2px solid #e7f1ff; }
+.ra-end-time { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; min-width: 0; }
+.ra-check, .ra-check-value { display: inline-flex; align-items: center; gap: 7px; color: #5d6d84; white-space: nowrap; }
+.ra-field > .ra-check-value { justify-content: flex-start; text-align: left; }
+.ra-field .ra-check input, .ra-field .ra-check-value input { flex: none; width: 16px; height: 16px; margin: 0; padding: 0; }
+.ra-radio-group { display: inline-flex; align-items: center; gap: 16px; text-align: left; }
+.ra-field > .ra-radio-group { justify-content: flex-start; text-align: left; }
+.ra-radio-group label { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.ra-radio-group input[type="radio"] { appearance: none; flex: none; width: 16px; height: 16px; margin: 0; border: 1px solid #cbd5e1; border-radius: 50%; background: #fff; cursor: pointer; }
+.ra-radio-group input[type="radio"]:checked { border-color: #409eff; background: radial-gradient(circle, #409eff 0 4px, #fff 4.5px); }
+.ra-radio-group input[type="radio"]:focus-visible { outline: 3px solid #eaf3ff; outline-offset: 1px; }
+.ra-duration { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.ra-field .ra-duration input { width: 140px; }
+.ra-field textarea { box-sizing: border-box; width: 100%; min-width: 0; min-height: 100px; padding: 8px 10px; border: 1px solid #d5deeb; border-radius: 4px; background: #fff; color: #35465d; font: inherit; resize: vertical; }
+.ra-field textarea:focus { border-color: #5b91d8; outline: 2px solid #e7f1ff; }
+.ra-upload { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.ra-upload button { min-height: 30px; padding: 0 10px; border: 1px solid #cbd8ea; border-radius: 4px; background: #fff; color: #3478c6; cursor: pointer; font: inherit; }
+.ra-upload button[data-rank-remove-image] { border-color: transparent; color: #6f7f94; }
+.ra-upload img { max-width: 260px; max-height: 130px; border: 1px solid #e0e6ef; border-radius: 4px; object-fit: contain; }
+.ra-upload small { flex-basis: 100%; color: #78879c; font-size: 12px; }
+.ra-wide { grid-column: 1 / -1; }
+.ra-hint { max-width: 940px; margin: 8px 0 0 136px; color: #78879c; font-size: 12px; }
+.ra-hint-top { margin: -5px 0 10px; }
+.ra-restriction-list { max-width: 940px; border: 1px solid #e2e8f0; border-radius: 4px; background: #fff; }
+.ra-restriction-row { display: grid; grid-template-columns: 126px minmax(0, 1fr); gap: 10px; padding: 13px 14px; border-bottom: 1px solid #edf1f5; }
+.ra-restriction-row:last-child { border-bottom: 0; }
+.ra-restriction-label { padding-top: 5px; color: #5d6d84; text-align: right; }
+.ra-restriction-content { display: grid; gap: 10px; min-width: 0; }
+.ra-restriction-content .ra-radio-group { flex-wrap: wrap; gap: 10px 18px; }
+.ra-restriction-content.ra-app-checks { display: flex; align-items: center; flex-wrap: wrap; gap: 18px; }
+.ra-app-check { display: inline-flex; align-items: center; gap: 7px; min-height: 28px; color: #53657d; white-space: nowrap; }
+.ra-app-check input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: #477bd1; }
+.ra-app-check input:focus-visible { outline: 3px solid #eaf3ff; outline-offset: 1px; }
+.ra-app-type { box-sizing: border-box; width: 100%; max-width: 500px; height: 34px; padding: 5px 9px; border: 1px solid #d5deeb; border-radius: 4px; background: #fff; color: #40526c; font: inherit; }
+.ra-app-type:focus { border-color: #5b91d8; outline: 2px solid #e7f1ff; }
+.ra-dependent-field { display: grid; grid-template-columns: 74px minmax(0, 1fr); align-items: start; gap: 8px; }
+.ra-dependent-field > span { padding-top: 7px; color: #68788d; }
+.ra-dependent-field small { grid-column: 2; color: #78879c; font-size: 12px; }
+.ra-multiselect { position: relative; width: 100%; max-width: 560px; min-width: 0; }
+.ra-select-trigger { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 34px; padding: 0 10px; border: 1px solid #d5deeb; border-radius: 4px; background: #fff; color: #66778d; text-align: left; cursor: pointer; font: inherit; }
+.ra-select-trigger[aria-expanded="true"] { border-color: #5b91d8; box-shadow: 0 0 0 2px #e7f1ff; }
+.ra-select-trigger > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ra-select-arrow { margin-left: 8px; color: #8a98aa; }
+.ra-select-dropdown { position: absolute; z-index: 40; top: 38px; left: 0; width: 100%; max-height: 260px; overflow: hidden; border: 1px solid #d7e0eb; border-radius: 4px; background: #fff; box-shadow: 0 5px 16px rgba(33, 54, 82, .14); }
+.ra-select-search { display: block; padding: 8px; border-bottom: 1px solid #edf1f5; }
+.ra-select-search input { box-sizing: border-box; width: 100%; height: 32px; padding: 0 9px; border: 1px solid #d5deeb; border-radius: 3px; color: #40526c; font: inherit; }
+.ra-select-options { max-height: 210px; overflow: auto; padding: 4px 0; }
+.ra-select-option { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 4px 10px; color: #40526c; cursor: pointer; }
+.ra-select-option:hover { background: #f4f8fd; }
+.ra-select-option input { flex: none; width: 16px; height: 16px; margin: 0; }
+.ra-select-option span { overflow-wrap: anywhere; }
+.ra-select-empty { margin: 0; padding: 14px 10px; color: #8b98a9; }
+.ra-head { display: flex; max-width: 820px; align-items: center; justify-content: space-between; gap: 12px; }
+.ra-head h3 { margin-bottom: 8px; }
+.ra-add { height: 30px; padding: 0 10px; border: 1px solid #cbd8ea; border-radius: 4px; background: #fff; color: #3478c6; cursor: pointer; font: inherit; }
+.ra-table-wrap { max-width: 820px; overflow-x: auto; border: 1px solid #e0e6ef; border-radius: 4px; }
+.ra-table { width: 100%; min-width: 580px; border-collapse: collapse; table-layout: fixed; }
+.ra-table th, .ra-table td { height: 44px; padding: 6px 10px; border-bottom: 1px solid #e8edf4; text-align: left; }
+.ra-table thead th { height: 36px; background: #f4f7fb; color: #53657d; font-size: 12px; }
+.ra-table th:first-child, .ra-table th:nth-child(2) { width: 180px; }
+.ra-table th:last-child { width: 78px; }
+.ra-table button { border: 0; background: transparent; color: #c45c63; cursor: pointer; font: inherit; }
+.ra-table button:disabled { color: #aeb8c6; cursor: not-allowed; }
+.ra-error { max-width: 820px; margin: 0 0 14px; padding: 8px 12px; border: 1px solid #f2c8cb; border-radius: 4px; background: #fff7f7; color: #b13b46; }
+.ra-error.ra-success { border-color: #b9dfc4; background: #f3fbf5; color: #38764a; }
+.ra-add:focus-visible, .ra-table button:focus-visible, .ra-upload button:focus-visible, .ra-select-trigger:focus-visible { outline: 2px solid #bfd7f5; outline-offset: 2px; }
+@media (max-width: 760px) { .ra-grid { grid-template-columns: minmax(0, 1fr); } .ra-wide { grid-column: auto; } .ra-hint { margin-left: 0; } .ra-field { grid-template-columns: 118px minmax(0, 1fr); } .ra-form { padding: 16px; } }
+@media (max-width: 760px) { .ra-restriction-row { grid-template-columns: minmax(0, 1fr); gap: 7px; padding: 12px; } .ra-restriction-label { padding-top: 0; text-align: left; } .ra-dependent-field { grid-template-columns: minmax(0, 1fr); gap: 5px; } .ra-dependent-field > span { padding-top: 0; } .ra-dependent-field small { grid-column: auto; } }
