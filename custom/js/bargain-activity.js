@@ -541,6 +541,7 @@
     if (!record || !record.name.trim() || !record.title.trim() || record.name.length > 40 || record.title.length > 60) { return '请填写活动名称（40 字内）和活动标题（60 字内）。'; }
     var start = new Date(record.startTime).getTime(), end = new Date(record.endTime).getTime();
     if (!Number.isFinite(start) || (!record.longTerm && (!Number.isFinite(end) || end <= start))) { return '请配置活动时间，结束时间须晚于开始时间。'; }
+    if (!isInteger(record.sort, 0)) { return '活动排序须为不小于 0 的整数。'; }
     if (!isInteger(record.participationDurationMinutes, 1)) { return '活动参与时长须为正整数分钟。'; }
     if (record.agentRestriction.mode !== 'unlimited' && !record.agentRestriction.targets.length) { return '选择代理限制方式后，请填写限制对象。'; }
     if (record.userTagRestriction.mode !== 'unlimited' && !record.userTagRestriction.tags.length) { return '选择标签限制方式后，请至少选择一个标签。'; }
@@ -787,6 +788,7 @@
       endTime: byId('bargainLongTerm').checked ? '' : byId('bargainEndTime').value,
       longTerm: byId('bargainLongTerm').checked,
       enabled: byId('bargainEnabled').checked,
+      sort: byId('bargainSort').value,
       participationDurationMinutes: byId('bargainParticipationMinutes').value,
       agentRestriction: { mode: radioValue('bargainAgentMode'), targets: selectionValues.channels.slice() },
       userTagRestriction: { mode: radioValue('bargainTagMode'), tags: selectionValues.tags.slice() },
@@ -817,6 +819,7 @@
     if (error) { return fail(error); }
     record.participationDurationMinutes = Number(record.participationDurationMinutes);
     record.sameDeviceLimit = Number(record.sameDeviceLimit);
+    record.sort = Number(record.sort);
     record.wagerMultiple = decimalText(decimalHundredths(record.wagerMultiple, true));
     record.rewardAmount = decimalText(decimalHundredths(record.rewardAmount, false));
     record.initialPercentMin = decimalText(decimalHundredths(record.initialPercentMin, true));
@@ -852,6 +855,7 @@
     setFieldValue('bargainTitle', original.title);
     setFieldValue('bargainStartTime', original.startTime);
     setFieldValue('bargainEndTime', original.endTime || original.endTimeFallback);
+    setFieldValue('bargainSort', original.sort == null ? '0' : original.sort);
     setFieldValue('bargainParticipationMinutes', original.participationDurationMinutes);
     setFieldValue('bargainSameDeviceLimit', original.sameDeviceLimit);
     setSelectionValues('appTypes', original.appTypes || []);

@@ -279,6 +279,9 @@
       return item.id !== record.id && (String(item.activityId || item.id) === record.activityId || String(item.id) === record.id);
     });
     if (duplicate) { return { message: '活动标识冲突，请重新保存。' }; }
+    if (!/^\d+$/.test(String(record.sort)) || !Number.isSafeInteger(Number(record.sort)) || Number(record.sort) < 0) {
+      return { message: '活动排序须为不小于 0 的整数。', target: byId('specialPackSort') };
+    }
     if (record.agentRestriction.mode !== 'unlimited' && !record.agentRestriction.targets.length) {
       return { message: '请选择代理限制对应的渠道。', target: byId('specialPackChannelsTrigger') };
     }
@@ -364,7 +367,7 @@
         body: englishContent.body.trim()
       },
       title: englishContent.title.trim(),
-      sort: original && original.sort != null ? original.sort : '0'
+      sort: byId('specialPackSort').value.trim()
     });
     ['name', 'startTime', 'endTime', 'endTimeFallback', 'longTerm', 'wagerMultiple', 'rewardTarget', 'currency', 'appType',
       'sameIpOnce', 'sameWithdrawalAccountOnce', 'bannerImage', 'detailImage', 'descriptionHtml'].forEach(function (key) { delete record[key]; });
@@ -542,6 +545,7 @@
     try { original = getRecords().find(function (record) { return record.id === editId; }); }
     catch (error) { invalidEdit = true; fail('活动配置读取失败，请返回活动列表后重试。'); return; }
     if (!original) { invalidEdit = true; fail('该活动不存在，请返回活动列表后重新打开。'); return; }
+    setField('specialPackSort', original.sort == null ? '0' : original.sort);
     var status = original.status === 'disabled' || original.status === '关闭' || original.enabled === false ? 'disabled' : 'enabled';
     all('input[name="specialPackStatus"]').forEach(function (input) { input.checked = input.value === status; });
     var agentRestriction = original.agentRestriction || { mode: 'unlimited', targets: [] };
@@ -615,6 +619,7 @@
     record = collectRecord(records);
     var issue = firstIssue(record, records);
     if (issue) { fail(issue.message, issue); return; }
+    record.sort = Number(record.sort);
     record.sameDeviceLimit = Number(record.sameDeviceLimit);
     var index = records.findIndex(function (item) { return item.id === record.id; });
     if (index < 0) { records.unshift(record); } else { records[index] = record; }

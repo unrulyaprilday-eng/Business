@@ -524,6 +524,13 @@ $axure.loadDocument({
             ]
           },
           {
+            "id": "gift_purchase_records",
+            "pageName": "礼包购买记录",
+            "type": "Wireframe",
+            "url": "礼包购买记录.html",
+            "children": []
+          },
+          {
             "id": "mazrf0",
             "pageName": "充值分布表",
             "type": "Wireframe",
