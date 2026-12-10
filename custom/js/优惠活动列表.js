@@ -3,6 +3,8 @@
   var RED_PACKET_STORAGE_KEY = 'promoRedPacketActivities';
   var MONTHLY_CHECKIN_STORAGE_KEY = 'promoMonthlyCheckinActivities';
   var RECHARGE_GIFT_STORAGE_KEY = 'promoRechargeGiftActivities';
+  var NEW_USER_GIFT_STORAGE_KEY = 'promoNewUserGiftActivities';
+  var NEW_USER_GIFT_DEFAULT_ID = 'new-user-gift-cycle-reset';
   var COUPON_TASK_STORAGE_KEY = 'promoCouponTaskActivities';
   var WEEKLY_CARD_STORAGE_KEY = 'promoWeeklyCardActivities';
   var SPECIAL_PACK_STORAGE_KEY = 'promoSpecialPackActivities';
@@ -36,8 +38,9 @@
     if (listPage) { listPage.classList.toggle('bargain-list-mode', activeActivityType === '砍一刀'); }
     Array.prototype.forEach.call(tbody.rows, function (row) {
       ensureRankSummaryCells(row);
+      var rowActivityType = row.getAttribute('data-activity-type') || (row.cells[3] ? row.cells[3].textContent.trim() : '');
       var matchesType = activeActivityType === '全部类型' ||
-        (row.cells.length > 3 && row.cells[3].textContent.trim() === activeActivityType);
+        rowActivityType === activeActivityType;
       var matchesName = !activeActivityName ||
         (row.cells.length > 0 && row.cells[0].textContent.trim().toLowerCase().indexOf(activeActivityName.toLowerCase()) >= 0);
       var matches = matchesType && matchesName;
@@ -129,12 +132,13 @@
     records.slice().reverse().forEach(function (record) {
       var row = document.createElement('tr');
       var enabled = record.enabled !== false;
+      row.setAttribute('data-activity-type', '砍一刀');
       row.setAttribute('data-bargain-id', record.id);
       row.innerHTML = [
         '<td>' + escapeHtml(record.name) + '</td>',
         '<td>-</td>',
         '<td title="' + escapeHtml(record.title) + '">' + escapeHtml(record.title) + '</td>',
-        '<td>砍一刀</td>',
+        '<td>砍一刀（Free Cash）</td>',
         '<td>' + escapeHtml(formatRechargeGiftTime(record.startTime)) + '</td>',
         '<td>' + (record.longTerm ? '长期有效' : escapeHtml(formatRechargeGiftTime(record.endTime))) + '</td>',
         '<td>' + escapeHtml(record.wagerMultiple == null ? '1' : record.wagerMultiple) + '</td>',
@@ -201,12 +205,13 @@
         var labels = { 'slot-games': '老虎机', 'live-games': '真人游戏', 'chess-games': '棋牌', 'fishing-games': '捕鱼', 'sports-games': '体育', 'lottery-games': '彩票', 'blockchain-games': '区块链' };
         return labels[id] || id;
       }).join('、') : '-';
+      row.setAttribute('data-activity-type', '特惠礼包');
       row.setAttribute('data-special-pack-id', record.id);
       row.innerHTML = [
         '<td title="' + escapeHtml(activityId) + '">' + escapeHtml(activityId) + '</td>',
         '<td title="' + escapeHtml(games) + '">' + escapeHtml(games) + '</td>',
         '<td title="' + escapeHtml(descriptionTitle) + '">' + escapeHtml(descriptionTitle) + '</td>',
-        '<td>特惠礼包</td>',
+        '<td>特惠礼包（Special Offer）</td>',
         '<td>活动本次开启</td>',
         '<td>按礼包组时长</td>',
         '<td>日、周、月</td>',
@@ -525,6 +530,91 @@
     if (setRechargeGiftRecords(records)) { renderRechargeGiftRows(records); }
   }
 
+  function getNewUserGiftRecords() {
+    try {
+      var raw = window.localStorage.getItem(NEW_USER_GIFT_STORAGE_KEY);
+      var records = raw === null ? [{
+        id: NEW_USER_GIFT_DEFAULT_ID,
+        template: '新客礼包',
+        name: '新客礼包',
+        title: '周期重置新客礼包',
+        startTime: '2026-04-01T00:00',
+        endTime: '',
+        longTerm: true,
+        packageMode: 'cycle',
+        resetCycle: 'weekly',
+        enabled: true,
+        visible: true,
+        sort: '0'
+      }] : JSON.parse(raw);
+      if (!Array.isArray(records) || records.some(function (record) {
+        return !record || typeof record !== 'object' || typeof record.id !== 'string' || !record.id;
+      })) { throw new Error('Invalid new user gift records'); }
+      if (raw === null) { window.localStorage.setItem(NEW_USER_GIFT_STORAGE_KEY, JSON.stringify(records)); }
+      return records;
+    } catch (error) {
+      window.alert('新客礼包活动数据读取失败，请检查浏览器本地存储后重试。');
+      return null;
+    }
+  }
+
+  function setNewUserGiftRecords(records) {
+    try {
+      window.localStorage.setItem(NEW_USER_GIFT_STORAGE_KEY, JSON.stringify(records));
+      return true;
+    } catch (error) {
+      window.alert('新客礼包活动保存失败，请检查浏览器存储权限或剩余空间后重试。');
+      return false;
+    }
+  }
+
+  function renderNewUserGiftRows(records) {
+    var tbody = document.getElementById('promoActivityRows');
+    var cycleLabels = { daily: '每日', weekly: '每周', monthly: '每月' };
+    if (!tbody) { return; }
+    if (!records) { records = getNewUserGiftRecords(); }
+    if (!records) { return; }
+    Array.prototype.forEach.call(tbody.querySelectorAll('[data-new-user-gift-id]'), function (row) { row.remove(); });
+    records.slice().reverse().forEach(function (record) {
+      var row = document.createElement('tr');
+      var enabled = record.enabled !== false;
+      var visible = record.visible !== false;
+      row.setAttribute('data-activity-type', '新客礼包');
+      row.setAttribute('data-new-user-gift-id', record.id);
+      row.innerHTML = [
+        '<td>' + escapeHtml(record.name || '新客礼包') + '</td>',
+        '<td>全部游戏</td>',
+        '<td title="' + escapeHtml(record.title || '周期重置新客礼包') + '">' + escapeHtml(record.title || '周期重置新客礼包') + '</td>',
+        '<td>新客礼包（New User Bonus）</td>',
+        '<td>' + escapeHtml(formatRechargeGiftTime(record.startTime)) + '</td>',
+        '<td>' + (record.longTerm ? '长期有效' : escapeHtml(formatRechargeGiftTime(record.endTime))) + '</td>',
+        '<td>' + (cycleLabels[record.resetCycle] || '每周') + '重置</td>',
+        '<td>按周期重置</td>',
+        '<td>各档分别设置</td>',
+        '<td><button class="switch' + (visible ? ' on' : '') + '" type="button" data-new-user-gift-visible role="switch" aria-checked="' + visible + '" aria-label="活动可见"></button></td>',
+        '<td><button class="switch' + (enabled ? ' on' : '') + '" type="button" data-new-user-gift-enabled role="switch" aria-checked="' + enabled + '" aria-label="活动启用"></button></td>',
+        '<td>' + escapeHtml(record.sort == null ? '0' : record.sort) + '</td>',
+        '<td>admin</td>',
+        '<td class="actions"><button type="button" data-new-user-gift-view>查看</button><button type="button" data-new-user-gift-edit>编辑</button><button class="danger" type="button" data-new-user-gift-delete>删除</button></td>'
+      ].join('');
+      tbody.insertBefore(row, tbody.firstChild);
+    });
+    applyActivityFilter();
+  }
+
+  function updateNewUserGiftRecord(id, field) {
+    var records = getNewUserGiftRecords();
+    if (!records) { return; }
+    var record = records.find(function (item) { return item.id === id; });
+    if (!record) {
+      window.alert('该新客礼包活动已不存在，请刷新列表。');
+      renderNewUserGiftRows(records);
+      return;
+    }
+    record[field] = record[field] === false;
+    if (setNewUserGiftRecords(records)) { renderNewUserGiftRows(records); }
+  }
+
   function escapeHtml(value) {
     return String(value == null ? '' : value)
       .replace(/&/g, '&amp;')
@@ -666,6 +756,12 @@
     return String(value || '').replace('T', ' ') + (value ? ':00' : '');
   }
 
+  function isNewUserGiftChallengeName(value) {
+    var name = String(value || '').trim();
+    var normalized = name.toLowerCase().replace(/[^a-z0-9]/g, '');
+    return normalized === 'newuserbonus' || normalized === 'newusergift' || name === '新客礼包' || name === '新手奖励';
+  }
+
   function renderChallengeRows() {
     var tbody = document.getElementById('promoActivityRows');
     var records = getRecords();
@@ -675,7 +771,7 @@
     }
     existing = tbody.querySelectorAll('[data-challenge-id]');
     Array.prototype.forEach.call(existing, function (row) { row.remove(); });
-    records.slice().reverse().forEach(function (record) {
+    records.filter(function (record) { return !isNewUserGiftChallengeName(record.name); }).slice().reverse().forEach(function (record) {
       var row = document.createElement('tr');
       var enabled = record.enabled !== false;
       row.setAttribute('data-challenge-id', record.id);
@@ -819,6 +915,7 @@
       activeActivityType = requestedType;
     }
     renderChallengeRows();
+    renderNewUserGiftRows();
     renderRedPacketRows();
     renderMonthlyCheckinRows();
     renderRechargeGiftRows();
@@ -871,6 +968,7 @@
         var redPacketRow = event.target.closest('[data-red-packet-id]');
         var monthlyCheckinRow = event.target.closest('[data-monthly-checkin-id]');
         var rechargeGiftRow = event.target.closest('[data-recharge-gift-id]');
+        var newUserGiftRow = event.target.closest('[data-new-user-gift-id]');
         var weeklyCardRow = event.target.closest('[data-weekly-card-id]');
         var specialPackRow = event.target.closest('[data-special-pack-id]');
         var bargainRow = event.target.closest('[data-bargain-id]');
@@ -987,6 +1085,29 @@
           }
           return;
         }
+        if (newUserGiftRow) {
+          id = newUserGiftRow.getAttribute('data-new-user-gift-id');
+          if (event.target.closest('[data-new-user-gift-view], [data-new-user-gift-edit]')) {
+            window.location.href = '新增活动.html?template=' + encodeURIComponent('新客礼包') + '&newUserGiftId=' + encodeURIComponent(id) +
+              (event.target.closest('[data-new-user-gift-view]') ? '&mode=view' : '');
+            return;
+          }
+          if (event.target.closest('[data-new-user-gift-visible]')) {
+            updateNewUserGiftRecord(id, 'visible');
+            return;
+          }
+          if (event.target.closest('[data-new-user-gift-enabled]')) {
+            updateNewUserGiftRecord(id, 'enabled');
+            return;
+          }
+          if (event.target.closest('[data-new-user-gift-delete]') && window.confirm('确定删除该新客礼包活动吗？删除后不可恢复。')) {
+            var newUserGiftRecords = getNewUserGiftRecords();
+            if (newUserGiftRecords && setNewUserGiftRecords(newUserGiftRecords.filter(function (record) { return record.id !== id; }))) {
+              renderNewUserGiftRows();
+            }
+          }
+          return;
+        }
         if (rechargeGiftRow) {
           id = rechargeGiftRow.getAttribute('data-recharge-gift-id');
           if (event.target.closest('[data-recharge-gift-view], [data-recharge-gift-edit]')) {
@@ -1074,7 +1195,7 @@
     }
 
     document.querySelectorAll('.switch').forEach(function (toggle) {
-      if (toggle.closest('[data-challenge-id], [data-red-packet-id], [data-monthly-checkin-id], [data-recharge-gift-id], [data-weekly-card-id], [data-special-pack-id], [data-bargain-id], [data-lucky-wheel-id], [data-reward-wheel-id], [data-coupon-task-id]')) { return; }
+      if (toggle.closest('[data-challenge-id], [data-red-packet-id], [data-monthly-checkin-id], [data-recharge-gift-id], [data-new-user-gift-id], [data-weekly-card-id], [data-special-pack-id], [data-bargain-id], [data-lucky-wheel-id], [data-reward-wheel-id], [data-coupon-task-id]')) { return; }
       toggle.addEventListener('click', function () { toggle.classList.toggle('on'); });
     });
   });

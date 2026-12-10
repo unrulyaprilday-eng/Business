@@ -14,6 +14,7 @@
     "\u5956\u52b1\u8f6c\u76d8": 10,
     "\u6253\u7801\u8d60\u91d1": 11,
     "\u7279\u60e0\u793c\u5305": 12,
+    "\u65b0\u5ba2\u793c\u5305": 0,
     "\u780d\u4e00\u5200": 13,
     "\u6392\u884c\u699c": 0
   };
@@ -21,8 +22,7 @@
   var CHALLENGE_NAME_OPTIONS = [
     { value: "holiday-benefits", label: "Holiday Benefits", localLabel: "\u8282\u65e5\u798f\u5229" },
     { value: "carnival", label: "Carnival", localLabel: "\u5609\u5e74\u534e" },
-    { value: "challenge", label: "Challenge", localLabel: "\u6311\u6218" },
-    { value: "new-user-bonus", label: "New-User Bonus", localLabel: "\u65b0\u624b\u5956\u52b1" }
+    { value: "challenge", label: "Challenge", localLabel: "\u6311\u6218" }
   ];
 
   var panelStateCache = {};
@@ -1165,6 +1165,13 @@
     return option ? option.label : "";
   }
 
+  function isNewUserGiftChallengeName(value) {
+    var name = String(value || "").trim();
+    var normalized = name.toLowerCase().replace(/[^a-z0-9]/g, "");
+    return normalized === "newuserbonus" || normalized === "newusergift" ||
+      name === "\u65b0\u5ba2\u793c\u5305" || name === "\u65b0\u624b\u5956\u52b1";
+  }
+
   function syncChallengeNamePicker() {
     var select = document.getElementById("challengeNamePreset");
     var customInput = document.getElementById("challengeNameCustom");
@@ -1271,6 +1278,10 @@
       return;
     }
     record = collectChallengeRecord();
+    if (isNewUserGiftChallengeName(record.name)) {
+      window.alert("New-User Bonus \u5df2\u6539\u4e3a\u793c\u5305\u6d3b\u52a8\uff0c\u8bf7\u4ece\u201c\u65b0\u5ba2\u793c\u5305\u201d\u6a21\u677f\u8fdb\u884c\u914d\u7f6e\u3002");
+      return;
+    }
     if (!record.vips.length || !record.taskTypes.length || !record.tasks.length) {
       window.alert("\u8bf7\u81f3\u5c11\u9009\u62e9\u4e00\u4e2aVIP\u7b49\u7ea7\u548c\u4e00\u79cd\u4efb\u52a1\u7c7b\u578b\u3002");
       return;
@@ -2027,6 +2038,12 @@
       }
       if (new URLSearchParams(window.location.search).get("template") === "\u6253\u7801\u8d60\u91d1") {
         select.value = "\u6253\u7801\u8d60\u91d1";
+      }
+      if (new URLSearchParams(window.location.search).has("firstRechargeId")) {
+        select.value = "\u9996\u5145\u5956\u52b1";
+      }
+      if (new URLSearchParams(window.location.search).has("newUserGiftId") || new URLSearchParams(window.location.search).get("template") === "\u65b0\u5ba2\u793c\u5305") {
+        select.value = "\u65b0\u5ba2\u793c\u5305";
       }
       if (new URLSearchParams(window.location.search).has("challengeId")) {
         select.value = "\u8fde\u7eed\u6311\u6218";

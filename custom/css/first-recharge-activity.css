@@ -44,15 +44,31 @@ body.first-charge-template-active.activity-layout-unified #u6 > #u6_state0 > #u6
 .fr-section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .fr-section-head h3 { margin-bottom: 8px; }
 .fr-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 12px 32px; }
+.fr-activity-layout { display: grid; gap: 12px; }
+.fr-time-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 12px 32px; }
+.fr-activity-line { grid-column: 1 / -1; }
+.fr-restriction-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 12px 28px; }
+.fr-restriction-card { display: grid; min-width: 0; align-content: start; gap: 8px; padding: 10px 0; border-top: 1px solid #edf1f6; }
+.fr-restriction-mode,
+.fr-dependent-row { grid-template-columns: 124px minmax(0, 1fr); gap: 8px; }
+.fr-restriction-mode > span,
+.fr-dependent-row > span { grid-column: 1; }
+.fr-restriction-mode > .fr-choice-set,
+.fr-restriction-mode > .fr-hint,
+.fr-dependent-row > :not(span) { grid-column: 2; }
+.fr-restriction-card .fr-hint { margin: 2px 0 0; }
+.fr-choice-field .fr-choice-set,
+.fr-restriction-mode .fr-choice-set { flex-wrap: nowrap; gap: 8px 16px; white-space: nowrap; }
+.fr-choice-field > .fr-hint { grid-column: 2; margin: 2px 0 0; }
+.fr-extra-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 12px 32px; padding-top: 4px; }
+.fr-extra-app { grid-column: 1 / -1; }
+.fr-extra-device,
+.fr-extra-type { align-self: start; }
 .fr-field { display: grid; grid-template-columns: 140px minmax(0, 1fr); align-items: start; gap: 10px; min-width: 0; }
+.fr-basic-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 20px; }
 .fr-field > span { padding-top: 7px; white-space: nowrap; text-align: right; color: #5d6d84; }
 .fr-wide { grid-column: 1 / -1; }
-.fr-fieldset { display: grid; grid-template-columns: 140px minmax(0, 1fr); align-items: start; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
-.fr-fieldset > legend { grid-column: 1; padding: 7px 0 0; color: #5d6d84; text-align: right; white-space: nowrap; }
-.fr-fieldset > .fr-choice-set,
-.fr-fieldset > .fr-hint { grid-column: 2; }
 .fr-choice-set { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; min-height: 34px; }
-.fr-fieldset .fr-choice-set { flex-wrap: nowrap; gap: 8px 16px; white-space: nowrap; }
 .fr-choice-set label,
 .fr-check-grid label { display: inline-flex; align-items: center; gap: 6px; min-height: 26px; color: #40526c; font-weight: 400; white-space: nowrap; }
 .fr-form input[type="radio"] { appearance: none; width: 16px; height: 16px; flex: 0 0 16px; margin: 0; border: 1px solid #b8c4d3; border-radius: 50%; background: #fff; cursor: pointer; }
@@ -171,8 +187,13 @@ body.first-charge-template-active.activity-layout-unified #u6 > #u6_state0 > #u6
   .fr-scroll { padding-right: 12px; padding-left: 12px; }
   .fr-section-nav { gap: 18px; overflow-x: auto; }
   .fr-grid { grid-template-columns: minmax(0, 1fr); }
+  .fr-time-grid,
+  .fr-restriction-grid,
+  .fr-extra-grid { grid-template-columns: minmax(0, 1fr); }
+  .fr-extra-app { grid-column: auto; }
+  .fr-restriction-mode,
+  .fr-dependent-row { grid-template-columns: 132px minmax(0, 1fr); }
   .fr-field { grid-template-columns: 132px minmax(0, 1fr); }
-  .fr-fieldset { grid-template-columns: 132px minmax(0, 1fr); }
   .fr-date-input { width: 180px; }
   .fr-display-grid { grid-template-columns: minmax(0, 1fr); }
   .fr-locale-grid { grid-template-columns: minmax(0, 1fr); }
@@ -187,13 +208,17 @@ body.first-charge-template-active.activity-layout-unified #u6 > #u6_state0 > #u6
 }
 
 @media (max-width: 520px) {
-  .fr-field,
-  .fr-fieldset { grid-template-columns: minmax(0, 1fr); gap: 5px; }
-  .fr-field > span,
-  .fr-fieldset > legend { padding-top: 0; text-align: left; }
-  .fr-fieldset > legend,
-  .fr-fieldset > .fr-choice-set,
-  .fr-fieldset > .fr-hint { grid-column: 1; }
+  .fr-field { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+  .fr-field > span { padding-top: 0; text-align: left; }
+  .fr-restriction-mode,
+  .fr-dependent-row { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+  .fr-restriction-mode > span,
+  .fr-restriction-mode > .fr-choice-set,
+  .fr-restriction-mode > .fr-hint,
+  .fr-dependent-row > :not(span) { grid-column: 1; }
+  .fr-choice-field > .fr-hint { grid-column: 1; }
+  .fr-choice-field .fr-choice-set,
+  .fr-restriction-mode .fr-choice-set { flex-wrap: wrap; white-space: normal; }
   .fr-check-grid,
   .fr-vip-grid { grid-template-columns: repeat(3, minmax(0, max-content)); }
   .fr-duration-input { flex-wrap: wrap; }

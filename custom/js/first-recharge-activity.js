@@ -1,10 +1,13 @@
 (function () {
   "use strict";
 
-  var STORAGE_KEY = "promoFirstRechargeActivities";
+  var FIRST_RECHARGE_STORAGE_KEY = "promoFirstRechargeActivities";
+  var NEW_USER_GIFT_STORAGE_KEY = "promoNewUserGiftActivities";
   var CHANNEL_CONFIG_KEY = "business.channel-management.v1";
   var ACTIVITY_TYPE = "首充奖励";
+  var NEW_USER_GIFT_TYPE = "新客礼包";
   var DEFAULT_ID = "welcome-tiered-first-charge";
+  var NEW_USER_GIFT_DEFAULT_ID = "new-user-gift-cycle-reset";
   var GAME_TYPES = ["小游戏", "彩票", "电子", "棋牌", "捕鱼", "视讯", "体育"];
   var APP_TYPES = ["native", "pwa", "fast"];
   var SUPPORTED_LOCALES = [
@@ -13,7 +16,7 @@
     { value: "es", label: "Español" }
   ];
   var query = new URLSearchParams(window.location.search);
-  var editId = query.get("firstRechargeId");
+  var editId = query.get("newUserGiftId") || query.get("firstRechargeId");
   var readOnly = query.get("mode") === "view";
   var editor = document.getElementById("firstRechargeEditor");
   var form = document.getElementById("firstRechargeForm");
@@ -29,6 +32,15 @@
   var selectionCatalog = { channels: [], tags: [] };
   var restrictionModes = { agent: "unlimited", tags: "unlimited" };
 
+  function currentActivityType() {
+    if (query.has("newUserGiftId") || query.get("template") === NEW_USER_GIFT_TYPE ||
+        templateSelect && templateSelect.value === NEW_USER_GIFT_TYPE) { return NEW_USER_GIFT_TYPE; }
+    return ACTIVITY_TYPE;
+  }
+  function currentStorageKey() {
+    return currentActivityType() === NEW_USER_GIFT_TYPE ? NEW_USER_GIFT_STORAGE_KEY : FIRST_RECHARGE_STORAGE_KEY;
+  }
+
   function byId(id) { return document.getElementById(id); }
   function all(selector, root) { return Array.prototype.slice.call((root || document).querySelectorAll(selector)); }
   function checkedValues(selector, attribute) {
@@ -43,30 +55,28 @@
   }
   function defaultLocalizedContent() {
     return {
-      en: {
-        title: "Welcome Bonus",
-        introduction: "New members can purchase a package within the configured time limit. Tier purchase limits apply.",
-        image: "",
-        descriptionHtml: "<p>Complete payment for a package tier to receive the deposit amount and its bonus. Only successful payments count toward the purchase limit.</p>"
-      },
-      pt: { title: "", introduction: "", image: "", descriptionHtml: "" },
-      es: { title: "", introduction: "", image: "", descriptionHtml: "" }
+      en: { image: "" },
+      pt: { image: "" },
+      es: { image: "" }
     };
   }
   function localeDraft(locale) {
-    if (!localizedDrafts[locale]) { localizedDrafts[locale] = { title: "", introduction: "", image: "", descriptionHtml: "" }; }
+    if (!localizedDrafts[locale]) { localizedDrafts[locale] = { image: "" }; }
     return localizedDrafts[locale];
   }
-  function defaultRecord(id) {
+  function defaultRecord(id, activityType) {
+    var isNewUserGift = (activityType || currentActivityType()) === NEW_USER_GIFT_TYPE;
     return {
-      id: id || DEFAULT_ID,
-      name: "首充礼包",
-      title: "首充礼包",
+      id: id || (isNewUserGift ? NEW_USER_GIFT_DEFAULT_ID : DEFAULT_ID),
+      template: isNewUserGift ? NEW_USER_GIFT_TYPE : ACTIVITY_TYPE,
+      name: isNewUserGift ? NEW_USER_GIFT_TYPE : "首充礼包",
+      title: isNewUserGift ? NEW_USER_GIFT_TYPE : "首充礼包",
       startTime: "",
       endTime: "",
       endTimeFallback: "",
       longTerm: false,
-      packageMode: "registration",
+      packageMode: isNewUserGift ? "cycle" : "registration",
+      resetCycle: isNewUserGift ? "weekly" : "daily",
       timeLimitHours: 24,
       registrationCountdown: { enabled: true, days: 1, hours: 0 },
       sort: "0",
@@ -78,7 +88,7 @@
       participationApps: ["ios", "android", "pc"],
       sameDeviceEnabled: false,
       appTypes: [],
-      introduction: "新会员可在注册限时内购买礼包，各档限购次数以活动配置为准。",
+      introduction: isNewUserGift ? "新客可在指定周期内购买礼包，各档限购次数在周期结束后重置。" : "新会员可在注册限时内购买礼包，各档限购次数以活动配置为准。",
       bannerImage: "",
       descriptionHtml: "<p>完成礼包档位的支付后，按对应档位发放充值本金和赠金。只有支付成功的订单计入限购次数。</p>",
       localizedContent: defaultLocalizedContent(),
@@ -100,7 +110,7 @@
     };
   }
   function readRecords() {
-    var raw = window.localStorage.getItem(STORAGE_KEY);
+    var raw = window.localStorage.getItem(currentStorageKey());
     var records = raw === null ? [] : JSON.parse(raw);
     if (!Array.isArray(records) || records.some(function (record) {
       return !record || typeof record !== "object" || typeof record.id !== "string" || !record.id;
@@ -111,10 +121,6 @@
     errorNode.textContent = message;
     errorNode.hidden = !message;
     if (control) { control.focus(); }
-  }
-  function saveCurrentLocale() {
-    var content = localeDraft(activeLocale);
-    content.image = content.image || "";
   }
   function renderLocaleImage() {
     var source = localeDraft(activeLocale).image;
@@ -159,27 +165,16 @@
     };
     reader.readAsDataURL(file);
   }
-  function setLocalizedContent(record) {
-    var localized = record && record.localizedContent;
+  function setLocalizedContent(record, sourceRecord) {
+    var legacy = sourceRecord || record || {};
+    var localized = legacy.localizedContent;
     var hasLocalized = localized && typeof localized === "object" && !Array.isArray(localized);
-    var legacy = record || {};
-    var defaults = defaultLocalizedContent();
     localizedDrafts = Object.create(null);
     SUPPORTED_LOCALES.forEach(function (locale) {
       var source = hasLocalized && localized[locale.value] && typeof localized[locale.value] === "object" ? localized[locale.value] : {};
       var isEnglish = locale.value === "en";
       var image = typeof source.image === "string" ? source.image : (isEnglish ? legacy.bannerImage || "" : "");
-      var title = typeof source.title === "string" ? source.title : (isEnglish ? legacy.title || defaults.en.title : "");
-      var introduction = typeof source.introduction === "string" ? source.introduction :
-        typeof source.intro === "string" ? source.intro : (isEnglish ? legacy.introduction || defaults.en.introduction : "");
-      var descriptionHtml = typeof source.descriptionHtml === "string" ? source.descriptionHtml :
-        (isEnglish ? legacy.descriptionHtml || defaults.en.descriptionHtml : "");
-      localizedDrafts[locale.value] = {
-        title: title,
-        introduction: introduction,
-        image: /^data:image\/(png|jpeg|webp);base64,/i.test(image) ? image : "",
-        descriptionHtml: sanitizeDescription(descriptionHtml)
-      };
+      localizedDrafts[locale.value] = { image: /^data:image\/(png|jpeg|webp);base64,/i.test(image) ? image : "" };
     });
     activeLocale = "en";
     showLocale(activeLocale);
@@ -203,7 +198,7 @@
       button.addEventListener("click", function () {
         var locale = button.getAttribute("data-fr-locale-tab");
         if (!SUPPORTED_LOCALES.some(function (item) { return item.value === locale; })) { return; }
-        saveCurrentLocale(); showLocale(locale); showError("");
+        showLocale(locale); showError("");
       });
       button.addEventListener("keydown", function (event) {
         var index = tabs.indexOf(button);
@@ -245,11 +240,6 @@
     }
     clean(template.content);
     return template.innerHTML;
-  }
-  function descriptionText(html) {
-    var container = document.createElement("div");
-    container.innerHTML = sanitizeDescription(html);
-    return container.textContent || "";
   }
   function amountMinor(value, allowZero) {
     var match = /^(\d+)(?:\.(\d{1,2}))?$/.exec(String(value == null ? "" : value).trim());
@@ -413,19 +403,34 @@
     var mode = radioValue("firstRechargePackageMode", "registration");
     byId("firstRechargeTimeLimitHint").textContent = mode === "registration"
       ? "注册后开始计时，默认 24 小时。"
-      : "按每日礼包周期计算有效时长，默认 24 小时。";
+      : "每日限时沿用后台现有礼包模板规则。";
+  }
+  function syncCycleFields() {
+    var isNewUserGift = currentActivityType() === NEW_USER_GIFT_TYPE;
+    var modeField = byId("firstRechargePackageModeField");
+    var hoursField = byId("firstRechargeLimitHoursField");
+    var cycleField = byId("firstRechargeCycleField");
+    var limitHours = byId("firstRechargeLimitHours");
+    if (modeField) { modeField.hidden = isNewUserGift; }
+    if (hoursField) { hoursField.hidden = isNewUserGift; }
+    if (cycleField) { cycleField.hidden = !isNewUserGift; }
+    all('input[name="firstRechargePackageMode"]').forEach(function (input) { input.disabled = isNewUserGift || readOnly; });
+    if (limitHours) { limitHours.disabled = isNewUserGift || readOnly; }
+    if (byId("firstRechargeResetCycle")) { byId("firstRechargeResetCycle").disabled = !isNewUserGift || readOnly; }
   }
   function updateDescriptionCount() {
     var text = byId("firstRechargeDescription").innerText || "";
     byId("firstRechargeDescriptionCount").textContent = "Character Count: " + text.replace(/\s/g, "").length;
   }
   function normalizeRecord(source) {
-    var record = Object.assign(defaultRecord(source.id), source);
+    var activityType = source.template === NEW_USER_GIFT_TYPE ? NEW_USER_GIFT_TYPE : (source.template || currentActivityType());
+    var record = Object.assign(defaultRecord(source.id, activityType), source);
     var countdown = source.registrationCountdown && typeof source.registrationCountdown === "object" ? source.registrationCountdown : {};
     if (source.timeLimitHours == null) {
       record.timeLimitHours = countdown.enabled ? Number(countdown.days || 0) * 24 + Number(countdown.hours || 0) : 24;
     }
-    if (["registration", "daily"].indexOf(record.packageMode) < 0) { record.packageMode = "registration"; }
+    if (["registration", "daily", "cycle"].indexOf(record.packageMode) < 0) { record.packageMode = activityType === NEW_USER_GIFT_TYPE ? "cycle" : "registration"; }
+    if (["daily", "weekly", "monthly"].indexOf(record.resetCycle) < 0) { record.resetCycle = "weekly"; }
     if (!record.participation || typeof record.participation !== "object") { record.participation = { mode: "all", vipLevels: [] }; }
     if (!Array.isArray(record.gameTypes)) { record.gameTypes = GAME_TYPES.slice(); }
     if (!Array.isArray(record.participationApps)) { record.participationApps = ["ios", "android", "pc"]; }
@@ -451,15 +456,18 @@
     return record;
   }
   function applyRecord(record) {
-    document.getElementById("firstRechargeName").value = record.name === "新客礼包" || !record.name ? "首充礼包" : record.name;
+    var activityType = record.template === NEW_USER_GIFT_TYPE ? NEW_USER_GIFT_TYPE : ACTIVITY_TYPE;
+    byId("firstRechargeTemplate").value = activityType === NEW_USER_GIFT_TYPE ? "新客礼包（New User Bonus）" : "首充礼包（Welcome Bonus）";
+    document.getElementById("firstRechargeName").value = record.name === "新客礼包" || !record.name ? (activityType === NEW_USER_GIFT_TYPE ? NEW_USER_GIFT_TYPE : "首充礼包") : record.name;
     byId("firstRechargeStartTime").value = record.startTime || "";
     byId("firstRechargeEndTime").value = record.longTerm ? "" : record.endTime || record.endTimeFallback || "";
     byId("firstRechargeEndTime").dataset.longTermFallback = record.endTimeFallback || record.endTime || "";
     byId("firstRechargeLongTerm").checked = record.longTerm === true;
     byId("firstRechargeSort").value = record.sort;
     setRadioValue("firstRechargeStatus", record.enabled === false ? "disabled" : "enabled");
-    setRadioValue("firstRechargePackageMode", record.packageMode);
+    setRadioValue("firstRechargePackageMode", record.packageMode === "cycle" ? "registration" : record.packageMode);
     byId("firstRechargeLimitHours").value = String(record.timeLimitHours || 24);
+    byId("firstRechargeResetCycle").value = record.resetCycle || "weekly";
     all('[data-fr-game]').forEach(function (input) { input.checked = record.gameTypes.indexOf(input.getAttribute("data-fr-game")) >= 0; });
     byId("firstRechargeAllMembers").checked = record.participation.mode === "all" || !Array.isArray(record.participation.vipLevels) || !record.participation.vipLevels.length;
     all('[data-fr-vip]').forEach(function (input) { input.checked = (record.participation.vipLevels || []).indexOf(input.getAttribute("data-fr-vip")) >= 0; });
@@ -477,22 +485,23 @@
       byId("firstRechargeAppType").appendChild(unavailable);
     }
     byId("firstRechargeAppType").value = appType;
-    byId("firstRechargeTitle").value = record.title === "新客礼包" || !record.title ? "首充礼包" : record.title;
+    byId("firstRechargeTitle").value = record.title === "新客礼包" || !record.title ? (activityType === NEW_USER_GIFT_TYPE ? NEW_USER_GIFT_TYPE : "首充礼包") : record.title;
     byId("firstRechargeIntroduction").value = record.introduction;
     if (typeof record.descriptionHtml === "string") { byId("firstRechargeDescription").innerHTML = sanitizeDescription(record.descriptionHtml); }
     renderTiers(record.tiers);
-    syncRestrictionFields(); syncParticipants(); syncLongTerm(); syncPackageMode(); updateDescriptionCount();
+    syncRestrictionFields(); syncParticipants(); syncLongTerm(); syncPackageMode(); syncCycleFields(); updateDescriptionCount();
     ["channels", "tags"].forEach(function (kind) { updateSelectionSummary(kind); renderSelectionOptions(kind, ""); });
   }
   function loadRecord() {
     try {
       var records = readRecords();
       original = editId ? records.find(function (record) { return record.id === editId; }) : null;
-      if (editId && !original && editId === DEFAULT_ID) { original = defaultRecord(DEFAULT_ID); }
-      if (editId && !original) { storageFailed = true; showError("未找到该首充活动，请返回活动列表重新选择。"); return; }
+      if (editId && !original && editId === DEFAULT_ID) { original = defaultRecord(DEFAULT_ID, ACTIVITY_TYPE); }
+      if (editId && !original && editId === NEW_USER_GIFT_DEFAULT_ID) { original = defaultRecord(NEW_USER_GIFT_DEFAULT_ID, NEW_USER_GIFT_TYPE); }
+      if (editId && !original) { storageFailed = true; showError("未找到该礼包活动，请返回活动列表重新选择。"); return; }
       var record = normalizeRecord(original || defaultRecord());
       applyRecord(record);
-      setLocalizedContent(record);
+      setLocalizedContent(record, original || record);
     } catch (error) {
       storageFailed = true;
       showError("活动配置读取失败，未覆盖原有数据。请检查浏览器存储后重试。");
@@ -507,24 +516,27 @@
     if (cancelText) { cancelText.textContent = "返回"; }
   }
   function collectRecord() {
-    saveCurrentLocale();
     var record = Object.assign({}, original || defaultRecord());
+    var activityType = currentActivityType();
+    var isNewUserGift = activityType === NEW_USER_GIFT_TYPE;
     var mode = radioValue("firstRechargePackageMode", "registration");
     var timeLimitHours = byId("firstRechargeLimitHours").value;
     var appType = byId("firstRechargeAppType").value;
     var vipLevels = checkedValues('[data-fr-vip]:checked', "data-fr-vip");
     var gameTypes = checkedValues('[data-fr-game]:checked', "data-fr-game");
     var hours = Number(timeLimitHours);
-    record.id = editId || DEFAULT_ID;
+    record.id = editId || (isNewUserGift ? "new-user-gift-" + Date.now() : DEFAULT_ID);
+    record.template = activityType;
     record.name = byId("firstRechargeName").value.trim();
     record.title = byId("firstRechargeTitle").value.trim();
     record.startTime = byId("firstRechargeStartTime").value;
     record.endTime = byId("firstRechargeLongTerm").checked ? "" : byId("firstRechargeEndTime").value;
     record.endTimeFallback = byId("firstRechargeEndTime").dataset.longTermFallback || "";
     record.longTerm = byId("firstRechargeLongTerm").checked;
-    record.packageMode = mode;
+    record.packageMode = isNewUserGift ? "cycle" : mode;
+    record.resetCycle = isNewUserGift ? byId("firstRechargeResetCycle").value : record.resetCycle || "daily";
     record.timeLimitHours = timeLimitHours;
-    record.registrationCountdown = { enabled: mode === "registration", days: Math.floor(hours / 24), hours: hours % 24 };
+    record.registrationCountdown = { enabled: !isNewUserGift && mode === "registration", days: Math.floor(hours / 24), hours: hours % 24 };
     record.sort = byId("firstRechargeSort").value;
     record.enabled = radioValue("firstRechargeStatus", "enabled") === "enabled";
     record.gameTypes = gameTypes;
@@ -536,7 +548,10 @@
     record.sameDeviceEnabled = byId("firstRechargeSameDeviceEnabled").checked;
     record.appType = appType;
     record.appTypes = appType ? [appType] : [];
-    record.localizedContent = JSON.parse(JSON.stringify(localizedDrafts));
+    record.localizedContent = {};
+    SUPPORTED_LOCALES.forEach(function (locale) {
+      record.localizedContent[locale.value] = { image: localeDraft(locale.value).image || "" };
+    });
     record.introduction = byId("firstRechargeIntroduction").value.trim();
     record.bannerImage = localizedDrafts.en.image || "";
     record.descriptionHtml = sanitizeDescription(byId("firstRechargeDescription").innerHTML);
@@ -566,12 +581,17 @@
     return record;
   }
   function validateRecord(record) {
+    var isNewUserGift = record.template === NEW_USER_GIFT_TYPE;
     if (!record.name) { return { message: "请输入活动名称。", control: byId("firstRechargeName") }; }
     if (!record.title) { return { message: "请输入活动标题。", control: byId("firstRechargeTitle") }; }
     var startTime = new Date(record.startTime).getTime(), endTime = new Date(record.endTime).getTime();
     if (!Number.isFinite(startTime) || (!record.longTerm && (!Number.isFinite(endTime) || endTime <= startTime))) { return { message: "请配置有效活动时间，结束时间须晚于开始时间。", control: byId("firstRechargeStartTime") }; }
     if (!/^\d+$/.test(String(record.sort)) || !Number.isSafeInteger(Number(record.sort)) || Number(record.sort) < 0) { return { message: "活动排序须为不小于 0 的整数。", control: byId("firstRechargeSort") }; }
-    if (["registration", "daily"].indexOf(record.packageMode) < 0 || !/^\d+$/.test(String(record.timeLimitHours)) || !Number.isSafeInteger(Number(record.timeLimitHours)) || Number(record.timeLimitHours) < 1) { return { message: "礼包限时时长须为大于 0 的整数小时。", control: byId("firstRechargeLimitHours") }; }
+    if (isNewUserGift) {
+      if (["daily", "weekly", "monthly"].indexOf(record.resetCycle) < 0) { return { message: "请选择有效的礼包重置周期。", control: byId("firstRechargeResetCycle") }; }
+    } else if (["registration", "daily"].indexOf(record.packageMode) < 0 || !/^\d+$/.test(String(record.timeLimitHours)) || !Number.isSafeInteger(Number(record.timeLimitHours)) || Number(record.timeLimitHours) < 1) {
+      return { message: "礼包限时时长须为大于 0 的整数小时。", control: byId("firstRechargeLimitHours") };
+    }
     if (!record.gameTypes.length) { return { message: "至少选择一种奖金流水适用游戏类型。", control: document.querySelector('[data-fr-game]') }; }
     if (record.participation.mode !== "all" && !record.participation.vipLevels.length) { return { message: "请选择至少一个参与 VIP 等级。", control: document.querySelector('[data-fr-vip]') }; }
     if (record.agentRestriction.mode !== "unlimited" && !record.agentRestriction.targets.length) { return { message: "选择代理限制后至少选择一个渠道。", control: byId("firstRechargeChannelsTrigger") }; }
@@ -610,15 +630,22 @@
     try {
       var records = readRecords();
       var index = records.findIndex(function (item) { return item.id === record.id; });
-      if (editId && index < 0 && editId !== DEFAULT_ID) { showError("该活动已被删除，请返回列表重新选择。"); return; }
+      if (editId && index < 0 && editId !== DEFAULT_ID && editId !== NEW_USER_GIFT_DEFAULT_ID) { showError("该活动已被删除，请返回列表重新选择。"); return; }
       if (index < 0) { records.push(record); } else { records[index] = record; }
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      window.localStorage.setItem(currentStorageKey(), JSON.stringify(records));
     } catch (error) { showError("保存失败，请检查浏览器存储权限或空间后重试；当前输入已保留。"); return; }
     window.location.href = "优惠活动列表.html";
   }
   function goBack() { window.location.href = "优惠活动列表.html"; }
   function syncTemplate() {
-    var active = templateSelect && templateSelect.value === ACTIVITY_TYPE;
+    var selectedType = templateSelect && templateSelect.value;
+    var active = selectedType === ACTIVITY_TYPE || selectedType === NEW_USER_GIFT_TYPE;
+    var isNewUserGift = selectedType === NEW_USER_GIFT_TYPE;
+    if (active && !editId) {
+      if (byId("firstRechargeName").value === "首充礼包" || byId("firstRechargeName").value === "新客礼包") { byId("firstRechargeName").value = isNewUserGift ? NEW_USER_GIFT_TYPE : "首充礼包"; }
+      if (byId("firstRechargeTitle").value === "首充礼包" || byId("firstRechargeTitle").value === "新客礼包") { byId("firstRechargeTitle").value = isNewUserGift ? NEW_USER_GIFT_TYPE : "首充礼包"; }
+    }
+    byId("firstRechargeTemplate").value = isNewUserGift ? "新客礼包（New User Bonus）" : "首充礼包（Welcome Bonus）";
     document.body.classList.toggle("first-charge-template-active", Boolean(active));
     if (readOnly) { document.body.classList.toggle("first-charge-readonly", Boolean(active)); }
     var submitText = document.querySelector("#u4_text span");
@@ -626,6 +653,7 @@
     var cancelText = document.querySelector("#u5_text span");
     if (cancelText) { cancelText.textContent = active && readOnly ? "返回" : "取消"; }
     editor.hidden = !active;
+    if (active) { syncCycleFields(); }
   }
   function handleMainAction(event) {
     if (!document.body.classList.contains("first-charge-template-active")) { return; }
@@ -652,6 +680,7 @@
     byId("firstRechargeLongTerm").addEventListener("change", syncLongTerm);
     byId("firstRechargeAllMembers").addEventListener("change", syncParticipants);
     byId("firstRechargeLimitHours").addEventListener("input", function () { showError(""); });
+    byId("firstRechargeResetCycle").addEventListener("change", function () { showError(""); });
     all('input[name="firstRechargePackageMode"]').forEach(function (input) { input.addEventListener("change", syncPackageMode); });
     all('input[name="firstRechargeAgentMode"], input[name="firstRechargeTagMode"]').forEach(function (input) { input.addEventListener("change", syncRestrictionFields); });
     all('[data-fr-vip]').forEach(function (input) { input.addEventListener("change", function () { if (input.checked) { byId("firstRechargeAllMembers").checked = false; syncParticipants(); } }); });
@@ -712,9 +741,9 @@
       var button = byId(id);
       if (button) { button.addEventListener("click", handleMainAction, true); }
     });
-    var isEditorRoute = Boolean(editId) || query.get("template") === ACTIVITY_TYPE;
+    var isEditorRoute = Boolean(editId) || query.get("template") === ACTIVITY_TYPE || query.get("template") === NEW_USER_GIFT_TYPE;
     if (isEditorRoute) {
-      templateSelect.value = ACTIVITY_TYPE;
+      templateSelect.value = currentActivityType();
       templateSelect.dispatchEvent(new Event("change", { bubbles: true }));
     } else { syncTemplate(); }
   });

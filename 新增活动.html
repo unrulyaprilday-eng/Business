@@ -119,11 +119,11 @@
                 <section id="firstRechargeBasicSection" class="fr-section">
                   <div class="fr-section-heading"><div><h3>基础配置</h3><p>设置礼包模板、后台名称和活动展示状态</p></div></div>
                   <div class="fr-grid fr-basic-grid">
-                    <label class="fr-field"><span>活动模板</span><input id="firstRechargeTemplate" value="首充礼包" readonly aria-readonly="true"></label>
+                    <label class="fr-field"><span>活动模板</span><input id="firstRechargeTemplate" value="首充礼包（Welcome Bonus）" readonly aria-readonly="true"></label>
                     <label class="fr-field"><span>活动排序</span><input id="firstRechargeSort" type="number" min="0" step="1" value="0" required></label>
+                    <div class="fr-field fr-choice-field"><span>活动状态</span><div class="fr-choice-set" role="radiogroup" aria-label="活动状态"><label><input type="radio" name="firstRechargeStatus" value="enabled" checked>开启</label><label><input type="radio" name="firstRechargeStatus" value="disabled">关闭</label></div></div>
                     <label class="fr-field"><span>活动名称</span><input id="firstRechargeName" maxlength="40" value="首充礼包" required></label>
                     <label class="fr-field"><span>活动标题</span><input id="firstRechargeTitle" maxlength="60" value="首充礼包" required></label>
-                    <fieldset class="fr-field fr-fieldset"><legend>活动状态</legend><div class="fr-choice-set"><label><input type="radio" name="firstRechargeStatus" value="enabled" checked>开启</label><label><input type="radio" name="firstRechargeStatus" value="disabled">关闭</label></div></fieldset>
                     <div class="fr-field fr-wide fr-game-field"><span>奖金流水适用游戏类型</span><div><div class="fr-check-grid" role="group" aria-label="奖金流水适用游戏类型">
                       <label><input type="checkbox" data-fr-game="小游戏" checked>小游戏</label><label><input type="checkbox" data-fr-game="彩票" checked>彩票</label><label><input type="checkbox" data-fr-game="电子" checked>电子</label><label><input type="checkbox" data-fr-game="棋牌" checked>棋牌</label><label><input type="checkbox" data-fr-game="捕鱼" checked>捕鱼</label><label><input type="checkbox" data-fr-game="视讯" checked>视讯</label><label><input type="checkbox" data-fr-game="体育" checked>体育</label>
                     </div><p class="fr-hint">只有所选游戏类型的有效投注计入本活动赠金流水。</p></div></div>
@@ -131,21 +131,32 @@
                 </section>
                 <section id="firstRechargeActivitySection" class="fr-section">
                   <div class="fr-section-heading"><div><h3>活动配置与参与限制</h3><p>配置礼包开放时间及适用会员范围</p></div></div>
-                  <div class="fr-grid">
-                    <label class="fr-field"><span>活动开始时间</span><input class="fr-date-input" id="firstRechargeStartTime" type="datetime-local" required></label>
-                    <div class="fr-field"><span>活动结束时间</span><div class="fr-end-time"><input class="fr-date-input" id="firstRechargeEndTime" type="datetime-local" required><label class="fr-check"><input id="firstRechargeLongTerm" type="checkbox"><b>长期有效</b></label></div></div>
-                    <fieldset class="fr-field fr-fieldset fr-wide"><legend>礼包模式</legend><div class="fr-choice-set"><label><input type="radio" name="firstRechargePackageMode" value="registration" checked>注册限时</label><label><input type="radio" name="firstRechargePackageMode" value="daily">每日限时</label></div></fieldset>
-                    <div class="fr-field fr-wide"><span>限时时长</span><div class="fr-inline fr-duration-input"><input id="firstRechargeLimitHours" type="number" min="1" step="1" value="24" required aria-label="礼包限时时长"><b>小时</b><span id="firstRechargeTimeLimitHint" class="fr-hint">注册后开始计时，默认 24 小时。</span></div></div>
-                    <div class="fr-field fr-wide fr-participation-field"><span>参与用户</span><div><label class="fr-check"><input id="firstRechargeAllMembers" type="checkbox" checked><b>全部会员</b></label><div id="firstRechargeVipOptions" class="fr-check-grid fr-vip-grid" role="group" aria-label="指定 VIP 等级">
+                  <div class="fr-activity-layout">
+                    <div class="fr-time-grid">
+                      <label class="fr-field"><span>活动开始时间</span><input class="fr-date-input" id="firstRechargeStartTime" type="datetime-local" required></label>
+                      <div class="fr-field"><span>活动结束时间</span><div class="fr-end-time"><input class="fr-date-input" id="firstRechargeEndTime" type="datetime-local" required><label class="fr-check"><input id="firstRechargeLongTerm" type="checkbox"><b>长期有效</b></label></div></div>
+                    </div>
+                    <div id="firstRechargePackageModeField" class="fr-field fr-choice-field fr-activity-line"><span>礼包模式</span><div class="fr-choice-set" role="radiogroup" aria-label="礼包模式"><label><input type="radio" name="firstRechargePackageMode" value="registration" checked>注册限时</label><label><input type="radio" name="firstRechargePackageMode" value="daily">每日限时</label></div></div>
+                    <div id="firstRechargeLimitHoursField" class="fr-field fr-activity-line"><span>限时时长</span><div class="fr-inline fr-duration-input"><input id="firstRechargeLimitHours" type="number" min="1" step="1" value="24" required aria-label="礼包限时时长"><b>小时</b><span id="firstRechargeTimeLimitHint" class="fr-hint">注册后开始计时，默认 24 小时。</span></div></div>
+                    <div id="firstRechargeCycleField" class="fr-field fr-activity-line" hidden><span>礼包重置周期</span><div class="fr-inline"><select id="firstRechargeResetCycle" aria-label="礼包重置周期"><option value="daily">每日</option><option value="weekly" selected>每周</option><option value="monthly">每月</option></select><span class="fr-hint">各档限购次数按所选周期统计，周期结束后自动重置。</span></div></div>
+                    <div class="fr-field fr-activity-line fr-participation-field"><span>参与用户</span><div><label class="fr-check"><input id="firstRechargeAllMembers" type="checkbox" checked><b>全部会员</b></label><div id="firstRechargeVipOptions" class="fr-check-grid fr-vip-grid" role="group" aria-label="指定 VIP 等级">
                       <label><input type="checkbox" data-fr-vip="VIP0" disabled>VIP0</label><label><input type="checkbox" data-fr-vip="VIP1" disabled>VIP1</label><label><input type="checkbox" data-fr-vip="VIP2" disabled>VIP2</label><label><input type="checkbox" data-fr-vip="VIP3" disabled>VIP3</label><label><input type="checkbox" data-fr-vip="VIP4" disabled>VIP4</label><label><input type="checkbox" data-fr-vip="VIP5" disabled>VIP5</label><label><input type="checkbox" data-fr-vip="VIP6" disabled>VIP6</label><label><input type="checkbox" data-fr-vip="VIP7" disabled>VIP7</label><label><input type="checkbox" data-fr-vip="VIP8" disabled>VIP8</label><label><input type="checkbox" data-fr-vip="VIP9" disabled>VIP9</label><label><input type="checkbox" data-fr-vip="VIP10" disabled>VIP10</label>
                     </div><p class="fr-hint">取消“全部会员”后，可指定参与活动的 VIP 等级。</p></div></div>
-                    <fieldset class="fr-field fr-fieldset"><legend>代理限制</legend><div class="fr-choice-set"><label><input type="radio" name="firstRechargeAgentMode" value="unlimited" checked>不限</label><label><input type="radio" name="firstRechargeAgentMode" value="excludeChannel">排除渠道</label><label><input type="radio" name="firstRechargeAgentMode" value="includeChannel">包含渠道</label></div></fieldset>
-                    <div id="firstRechargeChannelsField" class="fr-field" hidden><span>限制渠道</span><div class="fr-multiselect"><button id="firstRechargeChannelsTrigger" class="fr-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="firstRechargeChannelsSummary">请选择渠道</span><span aria-hidden="true">⌄</span></button><div id="firstRechargeChannelsDropdown" class="fr-select-dropdown" hidden><label class="fr-select-search"><span class="fr-sr-only">搜索渠道</span><input id="firstRechargeChannelsSearch" type="search" placeholder="搜索渠道名称或 ID"></label><div id="firstRechargeChannelsOptions" class="fr-select-options" role="listbox" aria-multiselectable="true"><p class="fr-empty-selection">暂无可选渠道。</p></div><button class="fr-select-done" type="button" data-fr-select-done="channels">完成</button></div><p class="fr-hint">选择限制模式后至少选择一个渠道。</p></div></div>
-                    <fieldset class="fr-field fr-fieldset"><legend>用户标签限制</legend><div class="fr-choice-set"><label><input type="radio" name="firstRechargeTagMode" value="unlimited" checked>不限</label><label><input type="radio" name="firstRechargeTagMode" value="exclude">排除标签</label><label><input type="radio" name="firstRechargeTagMode" value="include">包含标签</label></div><p class="fr-hint">包含模式命中任一标签即可参与；排除模式命中任一标签不可参与。</p></fieldset>
-                    <div id="firstRechargeTagsField" class="fr-field" hidden><span>限制用户标签</span><div class="fr-multiselect"><button id="firstRechargeTagsTrigger" class="fr-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="firstRechargeTagsSummary">请选择用户标签</span><span aria-hidden="true">⌄</span></button><div id="firstRechargeTagsDropdown" class="fr-select-dropdown" hidden><label class="fr-select-search"><span class="fr-sr-only">搜索用户标签</span><input id="firstRechargeTagsSearch" type="search" placeholder="搜索用户标签"></label><div id="firstRechargeTagsOptions" class="fr-select-options" role="listbox" aria-multiselectable="true"><p class="fr-empty-selection">暂无可选标签。</p></div><button class="fr-select-done" type="button" data-fr-select-done="tags">完成</button></div><p class="fr-hint">选择限制模式后至少选择一个标签。</p></div></div>
-                    <fieldset class="fr-field fr-fieldset"><legend>参与活动 APP</legend><div class="fr-choice-set"><label><input type="checkbox" data-fr-app="ios" checked>iOS</label><label><input type="checkbox" data-fr-app="android" checked>Android</label><label><input type="checkbox" data-fr-app="pc" checked>PC</label></div><p class="fr-hint">至少保留一个可参与端。</p></fieldset>
-                    <div class="fr-field"><span>同设备参与限制</span><label class="fr-check"><input id="firstRechargeSameDeviceEnabled" type="checkbox"><b>启用</b></label></div>
-                    <label class="fr-field"><span>APP 类型限制</span><select id="firstRechargeAppType"><option value="" selected>不限制</option><option value="native">原生包</option><option value="pwa">PWA 快捷 APP</option><option value="fast">极速包</option></select></label>
+                    <div class="fr-restriction-grid">
+                      <div class="fr-restriction-card">
+                        <div class="fr-field fr-restriction-mode"><span>代理限制</span><div class="fr-choice-set" role="radiogroup" aria-label="代理限制"><label><input type="radio" name="firstRechargeAgentMode" value="unlimited" checked>不限</label><label><input type="radio" name="firstRechargeAgentMode" value="excludeChannel">排除渠道</label><label><input type="radio" name="firstRechargeAgentMode" value="includeChannel">包含渠道</label></div></div>
+                        <div id="firstRechargeChannelsField" class="fr-field fr-dependent-row" hidden><span>限制渠道</span><div class="fr-multiselect"><button id="firstRechargeChannelsTrigger" class="fr-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="firstRechargeChannelsSummary">请选择渠道</span><span aria-hidden="true">⌄</span></button><div id="firstRechargeChannelsDropdown" class="fr-select-dropdown" hidden><label class="fr-select-search"><span class="fr-sr-only">搜索渠道</span><input id="firstRechargeChannelsSearch" type="search" placeholder="搜索渠道名称或 ID"></label><div id="firstRechargeChannelsOptions" class="fr-select-options" role="listbox" aria-multiselectable="true"><p class="fr-empty-selection">暂无可选渠道。</p></div><button class="fr-select-done" type="button" data-fr-select-done="channels">完成</button></div><p class="fr-hint">选择限制模式后至少选择一个渠道。</p></div></div>
+                      </div>
+                      <div class="fr-restriction-card">
+                        <div class="fr-field fr-restriction-mode"><span>用户标签限制</span><div class="fr-choice-set" role="radiogroup" aria-label="用户标签限制"><label><input type="radio" name="firstRechargeTagMode" value="unlimited" checked>不限</label><label><input type="radio" name="firstRechargeTagMode" value="exclude">排除标签</label><label><input type="radio" name="firstRechargeTagMode" value="include">包含标签</label></div><p class="fr-hint">包含模式命中任一标签即可参与；排除模式命中任一标签不可参与。</p></div>
+                        <div id="firstRechargeTagsField" class="fr-field fr-dependent-row" hidden><span>限制用户标签</span><div class="fr-multiselect"><button id="firstRechargeTagsTrigger" class="fr-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="firstRechargeTagsSummary">请选择用户标签</span><span aria-hidden="true">⌄</span></button><div id="firstRechargeTagsDropdown" class="fr-select-dropdown" hidden><label class="fr-select-search"><span class="fr-sr-only">搜索用户标签</span><input id="firstRechargeTagsSearch" type="search" placeholder="搜索用户标签"></label><div id="firstRechargeTagsOptions" class="fr-select-options" role="listbox" aria-multiselectable="true"><p class="fr-empty-selection">暂无可选标签。</p></div><button class="fr-select-done" type="button" data-fr-select-done="tags">完成</button></div><p class="fr-hint">选择限制模式后至少选择一个标签。</p></div></div>
+                      </div>
+                    </div>
+                    <div class="fr-extra-grid">
+                      <div class="fr-field fr-choice-field fr-extra-app"><span>参与活动 APP</span><div class="fr-choice-set" role="group" aria-label="参与活动 APP"><label><input type="checkbox" data-fr-app="ios" checked>iOS</label><label><input type="checkbox" data-fr-app="android" checked>Android</label><label><input type="checkbox" data-fr-app="pc" checked>PC</label></div><p class="fr-hint">至少保留一个可参与端。</p></div>
+                      <div class="fr-field fr-extra-device"><span>同设备参与限制</span><label class="fr-check"><input id="firstRechargeSameDeviceEnabled" type="checkbox"><b>启用</b></label></div>
+                      <label class="fr-field fr-extra-type"><span>APP 类型限制</span><select id="firstRechargeAppType"><option value="" selected>不限制</option><option value="native">原生包</option><option value="pwa">PWA 快捷 APP</option><option value="fast">极速包</option></select></label>
+                    </div>
                   </div>
                 </section>
                 <section id="firstRechargeRewardSection" class="fr-section">
@@ -25348,7 +25359,6 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
                           <option value="holiday-benefits" selected>Holiday Benefits</option>
                           <option value="carnival">Carnival</option>
                           <option value="challenge">Challenge</option>
-                          <option value="new-user-bonus">New-User Bonus</option>
                           <option value="custom">自定义</option>
                         </select>
                         <input id="challengeNameCustom" type="text" maxlength="20" placeholder="请输入自定义活动名称" hidden>
@@ -26112,7 +26122,7 @@ Successful delayed payments are settled under the reward rules saved with the or
               <section id="bargainBasicSection" class="ba-section" data-ba-section="basic">
                 <div class="ba-section-heading"><div><h2>基本配置</h2><p>设置活动信息、参与限制和奖金流水规则</p></div></div>
                 <div class="ba-grid ba-basic-grid">
-                  <div class="ba-field"><span>活动模板</span><span class="ba-static-value">砍一刀</span></div>
+                  <div class="ba-field"><span>活动模板</span><span class="ba-static-value">砍一刀（Free Cash）</span></div>
                   <label class="ba-field ba-required"><span>活动名称</span><input id="bargainName" maxlength="40" value="Free Cash" placeholder="请输入活动名称" required></label>
                   <label class="ba-field ba-required"><span>活动标题</span><input id="bargainTitle" maxlength="60" value="Free cash" placeholder="请输入活动标题" required></label>
                   <div class="ba-field ba-wide"><span>活动时间</span><div class="ba-time"><input id="bargainStartTime" type="datetime-local" aria-label="活动开始时间" value="2026-11-04T00:00"><em>至</em><input id="bargainEndTime" type="datetime-local" aria-label="活动结束时间" value="2029-01-13T00:00"><label class="ba-check"><input id="bargainLongTerm" type="checkbox">长期有效</label></div></div>
@@ -26237,14 +26247,15 @@ Successful delayed payments are settled under the reward rules saved with the or
         <div id="u3012_div" class=""></div>
         <select id="u3012_input" class="u3012_input">
           <option class="u3012_input_option" value="">请选择活动模板</option>
-          <option class="u3012_input_option" value="首充奖励">首充礼包</option>
+          <option class="u3012_input_option" value="首充奖励">首充礼包（Welcome Bonus）</option>
+          <option class="u3012_input_option" value="新客礼包">新客礼包（New User Bonus）</option>
           <option class="u3012_input_option" value="充值送金">充值送金</option>
           <option class="u3012_input_option" value="拉新返金">拉新返金</option>
           <option class="u3012_input_option" value="签到奖励">签到奖励</option>
           <option class="u3012_input_option" value="月签到活动">月签到</option>
           <option class="u3012_input_option" value="周卡">周卡</option>
-          <option class="u3012_input_option" value="特惠礼包">特惠礼包</option>
-          <option class="u3012_input_option" value="砍一刀">砍一刀</option>
+          <option class="u3012_input_option" value="特惠礼包">特惠礼包（Special Offer）</option>
+          <option class="u3012_input_option" value="砍一刀">砍一刀（Free Cash）</option>
           <option class="u3012_input_option" value="打码返水">打码返水</option>
           <option class="u3012_input_option" value="优惠券赠送">优惠券赠送</option>
           <option class="u3012_input_option" value="会员礼包">会员礼包</option>
