@@ -2287,10 +2287,6 @@ body.red-packet-template-active #u6 > #u6_state6 {
   font-weight: 600;
 }
 
-body.red-packet-template-active #redPacketActivityForm {
-  display: none !important;
-}
-
 .rp-editor {
   display: none;
 }
@@ -2305,56 +2301,31 @@ body.red-packet-template-active .rp-editor {
 }
 
 .rp-editor {
-  width: 1280px;
-  max-width: calc(100% - 24px);
-  margin: 0 0 96px 8px;
-  padding: 14px 18px 28px;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 20px 24px 28px;
   color: #334155;
   font: 12px "Microsoft YaHei", sans-serif;
 }
 
-.rp-page-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 12px;
-  padding: 10px 12px;
-  border: 1px solid #d8e1ec;
+.rp-save-status {
+  margin: 0 0 10px;
+  padding: 7px 10px;
+  color: #2f6fed;
+  border: 1px solid #d9e5fb;
   border-radius: 4px;
-  background: #fff;
+  background: #f6f9ff;
 }
 
-.rp-page-heading h2 {
-  margin: 0;
-  color: #2d3c50;
-  font-size: 16px;
-  font-weight: 600;
+.rp-editor [hidden] {
+  display: none !important;
 }
 
-.rp-page-heading p {
-  margin: 4px 0 0;
-  color: #168c85;
-  font-size: 11px;
-}
-
-.rp-page-heading nav,
-.rp-session-head > div,
-.rp-form-footer {
+.rp-session-head > div {
   display: flex;
   align-items: center;
   gap: 8px;
-}
-
-.rp-page-heading nav button {
-  min-width: 90px;
-  height: 30px;
-  color: #167c78;
-  border: 1px solid #d8e1ec;
-  border-radius: 4px;
-  background: #fff;
-  font: inherit;
-  cursor: pointer;
 }
 
 .rp-error {
@@ -2372,7 +2343,7 @@ body.red-packet-template-active .rp-editor {
 
 .rp-editor .rw-section-heading h3,
 .rp-sessions-heading h3 {
-  border-left-color: #078c82;
+  border-left-color: #2f6fed;
 }
 
 .rp-basic-grid {
@@ -2433,6 +2404,7 @@ body.red-packet-template-active .rp-editor {
 }
 
 .rp-dependent-field {
+  display: grid;
   grid-template-columns: 170px minmax(0, 1fr);
   align-items: start;
   padding-left: 0;
@@ -2469,10 +2441,10 @@ body.red-packet-template-active .rp-editor {
   align-items: center;
   gap: 6px;
   padding: 3px 7px;
-  color: #167c78;
-  border: 1px solid #cfe5e2;
+  color: #2f6fed;
+  border: 1px solid #c6d7f6;
   border-radius: 4px;
-  background: #f2faf9;
+  background: #f4f7ff;
 }
 
 .rp-token button {
@@ -2485,7 +2457,7 @@ body.red-packet-template-active .rp-editor {
 }
 
 .rp-editor input[type="checkbox"]:not([data-rp-app]) {
-  accent-color: #078c82;
+  accent-color: #2f6fed;
 }
 
 .rp-period-grid {
@@ -2561,7 +2533,7 @@ body.red-packet-template-active .rp-editor {
 .rp-session-head h4 {
   margin: 0;
   padding-left: 9px;
-  border-left: 3px solid #078c82;
+  border-left: 3px solid #2f6fed;
   color: #2d3c50;
   font-size: 14px;
   font-weight: 600;
@@ -2666,8 +2638,14 @@ body.red-packet-template-active .rp-editor {
   padding: 0 7px;
 }
 
+.rp-tier-table input:disabled {
+  color: #8491a5;
+  background: #f8fafc;
+  cursor: not-allowed;
+}
+
 .rp-tier-table [data-rp-tier-index] {
-  color: #078c82;
+  color: #2f6fed;
   font-weight: 600;
 }
 
@@ -2686,20 +2664,6 @@ body.red-packet-template-active .rp-editor {
   resize: vertical;
 }
 
-.rp-form-footer {
-  justify-content: flex-end;
-  padding: 12px 0 0;
-  border-top: 1px solid #e2e8f0;
-}
-
-.rp-form-footer .rw-button {
-  min-width: 84px;
-}
-
-.rp-modal-layer[hidden] {
-  display: none !important;
-}
-
 .rp-modal-layer {
   position: fixed;
   z-index: 1000;
@@ -2708,6 +2672,10 @@ body.red-packet-template-active .rp-editor {
   place-items: center;
   padding: 18px;
   background: rgba(28, 39, 55, .34);
+}
+
+body.activity-layout-unified.red-packet-delete-open #u6 {
+  z-index: 7;
 }
 
 .rp-modal {
@@ -2750,6 +2718,11 @@ body.red-packet-template-active .rp-editor {
   display: none !important;
 }
 
+.rp-editor .rp-invalid {
+  border-color: #c34e4e !important;
+  outline: 2px solid rgba(195, 78, 78, .14) !important;
+}
+
 @media (max-width: 1080px) {
   .rp-session-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .rp-basic-grid, .rp-period-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -2757,8 +2730,7 @@ body.red-packet-template-active .rp-editor {
 }
 
 @media (max-width: 700px) {
-  .rp-editor { max-width: 100%; margin-left: 0; padding: 10px; }
-  .rp-page-heading { align-items: flex-start; flex-direction: column; }
+  .rp-editor { padding: 12px; }
   .rp-basic-grid, .rp-period-grid, .rp-session-fields { grid-template-columns: minmax(0, 1fr); }
   .rp-editor .rp-inline-field { align-items: flex-start; flex-direction: column; gap: 6px; }
   .rp-editor .rp-inline-field legend { flex-basis: auto; }

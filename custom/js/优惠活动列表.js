@@ -807,19 +807,26 @@
     records.slice().reverse().forEach(function (record) {
       var row = document.createElement('tr');
       var enabled = record.enabled !== false;
-      var period = (record.timeRanges || []).map(function (range) { return range.start + '-' + (range.endDay === 'next' ? '次日 ' : '') + range.end; }).join('、') || '-';
+      var gameTypes = { casual: '小游戏', slots: '电子', chess: '棋牌', fishing: '捕鱼', sports: '体育', lottery: '彩票', live: '视讯' };
+      var cycle = record.cycle || {};
+      var hasCycle = (cycle.monthDays || record.monthDays || []).length || (cycle.weekDays || record.weekDays || []).length;
+      var startTime = record.startTime ? formatTime(record.startTime) : '-';
+      var endTime = record.longTerm === true ? '长期有效' : (record.endTime ? formatTime(record.endTime) : '-');
       row.setAttribute('data-red-packet-id', record.id);
       row.innerHTML = [
         '<td>' + escapeHtml(record.name) + '</td>',
-        '<td>全部游戏</td>',
-        '<td title="' + escapeHtml(period) + '">' + escapeHtml(period) + '</td>',
+        '<td>' + escapeHtml(gameTypes[record.turnoverGameType] || '全部游戏') + '</td>',
+        '<td>' + escapeHtml(record.title || record.name) + '</td>',
         '<td>红包雨</td>',
-        '<td>周期活动</td>',
-        '<td>长期有效</td>',
-        '<td>' + escapeHtml(record.wagerMultiple || '1') + '</td>',
+        '<td>—</td>',
+        '<td>' + escapeHtml(startTime) + '</td>',
+        '<td>' + escapeHtml(endTime) + '</td>',
+        '<td>' + (hasCycle ? '按所选周期' : '每天') + '</td>',
+        '<td>—</td>',
+        '<td>按档位配置</td>',
         '<td><span class="switch on" aria-label="活动可见"></span></td>',
         '<td><button class="switch red-packet-status-switch' + (enabled ? ' on' : '') + '" type="button" data-red-packet-toggle aria-label="' + (enabled ? '关闭活动' : '启用活动') + '"></button></td>',
-        '<td>' + escapeHtml(record.sort || '0') + '</td>',
+        '<td>—</td>',
         '<td>admin</td>',
         '<td class="actions red-packet-row-actions"><button type="button" data-red-packet-edit>编辑</button><button type="button" data-red-packet-toggle>' + (enabled ? '关闭' : '启用') + '</button><button class="danger" type="button" data-red-packet-delete>删除</button></td>'
       ].join('');

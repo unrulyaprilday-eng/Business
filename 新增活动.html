@@ -25411,95 +25411,8 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
         </div>
         <div id="u6_state6" class="panel_state" data-label="红包雨" style="visibility: hidden; display: none;" aria-hidden="true">
           <div id="u6_state6_content" class="panel_state_content">
-            <form id="redPacketActivityForm" class="custom-red-packet-form" novalidate>
-              <section class="custom-share-section">
-                <h3>基础配置</h3>
-                <div class="custom-share-grid red-packet-basic-grid">
-                  <label class="custom-field required"><span>活动名称</span><input id="redPacketName" type="text" value="周末红包雨" placeholder="请输入活动名称" required></label>
-                  <label class="custom-field"><span>活动排序</span><input id="redPacketSort" type="number" value="0" min="0"></label>
-                  <div class="custom-field"><span>活动开关</span><label class="red-packet-switch"><input id="redPacketEnabled" type="checkbox" checked><i></i><b>开启</b></label></div>
-                </div>
-              </section>
-
-              <section class="custom-share-section">
-                <h3>周期与时间段</h3>
-                <div class="red-packet-cycle-field">
-                  <span>红包周期</span>
-                  <div class="red-packet-cycle-options">
-                    <div class="red-packet-cycle-relation"><strong>周期关系</strong><div class="red-packet-cycle-relation-controls"><div class="custom-radio-group"><label><input type="radio" name="redPacketCycleRelation" value="or" checked>满足任一（或）</label><label><input type="radio" name="redPacketCycleRelation" value="and">同时满足（且）</label></div><span>“或”为命中每月或每周即投放；“且”为日期与星期同时命中才投放。</span></div></div>
-                    <div><strong>每月</strong><div class="red-packet-month-options"><div class="red-packet-month-tools" role="group" aria-label="每月周期快捷选择"><button type="button" data-red-packet-month-select-all>全选</button><button type="button" data-red-packet-month-invert>反选</button><button type="button" data-red-packet-month-clear>清空</button></div><div class="custom-checkbox-group red-packet-day-options">
-                      <label><input type="checkbox" name="redPacketMonthDay" value="1" checked>1日</label><label><input type="checkbox" name="redPacketMonthDay" value="2" checked>2日</label><label><input type="checkbox" name="redPacketMonthDay" value="3">3日</label><label><input type="checkbox" name="redPacketMonthDay" value="4">4日</label><label><input type="checkbox" name="redPacketMonthDay" value="5">5日</label><label><input type="checkbox" name="redPacketMonthDay" value="6">6日</label><label><input type="checkbox" name="redPacketMonthDay" value="7">7日</label><label><input type="checkbox" name="redPacketMonthDay" value="8">8日</label><label><input type="checkbox" name="redPacketMonthDay" value="9">9日</label><label><input type="checkbox" name="redPacketMonthDay" value="10">10日</label><label><input type="checkbox" name="redPacketMonthDay" value="11" checked>11日</label><label><input type="checkbox" name="redPacketMonthDay" value="12" checked>12日</label><label><input type="checkbox" name="redPacketMonthDay" value="13">13日</label><label><input type="checkbox" name="redPacketMonthDay" value="14">14日</label><label><input type="checkbox" name="redPacketMonthDay" value="15">15日</label><label><input type="checkbox" name="redPacketMonthDay" value="16">16日</label><label><input type="checkbox" name="redPacketMonthDay" value="17">17日</label><label><input type="checkbox" name="redPacketMonthDay" value="18">18日</label><label><input type="checkbox" name="redPacketMonthDay" value="19">19日</label><label><input type="checkbox" name="redPacketMonthDay" value="20">20日</label><label><input type="checkbox" name="redPacketMonthDay" value="21" checked>21日</label><label><input type="checkbox" name="redPacketMonthDay" value="22" checked>22日</label><label><input type="checkbox" name="redPacketMonthDay" value="23">23日</label><label><input type="checkbox" name="redPacketMonthDay" value="24">24日</label><label><input type="checkbox" name="redPacketMonthDay" value="25">25日</label><label><input type="checkbox" name="redPacketMonthDay" value="26">26日</label><label><input type="checkbox" name="redPacketMonthDay" value="27">27日</label><label><input type="checkbox" name="redPacketMonthDay" value="28">28日</label><label><input type="checkbox" name="redPacketMonthDay" value="29">29日</label><label><input type="checkbox" name="redPacketMonthDay" value="30">30日</label><label><input type="checkbox" name="redPacketMonthDay" value="31">31日</label>
-                    </div></div></div>
-                    <div><strong>每周</strong><div class="custom-checkbox-group red-packet-week-options">
-                      <label><input type="checkbox" name="redPacketWeekDay" value="1" checked>周一</label><label><input type="checkbox" name="redPacketWeekDay" value="2" checked>周二</label><label><input type="checkbox" name="redPacketWeekDay" value="3">周三</label><label><input type="checkbox" name="redPacketWeekDay" value="4">周四</label><label><input type="checkbox" name="redPacketWeekDay" value="5">周五</label><label><input type="checkbox" name="redPacketWeekDay" value="6">周六</label><label><input type="checkbox" name="redPacketWeekDay" value="7">周日</label>
-                    </div></div>
-                  </div>
-                </div>
-                <div class="red-packet-time-field">
-                  <span>红包时间段</span>
-                  <div>
-                    <div id="redPacketTimeRanges" class="red-packet-time-ranges">
-                      <div class="red-packet-time-header"><span>序号</span><span>开始时间</span><i></i><span>结束时间</span><span>操作</span></div>
-                      <div class="red-packet-time-row"><span class="red-packet-time-index">1</span><input class="red-packet-start-time" type="time" value="08:00" aria-label="开始时间"><em>至</em><input class="red-packet-end-time" type="time" value="09:00" aria-label="结束时间"><button type="button" data-red-packet-remove-time aria-label="删除时间段">删除</button></div>
-                      <div class="red-packet-time-row"><span class="red-packet-time-index">2</span><input class="red-packet-start-time" type="time" value="18:00" aria-label="开始时间"><em>至</em><input class="red-packet-end-time" type="time" value="19:00" aria-label="结束时间"><button type="button" data-red-packet-remove-time aria-label="删除时间段">删除</button></div>
-                    </div>
-                    <button id="redPacketAddTimeRange" class="red-packet-add-button" type="button">+ 添加时间段</button>
-                  </div>
-                </div>
-              </section>
-
-              <section class="custom-share-section">
-                <h3>红包配置</h3>
-                <div class="custom-share-grid red-packet-config-grid">
-                  <label class="custom-field required"><span>奖金洗码倍数</span><input id="redPacketWagerMultiple" type="number" value="1" min="0" step="0.1" required></label>
-                  <label class="custom-field"><span>单场领取红包次数</span><span class="red-packet-input-unit"><input id="redPacketDailyClaimLimit" type="number" value="3" min="1"><b>次</b></span></label>
-                  <label class="custom-field"><span>时间段红包总额显示</span><input id="redPacketTotalDisplay" type="number" value="1000" min="0" step="0.01"></label>
-                  <label class="custom-field"><span>时间段单个奖金金额显示</span><input id="redPacketSingleDisplay" type="number" value="66" min="0" step="0.01"></label>
-                  <label class="custom-field required"><span>时间段总金额限制</span><input id="redPacketTotalLimit" type="number" value="1000" min="0" step="0.01" required></label>
-                  <label class="custom-field required"><span>单个红包金额上限</span><input id="redPacketSingleLimit" type="number" value="66" min="0" step="0.01" required></label>
-<div class="custom-field red-packet-target-field activity-reward-target"><span>奖励到账目标</span><div class="custom-radio-group"><label><input type="radio" name="redPacketRewardTarget" value="余额" checked>余额</label><label><input type="radio" name="redPacketRewardTarget" value="存钱罐">存钱罐</label></div></div>
-                </div>
-                <div class="red-packet-table-headline">
-                  <div class="red-packet-table-title"><strong>单场红包设置</strong><span>多个档位共同组成一个时间段的红包投放</span></div>
-                  <div id="redPacketConditionPanel" class="red-packet-claim-rule">
-                    <div class="red-packet-claim-rule-line"><strong>领取条件</strong><div class="red-packet-claim-controls"><div class="custom-radio-group"><label><input type="radio" name="redPacketConditionMode" value="满足任意一个" checked>满足任意一个</label><label><input type="radio" name="redPacketConditionMode" value="必须全部满足">必须全部满足</label><label><input type="radio" name="redPacketConditionMode" value="不限制">不限制</label></div><label id="redPacketLookbackField" class="red-packet-lookback-field"><span>统计范围</span><b>最近</b><input id="redPacketLookbackDays" type="number" value="3" min="1" max="14" aria-label="最近天数"><b>天</b></label></div></div>
-                  </div>
-                </div>
-                <div class="red-packet-table-wrap">
-                  <table class="red-packet-tier-table">
-                    <thead><tr><th rowspan="2">档位</th><th rowspan="2">最小金额</th><th rowspan="2">最大金额</th><th rowspan="2">红包数量</th><th colspan="2">领取条件</th><th rowspan="2">操作</th></tr><tr><th>充值达到</th><th>有效投注达到</th></tr></thead>
-                    <tbody id="redPacketTierRows">
-                      <tr><td class="red-packet-tier-index">1</td><td><input class="red-packet-tier-min" type="number" value="7777" min="0" step="0.01" aria-label="最小金额"></td><td><input class="red-packet-tier-max" type="number" value="7777" min="0" step="0.01" aria-label="最大金额"></td><td><input class="red-packet-tier-count" type="number" value="1" min="1" aria-label="红包数量"></td><td><input class="red-packet-tier-recharge" type="number" value="100" min="0" step="0.01" aria-label="充值达到"></td><td><input class="red-packet-tier-valid-bet" type="number" value="0" min="0" step="0.01" aria-label="有效投注达到"></td><td><button type="button" data-red-packet-remove-tier>删除</button></td></tr>
-                      <tr><td class="red-packet-tier-index">2</td><td><input class="red-packet-tier-min" type="number" value="5.01" min="0" step="0.01" aria-label="最小金额"></td><td><input class="red-packet-tier-max" type="number" value="10" min="0" step="0.01" aria-label="最大金额"></td><td><input class="red-packet-tier-count" type="number" value="20" min="1" aria-label="红包数量"></td><td><input class="red-packet-tier-recharge" type="number" value="100" min="0" step="0.01" aria-label="充值达到"></td><td><input class="red-packet-tier-valid-bet" type="number" value="0" min="0" step="0.01" aria-label="有效投注达到"></td><td><button type="button" data-red-packet-remove-tier>删除</button></td></tr>
-                      <tr><td class="red-packet-tier-index">3</td><td><input class="red-packet-tier-min" type="number" value="0.5" min="0" step="0.01" aria-label="最小金额"></td><td><input class="red-packet-tier-max" type="number" value="5" min="0" step="0.01" aria-label="最大金额"></td><td><input class="red-packet-tier-count" type="number" value="50" min="1" aria-label="红包数量"></td><td><input class="red-packet-tier-recharge" type="number" value="100" min="0" step="0.01" aria-label="充值达到"></td><td><input class="red-packet-tier-valid-bet" type="number" value="0" min="0" step="0.01" aria-label="有效投注达到"></td><td><button type="button" data-red-packet-remove-tier>删除</button></td></tr>
-                    </tbody>
-                  </table>
-                  <button id="redPacketAddTier" class="red-packet-table-add" type="button">+ 添加红包档位</button>
-                </div>
-              </section>
-
-              <section class="custom-share-section">
-                <h3>活动说明</h3>
-                <div class="custom-share-grid red-packet-media-grid">
-                  <div class="custom-upload red-packet-icon-upload"><span>活动图标</span><button type="button">+<small>上传活动图标</small></button><p>支持 JPG、PNG，建议尺寸 350 x 120，最大 1MB</p></div>
-                  <div></div>
-<div class="custom-editor red-packet-rule-editor"><span>活动说明</span><div class="custom-toolbar">B U I S H x2 x2 " " · 1 2 link image undo redo save</div><textarea id="redPacketDescription">活动期间，符合领取条件的玩家可参与红包雨。&#10;每个时间段内，每位玩家仅可领取配置次数内的红包。&#10;红包金额按档位随机发放，并领取至所选的奖励到账目标。</textarea></div>
-                </div>
-              </section>
-              <aside class="red-packet-notes">
-                <strong>配置说明</strong>
-                <ol>
-                  <li>多个红包档位共同组成一个时间段的红包投放，档位按金额从高到低配置；新增时间段时均使用同一组档位。</li>
-                  <li>每月与每周可选择“或 / 且”关系：“或”为任一周期命中即投放，同一日重复命中只生成一场；“且”为日期和星期同时命中才投放。</li>
-                  <li>红包时间段均在当日内，结束时间须晚于开始时间；按开始时间从早到晚配置，允许首尾相接但不得重叠。</li>
-                  <li>“满足任意一个 / 必须全部满足 / 不限制”和“最近 N 天”是时间段通用配置，对时间段内每个档位生效；选择“不限制”时不统计最近 N 天。</li>
-                  <li>充值达到、有效投注达到由每个档位分别配置，系统根据玩家在红包开始前最近 N 天的数据，从高到低判断可领取档位。</li>
-                  <li>高档位红包数量不足时继续判断下一档位；同一玩家在同一时间段只能领取一次，红包发完后等待下一个时间段。</li>
-                </ol>
-              </aside>
-            </form>
             <form id="redPacketConfigForm" class="rp-editor" novalidate>
-              <header class="rp-page-heading"><div><h2>编辑活动 · 红包雨</h2><p id="rpSaveStatus" role="status" hidden></p></div><nav aria-label="配置分区"><button type="button" data-rp-scroll="rpBasicSection">基本配置</button><button type="button" data-rp-scroll="rpSessionsSection">红包场次</button></nav></header>
+              <p id="rpSaveStatus" class="rp-save-status" role="status" hidden></p>
               <p id="rpError" class="rp-error" role="alert" hidden></p>
               <section id="rpBasicSection" class="rw-section">
                 <div class="rw-section-heading"><div><h3>基本配置</h3></div></div>
@@ -25508,7 +25421,7 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
                   <label class="rw-field rw-required"><span>活动名称</span><input id="rpName" maxlength="40" placeholder="请输入活动名称" required></label>
                   <label class="rw-field rw-required"><span>活动标题</span><input id="rpTitle" maxlength="60" placeholder="请输入活动标题" required></label>
                   <div class="rw-field"><span>活动 ID</span><div class="rw-id-control"><input id="rpActivityId" readonly aria-label="活动 ID"><button class="rw-button rw-secondary" type="button" data-rp-copy-id>复制 ID</button></div><small id="rpCopyStatus" role="status"></small></div>
-                  <div class="rw-field"><span>活动状态</span><div class="rw-choice-row" role="radiogroup" aria-label="活动状态"><label><input class="rw-radio" type="radio" name="rpStatus" value="enabled" checked>开启</label><label><input class="rw-radio" type="radio" name="rpStatus" value="disabled">关闭</label></div></div>
+                  <div class="rw-field"><span>活动状态</span><div class="rw-choice-row" role="radiogroup" aria-label="活动状态"><label><input class="rw-radio" type="radio" name="rpStatus" value="enabled" checked>开启</label><label><input class="rw-radio" type="radio" name="rpStatus" value="disabled">关闭</label></div><small>关闭后不开放新参与，历史记录保留。</small></div>
                   <fieldset class="rw-field rw-wide rp-inline-field"><legend>代理限制</legend><div class="rw-choice-row" role="radiogroup" aria-label="代理限制"><label><input class="rw-radio" type="radio" name="rpAgentMode" value="unlimited" checked>不限</label><label><input class="rw-radio" type="radio" name="rpAgentMode" value="excludeChannel">排除渠道</label><label><input class="rw-radio" type="radio" name="rpAgentMode" value="includeChannel">包含渠道</label><label><input class="rw-radio" type="radio" name="rpAgentMode" value="excludeAgent">排除总代</label><label><input class="rw-radio" type="radio" name="rpAgentMode" value="includeAgent">包含总代</label></div></fieldset>
                   <div id="rpChannelsField" class="rw-field rp-dependent-field rw-wide" hidden><span>限制渠道</span><div class="rw-picker"><button id="rpChannelsTrigger" class="rw-picker-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="rpChannelsDropdown"><span id="rpChannelsSummary">请选择渠道</span><span aria-hidden="true">⌄</span></button><div id="rpChannelsDropdown" class="rw-picker-dropdown" hidden><label class="rw-picker-search"><span class="rw-sr-only">搜索渠道</span><input id="rpChannelsSearch" type="search" placeholder="搜索渠道名称或编码"></label><div id="rpChannelsOptions" class="rw-picker-options" role="listbox" aria-multiselectable="true"></div><button type="button" data-rp-picker-done="channels">完成</button></div></div><small id="rpChannelsHelp">渠道选项来自渠道管理共享数据；排除模式下所选渠道不可参与，包含模式下仅所选渠道可参与。</small></div>
                   <div id="rpAgentsField" class="rw-field rw-wide rp-dependent-field" hidden><span>总代 ID</span><div class="rp-id-entry"><input id="rpAgentInput" type="text" placeholder="输入总代 ID 后按 Enter 添加"><button class="rw-button" type="button" data-rp-add-agent>添加</button></div><div id="rpAgentTokens" class="rp-token-list"></div><small>项目暂未提供总代共享目录，请按后台实际总代 ID 维护。</small></div>
@@ -25517,7 +25430,7 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
                   <fieldset class="rw-field rw-wide rp-inline-field"><legend>参与活动 APP</legend><div class="rw-choice-row" role="group" aria-label="参与活动 APP"><label><input type="checkbox" data-rp-app="ios" checked>iOS</label><label><input type="checkbox" data-rp-app="android" checked>Android</label><label><input type="checkbox" data-rp-app="pc" checked>PC</label></div></fieldset>
                   <label class="rw-field"><span>KYC 认证领奖</span><span class="rw-switch-line"><input id="rpKycRequired" type="checkbox"><span>开启后完成 KYC 才可领奖</span></span></label>
                   <label class="rw-field"><span>同 IP 参与数量限制</span><div class="rw-suffix-input"><input id="rpSameIpLimit" type="number" min="1" step="1" placeholder="不限制"><span>人</span></div></label>
-                  <label class="rw-field"><span>同设备参与数量限制</span><div class="rw-suffix-input"><input id="rpSameDeviceLimit" type="number" min="0" step="1" placeholder="请填写数量"><span>人</span></div><small>数量口径及空值、0 的含义待确认，不预设默认值。</small></label>
+                  <label class="rw-field"><span>同设备参与限制</span><span class="rw-switch-line"><input id="rpSameDeviceEnabled" type="checkbox"><span>开启</span></span></label>
                   <label class="rw-field"><span>APP 类型限制</span><select id="rpAppType"><option value="">不限制</option></select></label>
                   <label class="rw-field"><span>奖金流水适用游戏类型</span><select id="rpTurnoverGameType"><option value="">请选择游戏类型</option><option value="casual">小游戏</option><option value="slots">电子</option><option value="chess">棋牌</option><option value="fishing">捕鱼</option><option value="sports">体育</option><option value="lottery">彩票</option><option value="live">视讯</option></select></label>
                 </div>
@@ -25528,7 +25441,7 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
                   <div class="rw-field rw-wide"><span>活动时间</span><div class="rw-time-row"><label><span class="rw-sr-only">开始时间</span><input id="rpStartTime" type="datetime-local" required></label><em>至</em><label><span class="rw-sr-only">结束时间</span><input id="rpEndTime" type="datetime-local" required></label><label class="rw-inline-check"><input id="rpLongTerm" type="checkbox">长期有效</label></div></div>
                   <fieldset class="rw-field"><legend>中奖金额目标</legend><div class="rw-choice-row" role="radiogroup" aria-label="中奖金额目标"><label><input class="rw-radio" type="radio" name="rpRewardTarget" value="余额" checked>余额</label><label><input class="rw-radio" type="radio" name="rpRewardTarget" value="存钱罐">存钱罐</label></div></fieldset>
                   <fieldset class="rw-field"><legend>活动周期关系</legend><div class="rw-choice-row" role="radiogroup" aria-label="活动周期关系"><label><input class="rw-radio" type="radio" name="rpCycleRelation" value="or" checked>满足任一（或）</label><label><input class="rw-radio" type="radio" name="rpCycleRelation" value="and">同时满足（且）</label></div></fieldset>
-                  <div class="rw-field rw-wide"><span>每月日期</span><div class="rp-calendar-tools"><button type="button" class="rw-button" data-rp-month="all">全选</button><button type="button" class="rw-button" data-rp-month="invert">反选</button><button type="button" class="rw-button" data-rp-month="clear">清空</button><div id="rpMonthDays" class="rp-day-grid"></div></div></div>
+                  <div class="rw-field rw-wide"><span>每月日期</span><div class="rp-calendar-tools"><button type="button" class="rw-button" data-rp-month-tool="all">全选</button><button type="button" class="rw-button" data-rp-month-tool="invert">反选</button><button type="button" class="rw-button" data-rp-month-tool="clear">清空</button><div id="rpMonthDays" class="rp-day-grid"></div></div></div>
                   <fieldset class="rw-field rw-wide rp-inline-field"><legend>每周星期</legend><div class="rw-choice-row" role="group" aria-label="每周星期"><label><input type="checkbox" data-rp-week="1">周一</label><label><input type="checkbox" data-rp-week="2">周二</label><label><input type="checkbox" data-rp-week="3">周三</label><label><input type="checkbox" data-rp-week="4">周四</label><label><input type="checkbox" data-rp-week="5">周五</label><label><input type="checkbox" data-rp-week="6">周六</label><label><input type="checkbox" data-rp-week="7">周日</label></div></fieldset>
                 </div>
                 <p class="rw-help">场次受活动有效期和已选活动周期约束；未选择的周期维度不参与判断，两种维度都为空时每天投放。</p>
@@ -25538,7 +25451,6 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
                 <div id="rpSessions" class="rp-session-list"><article class="rp-session" data-rp-session data-session-id="session-initial"><header class="rp-session-head"><h4 data-rp-session-title>场次 1</h4><div><button class="rw-button" type="button" data-rp-toggle-session aria-expanded="true">收起</button><button class="rw-button rp-danger-button" type="button" data-rp-remove-session>删除场次</button></div></header><div class="rp-session-body" data-rp-session-body><div class="rp-session-fields"><label class="rw-field"><span>开始时间</span><input data-rp-session-field="startTime" type="time" required></label><label class="rw-field"><span>结束时间</span><input data-rp-session-field="endTime" type="time" required></label><label class="rw-field"><span>单场每人可领次数</span><input data-rp-session-field="dailyClaimLimit" type="number" min="1" step="1" required></label><label class="rw-field"><span>场次红包总额展示</span><input data-rp-session-field="totalDisplay" type="number" min="0" step="0.01" required></label><label class="rw-field"><span>场次总金额限制</span><input data-rp-session-field="totalLimit" type="number" min="0" step="0.01" required></label><label class="rw-field"><span>单个红包金额上限</span><input data-rp-session-field="singleLimit" type="number" min="0" step="0.01" required></label></div><div class="rp-condition-row"><strong>领取条件</strong><div class="rw-choice-row"><label><input class="rw-radio" type="radio" data-rp-condition="any" checked>满足任意一个</label><label><input class="rw-radio" type="radio" data-rp-condition="all">必须全部满足</label><label><input class="rw-radio" type="radio" data-rp-condition="unlimited">不限制</label></div><label class="rw-field rp-lookback"><span>统计最近天数（含今日）</span><input data-rp-session-field="lookbackDays" type="number" min="1" step="1"></label></div><div class="rp-tier-heading"><div><strong>红包档位</strong><span>按行从上到下，取首个命中档位</span></div><button class="rw-button" type="button" data-rp-add-tier>＋ 新增档位</button></div><div class="rw-table-wrap"><table class="rw-table rp-tier-table"><thead><tr><th>#</th><th>充值达到</th><th>有效投注达到</th><th>最小金额</th><th>最大金额</th><th>红包数量</th><th>打码倍数</th><th>操作</th></tr></thead><tbody data-rp-tier-rows><tr data-rp-tier><th scope="row" data-rp-tier-index>1</th><td><input data-rp-tier-field="recharge" type="number" min="0" step="0.01" required aria-label="充值达到"></td><td><input data-rp-tier-field="validBet" type="number" min="0" step="0.01" required aria-label="有效投注达到"></td><td><input data-rp-tier-field="min" type="number" min="0" step="0.01" required aria-label="最小金额"></td><td><input data-rp-tier-field="max" type="number" min="0" step="0.01" required aria-label="最大金额"></td><td><input data-rp-tier-field="count" type="number" min="1" step="1" required aria-label="红包数量"></td><td><input data-rp-tier-field="wagerMultiple" type="number" min="0" step="0.01" required aria-label="打码倍数"></td><td><button class="rw-link rw-danger" type="button" data-rp-remove-tier>删除</button></td></tr></tbody></table></div></div></article></div>
               </section>
               <section class="rw-section rp-description-section"><div class="rw-section-heading"><div><h3>活动说明</h3></div></div><label class="rw-field"><span>活动描述</span><textarea id="rpDescription" rows="4" placeholder="请输入活动说明"></textarea></label></section>
-              <footer class="rp-form-footer"><button class="rw-button" type="button" data-rp-cancel>取消</button><button class="rw-button rw-secondary" type="submit">保存</button></footer>
               <div id="rpDeleteModal" class="rp-modal-layer" hidden><section class="rp-modal" role="alertdialog" aria-modal="true" aria-labelledby="rpDeleteTitle"><header><h3 id="rpDeleteTitle">删除红包场次</h3><button class="rw-button" type="button" data-rp-delete-cancel aria-label="关闭">×</button></header><div class="rp-modal-body"><p id="rpDeleteMessage">确认删除该场次？</p><p>已有领取记录和已发奖记录将保留。</p></div><footer><button class="rw-button" type="button" data-rp-delete-cancel>返回编辑</button><button class="rw-button rp-danger-button" type="button" data-rp-delete-confirm>确认删除</button></footer></section></div>
             </form>
           </div>
@@ -26545,6 +26457,7 @@ Successful delayed payments are settled under the reward rules saved with the or
     <script src="custom/js/og-shared-data.js"></script>
     <script src="custom/js/activity-app-types.js"></script>
     <script src="custom/js/新增活动.js"></script>
+    <script src="custom/js/red-packet-activity.js"></script>
     <script src="custom/js/first-recharge-activity.js"></script>
     <script src="custom/js/recharge-gift-activity.js"></script>
     <script src="custom/js/weekly-card-activity.js"></script>
