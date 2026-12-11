@@ -25812,7 +25812,7 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
 
         <div id="u6_state10" class="panel_state" data-label="Prize Wheel" style="visibility: hidden; display: none;" aria-hidden="true">
           <div id="u6_state10_content" class="panel_state_content">
-            <section class="lw-dialog" role="dialog" aria-modal="true" aria-labelledby="luckyWheelDialogTitle">
+            <section class="lw-dialog">
               <header class="lw-head"><h2 id="luckyWheelDialogTitle">新增活动</h2><button class="lw-close" type="button" data-lw-close aria-label="关闭">×</button></header>
               <div class="lw-scroll">
                 <form id="luckyWheelActivityForm" class="lw-form" novalidate>
@@ -25861,7 +25861,7 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
                           <label class="rw-audience-card rw-field"><span>KYC 认证领取奖励</span><span class="rw-switch-line"><input id="pwKycRequired" type="checkbox"><span>开启后，完成 KYC 才可领取</span></span></label>
                           <label class="rw-audience-card rw-field"><span>同 IP 参与数量限制</span><div class="rw-suffix-input"><input id="pwSameIpLimit" type="number" min="1" step="1" placeholder="不限制"><span>人</span></div></label>
                           <label class="rw-audience-card rw-field"><span>同设备参与限制</span><span class="rw-switch-line"><input id="pwSameDeviceEnabled" type="checkbox"><span>开启</span></span></label>
-                          <label class="rw-audience-card rw-field"><span>APP 类型限制</span><select id="pwAppType"><option value="">不限制</option><option value="native">原生包</option><option value="pwa">PWA 快捷 APP</option><option value="fast">极速包</option></select></label>
+                          <label class="rw-audience-card rw-field"><span>APP 类型限制</span><select id="pwAppType"><option value="">不限制</option></select></label>
                         </div>
                       </section>
 
@@ -26324,7 +26324,7 @@ Successful delayed payments are settled under the reward rules saved with the or
         </div>
         <div id="u6_state14" class="panel_state" data-label="幸运转盘" style="visibility: hidden; display: none;" aria-hidden="true">
           <div id="u6_state14_content" class="panel_state_content">
-            <section class="dc-dialog" aria-labelledby="dcTitle">
+            <section class="dc-dialog">
               <header class="dc-head">
                 <div><h2 id="dcTitle">幸运转盘活动配置</h2><p>活动 ID <strong id="dcHeaderActivityId">生成中</strong></p></div>
                 <button class="dc-close" type="button" data-dc-cancel aria-label="关闭">×</button>
@@ -26356,7 +26356,7 @@ Successful delayed payments are settled under the reward rules saved with the or
                     <div class="dc-field"><span>KYC 认证领取奖励</span><fieldset class="dc-choice-set"><legend class="dc-sr-only">KYC 认证领取奖励</legend><label><input type="radio" name="dcKyc" value="off" checked>关闭</label><label><input type="radio" name="dcKyc" value="on">开启</label></fieldset></div>
                     <label class="dc-field"><span>同 IP 参与数量限制</span><span class="dc-inline"><input id="dcIpLimit" type="number" min="0" step="1" value="0"><small>0 表示不限制</small></span></label>
                     <label class="dc-field"><span>同设备参与限制</span><span class="dc-switch-wrap"><input id="dcDeviceLimit" type="checkbox"><b>关闭</b></span></label>
-                    <label class="dc-field"><span>APP 类型限制</span><select id="dcAppType"><option value="" selected>不限制</option><option value="native">原生包</option><option value="pwa">PWA 快捷 APP</option><option value="fast">极速包</option></select></label>
+                    <label class="dc-field"><span>APP 类型限制</span><select id="dcAppType"><option value="" selected>不限制</option></select></label>
                     <div class="dc-field dc-wide"><span>奖金流水适用游戏类型</span><button class="dc-picker-trigger" type="button" data-dc-open-picker="wagerGames"><span id="dcWagerGamesSummary">请选择游戏类型</span><span aria-hidden="true">⌄</span></button></div>
                   </div>
                 </section>
@@ -26394,7 +26394,7 @@ Successful delayed payments are settled under the reward rules saved with the or
                       <tr data-dc-prize-row><td><input data-dc-order type="number" min="1" value="1" aria-label="转盘2奖项排序"></td><td><input data-dc-name value="额外金币" aria-label="转盘2奖项名称"></td><td><input data-dc-key value="outer-coin-1" aria-label="转盘2奖项标识"></td><td><select data-dc-mode aria-label="奖励模式"><option value="amount">金额</option><option value="multiplier">倍率</option></select></td><td><input data-dc-min type="number" min="0" step="0.01" value="5" aria-label="最小金额"></td><td><input data-dc-max type="number" min="0" step="0.01" value="15" aria-label="最大金额"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="100" aria-label="转盘2奖项权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘2奖励打码倍数"></td><td><input data-dc-win-icon placeholder="图标标识" aria-label="转盘2中奖图标"></td><td><input data-dc-prize-icon placeholder="图标标识" aria-label="转盘2奖项图标"></td><td><button class="dc-link dc-danger" type="button" data-dc-remove-row>删除</button></td></tr>
                     </tbody></table></div>
                     <button class="dc-button dc-light" type="button" data-dc-add-row="two">+ 添加奖项</button>
-                    <p class="dc-note">金额模式：最终奖励 = 转盘 1 内圈金额 + 区间随机金额。倍率模式：最终奖励 = 内圈金额 × 区间随机倍率，倍率保留 1 位小数；上下限均包含。</p>
+                    <p class="dc-note">每行独立选择奖励模式，最小值和最大值按本行模式填写。金额模式：最终奖励 = 转盘 1 内圈金额 + 区间随机金额。倍率模式：最终奖励 = 内圈金额 × 区间随机倍率，倍率保留 1 位小数；上下限均包含。</p>
                   </section>
                 </section>
                 <section id="dcDescriptionSection" class="dc-section" data-dc-section="description">
@@ -26481,6 +26481,7 @@ Successful delayed payments are settled under the reward rules saved with the or
       </section>
     </div>
     <script src="custom/js/og-shared-data.js"></script>
+    <script src="custom/js/activity-app-types.js"></script>
     <script src="custom/js/新增活动.js"></script>
     <script src="custom/js/first-recharge-activity.js"></script>
     <script src="custom/js/recharge-gift-activity.js"></script>

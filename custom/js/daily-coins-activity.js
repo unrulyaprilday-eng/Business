@@ -4,11 +4,6 @@
   var STORAGE_KEY = "promoLuckyWheelActivities";
   var LIST_URL = "优惠活动列表.html";
   var editId = new URLSearchParams(window.location.search).get("luckyWheelId");
-  var fallbackChannels = [
-    ["CH1001", "Facebook 印度主渠道（AAAA）"],
-    ["CH1002", "TikTok 短视频渠道（CCCC）"],
-    ["CH1003", "Google 品牌搜索（DDDD）"]
-  ];
   var gameOptions = [
     ["casual", "休闲 - Casual Games"],
     ["slots", "老虎机 - Slots Games"],
@@ -57,10 +52,10 @@
         var stored = config.channels.filter(function (item) { return item && item.id != null && item.name && item.status !== "disabled"; }).map(function (item) {
           return [String(item.id), String(item.name) + (item.code ? "（" + item.code + "）" : "")];
         });
-        if (stored.length) { return stored; }
+        return stored;
       }
-    } catch (error) { /* Use the same local demo choices as the activity editor. */ }
-    return fallbackChannels.slice();
+    } catch (error) { return []; }
+    return [];
   }
   function getTags() {
     try {
@@ -179,20 +174,16 @@
   }
   function syncModeLabels() {
     var tbody = byId("dcWheelTwoRows");
-    var mode = tbody.querySelector("[data-dc-mode]");
     var header = tbody.closest("table").querySelectorAll("thead th");
-    var multiplier = mode && mode.value === "multiplier";
-    if (header[4]) { header[4].textContent = multiplier ? "最小倍率" : "最小金额"; }
-    if (header[5]) { header[5].textContent = multiplier ? "最大倍率" : "最大金额"; }
-    var columnHeaders = tbody.closest("table").querySelectorAll("thead th");
-    if (columnHeaders[4]) { columnHeaders[4].textContent = "\u6700\u5c0f\u503c"; }
-    if (columnHeaders[5]) { columnHeaders[5].textContent = "\u6700\u5927\u503c"; }
+    if (header[4]) { header[4].textContent = "最小值"; }
+    if (header[5]) { header[5].textContent = "最大值"; }
     Array.prototype.forEach.call(tbody.querySelectorAll("[data-dc-prize-row]"), function (row) {
       var select = row.querySelector("[data-dc-mode]");
       var isMultiplier = select && select.value === "multiplier";
       [row.querySelector("[data-dc-min]"), row.querySelector("[data-dc-max]")].forEach(function (input, index) {
         input.step = isMultiplier ? "0.1" : "0.01";
         input.setAttribute("aria-label", (index ? "最大" : "最小") + (isMultiplier ? "倍率" : "金额"));
+        input.title = (index ? "最大" : "最小") + (isMultiplier ? "倍率" : "金额");
       });
     });
   }
@@ -289,7 +280,10 @@
     var source = record || {};
     ["activityId", "name", "title", "startTime", "endTime", "ipLimit", "appType", "cycle", "lookbackDays", "dailyExtraSpins"].forEach(function (key) {
       var map = { activityId: "dcActivityId", name: "dcName", title: "dcTitleInput", startTime: "dcStartTime", endTime: "dcEndTime", ipLimit: "dcIpLimit", appType: "dcAppType", cycle: "dcCycle", lookbackDays: "dcLookbackDays", dailyExtraSpins: "dcDailyExtraSpins" };
-      if (source[key] != null && byId(map[key])) { byId(map[key]).value = source[key]; }
+      if (source[key] != null && byId(map[key])) {
+        if (key === "appType" && window.ActivityAppTypes) { window.ActivityAppTypes.populateSelect(byId(map[key]), source[key]); }
+        else { byId(map[key]).value = source[key]; }
+      }
     });
     if (source.activityId == null && source.id != null) { byId("dcActivityId").value = source.id; }
     if (source.enabled != null) { byId("dcEnabled").checked = source.enabled; }
@@ -347,6 +341,7 @@
     if (record.agentMode !== "unlimited" && !record.selections.channels.length) { errors.push("选择代理限制后至少选择一个渠道。"); }
     if (record.tagMode !== "unlimited" && !record.selections.tags.length) { errors.push("选择用户标签限制后至少选择一个用户标签。"); }
     if (!record.apps.length) { errors.push("参与活动 APP 至少保留一个端。"); }
+    if (window.ActivityAppTypes && !window.ActivityAppTypes.isValid(record.appType)) { errors.push("请选择有效的 APP 类型。"); }
     if (!numeric(record.ipLimit) || !Number.isInteger(Number(record.ipLimit))) { errors.push("同 IP 参与数量限制须为非负整数。"); }
     if (!numeric(record.lookbackDays) || Number(record.lookbackDays) < 1 || !Number.isInteger(Number(record.lookbackDays))) { errors.push("充值统计自然日数须为正整数。"); }
     if (!numeric(record.dailyExtraSpins) || !Number.isInteger(Number(record.dailyExtraSpins))) { errors.push("达标增加次数须为非负整数。"); }
@@ -354,11 +349,13 @@
       if (!wheel.enabled) { return; }
       if (!numeric(wheel.free) || !Number.isInteger(Number(wheel.free))) { errors.push(label + "免费次数须为非负整数。"); }
       if (!wheel.awards.length) { errors.push(label + "至少配置一个奖项。"); return; }
+      var totalWeight = 0;
       wheel.awards.forEach(function (award, index) {
         var rowLabel = label + "\u7b2c " + (index + 1) + " \u9879\u5956\u9879";
         if (!award.name) { errors.push(rowLabel + "请填写奖项名称。"); }
         if (!award.key) { errors.push(rowLabel + "请填写奖项标识。"); }
         if (!numeric(award.weight)) { errors.push(rowLabel + "权重须为非负数。"); }
+        else { totalWeight += Number(award.weight); }
         if (!numeric(award.wager)) { errors.push(rowLabel + "奖励打码倍数须为非负数。"); }
         if (kind === "one" && !numeric(award.value)) { errors.push(rowLabel + "内圈金额须为非负数。"); }
         if (kind === "two") {
@@ -367,6 +364,7 @@
           if (award.mode === "multiplier" && [award.min, award.max].some(function (value) { return numeric(value) && Math.abs(Number(value) * 10 - Math.round(Number(value) * 10)) > 0.0000001; })) { errors.push(rowLabel + "倍率最多保留 1 位小数。"); }
         }
       });
+      if (totalWeight <= 0) { errors.push(label + "奖项权重总和必须大于 0。"); }
     }
     validateWheel(record.wheelOne, "转盘 1", "one");
     if (record.wheelTwo.enabled && !numeric(record.wheelTwo.threshold)) { errors.push("转盘 2 累计充值金额门槛须为非负数。"); }
@@ -427,6 +425,8 @@
   function bind() {
     var select = byId("u3012_input");
     if (!byId("dcForm")) { return; }
+    if (window.ActivityAppTypes) { window.ActivityAppTypes.populateSelect(byId("dcAppType"), ""); }
+    ["dcPickerModal", "dcSaveModal"].forEach(function (id) { document.body.appendChild(byId(id)); });
     var stored = editId ? readRecords().find(function (item) { return item && item.id === editId; }) : null;
     if (!byId("dcActivityId").value) { byId("dcActivityId").value = stored && stored.id ? stored.id : makeId(); }
     byId("dcHeaderActivityId").textContent = byId("dcActivityId").value;

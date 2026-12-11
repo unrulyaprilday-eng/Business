@@ -203,29 +203,52 @@ body.activity-layout-unified :is(.custom-share-form, .custom-custom-form, .custo
   contain-intrinsic-size: none;
 }
 
-/* Dialog-style templates share the frame while retaining their own controls. */
-body.activity-layout-unified #u6 > :is(#u6_state8, #u6_state10, #u6_state11) {
+/* Wheel templates share the frame and scroll their configuration content. */
+body.activity-layout-unified #u6 > :is(#u6_state8, #u6_state10, #u6_state11, #u6_state14) {
   overflow: visible !important;
   border-radius: 0;
 }
 
-body.activity-layout-unified #u6 > :is(#u6_state8, #u6_state10, #u6_state11) > .panel_state_content {
+body.activity-layout-unified #u6 > :is(#u6_state8, #u6_state10, #u6_state11, #u6_state14) > .panel_state_content {
   height: 100% !important;
   min-height: 0;
 }
 
-body.activity-layout-unified :is(.rg-dialog, .lw-dialog, .fra-dialog) {
+body.activity-layout-unified #u6 > :is(#u6_state10, #u6_state14) {
+  overflow: hidden !important;
+  background: #fff !important;
+}
+
+body.activity-layout-unified #u6 > :is(#u6_state10, #u6_state14) > .panel_state_content {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: hidden !important;
+}
+
+body.activity-layout-unified :is(.lw-head, .lw-foot, .dc-head, .dc-foot) {
+  display: none !important;
+}
+
+body.activity-layout-unified :is(.rg-dialog, .lw-dialog, .dc-dialog, .fra-dialog) {
   width: 100%;
   height: 100%;
   min-height: 0;
   overflow: visible;
 }
 
-body.activity-layout-unified :is(.rg-scroll, .lw-scroll, .fra-scroll) {
+body.activity-layout-unified :is(.rg-scroll, .lw-scroll, .dc-scroll, .fra-scroll) {
   box-sizing: border-box;
+  flex: 1 1 0%;
+  height: 0;
   min-width: 0;
+  min-height: 0;
   margin: 0;
   padding: var(--activity-padding);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: #c0cbd9 #f8fafc;
 }
@@ -234,36 +257,6 @@ body.activity-layout-unified .lw-form {
   width: 100%;
   margin: 0;
   padding: 0;
-}
-
-/* Daily Coins keeps its fixed frame and scrolls only the configuration form. */
-body.daily-coins-template-active #u6 {
-  top: 12px !important;
-  right: auto !important;
-  bottom: 12px !important;
-  left: 50% !important;
-  width: min(1280px, calc(100vw - 24px)) !important;
-  max-width: 1280px !important;
-  height: auto !important;
-  overflow: hidden !important;
-  transform: translateX(-50%) !important;
-}
-
-body.daily-coins-template-active #u6 > #u6_state14,
-body.daily-coins-template-active #u6_state14_content {
-  overflow: hidden !important;
-}
-
-body.daily-coins-template-active #u6_state14_content,
-body.daily-coins-template-active .dc-dialog {
-  height: 100% !important;
-  min-height: 0 !important;
-}
-
-body.daily-coins-template-active .dc-scroll {
-  flex: 1 1 0;
-  min-height: 0;
-  overscroll-behavior: contain;
 }
 
 body.activity-layout-unified :is(.custom-share-section, .wc-section, .lw-section, .fra-section, .rf-section) {
@@ -370,13 +363,6 @@ body.activity-layout-unified :is(#u4_div, #u5_div) {
     --activity-header-height: 48px;
     --activity-selector-height: 56px;
     --activity-footer-height: 56px;
-  }
-
-  body.daily-coins-template-active #u6 {
-    inset: 6px !important;
-    width: auto !important;
-    max-width: none !important;
-    transform: none !important;
   }
 
   body.activity-layout-unified #u3011,

@@ -1,43 +1,5 @@
 [hidden] { display: none !important; }
 
-body.daily-coins-template-active {
-  width: auto !important;
-  min-width: 0 !important;
-  margin: 0 !important;
-  background: #f3f6fa;
-}
-
-body.daily-coins-template-active #base { position: fixed; inset: 0; }
-body.daily-coins-template-active #u0,
-body.daily-coins-template-active #u1,
-body.daily-coins-template-active #u2,
-body.daily-coins-template-active #u3011,
-body.daily-coins-template-active #u3012 { display: none !important; }
-
-body.daily-coins-template-active #u6 {
-  position: fixed !important;
-  inset: 12px auto 12px 50% !important;
-  width: calc(100vw - 24px) !important;
-  max-width: 1280px !important;
-  height: auto !important;
-  overflow: hidden !important;
-  transform: translateX(-50%);
-}
-
-body.daily-coins-template-active #u6 > #u6_state14 {
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  overflow: hidden !important;
-  border: 0 !important;
-  border-radius: 6px;
-  background: #fff !important;
-  display: block !important;
-  visibility: visible !important;
-}
-
-#u6_state14_content { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; min-height: 0 !important; overflow: hidden !important; }
 .dc-dialog, .dc-dialog * { box-sizing: border-box; }
 .dc-dialog {
   display: flex;
@@ -213,7 +175,6 @@ body.daily-coins-template-active #u6 > #u6_state14 {
 .dc-empty { padding: 12px 0; color: #8794a7 !important; text-align: center; }
 
 @media (max-width: 850px) {
-  body.daily-coins-template-active #u6 { inset: 6px !important; width: auto !important; max-width: none !important; transform: none; }
   .dc-scroll { padding: 16px; }
   .dc-grid, .dc-basic-grid { grid-template-columns: minmax(0, 1fr); }
   .dc-activity-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

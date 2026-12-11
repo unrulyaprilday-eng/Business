@@ -476,7 +476,7 @@
     if (!error && agentMode !== "unlimited" && !selection.channels.length) { error = { message: "选择代理限制模式后至少选择一个渠道。", control: byId("pwChannelsTrigger") }; }
     if (!error && tagMode !== "unlimited" && !selection.tags.length) { error = { message: "选择用户标签限制模式后至少选择一个标签。", control: byId("pwTagsTrigger") }; }
     if (!error && sameIp && (!/^\d+$/.test(sameIp) || !Number.isSafeInteger(Number(sameIp)) || Number(sameIp) < 1)) { error = { message: "同 IP 参与数量限制须为正整数，或留空表示不限制。", control: byId("pwSameIpLimit") }; }
-    if (!error && appType && ["native", "pwa", "fast"].indexOf(appType) < 0) { error = { message: "请选择有效的 APP 类型。", control: byId("pwAppType") }; }
+    if (!error && window.ActivityAppTypes && !window.ActivityAppTypes.isValid(appType)) { error = { message: "请选择有效的 APP 类型。", control: byId("pwAppType") }; }
     if (error) { showError(error.message, error.control); return null; }
     return {
       agentRestriction: { mode: agentMode, targets: selection.channels.slice() },
@@ -503,7 +503,9 @@
     byId("pwKycRequired").checked = record.kycRequired === true;
     byId("pwSameIpLimit").value = record.sameIpLimit == null ? "" : String(record.sameIpLimit);
     byId("pwSameDeviceEnabled").checked = record.sameDeviceEnabled === true;
-    byId("pwAppType").value = record.appType || (Array.isArray(record.appTypes) ? record.appTypes[0] : "") || "";
+    var appType = record.appType || (Array.isArray(record.appTypes) ? record.appTypes[0] : "") || "";
+    if (window.ActivityAppTypes) { window.ActivityAppTypes.populateSelect(byId("pwAppType"), appType); }
+    else { byId("pwAppType").value = appType; }
     syncRestrictionFields();
   }
   function setDescription(record) {
@@ -704,6 +706,7 @@
   function loadOptions() {
     catalog.channels = sharedChannels();
     catalog.tags = sharedTags();
+    if (window.ActivityAppTypes) { window.ActivityAppTypes.populateSelect(byId("pwAppType"), ""); }
     selectionSummary("channels");
     selectionSummary("tags");
   }

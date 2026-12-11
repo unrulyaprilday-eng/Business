@@ -95,45 +95,6 @@
 
 /* Prize Wheel merged activity editor */
 #prizeWheelEditor[hidden] { display: none !important; }
-body.reward-wheel-template-active #u0,
-body.reward-wheel-template-active #u1,
-body.reward-wheel-template-active #u2,
-body.reward-wheel-template-active #u4,
-body.reward-wheel-template-active #u5 { display: none !important; }
-body.activity-layout-unified.reward-wheel-template-active #u6 > #u6_state10 {
-  position: absolute !important;
-  inset: 0 !important;
-  display: block !important;
-  visibility: visible !important;
-  width: 100% !important;
-  height: 100% !important;
-  overflow: hidden !important;
-  border: 0;
-  border-radius: 6px;
-  background: #fff !important;
-}
-body.activity-layout-unified.reward-wheel-template-active #u6_state10_content {
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  min-height: 0 !important;
-  overflow: hidden !important;
-}
-body.reward-wheel-template-active #u6,
-body.reward-wheel-template-active #u6 > #u6_state10,
-body.reward-wheel-template-active #u6_state10_content,
-body.reward-wheel-template-active #u6_state10 .lw-dialog { min-height: 0; }
-body.reward-wheel-template-active #u6_state10 .lw-dialog { height: 100%; }
-body.reward-wheel-template-active #u6_state10 .lw-scroll {
-  flex: 1 1 0%;
-  height: 0;
-  min-height: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-gutter: stable;
-}
 body.reward-wheel-template-active #prizeWheelEditor { min-height: max-content; align-items: start; }
 body.reward-wheel-template-active #u6_state10 .lw-base-section,
 body.reward-wheel-template-active #u6_state10 #rewardWheelChanceSection,

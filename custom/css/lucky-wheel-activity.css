@@ -2,59 +2,6 @@
   display: none !important;
 }
 
-body.reward-wheel-template-active {
-  width: auto !important;
-  min-width: 0 !important;
-  margin: 0 !important;
-  background: #eef1f6;
-}
-
-body.reward-wheel-template-active #base {
-  position: fixed;
-  inset: 0;
-}
-
-body.reward-wheel-template-active #u0,
-body.reward-wheel-template-active #u1,
-body.reward-wheel-template-active #u2,
-body.reward-wheel-template-active #u3011,
-body.reward-wheel-template-active #u3012 {
-  display: none !important;
-}
-
-body.reward-wheel-template-active #u6 {
-  position: fixed !important;
-  top: 12px !important;
-  right: auto !important;
-  bottom: 12px !important;
-  left: 50% !important;
-  width: calc(100vw - 24px) !important;
-  max-width: 1280px !important;
-  height: auto !important;
-  overflow: hidden !important;
-  transform: translateX(-50%);
-}
-
-body.reward-wheel-template-active #u6 > #u6_state10 {
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  overflow: hidden !important;
-  border: 0;
-  border-radius: 8px;
-  background: #fff !important;
-  display: block !important;
-  visibility: visible !important;
-}
-
-.reward-wheel-template-active #u6_state10_content {
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-}
-
 .lw-dialog,
 .lw-dialog * {
   box-sizing: border-box;
@@ -603,16 +550,6 @@ body.reward-wheel-template-active #u6 > #u6_state10 {
 }
 
 @media (max-width: 760px) {
-  body.reward-wheel-template-active #u6 {
-    top: 6px !important;
-    right: 6px !important;
-    bottom: 6px !important;
-    left: 6px !important;
-    width: auto !important;
-    max-width: none !important;
-    transform: none;
-  }
-
   .lw-scroll {
     padding: 22px 14px;
   }
