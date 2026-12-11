@@ -2027,7 +2027,6 @@
     bindActivityOgSelection();
     bindCustomActivityJump();
     bindChallengeActivity();
-    bindRedPacketActivity();
     bindMonthlyCheckinActivity();
     bindRankActivity();
 

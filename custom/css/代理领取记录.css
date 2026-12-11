@@ -182,12 +182,13 @@ body {
   min-height: 420px;
   border: 1px solid #e3e7ee;
   border-radius: 3px;
-  overflow: hidden;
+  overflow: auto;
   background: #fff;
 }
 
 .claim-table {
   width: 100%;
+  min-width: 1455px;
   border-collapse: collapse;
   table-layout: fixed;
   color: #344054;
@@ -224,22 +225,35 @@ body {
 
 .claim-table th:nth-child(1),
 .claim-table td:nth-child(1) {
-  width: 330px;
+  width: 290px;
 }
 
 .claim-table th:nth-child(2),
 .claim-table td:nth-child(2) {
-  width: 315px;
+  width: 185px;
 }
 
 .claim-table th:nth-child(3),
 .claim-table td:nth-child(3) {
-  width: 300px;
+  width: 110px;
 }
 
 .claim-table th:nth-child(4),
 .claim-table td:nth-child(4) {
-  width: 300px;
+  width: 140px;
+}
+
+.claim-table th:nth-child(5),
+.claim-table td:nth-child(5),
+.claim-table th:nth-child(6),
+.claim-table td:nth-child(6),
+.claim-table th:nth-child(7),
+.claim-table td:nth-child(7),
+.claim-table th:nth-child(8),
+.claim-table td:nth-child(8),
+.claim-table th:nth-child(9),
+.claim-table td:nth-child(9) {
+  width: 145px;
 }
 
 .amount {
