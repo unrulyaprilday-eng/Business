@@ -328,11 +328,12 @@
       var enabled = record.enabled !== false;
       var endTime = record.longTerm ? '长期有效' : formatTime(record.endTime);
       row.setAttribute('data-lucky-wheel-id', record.id);
+      row.setAttribute('data-activity-type', '幸运转盘');
       row.innerHTML = [
         '<td>' + escapeHtml(record.name) + '</td>',
         '<td>-</td>',
         '<td title="' + escapeHtml(record.title) + '">' + escapeHtml(record.title) + '</td>',
-        '<td>幸运转盘</td>',
+        '<td>幸运转盘（Daily Coins）</td>',
         '<td>' + escapeHtml(formatTime(record.startTime)) + '</td>',
         '<td>' + escapeHtml(endTime) + '</td>',
         '<td>' + escapeHtml(record.wagerMultiple == null ? '1' : record.wagerMultiple) + '</td>',
@@ -366,10 +367,10 @@
       var records = JSON.parse(window.localStorage.getItem(REWARD_WHEEL_STORAGE_KEY) || '[]');
       if (!Array.isArray(records) || records.some(function (record) {
         return !record || typeof record !== 'object' || typeof record.id !== 'string' || !record.id;
-      })) { throw new Error('Invalid reward wheel records'); }
+      })) { throw new Error('Invalid Prize Wheel records'); }
       return records;
     } catch (error) {
-      window.alert('奖励转盘活动数据读取失败，请检查浏览器本地存储后重试。');
+      window.alert('Prize Wheel 活动数据读取失败，请检查浏览器本地存储后重试。');
       return null;
     }
   }
@@ -379,7 +380,7 @@
       window.localStorage.setItem(REWARD_WHEEL_STORAGE_KEY, JSON.stringify(records));
       return true;
     } catch (error) {
-      window.alert('奖励转盘活动保存失败，请检查浏览器存储权限或剩余空间后重试。');
+      window.alert('Prize Wheel 活动保存失败，请检查浏览器存储权限或剩余空间后重试。');
       return false;
     }
   }
@@ -395,14 +396,15 @@
       var enabled = record.enabled !== false;
       var endTime = record.longTerm ? '长期有效' : formatTime(record.endTime);
       row.setAttribute('data-reward-wheel-id', record.id);
+      row.setAttribute('data-activity-type', '奖励转盘');
       row.innerHTML = [
         '<td>' + escapeHtml(record.name) + '</td>',
         '<td>-</td>',
         '<td title="' + escapeHtml(record.title) + '">' + escapeHtml(record.title) + '</td>',
-        '<td>奖励转盘</td>',
+        '<td>奖励转盘（Prize Wheel）</td>',
         '<td>' + escapeHtml(formatTime(record.startTime)) + '</td>',
         '<td>' + escapeHtml(endTime) + '</td>',
-        '<td>' + escapeHtml(record.wagerMultiple == null ? '1' : record.wagerMultiple) + '</td>',
+        '<td>' + escapeHtml(record.schemaVersion >= 2 ? '按奖项配置' : (record.wagerMultiple == null ? '1' : record.wagerMultiple)) + '</td>',
         '<td>-</td>',
         '<td><button class="switch' + (enabled ? ' on' : '') + '" type="button" data-reward-wheel-toggle role="switch" aria-checked="' + enabled + '" aria-label="' + (enabled ? '关闭活动' : '启用活动') + '"></button></td>',
         '<td>' + escapeHtml(record.sort == null ? '0' : record.sort) + '</td>',
@@ -420,7 +422,7 @@
     if (!records) { return; }
     record = records.find(function (item) { return item.id === id; });
     if (!record) {
-      window.alert('该奖励转盘活动已不存在，请刷新列表。');
+      window.alert('该 Prize Wheel 活动已不存在，请刷新列表。');
       renderRewardWheelRows(records);
       return;
     }
@@ -899,16 +901,6 @@
     var nameFilter = document.getElementById('activityNameFilter');
     var searchButton = document.getElementById('searchActivitiesBtn');
     var resetButton = document.getElementById('resetActivitiesBtn');
-    if (typeFilter && !Array.prototype.some.call(typeFilter.options, function (option) { return option.textContent.trim() === '幸运转盘'; })) {
-      var luckyWheelOption = document.createElement('option');
-      luckyWheelOption.textContent = '幸运转盘';
-      typeFilter.appendChild(luckyWheelOption);
-    }
-    if (typeFilter && !Array.prototype.some.call(typeFilter.options, function (option) { return option.textContent.trim() === '奖励转盘'; })) {
-      var rewardWheelOption = document.createElement('option');
-      rewardWheelOption.textContent = '奖励转盘';
-      typeFilter.appendChild(rewardWheelOption);
-    }
     var requestedType = new URLSearchParams(window.location.search).get('activityType');
     if (requestedType === '砍一刀' && typeFilter) {
       typeFilter.value = requestedType;
@@ -931,6 +923,7 @@
       window.addEventListener('storage', function (event) {
         if (event.storageArea && event.storageArea !== window.localStorage) { return; }
         if (event.key === BARGAIN_STORAGE_KEY || event.key === null) { renderBargainRows(); }
+        if (event.key === REWARD_WHEEL_STORAGE_KEY || event.key === null) { renderRewardWheelRows(); }
       });
     }
 
@@ -1077,7 +1070,7 @@
             updateRewardWheelRecord(id);
             return;
           }
-          if (event.target.closest('[data-reward-wheel-delete]') && window.confirm('确定删除该奖励转盘活动吗？删除后不可恢复。')) {
+          if (event.target.closest('[data-reward-wheel-delete]') && window.confirm('确定删除该 Prize Wheel 活动吗？删除后不可恢复。')) {
             var rewardWheelRecords = getRewardWheelRecords();
             if (rewardWheelRecords && setRewardWheelRecords(rewardWheelRecords.filter(function (record) { return record.id !== id; }))) {
               renderRewardWheelRows();

@@ -12,11 +12,12 @@
     <link href="custom/css/first-recharge-activity.css" type="text/css" rel="stylesheet"/>
     <link href="custom/css/weekly-card-activity.css" type="text/css" rel="stylesheet"/>
     <link href="custom/css/lucky-wheel-activity.css" type="text/css" rel="stylesheet"/>
-    <link href="custom/css/reward-wheel-activity.css" type="text/css" rel="stylesheet"/>
+    <link href="custom/css/daily-coins-activity.css" type="text/css" rel="stylesheet"/>
     <link href="custom/css/flash-rebate-activity.css?v=20261208-no-duplicate-header" type="text/css" rel="stylesheet"/>
     <link href="custom/css/special-offer-activity.css" type="text/css" rel="stylesheet"/>
     <link href="custom/css/bargain-activity.css" type="text/css" rel="stylesheet"/>
     <link href="custom/css/new-activity-layout.css" type="text/css" rel="stylesheet"/>
+    <link href="custom/css/reward-wheel-activity.css" type="text/css" rel="stylesheet"/>
     <link href="https://demo.axureux.com/fontawesome/5.7.2/pro/css/all.min.css" type="text/css" rel="stylesheet" media="print" onload="this.media='all'"/>
     <script src="resources/scripts/jquery-3.7.1.min.js"></script>
     <script src="resources/scripts/axure/axQuery.js"></script>
@@ -25809,23 +25810,107 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
           </div>
         </div>
 
-        <div id="u6_state10" class="panel_state" data-label="幸运转盘" style="visibility: hidden; display: none;" aria-hidden="true">
+        <div id="u6_state10" class="panel_state" data-label="Prize Wheel" style="visibility: hidden; display: none;" aria-hidden="true">
           <div id="u6_state10_content" class="panel_state_content">
             <section class="lw-dialog" role="dialog" aria-modal="true" aria-labelledby="luckyWheelDialogTitle">
               <header class="lw-head"><h2 id="luckyWheelDialogTitle">新增活动</h2><button class="lw-close" type="button" data-lw-close aria-label="关闭">×</button></header>
               <div class="lw-scroll">
                 <form id="luckyWheelActivityForm" class="lw-form" novalidate>
                   <p id="luckyWheelError" class="lw-error" role="alert" hidden></p>
+                  <div id="prizeWheelEditor" class="rw-editor" hidden>
+                    <nav class="rw-side-nav" aria-label="Prize Wheel 配置分区">
+                      <strong>配置导航</strong>
+                      <a href="#prizeWheelBasic">基础配置</a>
+                      <a href="#prizeWheelAudience">参与限制</a>
+                      <a href="#prizeWheelTasks">参与次数任务</a>
+                      <a href="#prizeWheelTaskRewards">任务赠送次数</a>
+                      <a href="#prizeWheelPrizes">转盘奖项</a>
+                      <a href="#luckyWheelDescriptionSection">活动说明</a>
+                    </nav>
+                    <div class="rw-editor-content">
+                      <section id="prizeWheelBasic" class="rw-section">
+                        <div class="rw-section-heading"><div><h3>基础配置</h3><p>活动奖项直接配置在当前活动中，保存后按活动状态生效。</p></div></div>
+                        <div class="rw-form-grid">
+                          <div class="rw-field"><span>活动 ID</span><div class="rw-id-control"><input id="pwActivityId" readonly aria-label="活动 ID"><button class="rw-button rw-secondary" type="button" data-pw-copy-id>复制</button></div><small id="pwCopyStatus" role="status"></small></div>
+                          <label class="rw-field"><span>活动模板</span><input value="奖励转盘（Prize Wheel）" readonly></label>
+                          <label class="rw-field rw-required"><span>活动名称</span><input id="pwName" maxlength="40" value="Prize Wheel" placeholder="请输入活动名称" required></label>
+                          <label class="rw-field rw-required"><span>活动标题</span><input id="pwTitle" maxlength="60" value="Prize Wheel" placeholder="请输入活动标题" required></label>
+                          <div class="rw-field"><span>活动状态</span><div class="rw-choice-row" role="radiogroup" aria-label="活动状态"><label><input class="rw-radio" type="radio" name="pwStatus" value="enabled" checked>开启</label><label><input class="rw-radio" type="radio" name="pwStatus" value="disabled">关闭</label></div></div>
+                          <div class="rw-field"><span>中奖金额目标</span><div class="rw-choice-row" role="radiogroup" aria-label="中奖金额目标"><label><input class="rw-radio" type="radio" name="pwRewardTarget" value="余额" checked>余额</label><label><input class="rw-radio" type="radio" name="pwRewardTarget" value="存钱罐">存钱罐</label></div></div>
+                          <div class="rw-field rw-wide"><span>活动时间</span><div class="rw-time-row"><label><span class="rw-sr-only">开始时间</span><input id="pwStartTime" type="datetime-local" required></label><em>至</em><label><span class="rw-sr-only">结束时间</span><input id="pwEndTime" type="datetime-local" required></label><label class="rw-inline-check"><input id="pwLongTerm" type="checkbox">长期有效</label></div></div>
+                          <label class="rw-field"><span>个人活动持续时间（选填）</span><div class="rw-suffix-input"><input id="pwDurationHours" type="number" min="0.01" step="0.01" placeholder="不限制"><span>小时</span></div><small>个人截止时间取首次进入时间加持续时长与活动结束时间中较早者。</small></label>
+                          <label class="rw-field"><span>活动排序</span><input id="pwSort" type="number" min="0" step="1" value="0"></label>
+                          <fieldset class="rw-field rw-wide rw-game-types"><legend>奖金流水适用游戏类型</legend><div class="rw-check-row" role="group" aria-label="奖金流水适用游戏类型">
+                            <label><input type="checkbox" data-pw-game="小游戏" checked>小游戏</label><label><input type="checkbox" data-pw-game="彩票" checked>彩票</label><label><input type="checkbox" data-pw-game="电子" checked>电子</label><label><input type="checkbox" data-pw-game="棋牌" checked>棋牌</label><label><input type="checkbox" data-pw-game="捕鱼" checked>捕鱼</label><label><input type="checkbox" data-pw-game="视讯" checked>视讯</label><label><input type="checkbox" data-pw-game="体育" checked>体育</label>
+                          </div><small>金币奖励流水按所选游戏类型统计。</small></fieldset>
+                        </div>
+                      </section>
+
+                      <section id="prizeWheelAudience" class="rw-section">
+                        <div class="rw-section-heading"><div><h3>参与限制</h3><p>代理和标签选择限制模式后，至少选择一个对象；APP 至少保留一个可参与端。</p></div></div>
+                        <div class="rw-audience-grid">
+                          <div class="rw-audience-card">
+                            <div class="rw-field"><span>代理限制</span><div class="rw-choice-row" role="radiogroup" aria-label="代理限制"><label><input class="rw-radio" type="radio" name="pwAgentMode" value="unlimited" checked>不限</label><label><input class="rw-radio" type="radio" name="pwAgentMode" value="exclude">排除渠道</label><label><input class="rw-radio" type="radio" name="pwAgentMode" value="include">包含渠道</label></div></div>
+                            <div id="pwChannelsField" class="rw-dependent-field" hidden><span>选择渠道</span><div class="rw-picker"><button id="pwChannelsTrigger" class="rw-picker-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="pwChannelsDropdown"><span id="pwChannelsSummary">请选择渠道</span><span aria-hidden="true">⌄</span></button><div id="pwChannelsDropdown" class="rw-picker-dropdown" hidden><label class="rw-picker-search"><span class="rw-sr-only">搜索渠道</span><input id="pwChannelsSearch" type="search" placeholder="搜索渠道名称或编码"></label><div id="pwChannelsOptions" class="rw-picker-options" role="listbox" aria-multiselectable="true"></div><button type="button" data-pw-picker-done="channels">完成</button></div><small>渠道选项来自渠道管理共享数据。排除模式下所选渠道不可参与，包含模式下仅所选渠道可参与。</small></div></div>
+                          </div>
+                          <div class="rw-audience-card">
+                            <div class="rw-field"><span>用户标签限制</span><div class="rw-choice-row" role="radiogroup" aria-label="用户标签限制"><label><input class="rw-radio" type="radio" name="pwTagMode" value="unlimited" checked>不限</label><label><input class="rw-radio" type="radio" name="pwTagMode" value="exclude">排除标签</label><label><input class="rw-radio" type="radio" name="pwTagMode" value="include">包含标签</label></div></div>
+                            <div id="pwTagsField" class="rw-dependent-field" hidden><span>选择标签</span><div class="rw-picker"><button id="pwTagsTrigger" class="rw-picker-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="pwTagsDropdown"><span id="pwTagsSummary">请选择用户标签</span><span aria-hidden="true">⌄</span></button><div id="pwTagsDropdown" class="rw-picker-dropdown" hidden><label class="rw-picker-search"><span class="rw-sr-only">搜索用户标签</span><input id="pwTagsSearch" type="search" placeholder="搜索用户标签"></label><div id="pwTagsOptions" class="rw-picker-options" role="listbox" aria-multiselectable="true"></div><button type="button" data-pw-picker-done="tags">完成</button></div><small>标签选项来自用户标签共享数据。包含模式命中任一标签即可参与，排除模式命中任一标签不可参与。</small></div></div>
+                          </div>
+                          <fieldset class="rw-audience-card rw-field"><legend>参与活动 APP</legend><div class="rw-choice-row rw-apps" role="group" aria-label="参与活动 APP"><label><input type="checkbox" data-pw-app="ios" checked>iOS</label><label><input type="checkbox" data-pw-app="android" checked>Android</label><label><input type="checkbox" data-pw-app="pc" checked>PC</label></div></fieldset>
+                          <label class="rw-audience-card rw-field"><span>KYC 认证领取奖励</span><span class="rw-switch-line"><input id="pwKycRequired" type="checkbox"><span>开启后，完成 KYC 才可领取</span></span></label>
+                          <label class="rw-audience-card rw-field"><span>同 IP 参与数量限制</span><div class="rw-suffix-input"><input id="pwSameIpLimit" type="number" min="1" step="1" placeholder="不限制"><span>人</span></div></label>
+                          <label class="rw-audience-card rw-field"><span>同设备参与限制</span><span class="rw-switch-line"><input id="pwSameDeviceEnabled" type="checkbox"><span>开启</span></span></label>
+                          <label class="rw-audience-card rw-field"><span>APP 类型限制</span><select id="pwAppType"><option value="">不限制</option><option value="native">原生包</option><option value="pwa">PWA 快捷 APP</option><option value="fast">极速包</option></select></label>
+                        </div>
+                      </section>
+
+                      <section id="prizeWheelTasks" class="rw-section">
+                        <div class="rw-section-heading"><div><h3>参与次数任务基础配置</h3><p>活动期间实时累计；同一任务档位每个抽奖周期限领一次，任务次数与免费次数分别记录。</p></div><button class="rw-button rw-secondary" type="button" data-pw-add-task>＋ 新增任务</button></div>
+                        <div class="rw-table-wrap"><table class="rw-table rw-task-table"><thead><tr><th>任务名称</th><th>达标条件</th><th>符号</th><th>达标值</th><th>统计限制</th><th>统计范围</th><th>操作</th></tr></thead><tbody id="pwTaskRows">
+                          <tr data-pw-task-row data-pw-task-type="turnover"><td><select data-pw-task-select><option value="turnover" selected>流水任务</option><option value="deposit">充值任务</option><option value="invite">邀请任务</option></select></td><td><span data-pw-condition>累计有效投注金额</span></td><td class="rw-operator">≥</td><td><div class="rw-suffix-input"><input data-pw-threshold type="number" min="0.01" step="0.01" placeholder="请输入门槛"><span data-pw-unit>活动币种</span></div></td><td><select data-pw-limit><option value="all">不限</option><option value="vendor">按厂商</option><option value="gameType">按游戏类型</option><option value="gameId">按游戏 ID</option></select></td><td><select data-pw-scope disabled><option value="">所有有效投注</option></select></td><td><button class="rw-link rw-danger" type="button" data-pw-remove-task>删除</button></td></tr>
+                          <tr data-pw-task-row data-pw-task-type="deposit"><td><select data-pw-task-select><option value="turnover">流水任务</option><option value="deposit" selected>充值任务</option><option value="invite">邀请任务</option></select></td><td><span data-pw-condition>累计成功充值金额</span></td><td class="rw-operator">≥</td><td><div class="rw-suffix-input"><input data-pw-threshold type="number" min="0.01" step="0.01" placeholder="请输入门槛"><span data-pw-unit>活动币种</span></div></td><td><select data-pw-limit disabled><option value="all">成功充值</option></select></td><td><select data-pw-scope disabled><option value="deposit">按当前活动币种统计</option></select></td><td><button class="rw-link rw-danger" type="button" data-pw-remove-task>删除</button></td></tr>
+                          <tr data-pw-task-row data-pw-task-type="invite"><td><select data-pw-task-select><option value="turnover">流水任务</option><option value="deposit">充值任务</option><option value="invite" selected>邀请任务</option></select></td><td><span data-pw-condition>有效邀请人数</span></td><td class="rw-operator">≥</td><td><div class="rw-suffix-input"><input data-pw-threshold type="number" min="1" step="1" placeholder="请输入人数"><span data-pw-unit>人</span></div></td><td><select data-pw-limit disabled><option value="invite">邀请规则</option></select></td><td><select data-pw-scope disabled><option value="invite">有效邀请人数</option><option value="allInvites">邀请人数</option></select></td><td><button class="rw-link rw-danger" type="button" data-pw-remove-task>删除</button></td></tr>
+                        </tbody></table></div>
+                        <p class="rw-help">流水统计范围按限制类型选择；充值仅统计成功订单，邀请人数口径沿用现有有效邀请规则。</p>
+                      </section>
+
+                      <section id="prizeWheelTaskRewards" class="rw-section">
+                        <div class="rw-section-heading"><div><h3>任务赠送次数</h3><p>每个任务档位达标后领取对应次数；到期未领取的次数失效，未使用次数在活动结束后清零。</p></div></div>
+                        <div class="rw-table-wrap"><table class="rw-table rw-gift-table"><thead><tr><th>任务名称</th><th>赠送次数</th></tr></thead><tbody id="pwTaskGiftRows">
+                          <tr data-pw-gift-row data-pw-gift-type="turnover"><th scope="row">流水任务</th><td><div class="rw-suffix-input"><input data-pw-gift-count type="number" min="1" step="1" placeholder="请输入次数"><span>次</span></div></td></tr>
+                          <tr data-pw-gift-row data-pw-gift-type="deposit"><th scope="row">充值任务</th><td><div class="rw-suffix-input"><input data-pw-gift-count type="number" min="1" step="1" placeholder="请输入次数"><span>次</span></div></td></tr>
+                          <tr data-pw-gift-row data-pw-gift-type="invite"><th scope="row">邀请任务</th><td><div class="rw-suffix-input"><input data-pw-gift-count type="number" min="1" step="1" placeholder="请输入次数"><span>次</span></div></td></tr>
+                        </tbody></table></div>
+                      </section>
+
+                      <section id="prizeWheelPrizes" class="rw-section">
+                        <div class="rw-section-heading"><div><h3>转盘奖项配置</h3><p>奖项直接属于当前活动；已产生的开奖结果保留配置版本及回显字段。</p></div><button class="rw-button rw-secondary" type="button" data-pw-add-prize>＋ 新增奖项</button></div>
+                        <div class="rw-prize-controls">
+                          <label class="rw-field"><span>抽奖周期</span><select id="pwDrawPeriod"><option value="activity">活动期间累计</option><option value="daily" selected>每日重置</option><option value="weekly">每周重置</option></select></label>
+                          <label class="rw-field"><span>免费次数</span><div class="rw-suffix-input"><input id="pwFreeCount" type="number" min="0" step="1" value="1"><span>次 / 周期</span></div></label>
+                          <div class="rw-field"><span>转盘是否需要充值</span><div class="rw-choice-row" role="radiogroup" aria-label="转盘是否需要充值"><label><input class="rw-radio" type="radio" name="pwNeedsDeposit" value="no" checked>否</label><label><input class="rw-radio" type="radio" name="pwNeedsDeposit" value="yes">是</label></div></div>
+                        </div>
+                        <p class="rw-note">免费次数按所选周期遵循统一活动规则重置，本配置不指定具体重置时刻。任务赠送次数与免费次数分别计算；中奖概率按单项权重占总权重的比例计算。</p>
+                        <div class="rw-table-wrap"><table class="rw-table rw-prize-table"><thead><tr><th>序号</th><th>奖项名称</th><th>奖项标识</th><th>奖项类型</th><th>奖项数值</th><th>权重</th><th>奖励流水倍数</th><th>中奖图标</th><th>奖项图标</th><th>操作</th></tr></thead><tbody id="pwPrizeRows">
+                          <tr data-pw-prize-row><th scope="row" data-pw-index>1</th><td><input data-pw-prize-name maxlength="40" placeholder="请输入名称"></td><td><input data-pw-prize-code maxlength="40" placeholder="可重复"></td><td><select data-pw-prize-type><option value="coin">金币</option><option value="item">道具</option><option value="extra">再来一次</option><option value="none">未中奖</option></select></td><td><input data-pw-prize-value type="text" placeholder="请输入数值"></td><td><input data-pw-prize-weight type="number" min="0.01" step="0.01" value="1"></td><td><input data-pw-prize-multiple type="number" min="1" step="0.01" value="1"></td><td><input data-pw-prize-icon-file="win" type="file" accept="image/png,image/jpeg,image/gif" hidden><button class="rw-upload" type="button" data-pw-icon-trigger="win"><span data-pw-icon-label="win">上传图标</span><img data-pw-icon-preview="win" alt="中奖图标预览" hidden></button></td><td><input data-pw-prize-icon-file="prize" type="file" accept="image/png,image/jpeg,image/gif" hidden><button class="rw-upload" type="button" data-pw-icon-trigger="prize"><span data-pw-icon-label="prize">上传图标</span><img data-pw-icon-preview="prize" alt="奖项图标预览" hidden></button></td><td><div class="rw-row-actions"><button type="button" data-pw-move="up" aria-label="上移奖项">↑</button><button type="button" data-pw-move="down" aria-label="下移奖项">↓</button><button class="rw-link rw-danger" type="button" data-pw-remove-prize>删除</button></div></td></tr>
+                          <tr data-pw-prize-row><th scope="row" data-pw-index>2</th><td><input data-pw-prize-name maxlength="40" placeholder="请输入名称"></td><td><input data-pw-prize-code maxlength="40" placeholder="可重复"></td><td><select data-pw-prize-type><option value="coin">金币</option><option value="item">道具</option><option value="extra">再来一次</option><option value="none">未中奖</option></select></td><td><input data-pw-prize-value type="text" placeholder="请输入数值"></td><td><input data-pw-prize-weight type="number" min="0.01" step="0.01" value="1"></td><td><input data-pw-prize-multiple type="number" min="1" step="0.01" value="1"></td><td><input data-pw-prize-icon-file="win" type="file" accept="image/png,image/jpeg,image/gif" hidden><button class="rw-upload" type="button" data-pw-icon-trigger="win"><span data-pw-icon-label="win">上传图标</span><img data-pw-icon-preview="win" alt="中奖图标预览" hidden></button></td><td><input data-pw-prize-icon-file="prize" type="file" accept="image/png,image/jpeg,image/gif" hidden><button class="rw-upload" type="button" data-pw-icon-trigger="prize"><span data-pw-icon-label="prize">上传图标</span><img data-pw-icon-preview="prize" alt="奖项图标预览" hidden></button></td><td><div class="rw-row-actions"><button type="button" data-pw-move="up" aria-label="上移奖项">↑</button><button type="button" data-pw-move="down" aria-label="下移奖项">↓</button><button class="rw-link rw-danger" type="button" data-pw-remove-prize>删除</button></div></td></tr>
+                          <tr data-pw-prize-row><th scope="row" data-pw-index>3</th><td><input data-pw-prize-name maxlength="40" placeholder="请输入名称"></td><td><input data-pw-prize-code maxlength="40" placeholder="可重复"></td><td><select data-pw-prize-type><option value="coin">金币</option><option value="item">道具</option><option value="extra">再来一次</option><option value="none">未中奖</option></select></td><td><input data-pw-prize-value type="text" placeholder="请输入数值"></td><td><input data-pw-prize-weight type="number" min="0.01" step="0.01" value="1"></td><td><input data-pw-prize-multiple type="number" min="1" step="0.01" value="1"></td><td><input data-pw-prize-icon-file="win" type="file" accept="image/png,image/jpeg,image/gif" hidden><button class="rw-upload" type="button" data-pw-icon-trigger="win"><span data-pw-icon-label="win">上传图标</span><img data-pw-icon-preview="win" alt="中奖图标预览" hidden></button></td><td><input data-pw-prize-icon-file="prize" type="file" accept="image/png,image/jpeg,image/gif" hidden><button class="rw-upload" type="button" data-pw-icon-trigger="prize"><span data-pw-icon-label="prize">上传图标</span><img data-pw-icon-preview="prize" alt="奖项图标预览" hidden></button></td><td><div class="rw-row-actions"><button type="button" data-pw-move="up" aria-label="上移奖项">↑</button><button type="button" data-pw-move="down" aria-label="下移奖项">↓</button><button class="rw-link rw-danger" type="button" data-pw-remove-prize>删除</button></div></td></tr>
+                        </tbody></table></div>
+                        <div class="rw-prize-summary"><span>奖项数量：<strong id="pwPrizeCount">3</strong></span><span>总权重：<strong id="pwTotalWeight">3</strong></span><span>金币流水倍数最低为 1；道具沿用道具自身流水要求。</span></div>
+                      </section>
+                    </div>
+                  </div>
                   <section class="lw-section lw-base-section">
                     <h3>基础配置</h3>
                     <div class="lw-grid">
-                      <label class="lw-field lw-required"><span>活动模板</span><select id="luckyWheelTemplate" required><option value="幸运转盘" selected>幸运转盘</option></select></label>
+                      <label class="lw-field lw-required"><span>活动模板</span><select id="luckyWheelTemplate" required><option value="奖励转盘" selected>奖励转盘（Prize Wheel）</option></select></label>
                       <label class="lw-field lw-required"><span>活动名称</span><input id="luckyWheelName" type="text" maxlength="40" placeholder="请输入活动名称" required></label>
                       <label class="lw-field lw-required"><span>活动标题</span><input id="luckyWheelTitle" type="text" maxlength="60" placeholder="请输入活动标题" required></label>
                       <div class="lw-field"><span id="luckyWheelTargetLabel">中奖金额目标</span><div class="lw-options" role="radiogroup" aria-labelledby="luckyWheelTargetLabel"><label><input type="radio" name="luckyWheelRewardTarget" value="余额" checked>余额</label><label><input type="radio" name="luckyWheelRewardTarget" value="存钱罐">存钱罐</label></div></div>
                       <div class="lw-field lw-wide lw-required"><span>活动时间</span><div class="lw-time-range"><input id="luckyWheelStartTime" type="datetime-local" aria-label="活动开始时间" required><em>至</em><input id="luckyWheelEndTime" type="datetime-local" aria-label="活动结束时间" required><label class="lw-check"><input id="luckyWheelLongTerm" type="checkbox">长期有效</label></div></div>
                       <div class="lw-field"><span>抽奖周期</span><div class="lw-options" role="radiogroup" aria-label="抽奖周期"><label><input type="radio" name="luckyWheelDrawPeriod" value="活动期间仅一次" checked>活动期间仅一次</label><label><input type="radio" name="luckyWheelDrawPeriod" value="每日一次">每日一次</label><label><input type="radio" name="luckyWheelDrawPeriod" value="每周一次">每周一次</label></div></div>
-                      <label class="lw-field lw-required"><span id="luckyWheelIdLabel">幸运转盘 ID</span><select id="luckyWheelId" required><option value="">请选择转盘</option><option value="e7664329-9bc6-4de0-b608-dfad784a">VIP抽奖</option></select></label>
+                      <label class="lw-field lw-required"><span id="luckyWheelIdLabel">Prize Wheel ID</span><select id="luckyWheelId" required><option value="">请选择转盘</option><option value="e7664329-9bc6-4de0-b608-dfad784a">VIP抽奖</option></select></label>
                       <label class="lw-field lw-required"><span>打码倍数</span><input id="luckyWheelWagerMultiple" type="number" min="0" step="0.01" value="1" required></label>
                       <label class="lw-field"><span>排序</span><input id="luckyWheelSort" type="number" min="0" step="1" value="0"></label>
                     </div>
@@ -25878,8 +25963,13 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
                     <p class="lw-bonus-hint">按累计充值金额计算，达标后自动开启多倍转盘；开启期间充值进度暂停累计，多倍结束后进度清零并重新累计。</p>
                     <p class="lw-bonus-hint">有效期默认 7 天，从充值达标时开始计算。N 表示在基础奖励之外额外发放的份数，例如 N=2 时额外发放 2 份相同奖励。</p>
                   </section>
-                  <section class="lw-section lw-description-section">
+                  <section id="luckyWheelDescriptionSection" class="lw-section lw-description-section">
                     <h3>活动展示与说明</h3>
+                    <div class="rw-locale-tabs" role="tablist" aria-label="活动说明语言">
+                      <button type="button" role="tab" aria-selected="true" data-pw-locale="en">English</button>
+                      <button type="button" role="tab" aria-selected="false" data-pw-locale="pt">Português</button>
+                      <button type="button" role="tab" aria-selected="false" data-pw-locale="es">Español</button>
+                    </div>
                     <div class="rw-image-grid">
                       <div class="lw-field lw-required rw-image-field">
                         <span>活动 Banner</span>
@@ -26232,6 +26322,107 @@ Successful delayed payments are settled under the reward rules saved with the or
             </form>
           </div>
         </div>
+        <div id="u6_state14" class="panel_state" data-label="幸运转盘" style="visibility: hidden; display: none;" aria-hidden="true">
+          <div id="u6_state14_content" class="panel_state_content">
+            <section class="dc-dialog" aria-labelledby="dcTitle">
+              <header class="dc-head">
+                <div><h2 id="dcTitle">幸运转盘活动配置</h2><p>活动 ID <strong id="dcHeaderActivityId">生成中</strong></p></div>
+                <button class="dc-close" type="button" data-dc-cancel aria-label="关闭">×</button>
+              </header>
+              <nav class="dc-nav" aria-label="配置分区" role="tablist">
+                <button type="button" role="tab" aria-selected="true" data-dc-nav="basic">基本配置</button>
+                <button type="button" role="tab" aria-selected="false" data-dc-nav="activity">活动配置</button>
+                <button type="button" role="tab" aria-selected="false" data-dc-nav="bonus">奖金配置</button>
+                <button type="button" role="tab" aria-selected="false" data-dc-nav="description">活动说明</button>
+              </nav>
+              <form id="dcForm" class="dc-scroll" novalidate>
+                <p id="dcError" class="dc-error" role="alert" hidden></p>
+                <p id="dcSaveStatus" class="dc-save-status" role="status" hidden></p>
+                <section id="dcBasicSection" class="dc-section" data-dc-section="basic">
+                  <div class="dc-section-heading"><div><h3>基本配置</h3><p>维护活动信息与参与人群</p></div></div>
+                  <div class="dc-grid dc-basic-grid">
+                    <label class="dc-field"><span>活动 ID</span><span class="dc-inline"><input id="dcActivityId" type="text" readonly><button class="dc-button dc-light" type="button" data-dc-copy>复制</button></span></label>
+                    <label class="dc-field"><span>活动模板</span><input value="幸运转盘（Daily Coins）" readonly></label>
+                    <label class="dc-field dc-required"><span>活动名称</span><input id="dcName" type="text" maxlength="60" value="Daily Coins" required></label>
+                    <label class="dc-field dc-required"><span>活动标题</span><input id="dcTitleInput" type="text" maxlength="80" value="Daily Coins" required></label>
+                    <label class="dc-field dc-required"><span>开始时间</span><input id="dcStartTime" type="datetime-local" value="2026-12-10T00:00" required></label>
+                    <label class="dc-field dc-required"><span>结束时间</span><input id="dcEndTime" type="datetime-local" value="2027-12-31T23:59" required></label>
+                    <label class="dc-field"><span>活动状态</span><span class="dc-switch-wrap"><input id="dcEnabled" type="checkbox" checked><b>开启</b></span></label>
+                    <div class="dc-field"><span>代理限制</span><fieldset class="dc-choice-set"><legend class="dc-sr-only">代理限制</legend><label><input type="radio" name="dcAgentMode" value="unlimited" checked>不限</label><label><input type="radio" name="dcAgentMode" value="exclude">排除渠道</label><label><input type="radio" name="dcAgentMode" value="include">包含渠道</label></fieldset></div>
+                    <div id="dcChannelField" class="dc-field dc-dependent" hidden><span>限制渠道</span><button class="dc-picker-trigger" type="button" data-dc-open-picker="channels"><span id="dcChannelsSummary">请选择渠道</span><span aria-hidden="true">⌄</span></button></div>
+                    <div class="dc-field"><span>用户标签限制</span><fieldset class="dc-choice-set"><legend class="dc-sr-only">用户标签限制</legend><label><input type="radio" name="dcTagMode" value="unlimited" checked>不限</label><label><input type="radio" name="dcTagMode" value="exclude">排除标签</label><label><input type="radio" name="dcTagMode" value="include">包含标签</label></fieldset></div>
+                    <div id="dcTagField" class="dc-field dc-dependent" hidden><span>限制用户标签</span><button class="dc-picker-trigger" type="button" data-dc-open-picker="tags"><span id="dcTagsSummary">请选择用户标签</span><span aria-hidden="true">⌄</span></button></div>
+                    <fieldset class="dc-field dc-fieldset dc-app-field"><legend>参与活动 APP</legend><div class="dc-choice-set"><label><input type="checkbox" data-dc-app="iOS" checked>iOS</label><label><input type="checkbox" data-dc-app="Android" checked>Android</label><label><input type="checkbox" data-dc-app="PC" checked>PC</label></div></fieldset>
+                    <div class="dc-field"><span>KYC 认证领取奖励</span><fieldset class="dc-choice-set"><legend class="dc-sr-only">KYC 认证领取奖励</legend><label><input type="radio" name="dcKyc" value="off" checked>关闭</label><label><input type="radio" name="dcKyc" value="on">开启</label></fieldset></div>
+                    <label class="dc-field"><span>同 IP 参与数量限制</span><span class="dc-inline"><input id="dcIpLimit" type="number" min="0" step="1" value="0"><small>0 表示不限制</small></span></label>
+                    <label class="dc-field"><span>同设备参与限制</span><span class="dc-switch-wrap"><input id="dcDeviceLimit" type="checkbox"><b>关闭</b></span></label>
+                    <label class="dc-field"><span>APP 类型限制</span><select id="dcAppType"><option value="" selected>不限制</option><option value="native">原生包</option><option value="pwa">PWA 快捷 APP</option><option value="fast">极速包</option></select></label>
+                    <div class="dc-field dc-wide"><span>奖金流水适用游戏类型</span><button class="dc-picker-trigger" type="button" data-dc-open-picker="wagerGames"><span id="dcWagerGamesSummary">请选择游戏类型</span><span aria-hidden="true">⌄</span></button></div>
+                  </div>
+                </section>
+                <section id="dcActivitySection" class="dc-section" data-dc-section="activity">
+                  <div class="dc-section-heading"><div><h3>活动配置</h3><p>设置每日次数更新、参与条件与打码游戏范围</p></div></div>
+                  <div class="dc-grid dc-activity-grid">
+                    <label class="dc-field"><span>抽奖周期</span><select id="dcCycle"><option value="daily" selected>每日</option></select></label>
+                    <div class="dc-field"><span>是否需要充值</span><fieldset class="dc-choice-set"><legend class="dc-sr-only">是否需要充值</legend><label><input type="radio" name="dcDepositRequired" value="no" checked>否</label><label><input type="radio" name="dcDepositRequired" value="yes">是</label></fieldset></div>
+                    <label class="dc-field"><span>充值统计自然日数</span><span class="dc-inline"><input id="dcLookbackDays" type="number" min="1" step="1" value="7" required><small>天</small></span></label>
+                    <label class="dc-field"><span>达标增加次数</span><span class="dc-inline"><input id="dcDailyExtraSpins" type="number" min="0" step="1" value="1"><small>次</small></span></label>
+                    <div class="dc-field"><span>转盘完成后展示引导弹窗</span><fieldset class="dc-choice-set"><legend class="dc-sr-only">转盘完成后展示引导弹窗</legend><label><input type="radio" name="dcGuidePopup" value="no" checked>否</label><label><input type="radio" name="dcGuidePopup" value="yes">是</label></fieldset></div>
+                    <div class="dc-field"><span>附加打码游戏</span><button class="dc-picker-trigger" type="button" data-dc-open-picker="additionalGames"><span id="dcAdditionalGamesSummary">请选择游戏</span><span aria-hidden="true">⌄</span></button></div>
+                    <div class="dc-field"><span>排除打码游戏</span><button class="dc-picker-trigger" type="button" data-dc-open-picker="excludedGames"><span id="dcExcludedGamesSummary">请选择游戏</span><span aria-hidden="true">⌄</span></button></div>
+                    <p class="dc-note dc-wide">每日更新时，以当天为基准向前统计配置的自然日窗口；窗口随每日次数更新滚动。转盘 2 的奖励门槛独立配置。</p>
+                  </div>
+                </section>
+                <section id="dcBonusSection" class="dc-section" data-dc-section="bonus">
+                  <div class="dc-section-heading"><div><h3>奖金配置</h3><p>转盘 1 维护内圈金额，转盘 2 在内圈结果上计算外圈奖励</p></div></div>
+                  <section class="dc-wheel-section" aria-labelledby="dcWheelOneTitle">
+                    <div class="dc-wheel-heading"><div><h4 id="dcWheelOneTitle">转盘 1 配置</h4><p>内圈金额</p></div><label class="dc-switch-wrap"><input id="dcWheelOneEnabled" type="checkbox" checked><b>启用</b></label></div>
+                    <div class="dc-inline-settings"><label class="dc-field"><span>免费次数</span><span class="dc-inline"><input id="dcWheelOneFree" type="number" min="0" step="1" value="1"><small>次</small></span></label></div>
+                    <div class="dc-table-wrap"><table class="dc-table"><thead><tr><th>排序</th><th>奖项名称</th><th>奖项标识</th><th>类型</th><th>内圈金额</th><th>权重</th><th>奖励打码倍数</th><th>中奖图标</th><th>奖项图标</th><th>操作</th></tr></thead><tbody id="dcWheelOneRows">
+                      <tr data-dc-prize-row><td><input data-dc-order type="number" min="1" value="1" aria-label="转盘1奖项排序"></td><td><input data-dc-name value="金币奖励" aria-label="转盘1奖项名称"></td><td><input data-dc-key value="inner-coin-1" aria-label="转盘1奖项标识"></td><td><select data-dc-type aria-label="转盘1奖项类型"><option>金币</option><option>现金</option><option>余额</option></select></td><td><input data-dc-value type="number" min="0" step="0.01" value="10" aria-label="内圈金额"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="70" aria-label="转盘1奖项权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘1奖励打码倍数"></td><td><input data-dc-win-icon placeholder="图标标识" aria-label="转盘1中奖图标"></td><td><input data-dc-prize-icon placeholder="图标标识" aria-label="转盘1奖项图标"></td><td><button class="dc-link dc-danger" type="button" data-dc-remove-row>删除</button></td></tr>
+                      <tr data-dc-prize-row><td><input data-dc-order type="number" min="1" value="2" aria-label="转盘1奖项排序"></td><td><input data-dc-name value="金币奖励" aria-label="转盘1奖项名称"></td><td><input data-dc-key value="inner-coin-2" aria-label="转盘1奖项标识"></td><td><select data-dc-type aria-label="转盘1奖项类型"><option>金币</option><option>现金</option><option>余额</option></select></td><td><input data-dc-value type="number" min="0" step="0.01" value="20" aria-label="内圈金额"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="30" aria-label="转盘1奖项权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘1奖励打码倍数"></td><td><input data-dc-win-icon placeholder="图标标识" aria-label="转盘1中奖图标"></td><td><input data-dc-prize-icon placeholder="图标标识" aria-label="转盘1奖项图标"></td><td><button class="dc-link dc-danger" type="button" data-dc-remove-row>删除</button></td></tr>
+                    </tbody></table></div>
+                    <button class="dc-button dc-light" type="button" data-dc-add-row="one">+ 添加奖项</button>
+                  </section>
+                  <section class="dc-wheel-section" aria-labelledby="dcWheelTwoTitle">
+                    <div class="dc-wheel-heading"><div><h4 id="dcWheelTwoTitle">转盘 2 配置</h4><p>外圈奖励</p></div><label class="dc-switch-wrap"><input id="dcWheelTwoEnabled" type="checkbox" checked><b>启用</b></label></div>
+                    <div class="dc-inline-settings dc-wheel-two-settings">
+                      <label class="dc-field"><span>免费次数</span><span class="dc-inline"><input id="dcWheelTwoFree" type="number" min="0" step="1" value="0"><small>次</small></span></label>
+                      <label class="dc-field"><span>累计充值金额门槛</span><span class="dc-inline"><input id="dcDepositThreshold" type="number" min="0" step="0.01" value="100" required><small>严格大于</small></span></label>
+                    </div>
+                    <div class="dc-table-wrap"><table class="dc-table dc-wheel-two-table"><thead><tr><th>排序</th><th>奖项名称</th><th>奖项标识</th><th>奖励模式</th><th>最小值</th><th>最大值</th><th>权重</th><th>奖励打码倍数</th><th>中奖图标</th><th>奖项图标</th><th>操作</th></tr></thead><tbody id="dcWheelTwoRows">
+                      <tr data-dc-prize-row><td><input data-dc-order type="number" min="1" value="1" aria-label="转盘2奖项排序"></td><td><input data-dc-name value="额外金币" aria-label="转盘2奖项名称"></td><td><input data-dc-key value="outer-coin-1" aria-label="转盘2奖项标识"></td><td><select data-dc-mode aria-label="奖励模式"><option value="amount">金额</option><option value="multiplier">倍率</option></select></td><td><input data-dc-min type="number" min="0" step="0.01" value="5" aria-label="最小金额"></td><td><input data-dc-max type="number" min="0" step="0.01" value="15" aria-label="最大金额"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="100" aria-label="转盘2奖项权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘2奖励打码倍数"></td><td><input data-dc-win-icon placeholder="图标标识" aria-label="转盘2中奖图标"></td><td><input data-dc-prize-icon placeholder="图标标识" aria-label="转盘2奖项图标"></td><td><button class="dc-link dc-danger" type="button" data-dc-remove-row>删除</button></td></tr>
+                    </tbody></table></div>
+                    <button class="dc-button dc-light" type="button" data-dc-add-row="two">+ 添加奖项</button>
+                    <p class="dc-note">金额模式：最终奖励 = 转盘 1 内圈金额 + 区间随机金额。倍率模式：最终奖励 = 内圈金额 × 区间随机倍率，倍率保留 1 位小数；上下限均包含。</p>
+                  </section>
+                </section>
+                <section id="dcDescriptionSection" class="dc-section" data-dc-section="description">
+                  <div class="dc-section-heading"><div><h3>活动说明</h3><p>活动图片、简介与详细说明按语言维护</p></div></div>
+                  <div class="dc-locale-tabs" role="tablist" aria-label="活动说明语言"><button type="button" role="tab" aria-selected="true" data-dc-locale="en">English</button><button type="button" role="tab" aria-selected="false" data-dc-locale="pt">Português</button><button type="button" role="tab" aria-selected="false" data-dc-locale="es">Español</button></div>
+                  <div class="dc-locale-panel" data-dc-locale-panel="en">
+                    <label class="dc-field"><span>活动图片</span><span><input type="file" accept="image/png,image/jpeg,image/webp" data-dc-image="en"><img class="dc-image-preview" data-dc-preview="en" alt="English 活动图片预览" hidden></span></label>
+                    <label class="dc-field"><span>活动简介</span><textarea rows="2" maxlength="300" data-dc-intro="en" placeholder="请输入 English 活动简介"></textarea></label>
+                    <div class="dc-field dc-rich-field"><span>详细说明</span><div class="dc-rich-editor"><div class="dc-editor-toolbar" role="toolbar" aria-label="详细说明格式"><button type="button" data-dc-command="bold" title="加粗"><b>B</b></button><button type="button" data-dc-command="italic" title="斜体"><i>I</i></button><button type="button" data-dc-command="underline" title="下划线"><u>U</u></button><button type="button" data-dc-command="insertUnorderedList" title="项目符号列表">☷</button><button type="button" data-dc-command="insertOrderedList" title="编号列表">1≡</button><button type="button" data-dc-command="undo" title="撤销">↶</button><button type="button" data-dc-command="redo" title="重做">↷</button></div><div class="dc-rich-body" contenteditable="true" data-dc-detail="en" role="textbox" aria-multiline="true">Daily Coins is refreshed every day. Rewards are calculated according to the current wheel configuration.</div></div></div>
+                  </div>
+                  <div class="dc-locale-panel" data-dc-locale-panel="pt" hidden>
+                    <label class="dc-field"><span>活动图片</span><span><input type="file" accept="image/png,image/jpeg,image/webp" data-dc-image="pt"><img class="dc-image-preview" data-dc-preview="pt" alt="Português 活动图片预览" hidden></span></label>
+                    <label class="dc-field"><span>活动简介</span><textarea rows="2" maxlength="300" data-dc-intro="pt" placeholder="请输入 Português 活动简介"></textarea></label>
+                    <div class="dc-field dc-rich-field"><span>详细说明</span><div class="dc-rich-editor"><div class="dc-editor-toolbar" role="toolbar" aria-label="详细说明格式"><button type="button" data-dc-command="bold" title="加粗"><b>B</b></button><button type="button" data-dc-command="italic" title="斜体"><i>I</i></button><button type="button" data-dc-command="underline" title="下划线"><u>U</u></button><button type="button" data-dc-command="insertUnorderedList" title="项目符号列表">☷</button><button type="button" data-dc-command="insertOrderedList" title="编号列表">1≡</button><button type="button" data-dc-command="undo" title="撤销">↶</button><button type="button" data-dc-command="redo" title="重做">↷</button></div><div class="dc-rich-body" contenteditable="true" data-dc-detail="pt" role="textbox" aria-multiline="true"></div></div></div>
+                  </div>
+                  <div class="dc-locale-panel" data-dc-locale-panel="es" hidden>
+                    <label class="dc-field"><span>活动图片</span><span><input type="file" accept="image/png,image/jpeg,image/webp" data-dc-image="es"><img class="dc-image-preview" data-dc-preview="es" alt="Español 活动图片预览" hidden></span></label>
+                    <label class="dc-field"><span>活动简介</span><textarea rows="2" maxlength="300" data-dc-intro="es" placeholder="请输入 Español 活动简介"></textarea></label>
+                    <div class="dc-field dc-rich-field"><span>详细说明</span><div class="dc-rich-editor"><div class="dc-editor-toolbar" role="toolbar" aria-label="详细说明格式"><button type="button" data-dc-command="bold" title="加粗"><b>B</b></button><button type="button" data-dc-command="italic" title="斜体"><i>I</i></button><button type="button" data-dc-command="underline" title="下划线"><u>U</u></button><button type="button" data-dc-command="insertUnorderedList" title="项目符号列表">☷</button><button type="button" data-dc-command="insertOrderedList" title="编号列表">1≡</button><button type="button" data-dc-command="undo" title="撤销">↶</button><button type="button" data-dc-command="redo" title="重做">↷</button></div><div class="dc-rich-body" contenteditable="true" data-dc-detail="es" role="textbox" aria-multiline="true"></div></div></div>
+                  </div>
+                </section>
+              </form>
+              <footer class="dc-foot"><button class="dc-button" type="button" data-dc-cancel>取消</button><button class="dc-button dc-primary" type="button" data-dc-save>保存</button></footer>
+              <div id="dcPickerModal" class="dc-modal-layer" hidden><section class="dc-modal" role="dialog" aria-modal="true" aria-labelledby="dcPickerTitle"><header><h3 id="dcPickerTitle">选择</h3><button class="dc-modal-close" type="button" data-dc-picker-close aria-label="关闭">×</button></header><div class="dc-modal-body"><input id="dcPickerSearch" type="search" placeholder="搜索名称或 ID"><div id="dcPickerOptions" class="dc-picker-options" role="listbox" aria-multiselectable="true"></div><p id="dcPickerEmpty" class="dc-empty" hidden>没有匹配选项</p></div><footer><button class="dc-button" type="button" data-dc-picker-close>取消</button><button class="dc-button dc-primary" type="button" data-dc-picker-confirm>确定</button></footer></section></div>
+              <div id="dcSaveModal" class="dc-modal-layer" hidden><section class="dc-modal dc-save-modal" role="dialog" aria-modal="true" aria-labelledby="dcSaveTitle"><header><h3 id="dcSaveTitle">确认保存</h3><button class="dc-modal-close" type="button" data-dc-save-close aria-label="关闭">×</button></header><div class="dc-modal-body"><p id="dcSaveMessage">请检查两套转盘的奖项和流水倍数。</p><p id="dcSaveError" class="dc-error" role="alert" hidden></p></div><footer><button class="dc-button" type="button" data-dc-save-close>返回编辑</button><button class="dc-button dc-primary" type="button" data-dc-confirm-save>确认保存</button></footer></section></div>
+            </section>
+          </div>
+        </div>
       </div>
 
       <!-- Unnamed (矩形) -->
@@ -26260,12 +26451,12 @@ Successful delayed payments are settled under the reward rules saved with the or
           <option class="u3012_input_option" value="优惠券赠送">优惠券赠送</option>
           <option class="u3012_input_option" value="会员礼包">会员礼包</option>
           <option class="u3012_input_option" value="排行榜">排行榜</option>
-          <option class="u3012_input_option" selected value="分享活动">分享活动</option>
+          <option class="u3012_input_option" selected value="分享活动">分享活动（Join us）</option>
           <option class="u3012_input_option" value="自定义活动">自定义活动</option>
           <option class="u3012_input_option" value="连续挑战">连续挑战</option>
           <option class="u3012_input_option" value="红包雨">红包雨</option>
-          <option class="u3012_input_option" value="幸运转盘">幸运转盘</option>
-          <option class="u3012_input_option" value="奖励转盘">奖励转盘</option>
+          <option class="u3012_input_option" value="奖励转盘">奖励转盘（Prize Wheel）</option>
+          <option class="u3012_input_option" value="幸运转盘">幸运转盘（Daily Coins）</option>
           <option class="u3012_input_option" value="拼多多">拼多多</option>
           <option class="u3012_input_option" value="打码赠金">打码赠金（Flash Rebate）</option>
         </select>
@@ -26296,6 +26487,8 @@ Successful delayed payments are settled under the reward rules saved with the or
     <script src="custom/js/weekly-card-activity.js"></script>
     <script src="custom/js/lucky-wheel-activity.js"></script>
     <script src="custom/js/user-tag-store.js"></script>
+    <script src="custom/js/prize-wheel-activity.js"></script>
+    <script src="custom/js/daily-coins-activity.js"></script>
     <script src="custom/js/flash-rebate-activity.js"></script>
     <script src="custom/js/special-offer-activity.js"></script>
     <script src="custom/js/bargain-activity.js"></script>

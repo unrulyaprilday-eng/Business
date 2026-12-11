@@ -325,6 +325,13 @@ $axure.loadDocument({
             "children": []
           },
           {
+            "id": "join_us_share_activity",
+            "pageName": "Join us 分享活动",
+            "type": "Wireframe",
+            "url": "Joinus分享活动.html",
+            "children": []
+          },
+          {
             "id": "activity_analysis",
             "pageName": "活动分析",
             "type": "Wireframe",

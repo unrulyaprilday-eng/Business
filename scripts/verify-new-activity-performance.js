@@ -19,7 +19,7 @@ function node(id) {
   Object.defineProperty(result, 'textContent', { get() { return text; }, set(value) { writes++; text = value; } });
   return result;
 }
-const states = Array.from({ length: 14 }, (_, index) => node('u6_state' + index));
+const states = Array.from({ length: 15 }, (_, index) => node('u6_state' + index));
 const panel = Object.assign(node('u6'), { children: states });
 const footer = { '#u4_text span': node('u4'), '#u5_text span': node('u5') };
 let classWrites = 0;
@@ -45,9 +45,9 @@ for (const name of names.concat(names.slice().reverse())) {
   assert.equal(writes, after, 'Repeated selection must not rewrite classes, panel state or footer');
 }
 window.switchTest.setTemplateState('奖励转盘');
-assert(bodyClass.includes('lucky-wheel-template-active') && bodyClass.includes('reward-wheel-template-active'));
+assert(bodyClass.includes('reward-wheel-template-active') && !bodyClass.includes('daily-coins-template-active'));
 window.switchTest.setTemplateState('幸运转盘');
-assert(bodyClass.includes('lucky-wheel-template-active') && !bodyClass.includes('reward-wheel-template-active'));
+assert(bodyClass.includes('daily-coins-template-active') && !bodyClass.includes('reward-wheel-template-active'));
 window.switchTest.setTemplateState('特惠礼包');
 assert.equal(states[12].style.display, 'block');
 assert.equal(footer['#u4_text span'].textContent, '保存');
@@ -69,5 +69,5 @@ for (const name of ['特惠礼包', '救济金', '周卡']) {
   const before = selectWrites; sourceSelect.value = name; sourceSelect.handler(); assert.equal(selectWrites, before);
 }
 sourceSelect.value = '奖励转盘'; sourceSelect.handler(); assert.equal(nodes.rewardWheelChanceSection.hidden, false);
-sourceSelect.value = '幸运转盘'; sourceSelect.handler(); assert.equal(nodes.rewardWheelChanceSection.hidden, true);
+sourceSelect.value = '幸运转盘'; sourceSelect.handler(); assert.equal(nodes.rewardWheelChanceSection.hidden, false);
 console.log('PASS: all template selections and returns, single class update, repeated-selection no-op, shared class preservation, wheel isolation and optimized CSS equivalence.');

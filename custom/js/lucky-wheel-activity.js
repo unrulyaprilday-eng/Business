@@ -3,7 +3,7 @@
   var REWARD_STORAGE_KEY = "promoRewardWheelActivities";
   var LIST_URL = "优惠活动列表.html";
   var query = new URLSearchParams(window.location.search);
-  var editId = query.get("rewardWheelId") || query.get("luckyWheelId");
+  var editId = query.get("rewardWheelId");
   var invalidEdit = false;
   var rewardTaskNames = { turnover: "打码", deposit: "充值", invite: "邀请" };
   var imageState = {
@@ -118,7 +118,7 @@
     var rewardWheel = isRewardWheelType();
     if (section) { section.hidden = !rewardWheel; }
     if (bonusSection) { bonusSection.hidden = rewardWheel; }
-    if (idLabel) { idLabel.textContent = rewardWheel ? "奖励转盘 ID" : "幸运转盘 ID"; }
+    if (idLabel) { idLabel.textContent = rewardWheel ? "Prize Wheel ID" : "幸运转盘 ID"; }
   }
 
   function syncRewardChanceRules() {
@@ -320,10 +320,10 @@
       option.removeAttribute("class");
       select.appendChild(option);
     });
-    select.value = source.value || "幸运转盘";
+    select.value = source.value || "奖励转盘";
     source.addEventListener("change", function () {
       // Other activities do not need to update this hidden form.
-      if (source.value !== "幸运转盘" && source.value !== "奖励转盘") { return; }
+      if (source.value !== "奖励转盘") { return; }
       select.value = source.value;
       syncRewardWheelSection();
     });
@@ -403,6 +403,10 @@
   }
 
   function saveActivity() {
+    if (isRewardWheelType() && window.PrizeWheelActivityExtension && typeof window.PrizeWheelActivityExtension.save === "function") {
+      window.PrizeWheelActivityExtension.save();
+      return;
+    }
     var name = byId("luckyWheelName").value.trim();
     var title = byId("luckyWheelTitle").value.trim();
     var startTime = byId("luckyWheelStartTime").value;
@@ -453,7 +457,7 @@
     try {
       records = readRecords();
     } catch (error) {
-      showError((rewardWheel ? "奖励转盘" : "幸运转盘") + "活动数据读取失败，请检查浏览器本地存储后重试。");
+      showError((rewardWheel ? "Prize Wheel" : "幸运转盘") + "活动数据读取失败，请检查浏览器本地存储后重试。");
       return;
     }
     record = {
@@ -490,7 +494,7 @@
     try {
       window.localStorage.setItem(storageKey, JSON.stringify(records));
     } catch (error) {
-      showError((rewardWheel ? "奖励转盘" : "幸运转盘") + "活动保存失败，请检查浏览器存储权限或剩余空间后重试。");
+      showError((rewardWheel ? "Prize Wheel" : "幸运转盘") + "活动保存失败，请检查浏览器存储权限或剩余空间后重试。");
       return;
     }
     window.location.href = LIST_URL + (rewardWheel ? "?rewardWheelSaved=1" : "?luckyWheelSaved=1");
@@ -640,7 +644,10 @@
         clearError();
       });
     });
-    form.addEventListener("submit", function (event) { event.preventDefault(); saveActivity(); });
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      saveActivity();
+    });
     form.addEventListener("input", clearError);
     form.addEventListener("change", clearError);
     each(form.closest(".lw-dialog").querySelectorAll("[data-lw-close], [data-lw-cancel]"), function (button) {
@@ -657,13 +664,13 @@
         else { invalidEdit = true; showError("该转盘活动已不存在，请返回列表刷新后重试。"); }
       } catch (error) {
         invalidEdit = true;
-        showError((isRewardWheelType() ? "奖励转盘" : "幸运转盘") + "活动数据读取失败，请检查浏览器本地存储后重试。");
+        showError((isRewardWheelType() ? "Prize Wheel" : "幸运转盘") + "活动数据读取失败，请检查浏览器本地存储后重试。");
       }
     }
     [byId("u4"), byId("u5"), byId("u1")].forEach(function (button, index) {
       if (!button) { return; }
       button.addEventListener("click", function (event) {
-        if (!document.body.classList.contains("lucky-wheel-template-active")) { return; }
+        if (!document.body.classList.contains("reward-wheel-template-active")) { return; }
         event.preventDefault();
         event.stopImmediatePropagation();
         if (index === 0) { saveActivity(); } else { closeForm(); }

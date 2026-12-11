@@ -2,27 +2,27 @@
   display: none !important;
 }
 
-body.lucky-wheel-template-active {
+body.reward-wheel-template-active {
   width: auto !important;
   min-width: 0 !important;
   margin: 0 !important;
   background: #eef1f6;
 }
 
-body.lucky-wheel-template-active #base {
+body.reward-wheel-template-active #base {
   position: fixed;
   inset: 0;
 }
 
-body.lucky-wheel-template-active #u0,
-body.lucky-wheel-template-active #u1,
-body.lucky-wheel-template-active #u2,
-body.lucky-wheel-template-active #u3011,
-body.lucky-wheel-template-active #u3012 {
+body.reward-wheel-template-active #u0,
+body.reward-wheel-template-active #u1,
+body.reward-wheel-template-active #u2,
+body.reward-wheel-template-active #u3011,
+body.reward-wheel-template-active #u3012 {
   display: none !important;
 }
 
-body.lucky-wheel-template-active #u6 {
+body.reward-wheel-template-active #u6 {
   position: fixed !important;
   top: 12px !important;
   right: auto !important;
@@ -35,7 +35,7 @@ body.lucky-wheel-template-active #u6 {
   transform: translateX(-50%);
 }
 
-body.lucky-wheel-template-active #u6 > #u6_state10 {
+body.reward-wheel-template-active #u6 > #u6_state10 {
   position: absolute !important;
   inset: 0 !important;
   width: 100% !important;
@@ -48,7 +48,7 @@ body.lucky-wheel-template-active #u6 > #u6_state10 {
   visibility: visible !important;
 }
 
-.lucky-wheel-template-active #u6_state10_content {
+.reward-wheel-template-active #u6_state10_content {
   position: absolute !important;
   inset: 0 !important;
   width: 100% !important;
@@ -603,7 +603,7 @@ body.lucky-wheel-template-active #u6 > #u6_state10 {
 }
 
 @media (max-width: 760px) {
-  body.lucky-wheel-template-active #u6 {
+  body.reward-wheel-template-active #u6 {
     top: 6px !important;
     right: 6px !important;
     bottom: 6px !important;
