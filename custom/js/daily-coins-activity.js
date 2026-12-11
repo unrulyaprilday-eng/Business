@@ -3,6 +3,7 @@
 
   var STORAGE_KEY = "promoLuckyWheelActivities";
   var LIST_URL = "优惠活动列表.html";
+  var WHEEL_SLOT_COUNT = 12;
   var editId = new URLSearchParams(window.location.search).get("luckyWheelId");
   var gameOptions = [
     ["casual", "休闲 - Casual Games"],
@@ -141,35 +142,40 @@
     var item = value || {};
     row.setAttribute("data-dc-prize-row", "");
     if (kind === "one") {
-      row.innerHTML = '<td><input data-dc-order type="number" min="1" value="' + escapeHtml(item.order || "1") + '" aria-label="转盘1奖项排序"></td>' +
-        '<td><input data-dc-name value="' + escapeHtml(item.name || "金币奖励") + '" aria-label="转盘1奖项名称"></td>' +
-        '<td><input data-dc-key value="' + escapeHtml(item.key || ("inner-coin-" + Date.now().toString(36))) + '" aria-label="转盘1奖项标识"></td>' +
-        '<td><select data-dc-type aria-label="转盘1奖项类型"><option' + (item.type !== "现金" && item.type !== "余额" ? " selected" : "") + '>金币</option><option' + (item.type === "现金" ? " selected" : "") + '>现金</option><option' + (item.type === "余额" ? " selected" : "") + '>余额</option></select></td>' +
+      row.innerHTML = '<th scope="row" class="dc-slot-index">' + escapeHtml(item.order || "1") + '</th>' +
+        '<td><input data-dc-name value="' + escapeHtml(item.name || "金额奖励") + '" aria-label="转盘1奖项名称"></td>' +
+        '<td><input data-dc-key value="' + escapeHtml(item.key || ("inner-amount-" + Date.now().toString(36))) + '" aria-label="转盘1奖项标识"></td>' +
         '<td><input data-dc-value type="number" min="0" step="0.01" value="' + escapeHtml(item.value == null ? "10" : item.value) + '" aria-label="内圈金额"></td>' +
         '<td><input data-dc-weight type="number" min="0" step="0.01" value="' + escapeHtml(item.weight == null ? "10" : item.weight) + '" aria-label="转盘1奖项权重"></td>' +
-        '<td><input data-dc-wager type="number" min="0" step="0.1" value="' + escapeHtml(item.wager == null ? "1" : item.wager) + '" aria-label="转盘1奖励打码倍数"></td>' +
-        '<td><input data-dc-win-icon value="' + escapeHtml(item.winIcon || "") + '" placeholder="图标标识" aria-label="转盘1中奖图标"></td>' +
-        '<td><input data-dc-prize-icon value="' + escapeHtml(item.prizeIcon || "") + '" placeholder="图标标识" aria-label="转盘1奖项图标"></td>' +
-        '<td><button class="dc-link dc-danger" type="button" data-dc-remove-row>删除</button></td>';
+        '<td><input data-dc-wager type="number" min="0" step="0.1" value="' + escapeHtml(item.wager == null ? "1" : item.wager) + '" aria-label="转盘1奖励打码倍数"></td>';
     } else {
-      row.innerHTML = '<td><input data-dc-order type="number" min="1" value="' + escapeHtml(item.order || "1") + '" aria-label="转盘2奖项排序"></td>' +
+      row.innerHTML = '<th scope="row" class="dc-slot-index">' + escapeHtml(item.order || "1") + '</th>' +
         '<td><input data-dc-name value="' + escapeHtml(item.name || "额外金币") + '" aria-label="转盘2奖项名称"></td>' +
         '<td><input data-dc-key value="' + escapeHtml(item.key || ("outer-coin-" + Date.now().toString(36))) + '" aria-label="转盘2奖项标识"></td>' +
         '<td><select data-dc-mode aria-label="奖励模式"><option value="amount"' + (item.mode !== "multiplier" ? " selected" : "") + '>金额</option><option value="multiplier"' + (item.mode === "multiplier" ? " selected" : "") + '>倍率</option></select></td>' +
         '<td><input data-dc-min type="number" min="0" step="' + (item.mode === "multiplier" ? "0.1" : "0.01") + '" value="' + escapeHtml(item.min == null ? "5" : item.min) + '" aria-label="最小值"></td>' +
         '<td><input data-dc-max type="number" min="0" step="' + (item.mode === "multiplier" ? "0.1" : "0.01") + '" value="' + escapeHtml(item.max == null ? "15" : item.max) + '" aria-label="最大值"></td>' +
         '<td><input data-dc-weight type="number" min="0" step="0.01" value="' + escapeHtml(item.weight == null ? "10" : item.weight) + '" aria-label="转盘2奖项权重"></td>' +
-        '<td><input data-dc-wager type="number" min="0" step="0.1" value="' + escapeHtml(item.wager == null ? "1" : item.wager) + '" aria-label="转盘2奖励打码倍数"></td>' +
-        '<td><input data-dc-win-icon value="' + escapeHtml(item.winIcon || "") + '" placeholder="图标标识" aria-label="转盘2中奖图标"></td>' +
-        '<td><input data-dc-prize-icon value="' + escapeHtml(item.prizeIcon || "") + '" placeholder="图标标识" aria-label="转盘2奖项图标"></td>' +
-        '<td><button class="dc-link dc-danger" type="button" data-dc-remove-row>删除</button></td>';
+        '<td><input data-dc-wager type="number" min="0" step="0.1" value="' + escapeHtml(item.wager == null ? "1" : item.wager) + '" aria-label="转盘2奖励打码倍数"></td>';
     }
     return row;
   }
-  function syncRowActions() {
-    ["dcWheelOneRows", "dcWheelTwoRows"].forEach(function (id) {
-      var rows = byId(id).querySelectorAll("[data-dc-prize-row]");
-      Array.prototype.forEach.call(rows, function (row) { row.querySelector("[data-dc-remove-row]").disabled = rows.length <= 1; });
+  function defaultAward(kind, index) {
+    var slot = index + 1;
+    if (kind === "one") {
+      return { order: slot, name: "金额奖励", key: "inner-amount-" + slot, value: slot === 1 ? "10" : slot === 2 ? "20" : "0", weight: slot === 1 ? "70" : slot === 2 ? "30" : "0", wager: "1" };
+    }
+    return { order: slot, name: "额外金币", key: "outer-coin-" + slot, mode: "amount", min: slot === 1 ? "5" : "0", max: slot === 1 ? "15" : "0", weight: slot === 1 ? "100" : "0", wager: "1" };
+  }
+  function normalizeAwards(kind, awards) {
+    var source = Array.isArray(awards) ? awards : [];
+    return Array.from({ length: WHEEL_SLOT_COUNT }, function (_, index) {
+      var defaults = defaultAward(kind, index);
+      var award = source[index] && typeof source[index] === "object" ? source[index] : {};
+      Object.keys(defaults).forEach(function (key) {
+        if (key !== "order" && award[key] != null) { defaults[key] = award[key]; }
+      });
+      return defaults;
     });
   }
   function syncModeLabels() {
@@ -189,18 +195,15 @@
   }
   function collectRows(kind) {
     var body = byId(kind === "one" ? "dcWheelOneRows" : "dcWheelTwoRows");
-    return Array.prototype.map.call(body.querySelectorAll("[data-dc-prize-row]"), function (row) {
+    var awards = Array.prototype.map.call(body.querySelectorAll("[data-dc-prize-row]"), function (row, index) {
       var common = {
-        order: row.querySelector("[data-dc-order]").value,
+        order: String(index + 1),
         name: row.querySelector("[data-dc-name]").value.trim(),
         key: row.querySelector("[data-dc-key]").value.trim(),
         weight: row.querySelector("[data-dc-weight]").value,
-        wager: row.querySelector("[data-dc-wager]").value,
-        winIcon: row.querySelector("[data-dc-win-icon]").value.trim(),
-        prizeIcon: row.querySelector("[data-dc-prize-icon]").value.trim()
+        wager: row.querySelector("[data-dc-wager]").value
       };
       if (kind === "one") {
-        common.type = row.querySelector("[data-dc-type]").value;
         common.value = row.querySelector("[data-dc-value]").value;
       } else {
         common.mode = row.querySelector("[data-dc-mode]").value;
@@ -209,6 +212,7 @@
       }
       return common;
     });
+    return normalizeAwards(kind, awards);
   }
   function collectRecord() {
     var locales = {};
@@ -243,8 +247,8 @@
       lookbackDays: byId("dcLookbackDays").value,
       dailyExtraSpins: byId("dcDailyExtraSpins").value,
       guidePopup: checkedRadio("dcGuidePopup"),
-      wheelOne: { enabled: byId("dcWheelOneEnabled").checked, free: byId("dcWheelOneFree").value, awards: collectRows("one") },
-      wheelTwo: { enabled: byId("dcWheelTwoEnabled").checked, free: byId("dcWheelTwoFree").value, threshold: byId("dcDepositThreshold").value, awards: collectRows("two") },
+      wheelOne: { enabled: true, free: byId("dcWheelOneFree").value, awards: collectRows("one") },
+      wheelTwo: { enabled: true, free: byId("dcWheelTwoFree").value, threshold: byId("dcDepositThreshold").value, awards: collectRows("two") },
       locales: locales
     };
   }
@@ -301,30 +305,23 @@
     }
     ["channels", "tags", "wagerGames", "additionalGames", "excludedGames"].forEach(syncSummary);
     var one = source.wheelOne || {};
-    byId("dcWheelOneEnabled").checked = one.enabled !== false;
     if (one.free != null) { byId("dcWheelOneFree").value = one.free; }
     var two = source.wheelTwo || {};
-    byId("dcWheelTwoEnabled").checked = two.enabled !== false;
     if (two.free != null) { byId("dcWheelTwoFree").value = two.free; }
     if (two.threshold != null) { byId("dcDepositThreshold").value = two.threshold; }
-    if (Array.isArray(one.awards)) {
-      byId("dcWheelOneRows").innerHTML = "";
-      one.awards.forEach(function (item) { byId("dcWheelOneRows").appendChild(createPrizeRow("one", item)); });
-    }
-    if (Array.isArray(two.awards)) {
-      byId("dcWheelTwoRows").innerHTML = "";
-      two.awards.forEach(function (item) { byId("dcWheelTwoRows").appendChild(createPrizeRow("two", item)); });
-    }
+    byId("dcWheelOneRows").innerHTML = "";
+    normalizeAwards("one", one.awards).forEach(function (item) { byId("dcWheelOneRows").appendChild(createPrizeRow("one", item)); });
+    byId("dcWheelTwoRows").innerHTML = "";
+    normalizeAwards("two", two.awards).forEach(function (item) { byId("dcWheelTwoRows").appendChild(createPrizeRow("two", item)); });
     ["en", "pt", "es"].forEach(function (locale) {
       var data = source.locales && source.locales[locale] || {};
       var intro = document.querySelector('[data-dc-intro="' + locale + '"]');
       var detail = document.querySelector('[data-dc-detail="' + locale + '"]');
       intro.value = data.intro || "";
-      detail.innerHTML = sanitizeHtml(data.detail || (locale === "en" ? "Daily Coins is refreshed every day. Rewards are calculated according to the current wheel configuration." : ""));
+      detail.innerHTML = sanitizeHtml(data.detail || (locale === "en" ? "Lucky Wheel is refreshed every day. Rewards are calculated according to the current wheel configuration." : ""));
       setLocaleImage(locale, data.image || "");
     });
     syncAudience();
-    syncRowActions();
     syncModeLabels();
     byId("dcHeaderActivityId").textContent = byId("dcActivityId").value;
     byId("dcEnabled").nextElementSibling.textContent = byId("dcEnabled").checked ? "开启" : "关闭";
@@ -346,7 +343,6 @@
     if (!numeric(record.lookbackDays) || Number(record.lookbackDays) < 1 || !Number.isInteger(Number(record.lookbackDays))) { errors.push("充值统计自然日数须为正整数。"); }
     if (!numeric(record.dailyExtraSpins) || !Number.isInteger(Number(record.dailyExtraSpins))) { errors.push("达标增加次数须为非负整数。"); }
     function validateWheel(wheel, label, kind) {
-      if (!wheel.enabled) { return; }
       if (!numeric(wheel.free) || !Number.isInteger(Number(wheel.free))) { errors.push(label + "免费次数须为非负整数。"); }
       if (!wheel.awards.length) { errors.push(label + "至少配置一个奖项。"); return; }
       var totalWeight = 0;
@@ -367,16 +363,22 @@
       if (totalWeight <= 0) { errors.push(label + "奖项权重总和必须大于 0。"); }
     }
     validateWheel(record.wheelOne, "转盘 1", "one");
-    if (record.wheelTwo.enabled && !numeric(record.wheelTwo.threshold)) { errors.push("转盘 2 累计充值金额门槛须为非负数。"); }
+    if (!numeric(record.wheelTwo.threshold)) { errors.push("转盘 2 累计充值金额门槛须为非负数。"); }
     validateWheel(record.wheelTwo, "转盘 2", "two");
     return errors;
+  }
+  function scrollToSection(section) {
+    var form = byId("dcForm");
+    if (!section || !form) { return; }
+    var top = form.scrollTop + section.getBoundingClientRect().top - form.getBoundingClientRect().top - 12;
+    form.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
   }
   function openSaveModal() {
     var errors = validate();
     if (errors.length) {
       setError(errors[0]);
       var section = errors[0].indexOf("转盘") >= 0 ? "bonus" : errors[0].indexOf("充值统计") >= 0 || errors[0].indexOf("增加次数") >= 0 ? "activity" : "basic";
-      document.querySelector('[data-dc-section="' + section + '"]').scrollIntoView({ behavior: "smooth", block: "start" });
+      scrollToSection(document.querySelector('[data-dc-section="' + section + '"]'));
       return;
     }
     setError("");
@@ -435,7 +437,7 @@
     document.querySelectorAll("[data-dc-nav]").forEach(function (tab) {
       tab.addEventListener("click", function () {
         var section = document.querySelector('[data-dc-section="' + tab.getAttribute("data-dc-nav") + '"]');
-        if (section) { section.scrollIntoView({ behavior: "smooth", block: "start" }); }
+        scrollToSection(section);
       });
     });
     byId("dcForm").addEventListener("scroll", updateNav);
@@ -447,23 +449,8 @@
     });
     document.addEventListener("click", function (event) {
       var open = event.target.closest("[data-dc-open-picker]");
-      var add = event.target.closest("[data-dc-add-row]");
-      var remove = event.target.closest("[data-dc-remove-row]");
       var imageRemove = event.target.closest("[data-dc-remove-image]");
       if (open) { openPicker(open.getAttribute("data-dc-open-picker")); }
-      if (add) {
-        var kind = add.getAttribute("data-dc-add-row");
-        var body = byId(kind === "one" ? "dcWheelOneRows" : "dcWheelTwoRows");
-        var nextOrder = body.querySelectorAll("[data-dc-prize-row]").length + 1;
-        var keyPrefix = kind === "one" ? "inner-coin-" : "outer-coin-";
-        body.appendChild(createPrizeRow(kind, { order: nextOrder, key: keyPrefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) }));
-        syncRowActions();
-        syncModeLabels();
-      }
-      if (remove) {
-        var row = remove.closest("[data-dc-prize-row]");
-        if (row && row.parentNode.querySelectorAll("[data-dc-prize-row]").length > 1) { row.remove(); syncRowActions(); }
-      }
       if (imageRemove) { setLocaleImage(imageRemove.getAttribute("data-dc-remove-image"), ""); }
       if (event.target.matches("[data-dc-picker-close]")) { closePicker(); }
       if (event.target.matches("[data-dc-picker-confirm]")) {

@@ -3,6 +3,7 @@
 
   var STORAGE_KEY = "promoRewardWheelActivities";
   var CHANNEL_CONFIG_KEY = "business.channel-management.v1";
+  var COUPON_STORAGE_KEY = "business-ticket-coupons-v1";
   var query = new URLSearchParams(window.location.search);
   var editId = query.get("rewardWheelId");
   var campaignId = editId || makeId("reward-wheel");
@@ -11,11 +12,13 @@
   var taskRows = document.getElementById("pwTaskRows");
   var giftRows = document.getElementById("pwTaskGiftRows");
   var prizeRows = document.getElementById("pwPrizeRows");
+  var PRIZE_SLOT_COUNT = 12;
   var taskTemplate;
   var giftTemplate;
   var prizeTemplate;
   var selection = { channels: [], tags: [] };
   var catalog = { channels: [], tags: [] };
+  var couponCatalog = [];
   var localeDrafts = { en: "", pt: "", es: "" };
   var activeLocale = "en";
   var invalidEdit = false;
@@ -49,6 +52,62 @@
       throw new Error("Invalid Prize Wheel records");
     }
     return value;
+  }
+  function readCoupons() {
+    try {
+      var value = JSON.parse(window.localStorage.getItem(COUPON_STORAGE_KEY) || "[]");
+      if (!Array.isArray(value)) { return []; }
+      return value.filter(function (coupon) {
+        return coupon && typeof coupon.id === "string" && coupon.id && coupon.enabled !== false;
+      });
+    } catch (error) { return []; }
+  }
+  function couponDescription(coupon) {
+    if (coupon.type === "recharge_fixed") { return "充值满 " + (coupon.rechargeThreshold || 0) + " 赠 " + (coupon.fixedBonus || 0); }
+    if (coupon.type === "recharge_percent") { return "充值赠 " + (coupon.bonusRate || 0) + "%，上限 " + (coupon.maxBonus || 0); }
+    return "优惠券";
+  }
+  function couponOptionLabel(coupon) {
+    return (coupon.name || coupon.id || "未命名优惠券") + "（" + couponDescription(coupon) + "）";
+  }
+  function ensurePrizeCouponSelect(row) {
+    var select = row.querySelector("[data-pw-prize-coupon]");
+    if (!select) {
+      select = document.createElement("select");
+      select.setAttribute("data-pw-prize-coupon", "");
+      select.setAttribute("aria-label", "选择优惠券");
+      row.querySelector("[data-pw-prize-value]").parentNode.appendChild(select);
+    }
+    return select;
+  }
+  function populatePrizeCoupons(row, selectedId, snapshot) {
+    var select = ensurePrizeCouponSelect(row);
+    var choices = couponCatalog.slice();
+    if (snapshot && selectedId && !choices.some(function (coupon) { return coupon.id === selectedId; })) {
+      choices.push(Object.assign({}, snapshot, { id: selectedId }));
+    }
+    select.replaceChildren();
+    var placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = couponCatalog.length ? "请选择优惠券" : "暂无可用优惠券，请先配置";
+    select.appendChild(placeholder);
+    choices.forEach(function (coupon) {
+      var option = document.createElement("option");
+      option.value = coupon.id;
+      var available = couponCatalog.some(function (current) { return current.id === coupon.id; });
+      option.textContent = couponOptionLabel(coupon) + (available ? "" : "（当前不可用，保留原配置）");
+      select.appendChild(option);
+    });
+    select.value = selectedId || "";
+    select.disabled = choices.length === 0;
+    row._pwCouponSnapshot = snapshot || null;
+  }
+  function selectedPrizeCoupon(row) {
+    var select = ensurePrizeCouponSelect(row);
+    var id = select.value;
+    if (!id) { return null; }
+    return couponCatalog.find(function (coupon) { return coupon.id === id; }) ||
+      (row._pwCouponSnapshot && row._pwCouponSnapshot.id === id ? row._pwCouponSnapshot : null);
   }
   function showError(message, control) {
     var node = byId("luckyWheelError");
@@ -352,43 +411,29 @@
     row.querySelector("[data-pw-prize-code]").value = "";
     row.querySelector("[data-pw-prize-type]").value = "coin";
     row.querySelector("[data-pw-prize-value]").value = "";
+    row._pwCouponSnapshot = null;
+    populatePrizeCoupons(row, "", null);
     row.querySelector("[data-pw-prize-weight]").value = "1";
     row.querySelector("[data-pw-prize-multiple]").value = "1";
-    all("input[type=file]", row).forEach(function (input) { input.value = ""; });
-    ["win", "prize"].forEach(function (kind) {
-      var image = row.querySelector('[data-pw-icon-preview="' + kind + '"]');
-      image.removeAttribute("src");
-      image.hidden = true;
-      row.querySelector('[data-pw-icon-label="' + kind + '"]').hidden = false;
-    });
     syncPrizeType(row, false);
-  }
-  function setPrizeIcon(row, kind, source) {
-    var image = row.querySelector('[data-pw-icon-preview="' + kind + '"]');
-    var label = row.querySelector('[data-pw-icon-label="' + kind + '"]');
-    if (source && /^data:image\/(png|jpeg|gif);base64,/i.test(source)) {
-      image.src = source;
-      image.hidden = false;
-      label.hidden = true;
-    } else {
-      image.removeAttribute("src");
-      image.hidden = true;
-      label.hidden = false;
-    }
   }
   function syncPrizeType(row, reset) {
     var type = row.querySelector("[data-pw-prize-type]").value;
     var value = row.querySelector("[data-pw-prize-value]");
+    var coupon = ensurePrizeCouponSelect(row);
     var multiple = row.querySelector("[data-pw-prize-multiple]");
     if (type === "coin") {
       value.type = "number"; value.min = "0.01"; value.step = "0.01"; value.placeholder = "金币数量"; value.disabled = false;
+      value.hidden = false; coupon.hidden = true; coupon.disabled = true;
       multiple.disabled = false; multiple.min = "1"; multiple.placeholder = "最低 1";
       if (reset) { multiple.value = "1"; }
     } else if (type === "item") {
-      value.type = "text"; value.removeAttribute("min"); value.removeAttribute("step"); value.placeholder = "道具名称或 ID"; value.disabled = false;
-      multiple.value = ""; multiple.disabled = true; multiple.placeholder = "沿用道具规则";
+      value.type = "text"; value.removeAttribute("min"); value.removeAttribute("step"); value.placeholder = "请选择优惠券"; value.disabled = true;
+      value.hidden = true; coupon.hidden = false; coupon.disabled = coupon.options.length <= 1;
+      multiple.value = ""; multiple.disabled = true; multiple.placeholder = "按优惠券规则";
     } else {
-      value.type = "text"; value.removeAttribute("min"); value.removeAttribute("step"); value.value = ""; value.placeholder = "—"; value.disabled = true;
+      value.type = "text"; value.removeAttribute("min"); value.removeAttribute("step"); value.value = ""; value.placeholder = "—"; value.disabled = true; value.hidden = true;
+      coupon.value = ""; coupon.hidden = true; coupon.disabled = true;
       multiple.value = ""; multiple.disabled = true; multiple.placeholder = "—";
     }
   }
@@ -397,9 +442,7 @@
     rows.forEach(function (row, index) {
       row.setAttribute("data-pw-prize-id", row.getAttribute("data-pw-prize-id") || makeId("prize"));
       row.querySelector("[data-pw-index]").textContent = String(index + 1);
-      row.querySelector('[data-pw-move="up"]').disabled = index === 0;
-      row.querySelector('[data-pw-move="down"]').disabled = index === rows.length - 1;
-      row.querySelector("[data-pw-remove-prize]").disabled = rows.length <= 1;
+      ensurePrizeCouponSelect(row).setAttribute("aria-label", "第 " + (index + 1) + " 个奖项选择优惠券");
       syncPrizeType(row, false);
     });
     byId("pwPrizeCount").textContent = String(rows.length);
@@ -408,20 +451,40 @@
   }
   function renderPrizeRows(prizes) {
     prizeRows.replaceChildren();
-    var data = Array.isArray(prizes) && prizes.length ? prizes : [{}, {}, {}];
+    var data = Array.isArray(prizes) ? prizes.slice(0, PRIZE_SLOT_COUNT) : [];
+    while (data.length < PRIZE_SLOT_COUNT) { data.push({}); }
     data.forEach(function (prize) {
       var row = prizeTemplate.cloneNode(true);
       resetPrizeRow(row);
       if (prize && Object.keys(prize).length) {
+        var type = prize.type === "coupon" ? "item" : prize.type || "coin";
+        if (["coin", "item", "extra", "none"].indexOf(type) < 0) { type = "coin"; }
         row.setAttribute("data-pw-prize-id", prize.id || prize.awardId || makeId("prize"));
         row.querySelector("[data-pw-prize-name]").value = prize.name || "";
         row.querySelector("[data-pw-prize-code]").value = prize.identifier || prize.code || "";
-        row.querySelector("[data-pw-prize-type]").value = prize.type || "coin";
-        row.querySelector("[data-pw-prize-value]").value = prize.value == null ? "" : String(prize.value);
+        row.querySelector("[data-pw-prize-type]").value = type;
+        row.querySelector("[data-pw-prize-value]").value = type === "coin" && prize.value != null ? String(prize.value) : "";
         row.querySelector("[data-pw-prize-weight]").value = prize.weight == null ? "1" : String(prize.weight);
         row.querySelector("[data-pw-prize-multiple]").value = prize.wagerMultiple == null ? (prize.turnoverMultiple == null ? "1" : String(prize.turnoverMultiple)) : String(prize.wagerMultiple);
-        setPrizeIcon(row, "win", prize.winIcon || "");
-        setPrizeIcon(row, "prize", prize.prizeIcon || prize.icon || "");
+        if (type === "item") {
+          var snapshot = prize.couponSnapshot && typeof prize.couponSnapshot === "object" ? prize.couponSnapshot : null;
+          var selectedId = String(prize.couponId || (snapshot && snapshot.id) || "");
+          var legacyValue = prize.value == null ? "" : String(prize.value);
+          var currentCoupon = couponCatalog.find(function (coupon) { return coupon.id === selectedId; }) ||
+            couponCatalog.find(function (coupon) { return coupon.id === legacyValue || coupon.name === legacyValue; });
+          if (currentCoupon) {
+            selectedId = currentCoupon.id;
+            snapshot = currentCoupon;
+          } else if (!selectedId && legacyValue) {
+            selectedId = legacyValue;
+          }
+          if (!snapshot && selectedId) {
+            snapshot = { id: selectedId, name: prize.couponName || legacyValue || selectedId, type: prize.couponType || "", enabled: false };
+          } else if (snapshot && !snapshot.id) {
+            snapshot = Object.assign({}, snapshot, { id: selectedId });
+          }
+          populatePrizeCoupons(row, selectedId, snapshot);
+        }
       }
       syncPrizeType(row, false);
       prizeRows.appendChild(row);
@@ -435,6 +498,7 @@
       var type = row.querySelector("[data-pw-prize-type]").value;
       var name = row.querySelector("[data-pw-prize-name]").value.trim();
       var value = row.querySelector("[data-pw-prize-value]").value.trim();
+      var coupon = type === "item" ? selectedPrizeCoupon(row) : null;
       var weightInput = row.querySelector("[data-pw-prize-weight]");
       var weight = Number(weightInput.value);
       var multipleInput = row.querySelector("[data-pw-prize-multiple]");
@@ -443,7 +507,7 @@
       if (!failure && type === "coin" && (!value || !Number.isFinite(Number(value)) || Number(value) <= 0)) {
         failure = { message: "金币奖项数值须大于 0。", control: row.querySelector("[data-pw-prize-value]") };
       }
-      if (!failure && type === "item" && !value) { failure = { message: "请选择或填写道具名称 / ID。", control: row.querySelector("[data-pw-prize-value]") }; }
+      if (!failure && type === "item" && !coupon) { failure = { message: "请选择一张优惠券。", control: ensurePrizeCouponSelect(row) }; }
       if (!failure && (!Number.isFinite(weight) || weight <= 0)) { failure = { message: "奖项权重须大于 0。", control: weightInput }; }
       if (!failure && type === "coin" && (!Number.isFinite(multiple) || multiple < 1)) { failure = { message: "金币奖励流水倍数最低为 1。", control: multipleInput }; }
       result.push({
@@ -451,13 +515,18 @@
         name: name,
         identifier: row.querySelector("[data-pw-prize-code]").value.trim(),
         type: type,
-        value: type === "extra" || type === "none" ? "" : value,
+        value: type === "coin" ? value : (coupon ? coupon.id : ""),
         weight: String(weight),
         wagerMultiple: type === "coin" ? String(multiple) : "",
-        winIcon: row.querySelector('[data-pw-icon-preview="win"]').getAttribute("src") || "",
-        prizeIcon: row.querySelector('[data-pw-icon-preview="prize"]').getAttribute("src") || "",
         sort: index + 1
       });
+      if (coupon) {
+        result[result.length - 1].couponId = coupon.id;
+        result[result.length - 1].couponName = coupon.name || "";
+        result[result.length - 1].couponType = coupon.type || "";
+        result[result.length - 1].couponSnapshot = coupon;
+        result[result.length - 1].wagerMultiple = coupon.wagerMultiple == null ? "" : String(coupon.wagerMultiple);
+      }
     });
     if (failure) { showError(failure.message, failure.control); return null; }
     return result;
@@ -706,6 +775,7 @@
   function loadOptions() {
     catalog.channels = sharedChannels();
     catalog.tags = sharedTags();
+    couponCatalog = readCoupons();
     if (window.ActivityAppTypes) { window.ActivityAppTypes.populateSelect(byId("pwAppType"), ""); }
     selectionSummary("channels");
     selectionSummary("tags");
@@ -714,6 +784,11 @@
     if (!editor || !form || editor.getAttribute("data-pw-bound") === "true") { return; }
     editor.setAttribute("data-pw-bound", "true");
     byId("pwActivityId").value = campaignId;
+    all('[data-pw-prize-type] option[value="item"]', prizeRows).forEach(function (option) { option.textContent = "优惠券"; });
+    var prizeTable = prizeRows.closest("table");
+    if (prizeTable) { prizeTable.querySelector("thead th:nth-child(5)").textContent = "奖励内容"; }
+    var prizeSummary = document.querySelector(".rw-prize-summary");
+    if (prizeSummary && prizeSummary.lastElementChild) { prizeSummary.lastElementChild.textContent = "金币奖励流水倍数最低为 1；优惠券沿用票券中心规则。"; }
     taskTemplate = taskRows.querySelector("[data-pw-task-row]").cloneNode(true);
     giftTemplate = giftRows.querySelector("[data-pw-gift-row]").cloneNode(true);
     prizeTemplate = prizeRows.querySelector("[data-pw-prize-row]").cloneNode(true);
@@ -722,7 +797,7 @@
     syncRestrictionFields();
     syncLongTerm();
     syncTaskRows();
-    syncPrizeRows();
+    renderPrizeRows([]);
     loadEditRecord();
 
     var templateSelect = byId("u3012_input");
@@ -747,10 +822,6 @@
     editor.addEventListener("click", function (event) {
       var addTask = event.target.closest("[data-pw-add-task]");
       var removeTask = event.target.closest("[data-pw-remove-task]");
-      var addPrize = event.target.closest("[data-pw-add-prize]");
-      var removePrize = event.target.closest("[data-pw-remove-prize]");
-      var movePrize = event.target.closest("[data-pw-move]");
-      var upload = event.target.closest("[data-pw-icon-trigger]");
       var locale = event.target.closest("[data-pw-locale]");
       var copyId = event.target.closest("[data-pw-copy-id]");
       if (addTask && !addTask.disabled) {
@@ -763,21 +834,6 @@
         delete giftValues[removedType];
         removeTask.closest("[data-pw-task-row]").remove();
         syncTaskRows(giftValues); clearError();
-      } else if (addPrize && !addPrize.disabled) {
-        var row = prizeTemplate.cloneNode(true);
-        resetPrizeRow(row);
-        prizeRows.appendChild(row); syncPrizeRows();
-        row.querySelector("[data-pw-prize-name]").focus(); clearError();
-      } else if (removePrize && !removePrize.disabled) {
-        removePrize.closest("[data-pw-prize-row]").remove(); syncPrizeRows(); clearError();
-      } else if (movePrize) {
-        var prizeRow = movePrize.closest("[data-pw-prize-row]");
-        if (movePrize.getAttribute("data-pw-move") === "up" && prizeRow.previousElementSibling) { prizeRows.insertBefore(prizeRow, prizeRow.previousElementSibling); }
-        if (movePrize.getAttribute("data-pw-move") === "down" && prizeRow.nextElementSibling) { prizeRows.insertBefore(prizeRow.nextElementSibling, prizeRow); }
-        syncPrizeRows(); clearError();
-      } else if (upload) {
-        var iconKind = upload.getAttribute("data-pw-icon-trigger");
-        upload.closest("[data-pw-prize-row]").querySelector('[data-pw-prize-icon-file="' + iconKind + '"]').click();
       } else if (copyId) {
         copyActivityId();
       } else if (locale) { switchLocale(locale.getAttribute("data-pw-locale")); }
@@ -804,22 +860,9 @@
       } else if (event.target.matches("[data-pw-prize-type]")) {
         var prizeRow = event.target.closest("[data-pw-prize-row]");
         prizeRow.querySelector("[data-pw-prize-value]").value = "";
+        ensurePrizeCouponSelect(prizeRow).value = "";
+        prizeRow._pwCouponSnapshot = null;
         syncPrizeType(prizeRow, true);
-      } else if (event.target.matches("[data-pw-prize-icon-file]")) {
-        var file = event.target.files && event.target.files[0];
-        var prize = event.target.closest("[data-pw-prize-row]");
-        var icon = event.target.getAttribute("data-pw-prize-icon-file");
-        if (file) {
-          if (!/^image\/(png|jpeg|gif)$/.test(file.type) || file.size > 50 * 1024) {
-            showError("奖项图标请选择 PNG、JPG 或 GIF，单张不超过 50KB。", event.target);
-          } else {
-            var reader = new FileReader();
-            reader.onload = function () { setPrizeIcon(prize, icon, String(reader.result || "")); clearError(); };
-            reader.onerror = function () { showError("图标读取失败，请更换文件后重试。", event.target); };
-            reader.readAsDataURL(file);
-          }
-        }
-        event.target.value = "";
       } else if (event.target.matches("[data-pw-prize-weight]")) {
         syncPrizeRows();
       }
