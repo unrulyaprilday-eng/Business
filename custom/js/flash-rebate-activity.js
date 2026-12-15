@@ -29,7 +29,6 @@
     { id: 'wg_3028', name: "Dragon's Treasure2", type: '电子', supplier: 'HG-USD', vendor: 'WG' }
   ];
   var GAME_TYPES = Array.from(new Set(GAME_CATALOG.map(function (game) { return game.type; })));
-  var APP_TYPES = [['native', '原生包'], ['pwa', 'PWA 快捷 APP'], ['fast', '极速包']];
   var DEMO_CHANNELS = [
     ['CH1001', 'Facebook 印度主渠道（AAAA）'],
     ['CH1002', 'TikTok 短视频渠道（CCCC）'],
@@ -378,19 +377,6 @@
     return all('option', byId(id)).filter(function (option) { return option.selected; })
       .map(function (option) { return option.value; }).filter(Boolean);
   }
-  function renderSelectOptions(id, options, placeholder, selected) {
-    var select = byId(id);
-    var values = options.slice();
-    var value = selected == null ? '' : String(selected);
-    if (value && !values.some(function (option) { return String(option[0]) === value; })) {
-      values.push([value, value + '（当前不可用）']);
-    }
-    select.innerHTML = '<option value="">' + escapeHtml(placeholder) + '</option>' +
-      values.map(function (option) {
-        return '<option value="' + escapeHtml(option[0]) + '">' + escapeHtml(option[1]) + '</option>';
-      }).join('');
-    select.value = value;
-  }
   function addSelectOptions(id, options) {
     var select = byId(id);
     options.forEach(function (item) {
@@ -407,64 +393,63 @@
       return item && typeof item.id === 'string' && item.name && item.status !== 'disabled';
     }).map(function (item) { return [item.id, item.name + (item.code ? '（' + item.code + '）' : '')]; });
   }
-  function renderChannelPickerOptions(query) {
-    var container = byId('fraAgentChannelOptions');
-    var needle = String(query || '').trim().toLowerCase();
-    var options = all('option', byId('fraAgentChannel')).filter(function (option) {
-      return !needle || (option.textContent + ' ' + option.value).toLowerCase().indexOf(needle) !== -1;
-    });
-    container.innerHTML = options.map(function (option) {
-      var selected = option.selected;
-      return '<label class="fra-search-option fra-option" role="option" aria-selected="' + selected + '">' +
-        '<input type="checkbox" data-fra-channel-option value="' + escapeHtml(option.value) + '"' +
-        (selected ? ' checked' : '') + '><span>' + escapeHtml(option.textContent) + '</span></label>';
-    }).join('') || '<p class="fra-search-empty">没有匹配的渠道。</p>';
-  }
-  function renderChannelPickerSummary() {
-    var selected = all('option', byId('fraAgentChannel')).filter(function (option) { return option.selected; });
-    var names = selected.map(function (option) { return option.textContent; });
-    var summary = !names.length ? '请选择渠道' :
-      names.length <= 2 ? names.join('、') : names.slice(0, 2).join('、') + ' 等 ' + names.length + ' 个渠道';
-    byId('fraAgentChannelSummary').textContent = summary;
-    byId('fraAgentChannelTrigger').setAttribute('aria-label',
-      names.length ? '已选择 ' + names.length + ' 个渠道：' + names.join('、') : '请选择渠道');
-  }
-  function setChannelPickerOpen(open) {
-    var dropdown = byId('fraAgentChannelDropdown');
-    var trigger = byId('fraAgentChannelTrigger');
-    dropdown.hidden = !open;
-    trigger.setAttribute('aria-expanded', String(open));
-    if (open) {
-      renderChannelPickerOptions(byId('fraAgentChannelSearch').value);
-      byId('fraAgentChannelSearch').focus();
-    }
-  }
-  function populateChannelPicker(selectedIds) {
-    var select = byId('fraAgentChannel');
+  function initAudiencePicker(id, label, options, selectedIds) {
+    var select = byId(id);
+    var picker = byId(id + 'Picker');
+    var trigger = byId(id + 'Trigger');
+    var search = byId(id + 'Search');
+    var dropdown = byId(id + 'Dropdown');
+    var list = byId(id + 'Options');
     var selected = Array.isArray(selectedIds) ? selectedIds.map(String) : [];
-    var options = channelOptions();
-    var known = new Set(options.map(function (option) { return String(option[0]); }));
-    selected.forEach(function (id) {
-      if (!known.has(id)) { options.push([id, id + '（当前不可用）']); }
+    selected.forEach(function (value) {
+      if (!options.some(function (option) { return String(option[0]) === value; })) {
+        options.push([value, value + '（当前不可用）']);
+      }
     });
     select.innerHTML = options.map(function (option) {
       return '<option value="' + escapeHtml(option[0]) + '"' +
-        (selected.indexOf(String(option[0])) !== -1 ? ' selected' : '') + '>' +
-        escapeHtml(option[1]) + '</option>';
+        (selected.indexOf(String(option[0])) !== -1 ? ' selected' : '') + '>' + escapeHtml(option[1]) + '</option>';
     }).join('');
-    byId('fraAgentChannelSearch').value = '';
-    setChannelPickerOpen(false);
-    renderChannelPickerSummary();
-    renderChannelPickerOptions('');
-  }
-  function setChannelSelected(id, selected) {
-    var option = all('option', byId('fraAgentChannel')).find(function (item) { return item.value === id; });
-    if (option) { option.selected = selected; }
-    renderChannelPickerSummary();
-    all('[data-fra-channel-option]', byId('fraAgentChannelOptions')).forEach(function (input) {
-      if (input.value !== id) { return; }
-      input.checked = selected;
-      input.closest('[role="option"]').setAttribute('aria-selected', String(selected));
+    function render() {
+      var needle = search.value.trim().toLowerCase();
+      list.innerHTML = all('option', select).filter(function (option) {
+        return (option.textContent + ' ' + option.value).toLowerCase().indexOf(needle) !== -1;
+      }).map(function (option) {
+        return '<label class="fra-search-option fra-option" role="option" aria-selected="' + option.selected + '">' +
+          '<input type="checkbox" value="' + escapeHtml(option.value) + '"' +
+          (option.selected ? ' checked' : '') + '><span>' + escapeHtml(option.textContent) + '</span></label>';
+      }).join('') || '<p class="fra-search-empty">没有匹配的' + label + '。</p>';
+    }
+    function summary() {
+      var names = all('option', select).filter(function (option) { return option.selected; })
+        .map(function (option) { return option.textContent; });
+      byId(id + 'Summary').textContent = !names.length ? '请选择' + label :
+        names.slice(0, 2).join('、') + (names.length > 2 ? ' 等 ' + names.length + ' 项' : '');
+      trigger.setAttribute('aria-label', names.length ? label + '：' + names.join('、') : '请选择' + label);
+    }
+    function setOpen(open) {
+      dropdown.hidden = !open;
+      trigger.setAttribute('aria-expanded', String(open));
+      if (open) { search.value = ''; render(); search.focus(); }
+    }
+    summary();
+    setOpen(false);
+    if (viewOnly) { return; }
+    trigger.addEventListener('click', function () { setOpen(dropdown.hidden); });
+    search.addEventListener('input', render);
+    list.addEventListener('change', function (event) {
+      var input = event.target;
+      var option = all('option', select).find(function (item) { return item.value === input.value; });
+      if (!option) { return; }
+      option.selected = input.checked;
+      input.closest('[role="option"]').setAttribute('aria-selected', String(input.checked));
+      summary();
+    });
+    document.addEventListener('click', function (event) {
+      if (!dropdown.hidden && !picker.contains(event.target)) { setOpen(false); }
+    });
+    picker.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') { setOpen(false); trigger.focus(); }
     });
   }
   function tagOptions() {
@@ -491,8 +476,8 @@
     }
     selectRadio('fraAgentMode', agentMode);
     selectRadio('fraTagMode', tags.mode === 'include' || tags.mode === 'exclude' ? tags.mode : 'all');
-    populateChannelPicker(channelIds);
-    renderSelectOptions('fraPlayerTag', tagOptions(), '请选择用户标签', (tags.tagIds || [])[0]);
+    initAudiencePicker('fraAgentChannel', '渠道', channelOptions(), channelIds);
+    initAudiencePicker('fraPlayerTag', '用户标签', tagOptions(), tags.tagIds);
     all('input[type="checkbox"]', byId('fraAppTargets')).forEach(function (control) {
       var targets = saved.appTargets;
       if (Array.isArray(targets) && targets.indexOf('web') !== -1 && targets.indexOf('pc') === -1) {
@@ -501,20 +486,19 @@
       control.checked = !Array.isArray(targets) || targets.indexOf(control.value) !== -1;
     });
     byId('fraDeviceLimit').checked = saved.sameDeviceLimit === true;
-    byId('fraAppType').value = saved.appType || '';
+    window.ActivityAppTypes.populateSelect(byId('fraAppType'), saved.appType || '');
     syncRestrictions();
   }
   function collectRestrictions() {
     var agent = radioValue('fraAgentMode');
     var tags = radioValue('fraTagMode');
     var channelMode = agent.indexOf('-channel') !== -1;
-    var tagId = byId('fraPlayerTag').value;
     return {
       agent: {
         mode: agent,
         channelIds: channelMode ? selectedValues('fraAgentChannel') : []
       },
-      tags: { mode: tags, tagIds: tags !== 'all' && tagId ? [tagId] : [] },
+      tags: { mode: tags, tagIds: tags !== 'all' ? selectedValues('fraPlayerTag') : [] },
       appTargets: checkedValues('fraAppTargets'),
       sameDeviceLimit: byId('fraDeviceLimit').checked,
       appType: byId('fraAppType').value
@@ -775,7 +759,7 @@
       return ['fraAgentChannelTrigger', '请选择要' + (agent.mode === 'exclude-channel' ? '排除' : '包含') + '的渠道。'];
     }
     if (tags.mode && tags.mode !== 'all' && !(tags.tagIds || []).length) {
-      return ['fraPlayerTag', '请选择要' + (tags.mode === 'exclude' ? '排除' : '包含') + '的用户标签。'];
+      return ['fraPlayerTagTrigger', '请选择要' + (tags.mode === 'exclude' ? '排除' : '包含') + '的用户标签。'];
     }
     if (restrictions.appTargets && !restrictions.appTargets.length) {
       return ['fraAppTargets', '请至少选择一个参与终端。'];
@@ -866,7 +850,6 @@
       start.click();
     });
     addSelectOptions('fraGameType', GAME_TYPES.map(function (type) { return [type, type]; }));
-    addSelectOptions('fraAppType', APP_TYPES);
     if (existing) { populateForm(existing); }
     else if (!editId) {
       byId('fraActivityIdField').hidden = false;
@@ -877,8 +860,6 @@
     syncLongTerm();
     syncBinding();
     if (viewOnly) {
-      byId('fraAgentChannelDropdown').hidden = true;
-      byId('fraAgentChannelTrigger').setAttribute('aria-expanded', 'false');
       enableViewMode(form);
       form.addEventListener('submit', function (event) { event.preventDefault(); });
       if (!existing) {
@@ -924,9 +905,6 @@
       var id = event.target.getAttribute('data-fra-copy');
       var game = id && selectedGames.find(function (item) { return item.id === id; });
       if (game) { game.text = event.target.value; }
-      if (event.target.id === 'fraAgentChannelSearch') {
-        renderChannelPickerOptions(event.target.value);
-      }
       if (event.target === invalidControl) { clearError(); }
     });
     form.addEventListener('change', function (event) {
@@ -947,11 +925,6 @@
       else if (target.name === 'fraAgentMode' || target.name === 'fraTagMode') { syncRestrictions(); }
       else if (target.name === 'fraBindingMode') { syncBinding(); }
       else if (target.id === 'fraGameType') { renderTypeSummary(); }
-      else if (target.hasAttribute('data-fra-channel-option')) {
-        setChannelSelected(target.value, target.checked);
-        clearError();
-        return;
-      }
       clearError();
     });
     form.addEventListener('click', function (event) {
@@ -959,11 +932,7 @@
       var removeGame = event.target.closest('[data-fra-remove-game]');
       var insertAfter = event.target.closest('[data-fra-insert-tier]');
       var removeTier = event.target.closest('[data-fra-remove-tier]');
-      var channelTrigger = event.target.closest('#fraAgentChannelTrigger');
-      if (channelTrigger) {
-        setChannelPickerOpen(byId('fraAgentChannelDropdown').hidden);
-        return;
-      } else if (single) {
+      if (single) {
         var game = allGames().find(function (item) { return item.id === single.getAttribute('data-fra-single-game'); });
         if (!game) { setError('该游戏当前不可用，请重新搜索。', byId('fraSingleSearch')); return; }
         singleGame = game;
@@ -986,18 +955,6 @@
         next.querySelector('[data-fra-threshold]').focus();
       } else { return; }
       clearError();
-    });
-    document.addEventListener('click', function (event) {
-      var picker = byId('fraAgentChannelPicker');
-      if (picker && !picker.contains(event.target) && !byId('fraAgentChannelDropdown').hidden) {
-        setChannelPickerOpen(false);
-      }
-    });
-    byId('fraAgentChannelSearch').addEventListener('keydown', function (event) {
-      if (event.key === 'Escape') {
-        setChannelPickerOpen(false);
-        byId('fraAgentChannelTrigger').focus();
-      }
     });
     form.addEventListener('submit', function (event) {
       event.preventDefault();

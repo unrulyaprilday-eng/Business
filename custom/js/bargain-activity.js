@@ -6,6 +6,7 @@
   var editId = params.get('bargainId');
   var isReadOnly = params.get('mode') === 'view';
   var invalidEdit = false;
+  var legacyAppTypes = [];
   var editor = null;
   var SUPPORTED_LOCALES = [
     { value: 'en', label: 'English' },
@@ -18,11 +19,6 @@
   var descriptionImageBusy = false;
   var descriptionImageVersion = 0;
   var CHANNEL_CONFIG_KEY = 'business.channel-management.v1';
-  var APP_TYPES = [
-    ['native', '原生包'],
-    ['pwa', 'PWA 快捷 APP'],
-    ['fast', '极速包']
-  ];
   var GAME_TYPES = ['电子', '棋牌', '捕鱼', '视讯', '体育', '彩票', '小游戏'];
   var DEMO_CHANNELS = [
     ['CH1001', 'Facebook 印度主渠道（AAAA）'],
@@ -31,8 +27,8 @@
     ['CH1004', 'PWA 自然推广（PWA01）'],
     ['CH1005', 'Facebook 游戏试玩（APK01）']
   ];
-  var selectionCatalog = { channels: [], tags: [], appTypes: APP_TYPES, gameTypes: GAME_TYPES.map(function (type) { return [type, type]; }) };
-  var selectionValues = { channels: [], tags: [], appTypes: [], gameTypes: ['电子', '棋牌', '捕鱼'] };
+  var selectionCatalog = { channels: [], tags: [], gameTypes: GAME_TYPES.map(function (type) { return [type, type]; }) };
+  var selectionValues = { channels: [], tags: [], gameTypes: ['电子', '棋牌', '捕鱼'] };
   var TYPES = {
     depositCount: { label: '完成充值', kind: 'count', prefix: '累计完成充值 ', suffix: ' 次' },
     wagerCount: { label: '完成打码', kind: 'count', prefix: '累计有效投注 ', suffix: ' 次' },
@@ -107,17 +103,15 @@
     selectionCatalog.tags = Array.isArray(tags) ? tags.filter(function (tag) {
       return tag && typeof tag.id === 'string' && typeof tag.name === 'string' && tag.enabled !== false;
     }).map(function (tag) { return [String(tag.id), tag.name]; }) : [];
-    ['channels', 'tags', 'appTypes', 'gameTypes'].forEach(function (kind) {
+    ['channels', 'tags', 'gameTypes'].forEach(function (kind) {
       selectionValues[kind] = selectionValues[kind].map(String);
     });
   }
   function selectionDefinition(kind) {
     var prefix = kind === 'channels' ? 'bargainChannels' :
-      kind === 'tags' ? 'bargainTags' :
-      kind === 'appTypes' ? 'bargainAppTypes' : 'bargainGameTypes';
+      kind === 'tags' ? 'bargainTags' : 'bargainGameTypes';
     var placeholder = kind === 'channels' ? '请选择渠道' :
-      kind === 'tags' ? '请选择限制标签' :
-      kind === 'appTypes' ? '请选择 App 类型' : '请选择打码适用游戏类型';
+      kind === 'tags' ? '请选择限制标签' : '请选择打码适用游戏类型';
     return {
       trigger: prefix + 'Trigger',
       summary: prefix + 'Summary',
@@ -539,7 +533,8 @@
     if (!isInteger(record.participationDurationMinutes, 1)) { return '活动参与时长须为正整数分钟。'; }
     if (record.agentRestriction.mode !== 'unlimited' && !record.agentRestriction.targets.length) { return '选择代理限制方式后，请填写限制对象。'; }
     if (record.userTagRestriction.mode !== 'unlimited' && !record.userTagRestriction.tags.length) { return '选择标签限制方式后，请至少选择一个标签。'; }
-    if (!isInteger(record.sameDeviceLimit, 0)) { return '同设备参与限制须为不小于 0 的整数。'; }
+    if (!record.participationApps.length) { return '请至少选择一个参与端。'; }
+    if (record.sameDeviceLimit !== 0 && !isInteger(record.sameDeviceLimit, 1)) { return '同设备参与人数上限须为正整数。'; }
     if (decimalHundredths(record.wagerMultiple, true) === null) { return '打码倍数须不小于 0，最多保留 2 位小数。'; }
     if (Number(record.wagerMultiple) > 0 && !record.wagerGameTypes.length) { return '打码倍数大于 0 时，至少选择一种打码适用游戏类型。'; }
     var minPercent = decimalHundredths(record.initialPercentMin, true), maxPercent = decimalHundredths(record.initialPercentMax, true);
@@ -790,8 +785,8 @@
       agentRestriction: { mode: radioValue('bargainAgentMode'), targets: selectionValues.channels.slice() },
       userTagRestriction: { mode: radioValue('bargainTagMode'), tags: selectionValues.tags.slice() },
       participationApps: all('[data-ba-app]').filter(function (input) { return input.checked; }).map(function (input) { return input.getAttribute('data-ba-app'); }),
-      sameDeviceLimit: byId('bargainSameDeviceLimit').value,
-      appTypes: selectionValues.appTypes.slice(),
+      sameDeviceLimit: byId('bargainDeviceEnabled').checked ? byId('bargainSameDeviceLimit').value : 0,
+      appTypes: selectedAppTypes(),
       wagerMultiple: byId('bargainWagerMultiple').value,
       wagerGameTypes: selectionValues.gameTypes.slice(),
       rewardAmount: byId('bargainRewardAmount').value,
@@ -805,6 +800,11 @@
       description: descriptionTextFromHtml(englishContent.descriptionHtml),
       localizedContent: copy(languageDrafts)
     };
+  }
+  function selectedAppTypes() {
+    var value = byId('bargainAppType').value;
+    if (value === 'legacy-multiple') { return legacyAppTypes.slice(); }
+    return value ? [value] : [];
   }
   function saveActivity() {
     if (isReadOnly) { return false; }
@@ -854,8 +854,19 @@
     setFieldValue('bargainEndTime', original.endTime || original.endTimeFallback);
     setFieldValue('bargainSort', original.sort == null ? '0' : original.sort);
     setFieldValue('bargainParticipationMinutes', original.participationDurationMinutes);
-    setFieldValue('bargainSameDeviceLimit', original.sameDeviceLimit);
-    setSelectionValues('appTypes', original.appTypes || []);
+    byId('bargainDeviceEnabled').checked = Number(original.sameDeviceLimit) > 0;
+    if (byId('bargainDeviceEnabled').checked) { setFieldValue('bargainSameDeviceLimit', original.sameDeviceLimit); }
+    var appType = byId('bargainAppType');
+    if (original.appTypes.length > 1) {
+      legacyAppTypes = original.appTypes.slice();
+      var previous = document.createElement('option');
+      previous.value = 'legacy-multiple';
+      previous.textContent = original.appTypes.join('、') + '（原配置）';
+      appType.appendChild(previous);
+      appType.value = previous.value;
+    } else {
+      window.ActivityAppTypes.populateSelect(appType, original.appTypes[0] || '');
+    }
     setSelectionValues('gameTypes', original.wagerGameTypes || []);
     setFieldValue('bargainWagerMultiple', original.wagerMultiple);
     setFieldValue('bargainRewardAmount', original.rewardAmount);
@@ -864,13 +875,14 @@
     setFieldValue('bargainTotalCutsMin', original.totalCutsMin);
     setFieldValue('bargainTotalCutsMax', original.totalCutsMax);
     byId('bargainEnabled').checked = original.enabled !== false;
+    byId('bargainEnabledText').textContent = byId('bargainEnabled').checked ? '开启' : '关闭';
     byId('bargainLongTerm').checked = original.longTerm === true;
     setRadioValue('bargainAgentMode', original.agentRestriction.mode || 'unlimited');
     setSelectionValues('channels', original.agentRestriction.targets || []);
     setRadioValue('bargainTagMode', original.userTagRestriction.mode || 'unlimited');
     setSelectionValues('tags', original.userTagRestriction.tags || []);
     all('[data-ba-app]').forEach(function (input) {
-      input.checked = original.participationApps.indexOf(input.getAttribute('data-ba-app')) >= 0;
+      input.checked = !original.participationApps.length || original.participationApps.indexOf(input.getAttribute('data-ba-app')) >= 0;
     });
     initialTasks = copy(original.initialTasks);
     personalTasks = copy(original.personalTasks);
@@ -904,8 +916,13 @@
     if (!form || form.getAttribute('data-ba-bound') === 'true') { return; }
     form.setAttribute('data-ba-bound', 'true');
     prepareSelectionCatalog();
+    window.ActivityAppTypes.populateSelect(byId('bargainAppType'));
     if (!loadActivity()) { initLocalizedContent(null); }
-    ['channels', 'tags', 'appTypes', 'gameTypes'].forEach(function (kind) {
+    var device = byId('bargainDeviceEnabled');
+    function syncDevice() { byId('bargainDeviceField').hidden = !device.checked; }
+    device.addEventListener('change', syncDevice);
+    syncDevice();
+    ['channels', 'tags', 'gameTypes'].forEach(function (kind) {
       syncSelectionSummary(kind);
       renderSelectionOptions(kind, '');
     });

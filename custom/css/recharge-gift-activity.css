@@ -50,10 +50,6 @@
 .rg-dialog input[type="radio"]:checked { border-color: var(--rg-blue); }
 .rg-dialog input[type="radio"]:checked::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--rg-blue); }
 .rg-dialog input[type="checkbox"] { margin: 0; accent-color: var(--rg-blue); }
-.rg-dialog #rgDevice { appearance: none; width: 34px; height: 18px; padding: 2px; border: none; border-radius: 12px; background: #c4cedd; }
-.rg-dialog #rgDevice::after { display: block; width: 14px; height: 14px; border-radius: 50%; background: #fff; content: ""; }
-.rg-dialog #rgDevice:checked { background: var(--rg-blue); }
-.rg-dialog #rgDevice:checked::after { transform: translateX(16px); }
 .rg-time { gap: 8px 12px; }
 .rg-time .rg-control { width: min(100%, 204px); }
 .rg-duration { flex-wrap: nowrap; gap: 8px; white-space: nowrap; }

@@ -9,7 +9,6 @@
   var DEFAULT_ID = "welcome-tiered-first-charge";
   var NEW_USER_GIFT_DEFAULT_ID = "new-user-gift-cycle-reset";
   var GAME_TYPES = ["小游戏", "彩票", "电子", "棋牌", "捕鱼", "视讯", "体育"];
-  var APP_TYPES = ["native", "pwa", "fast"];
   var SUPPORTED_LOCALES = [
     { value: "en", label: "English" },
     { value: "pt", label: "Português" },
@@ -479,12 +478,7 @@
     selection.tags = record.userTagRestriction.tags.map(String);
     all('[data-fr-app]').forEach(function (input) { input.checked = record.participationApps.indexOf(input.getAttribute("data-fr-app")) >= 0; });
     byId("firstRechargeSameDeviceEnabled").checked = record.sameDeviceEnabled === true;
-    var appType = record.appTypes[0] || "";
-    if (appType && APP_TYPES.indexOf(appType) < 0) {
-      var unavailable = document.createElement("option"); unavailable.value = appType; unavailable.textContent = appType + "（当前不可用）";
-      byId("firstRechargeAppType").appendChild(unavailable);
-    }
-    byId("firstRechargeAppType").value = appType;
+    window.ActivityAppTypes.populateSelect(byId("firstRechargeAppType"), record.appTypes[0] || "");
     byId("firstRechargeTitle").value = record.title === "新客礼包" || !record.title ? (activityType === NEW_USER_GIFT_TYPE ? NEW_USER_GIFT_TYPE : "首充礼包") : record.title;
     byId("firstRechargeIntroduction").value = record.introduction;
     if (typeof record.descriptionHtml === "string") { byId("firstRechargeDescription").innerHTML = sanitizeDescription(record.descriptionHtml); }
@@ -597,7 +591,7 @@
     if (record.agentRestriction.mode !== "unlimited" && !record.agentRestriction.targets.length) { return { message: "选择代理限制后至少选择一个渠道。", control: byId("firstRechargeChannelsTrigger") }; }
     if (record.userTagRestriction.mode !== "unlimited" && !record.userTagRestriction.tags.length) { return { message: "选择标签限制后至少选择一个用户标签。", control: byId("firstRechargeTagsTrigger") }; }
     if (!record.participationApps.length) { return { message: "至少保留一个可参与活动的 APP 端。", control: document.querySelector('[data-fr-app]') }; }
-    if (record.appTypes.length > 1 || record.appTypes.some(function (type) { return APP_TYPES.indexOf(type) < 0; })) { return { message: "请选择有效的 APP 类型。", control: byId("firstRechargeAppType") }; }
+    if (record.appTypes.length > 1 || !window.ActivityAppTypes.isValid(record.appType)) { return { message: "请选择有效的 APP 类型。", control: byId("firstRechargeAppType") }; }
     if (!record.introduction || record.introduction.length > 200) { return { message: "活动简介须填写且不超过 200 字。", control: byId("firstRechargeIntroduction") }; }
     var description = byId("firstRechargeDescription").innerText || "";
     if (!description.trim() || description.length > 4000) { return { message: "活动说明须填写且不超过 4000 字。", control: byId("firstRechargeDescription") }; }

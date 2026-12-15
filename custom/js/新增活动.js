@@ -177,32 +177,9 @@
     ];
   };
 
-  function bindRankActivity() {
-    var body = document.getElementById("rankRewardTiers");
-    var form = document.getElementById("rankActivityForm");
-    var error = document.getElementById("rankActivityError");
-    var add = document.getElementById("rankAddTier");
-    var rankType = document.getElementById("rankType");
-    var rankPeriod = document.getElementById("rankPeriod");
-    var activityStart = document.getElementById("rankActivityStart");
-    var activityEnd = document.getElementById("rankActivityEnd");
-    var longTerm = document.getElementById("rankActivityLongTerm");
-    var awardDays = document.getElementById("rankAwardDays");
-    var demoOccupiedKeys = { "bet:month": true, "recharge:week": true, "invite:day": true };
+  function bindAudiencePickers(form, prefix) {
     var restrictionCatalog = { channels: [], tags: [] };
     var restrictionValues = { channels: [], tags: [] };
-    if (!body || !form || !error || !add) { return; }
-    if (rankType) { rankType.addEventListener("change", syncRankType); }
-    function syncLongTermFields() {
-      if (!activityEnd || !longTerm) { return; }
-      activityEnd.disabled = longTerm.checked;
-      activityEnd.required = !longTerm.checked;
-      if (longTerm.checked) { activityEnd.value = ""; }
-    }
-    if (longTerm) {
-      longTerm.addEventListener("change", syncLongTermFields);
-      syncLongTermFields();
-    }
     function prepareRestrictionCatalog() {
       try {
         var channelConfig = JSON.parse(window.localStorage.getItem("business.channel-management.v1") || "null");
@@ -226,12 +203,12 @@
     function restrictionDefinition(kind) {
       return kind === "channels" ? {
         values: restrictionCatalog.channels, selected: restrictionValues.channels,
-        options: "rankChannelsOptions", search: "rankChannelsSearch", trigger: "rankChannelsTrigger",
-        summary: "rankChannelsSummary", dropdown: "rankChannelsDropdown", emptyText: "暂无可选渠道。"
+        options: prefix + "ChannelsOptions", search: prefix + "ChannelsSearch", trigger: prefix + "ChannelsTrigger",
+        summary: prefix + "ChannelsSummary", dropdown: prefix + "ChannelsDropdown", emptyText: "暂无可选渠道。"
       } : {
         values: restrictionCatalog.tags, selected: restrictionValues.tags,
-        options: "rankTagsOptions", search: "rankTagsSearch", trigger: "rankTagsTrigger",
-        summary: "rankTagsSummary", dropdown: "rankTagsDropdown", emptyText: "暂无可用用户标签。"
+        options: prefix + "TagsOptions", search: prefix + "TagsSearch", trigger: prefix + "TagsTrigger",
+        summary: prefix + "TagsSummary", dropdown: prefix + "TagsDropdown", emptyText: "暂无可用用户标签。"
       };
     }
     function restrictionLabel(kind, id) {
@@ -256,7 +233,7 @@
       target.innerHTML = options.length ? options.map(function (item) {
         var id = String(item[0]);
         var selected = definition.selected.indexOf(id) >= 0;
-        return '<label class="ra-select-option" role="option" aria-selected="' + selected + '"><input type="checkbox" data-rank-select-option data-rank-select-kind="' + kind + '" value="' + escapeHtml(id) + '"' + (selected ? " checked" : "") + '><span>' + escapeHtml(item[1]) + "</span></label>";
+        return '<label class="ra-select-option" role="option" aria-selected="' + selected + '"><input type="checkbox" data-audience-select-option data-audience-select-kind="' + kind + '" value="' + escapeHtml(id) + '"' + (selected ? " checked" : "") + '><span>' + escapeHtml(item[1]) + "</span></label>";
       }).join("") : '<p class="ra-select-empty">' + (needle ? "没有匹配项。" : definition.emptyText) + "</p>";
     }
     function syncRestrictionSummary(kind) {
@@ -280,10 +257,12 @@
       }
     }
     function syncRestrictionFields() {
-      var agentMode = form.querySelector('input[name="rankAgentMode"]:checked');
-      var tagMode = form.querySelector('input[name="rankTagMode"]:checked');
-      document.getElementById("rankAgentChannelField").hidden = !agentMode || agentMode.value === "unlimited";
-      document.getElementById("rankUserTagsField").hidden = !tagMode || tagMode.value === "unlimited";
+      var agentMode = form.querySelector('input[name="' + prefix + 'AgentMode"]:checked');
+      var tagMode = form.querySelector('input[name="' + prefix + 'TagMode"]:checked');
+      document.getElementById(prefix + "AgentChannelField").hidden = !agentMode || agentMode.value === "unlimited";
+      document.getElementById(prefix + "UserTagsField").hidden = !tagMode || tagMode.value === "unlimited";
+      setRestrictionOpen("channels", false);
+      setRestrictionOpen("tags", false);
     }
     prepareRestrictionCatalog();
     ["channels", "tags"].forEach(function (kind) {
@@ -297,14 +276,14 @@
       });
       document.getElementById(definition.search).addEventListener("input", function () { renderRestrictionOptions(kind); });
     });
-    Array.prototype.forEach.call(form.querySelectorAll('input[name="rankAgentMode"],input[name="rankTagMode"]'), function (input) {
+    Array.prototype.forEach.call(form.querySelectorAll('input[name="' + prefix + 'AgentMode"],input[name="' + prefix + 'TagMode"]'), function (input) {
       input.addEventListener("change", syncRestrictionFields);
     });
     syncRestrictionFields();
     form.addEventListener("change", function (event) {
-      var option = event.target.closest("[data-rank-select-option]");
+      var option = event.target.closest("[data-audience-select-option]");
       if (!option) { return; }
-      var kind = option.getAttribute("data-rank-select-kind");
+      var kind = option.getAttribute("data-audience-select-kind");
       var values = restrictionValues[kind].slice();
       if (option.checked && values.indexOf(option.value) < 0) { values.push(option.value); }
       if (!option.checked) { values = values.filter(function (id) { return id !== option.value; }); }
@@ -313,7 +292,7 @@
       renderRestrictionOptions(kind);
     });
     document.addEventListener("click", function (event) {
-      if (!event.target.closest(".ra-multiselect")) {
+      if (!form.contains(event.target) || !event.target.closest(".ra-multiselect")) {
         setRestrictionOpen("channels", false);
         setRestrictionOpen("tags", false);
       }
@@ -324,6 +303,66 @@
         setRestrictionOpen("tags", false);
       }
     });
+    return restrictionValues;
+  }
+
+  function bindShareAudience() {
+    var section = document.getElementById("shareBasic");
+    if (!section) { return; }
+    var error = document.getElementById("shareAudienceError");
+    var submit = document.getElementById("u4");
+    if (!error || !submit) { return; }
+    var selected = bindAudiencePickers(section, "share");
+    window.ActivityAppTypes.populateSelect(document.getElementById("shareAppType"));
+    section.addEventListener("change", function () { error.hidden = true; });
+    submit.addEventListener("click", function (event) {
+      if (!document.body.classList.contains("share-template-active")) { return; }
+      var target;
+      if (!document.getElementById("shareAgentChannelField").hidden && !selected.channels.length) {
+        target = document.getElementById("shareChannelsTrigger");
+        error.textContent = "请至少选择一个渠道。";
+      } else if (!document.getElementById("shareUserTagsField").hidden && !selected.tags.length) {
+        target = document.getElementById("shareTagsTrigger");
+        error.textContent = "请至少选择一个用户标签。";
+      } else if (!section.querySelector('[name="shareParticipationApp"]:checked')) {
+        target = section.querySelector('[name="shareParticipationApp"]');
+        error.textContent = "请至少选择一个参与端。";
+      }
+      error.hidden = !target;
+      if (target) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        target.closest(".promo-row").after(error);
+        target.focus();
+      }
+    }, true);
+  }
+
+  function bindRankActivity() {
+    var body = document.getElementById("rankRewardTiers");
+    var form = document.getElementById("rankActivityForm");
+    var error = document.getElementById("rankActivityError");
+    var add = document.getElementById("rankAddTier");
+    var rankType = document.getElementById("rankType");
+    var rankPeriod = document.getElementById("rankPeriod");
+    var activityStart = document.getElementById("rankActivityStart");
+    var activityEnd = document.getElementById("rankActivityEnd");
+    var longTerm = document.getElementById("rankActivityLongTerm");
+    var awardDays = document.getElementById("rankAwardDays");
+    var demoOccupiedKeys = { "bet:month": true, "recharge:week": true, "invite:day": true };
+    if (!body || !form || !error || !add) { return; }
+    if (rankType) { rankType.addEventListener("change", syncRankType); }
+    function syncLongTermFields() {
+      if (!activityEnd || !longTerm) { return; }
+      activityEnd.disabled = longTerm.checked;
+      activityEnd.required = !longTerm.checked;
+      if (longTerm.checked) { activityEnd.value = ""; }
+    }
+    if (longTerm) {
+      longTerm.addEventListener("change", syncLongTermFields);
+      syncLongTermFields();
+    }
+    var restrictionValues = bindAudiencePickers(form, "rank");
     [
       { key: "banner", inputId: "rankActivityBanner", previewId: "rankActivityBannerPreview", maxBytes: 512000 },
       { key: "detail", inputId: "rankActivityDetailImage", previewId: "rankActivityDetailPreview", maxBytes: 1048576 }
@@ -1667,6 +1706,7 @@
     setText("u3011", "\u6d3b\u52a8\u6a21\u677f");
     Array.prototype.forEach.call(document.querySelectorAll(".custom-relief-table"), bindReliefRewardTable);
     bindActivityOgSelection();
+    bindShareAudience();
     bindCustomActivityJump();
     bindChallengeActivity();
     bindMonthlyCheckinActivity();

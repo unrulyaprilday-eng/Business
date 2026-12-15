@@ -19,6 +19,7 @@
     <link href="custom/css/new-activity-layout.css" type="text/css" rel="stylesheet"/>
     <link href="custom/css/reward-wheel-activity.css" type="text/css" rel="stylesheet"/>
     <link href="custom/css/red-packet-activity.css" type="text/css" rel="stylesheet"/>
+    <link href="custom/css/activity-basic.css" type="text/css" rel="stylesheet"/>
     <link href="https://demo.axureux.com/fontawesome/5.7.2/pro/css/all.min.css" type="text/css" rel="stylesheet" media="print" onload="this.media='all'"/>
     <script src="resources/scripts/jquery-3.7.1.min.js"></script>
     <script src="resources/scripts/axure/axQuery.js"></script>
@@ -118,47 +119,34 @@
                   <a href="#firstRechargeRewardSection">奖金配置</a>
                   <a href="#firstRechargeDescriptionSection">活动说明</a>
                 </nav>
-                <section id="firstRechargeBasicSection" class="fr-section">
-                  <div class="fr-section-heading"><div><h3>基础配置</h3><p>设置礼包模板、后台名称和活动展示状态</p></div></div>
-                  <div class="fr-grid fr-basic-grid">
-                    <label class="fr-field"><span>活动模板</span><input id="firstRechargeTemplate" value="首充礼包（Welcome Bonus）" readonly aria-readonly="true"></label>
-                    <label class="fr-field"><span>活动排序</span><input id="firstRechargeSort" type="number" min="0" step="1" value="0" required></label>
-                    <div class="fr-field fr-choice-field"><span>活动状态</span><div class="fr-choice-set" role="radiogroup" aria-label="活动状态"><label><input type="radio" name="firstRechargeStatus" value="enabled" checked>开启</label><label><input type="radio" name="firstRechargeStatus" value="disabled">关闭</label></div></div>
-                    <label class="fr-field"><span>活动名称</span><input id="firstRechargeName" maxlength="40" value="首充礼包" required></label>
-                    <label class="fr-field"><span>活动标题</span><input id="firstRechargeTitle" maxlength="60" value="首充礼包" required></label>
-                    <div class="fr-field fr-wide fr-game-field"><span>打码适用游戏类型</span><div><div class="fr-check-grid" role="group" aria-label="打码适用游戏类型">
-                      <label><input type="checkbox" data-fr-game="小游戏" checked>小游戏</label><label><input type="checkbox" data-fr-game="彩票" checked>彩票</label><label><input type="checkbox" data-fr-game="电子" checked>电子</label><label><input type="checkbox" data-fr-game="棋牌" checked>棋牌</label><label><input type="checkbox" data-fr-game="捕鱼" checked>捕鱼</label><label><input type="checkbox" data-fr-game="视讯" checked>视讯</label><label><input type="checkbox" data-fr-game="体育" checked>体育</label>
-                    </div><p class="fr-hint">只有所选游戏类型的有效投注计入本活动赠金流水。</p></div></div>
+                <section id="firstRechargeBasicSection" class="fr-section promo-basic">
+                  <header class="promo-heading"><h3>基本配置</h3></header>
+                  <div class="promo-fields">
+                    <label class="fr-field promo-row"><span>活动模板</span><input id="firstRechargeTemplate" value="首充礼包（Welcome Bonus）" readonly aria-readonly="true"></label>
+                    <label class="fr-field promo-row"><span>活动名称</span><input id="firstRechargeName" maxlength="40" value="首充礼包" required></label>
+                    <label class="fr-field promo-row"><span>活动标题</span><input id="firstRechargeTitle" maxlength="60" value="首充礼包" required></label>
+                    <div class="fr-field fr-choice-field promo-row"><span>活动状态</span><div class="fr-choice-set" role="radiogroup" aria-label="活动状态"><label><input type="radio" name="firstRechargeStatus" value="enabled" checked>开启</label><label><input type="radio" name="firstRechargeStatus" value="disabled">关闭</label></div></div>
+                    <label class="fr-field promo-row"><span>活动排序</span><input id="firstRechargeSort" type="number" min="0" step="1" value="0" required></label>
+                    <div class="fr-field promo-row"><span>活动时间</span><div class="promo-time"><input aria-label="活动开始时间" class="fr-date-input" id="firstRechargeStartTime" type="datetime-local" required><span>至</span><input aria-label="活动结束时间" class="fr-date-input" id="firstRechargeEndTime" type="datetime-local" required><label><input id="firstRechargeLongTerm" type="checkbox">长期有效</label></div></div>
+                    <div class="fr-field fr-restriction-mode promo-row promo-audience"><span>代理限制</span><div class="fr-choice-set" role="radiogroup" aria-label="代理限制"><label><input type="radio" name="firstRechargeAgentMode" value="unlimited" checked>不限</label><label><input type="radio" name="firstRechargeAgentMode" value="excludeChannel">排除渠道</label><label><input type="radio" name="firstRechargeAgentMode" value="includeChannel">包含渠道</label></div></div>
+                    <div id="firstRechargeChannelsField" class="fr-field fr-dependent-row promo-row" hidden><span>限制渠道</span><div class="fr-multiselect"><button id="firstRechargeChannelsTrigger" class="fr-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="firstRechargeChannelsSummary">请选择渠道</span><span aria-hidden="true">⌄</span></button><div id="firstRechargeChannelsDropdown" class="fr-select-dropdown" hidden><label class="fr-select-search"><span class="fr-sr-only">搜索渠道</span><input id="firstRechargeChannelsSearch" type="search" placeholder="搜索渠道名称或 ID"></label><div id="firstRechargeChannelsOptions" class="fr-select-options" role="listbox" aria-multiselectable="true"><p class="fr-empty-selection">暂无可选渠道。</p></div><button class="fr-select-done" type="button" data-fr-select-done="channels">完成</button></div><p class="fr-hint">选择限制模式后至少选择一个渠道。</p></div></div>
+                    <div class="fr-field fr-restriction-mode promo-row"><span>用户标签限制</span><div class="fr-choice-set" role="radiogroup" aria-label="用户标签限制"><label><input type="radio" name="firstRechargeTagMode" value="unlimited" checked>不限</label><label><input type="radio" name="firstRechargeTagMode" value="exclude">排除标签</label><label><input type="radio" name="firstRechargeTagMode" value="include">包含标签</label></div><p class="fr-hint">包含模式命中任一标签即可参与；排除模式命中任一标签不可参与。</p></div>
+                    <div id="firstRechargeTagsField" class="fr-field fr-dependent-row promo-row" hidden><span>限制用户标签</span><div class="fr-multiselect"><button id="firstRechargeTagsTrigger" class="fr-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="firstRechargeTagsSummary">请选择用户标签</span><span aria-hidden="true">⌄</span></button><div id="firstRechargeTagsDropdown" class="fr-select-dropdown" hidden><label class="fr-select-search"><span class="fr-sr-only">搜索用户标签</span><input id="firstRechargeTagsSearch" type="search" placeholder="搜索用户标签"></label><div id="firstRechargeTagsOptions" class="fr-select-options" role="listbox" aria-multiselectable="true"><p class="fr-empty-selection">暂无可选标签。</p></div><button class="fr-select-done" type="button" data-fr-select-done="tags">完成</button></div><p class="fr-hint">选择限制模式后至少选择一个标签。</p></div></div>
+                    <div class="fr-field fr-choice-field fr-extra-app promo-row"><span>参与活动 APP</span><div class="fr-choice-set" role="group" aria-label="参与活动 APP"><label><input type="checkbox" data-fr-app="ios" checked>iOS</label><label><input type="checkbox" data-fr-app="android" checked>Android</label><label><input type="checkbox" data-fr-app="pc" checked>PC</label></div><p class="fr-hint">至少保留一个可参与端。</p></div>
+                    <div class="fr-field fr-extra-device promo-row"><span>同设备参与限制</span><label class="fr-check"><input id="firstRechargeSameDeviceEnabled" type="checkbox" role="switch"><b>开启</b></label></div>
+                    <label class="fr-field fr-extra-type promo-row"><span>APP 类型限制</span><select id="firstRechargeAppType"><option value="">不限制</option></select></label>
+                    <div class="fr-field fr-wide fr-game-field promo-row"><span>打码适用游戏类型</span><div><div class="fr-check-grid" role="group" aria-label="打码适用游戏类型"><label><input type="checkbox" data-fr-game="小游戏" checked>小游戏</label><label><input type="checkbox" data-fr-game="彩票" checked>彩票</label><label><input type="checkbox" data-fr-game="电子" checked>电子</label><label><input type="checkbox" data-fr-game="棋牌" checked>棋牌</label><label><input type="checkbox" data-fr-game="捕鱼" checked>捕鱼</label><label><input type="checkbox" data-fr-game="视讯" checked>视讯</label><label><input type="checkbox" data-fr-game="体育" checked>体育</label></div><p class="fr-hint">只有所选游戏类型的有效投注计入本活动赠金流水。</p></div></div>
                   </div>
                 </section>
                 <section id="firstRechargeActivitySection" class="fr-section">
-                  <div class="fr-section-heading"><div><h3>活动配置与参与限制</h3><p>配置礼包开放时间及适用会员范围</p></div></div>
+                  <div class="fr-section-heading"><h3>活动配置</h3></div>
                   <div class="fr-activity-layout">
-                    <div class="fr-time-grid">
-                      <label class="fr-field"><span>活动开始时间</span><input class="fr-date-input" id="firstRechargeStartTime" type="datetime-local" required></label>
-                      <div class="fr-field"><span>活动结束时间</span><div class="fr-end-time"><input class="fr-date-input" id="firstRechargeEndTime" type="datetime-local" required><label class="fr-check"><input id="firstRechargeLongTerm" type="checkbox"><b>长期有效</b></label></div></div>
-                    </div>
                     <div id="firstRechargePackageModeField" class="fr-field fr-choice-field fr-activity-line"><span>礼包模式</span><div class="fr-choice-set" role="radiogroup" aria-label="礼包模式"><label><input type="radio" name="firstRechargePackageMode" value="registration" checked>注册限时</label><label><input type="radio" name="firstRechargePackageMode" value="daily">每日限时</label></div></div>
                     <div id="firstRechargeLimitHoursField" class="fr-field fr-activity-line"><span>限时时长</span><div class="fr-inline fr-duration-input"><input id="firstRechargeLimitHours" type="number" min="1" step="1" value="24" required aria-label="礼包限时时长"><b>小时</b><span id="firstRechargeTimeLimitHint" class="fr-hint">注册后开始计时，默认 24 小时。</span></div></div>
                     <div id="firstRechargeCycleField" class="fr-field fr-activity-line" hidden><span>礼包重置周期</span><div class="fr-inline"><select id="firstRechargeResetCycle" aria-label="礼包重置周期"><option value="daily">每日</option><option value="weekly" selected>每周</option><option value="monthly">每月</option></select><span class="fr-hint">各档限购次数按所选周期统计，周期结束后自动重置。</span></div></div>
                     <div class="fr-field fr-activity-line fr-participation-field"><span>参与用户</span><div><label class="fr-check"><input id="firstRechargeAllMembers" type="checkbox" checked><b>全部会员</b></label><div id="firstRechargeVipOptions" class="fr-check-grid fr-vip-grid" role="group" aria-label="指定 VIP 等级">
                       <label><input type="checkbox" data-fr-vip="VIP0" disabled>VIP0</label><label><input type="checkbox" data-fr-vip="VIP1" disabled>VIP1</label><label><input type="checkbox" data-fr-vip="VIP2" disabled>VIP2</label><label><input type="checkbox" data-fr-vip="VIP3" disabled>VIP3</label><label><input type="checkbox" data-fr-vip="VIP4" disabled>VIP4</label><label><input type="checkbox" data-fr-vip="VIP5" disabled>VIP5</label><label><input type="checkbox" data-fr-vip="VIP6" disabled>VIP6</label><label><input type="checkbox" data-fr-vip="VIP7" disabled>VIP7</label><label><input type="checkbox" data-fr-vip="VIP8" disabled>VIP8</label><label><input type="checkbox" data-fr-vip="VIP9" disabled>VIP9</label><label><input type="checkbox" data-fr-vip="VIP10" disabled>VIP10</label>
                     </div><p class="fr-hint">取消“全部会员”后，可指定参与活动的 VIP 等级。</p></div></div>
-                    <div class="fr-restriction-grid">
-                      <div class="fr-restriction-card">
-                        <div class="fr-field fr-restriction-mode"><span>代理限制</span><div class="fr-choice-set" role="radiogroup" aria-label="代理限制"><label><input type="radio" name="firstRechargeAgentMode" value="unlimited" checked>不限</label><label><input type="radio" name="firstRechargeAgentMode" value="excludeChannel">排除渠道</label><label><input type="radio" name="firstRechargeAgentMode" value="includeChannel">包含渠道</label></div></div>
-                        <div id="firstRechargeChannelsField" class="fr-field fr-dependent-row" hidden><span>限制渠道</span><div class="fr-multiselect"><button id="firstRechargeChannelsTrigger" class="fr-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="firstRechargeChannelsSummary">请选择渠道</span><span aria-hidden="true">⌄</span></button><div id="firstRechargeChannelsDropdown" class="fr-select-dropdown" hidden><label class="fr-select-search"><span class="fr-sr-only">搜索渠道</span><input id="firstRechargeChannelsSearch" type="search" placeholder="搜索渠道名称或 ID"></label><div id="firstRechargeChannelsOptions" class="fr-select-options" role="listbox" aria-multiselectable="true"><p class="fr-empty-selection">暂无可选渠道。</p></div><button class="fr-select-done" type="button" data-fr-select-done="channels">完成</button></div><p class="fr-hint">选择限制模式后至少选择一个渠道。</p></div></div>
-                      </div>
-                      <div class="fr-restriction-card">
-                        <div class="fr-field fr-restriction-mode"><span>用户标签限制</span><div class="fr-choice-set" role="radiogroup" aria-label="用户标签限制"><label><input type="radio" name="firstRechargeTagMode" value="unlimited" checked>不限</label><label><input type="radio" name="firstRechargeTagMode" value="exclude">排除标签</label><label><input type="radio" name="firstRechargeTagMode" value="include">包含标签</label></div><p class="fr-hint">包含模式命中任一标签即可参与；排除模式命中任一标签不可参与。</p></div>
-                        <div id="firstRechargeTagsField" class="fr-field fr-dependent-row" hidden><span>限制用户标签</span><div class="fr-multiselect"><button id="firstRechargeTagsTrigger" class="fr-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="firstRechargeTagsSummary">请选择用户标签</span><span aria-hidden="true">⌄</span></button><div id="firstRechargeTagsDropdown" class="fr-select-dropdown" hidden><label class="fr-select-search"><span class="fr-sr-only">搜索用户标签</span><input id="firstRechargeTagsSearch" type="search" placeholder="搜索用户标签"></label><div id="firstRechargeTagsOptions" class="fr-select-options" role="listbox" aria-multiselectable="true"><p class="fr-empty-selection">暂无可选标签。</p></div><button class="fr-select-done" type="button" data-fr-select-done="tags">完成</button></div><p class="fr-hint">选择限制模式后至少选择一个标签。</p></div></div>
-                      </div>
-                    </div>
-                    <div class="fr-extra-grid">
-                      <div class="fr-field fr-choice-field fr-extra-app"><span>参与活动 APP</span><div class="fr-choice-set" role="group" aria-label="参与活动 APP"><label><input type="checkbox" data-fr-app="ios" checked>iOS</label><label><input type="checkbox" data-fr-app="android" checked>Android</label><label><input type="checkbox" data-fr-app="pc" checked>PC</label></div><p class="fr-hint">至少保留一个可参与端。</p></div>
-                      <div class="fr-field fr-extra-device"><span>同设备参与限制</span><label class="fr-check"><input id="firstRechargeSameDeviceEnabled" type="checkbox"><b>启用</b></label></div>
-                      <label class="fr-field fr-extra-type"><span>APP 类型限制</span><select id="firstRechargeAppType"><option value="" selected>不限制</option><option value="native">原生包</option><option value="pwa">PWA 快捷 APP</option><option value="fast">极速包</option></select></label>
-                    </div>
                   </div>
                 </section>
                 <section id="firstRechargeRewardSection" class="fr-section">
@@ -25101,23 +25089,27 @@
         <div id="u6_state3" class="panel_state" data-label="分享活动" style="visibility: visible; display: block;" aria-hidden="false">
           <div id="u6_state3_content" class="panel_state_content">
             <div class="custom-share-form">
+              <div class="custom-share-section promo-basic" id="shareBasic">
+                <header class="promo-heading"><h3>基本配置</h3></header>
+                <div class="promo-fields">
+                  <label class="promo-template promo-row"><span>活动模板</span><input value="分享活动（Join us）" readonly></label>
+                  <label class="custom-field required promo-row"><span>活动名称</span><input type="text" value="FreePlay 分享活动" placeholder="请输入活动名称"></label>
+                  <label class="custom-field required promo-row"><span>活动标题</span><input type="text" value="Share Now 领取今日奖励" placeholder="请输入活动标题"></label>
+                  <label class="custom-field promo-row"><span>活动排序</span><input type="number" value="0"></label>
+                  <div class="custom-field required promo-row"><span>活动时间</span><div class="promo-time"><input type="datetime-local" value="2026-06-17T00:00" aria-label="活动开始时间"><em>至</em><input type="datetime-local" value="2026-07-17T23:59" aria-label="活动结束时间"></div></div>
+                  <div class="share-field promo-row promo-audience"><span>代理限制</span><div class="ra-radio-group" role="radiogroup" aria-label="代理限制"><label><input type="radio" name="shareAgentMode" value="unlimited" checked>不限</label><label><input type="radio" name="shareAgentMode" value="excludeChannel">排除渠道</label><label><input type="radio" name="shareAgentMode" value="includeChannel">包含渠道</label></div></div>
+                  <div id="shareAgentChannelField" class="share-dependent promo-row" hidden><span>限制渠道</span><div class="ra-multiselect" data-share-multiselect="channels"><button id="shareChannelsTrigger" class="ra-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="shareChannelsSummary">请选择渠道</span><span class="ra-select-arrow" aria-hidden="true">⌄</span></button><div id="shareChannelsDropdown" class="ra-select-dropdown" hidden><label class="ra-select-search"><span class="ra-sr-only">搜索渠道</span><input id="shareChannelsSearch" type="search" placeholder="按渠道名称或编码搜索"></label><div id="shareChannelsOptions" class="ra-select-options" role="listbox" aria-multiselectable="true"></div></div></div></div>
+                  <div class="share-field promo-row"><span>用户标签限制</span><div class="ra-radio-group" role="radiogroup" aria-label="用户标签限制"><label><input type="radio" name="shareTagMode" value="unlimited" checked>不限</label><label><input type="radio" name="shareTagMode" value="exclude">排除标签</label><label><input type="radio" name="shareTagMode" value="include">包含标签</label></div></div>
+                  <div id="shareUserTagsField" class="share-dependent promo-row" hidden><span>限制用户标签</span><div class="ra-multiselect" data-share-multiselect="tags"><button id="shareTagsTrigger" class="ra-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="shareTagsSummary">请选择限制标签</span><span class="ra-select-arrow" aria-hidden="true">⌄</span></button><div id="shareTagsDropdown" class="ra-select-dropdown" hidden><label class="ra-select-search"><span class="ra-sr-only">搜索标签</span><input id="shareTagsSearch" type="search" placeholder="搜索标签名称"></label><div id="shareTagsOptions" class="ra-select-options" role="listbox" aria-multiselectable="true"></div></div></div><small>包含模式命中任一标签即可参与；排除模式命中任一标签不可参与。</small></div>
+                  <div class="share-field promo-row"><span>参与活动 APP</span><div class="promo-options"><label class="ra-app-check"><input type="checkbox" name="shareParticipationApp" value="iOS" checked><span>iOS</span></label><label class="ra-app-check"><input type="checkbox" name="shareParticipationApp" value="Android" checked><span>Android</span></label><label class="ra-app-check"><input type="checkbox" name="shareParticipationApp" value="PC" checked><span>PC</span></label></div></div>
+                  <label class="share-field promo-row"><span>同设备参与限制</span><span class="promo-options"><input id="shareDeviceEnabled" type="checkbox" role="switch">开启</span></label>
+                  <label class="promo-type promo-row"><span>APP 类型限制</span><select id="shareAppType"><option value="">不限制</option></select></label>
+                </div>
+              </div>
+              <p class="fr-error" id="shareAudienceError" role="alert" hidden></p>
               <div class="custom-share-section">
-                <h3>基础配置</h3>
+                <h3>活动配置</h3>
                 <div class="custom-share-grid">
-                  <label class="custom-field required">
-                    <span>活动名称</span>
-                    <input type="text" value="FreePlay 分享活动" placeholder="请输入活动名称">
-                  </label>
-                  <label class="custom-field required">
-                    <span>活动标题</span>
-                    <input type="text" value="Share Now 领取今日奖励" placeholder="请输入活动标题">
-                  </label>
-                  <label class="custom-field required custom-field-wide">
-                    <span>活动时间</span>
-                    <input type="text" value="2026-06-17 00:00" placeholder="开始时间">
-                    <em>至</em>
-                    <input type="text" value="2026-07-17 23:59" placeholder="结束时间">
-                  </label>
                   <div class="custom-field">
                     <span>支持渠道</span>
                     <div class="custom-share-channel-display">
@@ -25149,10 +25141,6 @@
                   <label class="custom-field">
                     <span>打码倍数</span>
                     <input type="number" value="1">
-                  </label>
-                  <label class="custom-field">
-                    <span>排序</span>
-                    <input type="number" value="0">
                   </label>
                 </div>
               </div>
@@ -25418,34 +25406,31 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
               </nav>
               <p id="rpSaveStatus" class="rp-save-status" role="status" hidden></p>
               <p id="rpError" class="rp-error" role="alert" hidden></p>
-              <section id="rpBasicSection" class="rw-section">
-                <div class="rw-section-heading"><div><h3>基本配置</h3></div></div>
-                <div class="rw-form-grid rp-basic-grid">
-                  <label class="rw-field"><span>活动模板</span><input value="红包雨（Red Packet Rain）" readonly></label>
-                  <label class="rw-field rw-required"><span>活动名称</span><input id="rpName" maxlength="40" value="红包雨（Red Packet Rain）" placeholder="请输入活动名称" required></label>
-                  <label class="rw-field rw-required"><span>活动标题</span><input id="rpTitle" maxlength="60" value="Red Packet Rain" placeholder="请输入活动标题" required></label>
-                  <div class="rw-field"><span>活动 ID</span><div class="rw-id-control"><input id="rpActivityId" readonly aria-label="活动 ID"><button class="rw-button rw-secondary" type="button" data-rp-copy-id>复制 ID</button></div><small id="rpCopyStatus" role="status"></small></div>
-                  <div class="rw-field"><span>活动状态</span><div class="rw-choice-row" role="radiogroup" aria-label="活动状态"><label><input class="rw-radio" type="radio" name="rpStatus" value="enabled" checked>开启</label><label><input class="rw-radio" type="radio" name="rpStatus" value="disabled">关闭</label></div><small>关闭后不开放新参与，历史记录保留。</small></div>
-                  <div class="rw-field rw-wide rp-inline-field"><span>代理限制</span><div class="rw-choice-row" role="radiogroup" aria-label="代理限制"><label><input class="rw-radio" type="radio" name="rpAgentMode" value="unlimited" checked>不限</label><label><input class="rw-radio" type="radio" name="rpAgentMode" value="excludeChannel">排除渠道</label><label><input class="rw-radio" type="radio" name="rpAgentMode" value="includeChannel">包含渠道</label><label><input class="rw-radio" type="radio" name="rpAgentMode" value="excludeAgent">排除总代</label><label><input class="rw-radio" type="radio" name="rpAgentMode" value="includeAgent">包含总代</label></div></div>
-                  <div id="rpChannelsField" class="rw-field rp-dependent-field rw-wide" hidden><span>限制渠道</span><div class="rw-picker"><button id="rpChannelsTrigger" class="rw-picker-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="rpChannelsDropdown"><span id="rpChannelsSummary">请选择渠道</span><span aria-hidden="true">⌄</span></button><div id="rpChannelsDropdown" class="rw-picker-dropdown" hidden><label class="rw-picker-search"><span class="rw-sr-only">搜索渠道</span><input id="rpChannelsSearch" type="search" placeholder="搜索渠道名称或编码"></label><div id="rpChannelsOptions" class="rw-picker-options" role="listbox" aria-multiselectable="true"></div><button type="button" data-rp-picker-done="channels">完成</button></div></div><small id="rpChannelsHelp">排除模式下所选渠道不可参与，包含模式下仅所选渠道可参与。</small></div>
-                  <div id="rpAgentsField" class="rw-field rw-wide rp-dependent-field" hidden><span>总代 ID</span><div class="rp-id-entry"><input id="rpAgentInput" type="text" placeholder="输入总代 ID 后按 Enter 添加"><button class="rw-button" type="button" data-rp-add-agent>添加</button></div><div id="rpAgentTokens" class="rp-token-list"></div><small>可逐个添加多个总代 ID。</small></div>
-                  <div class="rw-field rw-wide rp-inline-field"><span>用户标签限制</span><div class="rw-choice-row" role="radiogroup" aria-label="用户标签限制"><label><input class="rw-radio" type="radio" name="rpTagMode" value="unlimited" checked>不限</label><label><input class="rw-radio" type="radio" name="rpTagMode" value="exclude">排除标签</label><label><input class="rw-radio" type="radio" name="rpTagMode" value="include">包含标签</label></div></div>
-                  <div id="rpTagsField" class="rw-field rw-wide rp-dependent-field" hidden><span>限制用户标签</span><div class="rw-picker"><button id="rpTagsTrigger" class="rw-picker-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="rpTagsDropdown"><span id="rpTagsSummary">请选择用户标签</span><span aria-hidden="true">⌄</span></button><div id="rpTagsDropdown" class="rw-picker-dropdown" hidden><label class="rw-picker-search"><span class="rw-sr-only">搜索用户标签</span><input id="rpTagsSearch" type="search" placeholder="搜索用户标签"></label><div id="rpTagsOptions" class="rw-picker-options" role="listbox" aria-multiselectable="true"></div><button type="button" data-rp-picker-done="tags">完成</button></div></div><small>包含模式命中任一标签即可参与；排除模式命中任一标签不可参与。</small></div>
-                  <div class="rw-field rw-wide rp-inline-field"><span>参与活动 APP</span><div class="rw-choice-row" role="group" aria-label="参与活动 APP"><label><input type="checkbox" data-rp-app="ios" checked>iOS</label><label><input type="checkbox" data-rp-app="android" checked>Android</label><label><input type="checkbox" data-rp-app="pc" checked>PC</label></div></div>
-                  <label class="rw-field"><span>KYC 认证领奖</span><span class="rw-switch-line"><input id="rpKycRequired" type="checkbox"><span>开启后完成 KYC 才可领奖</span></span></label>
-                  <label class="rw-field"><span>同 IP 参与数量限制</span><div class="rw-suffix-input"><input id="rpSameIpLimit" type="number" min="1" step="1" placeholder="不限制"><span>人</span></div></label>
-                  <div class="rw-field"><span>同设备参与限制</span><div class="rp-device">
-                    <label class="rw-switch-line"><input id="rpSameDeviceEnabled" type="checkbox">开启</label>
-                    <span class="rw-suffix-input" hidden><input id="rpSameDeviceLimit" type="number" min="1" step="1" placeholder="参与人数" aria-label="同设备参与人数"><span>人</span></span>
-                  </div></div>
-                  <label class="rw-field"><span>APP 类型限制</span><select id="rpAppType"><option value="">不限制</option></select></label>
-                  <label class="rw-field rw-required"><span>打码适用游戏类型</span><select id="rpTurnoverGameType"><option value="">请选择游戏类型</option><option value="casual">小游戏</option><option value="slots">电子</option><option value="chess">棋牌</option><option value="fishing">捕鱼</option><option value="sports">体育</option><option value="lottery">彩票</option><option value="live">视讯</option></select></label>
+              <section id="rpBasicSection" class="rw-section promo-basic">
+                <header class="promo-heading"><h3>基本配置</h3></header>
+                <div class="promo-fields">
+                  <label class="rw-field promo-row"><span>活动模板</span><input value="红包雨（Red Packet Rain）" readonly></label>
+                  <label class="rw-field rw-required promo-row"><span>活动名称</span><input id="rpName" maxlength="40" value="红包雨（Red Packet Rain）" placeholder="请输入活动名称" required></label>
+                  <label class="rw-field rw-required promo-row"><span>活动标题</span><input id="rpTitle" maxlength="60" value="Red Packet Rain" placeholder="请输入活动标题" required></label>
+                  <div class="rw-field promo-row"><span>活动 ID</span><div class="rw-id-control"><input id="rpActivityId" readonly aria-label="活动 ID"><button class="rw-button rw-secondary" type="button" data-rp-copy-id>复制 ID</button></div><small id="rpCopyStatus" role="status"></small></div>
+                  <div class="rw-field promo-row"><span>活动状态</span><div class="rw-choice-row" role="radiogroup" aria-label="活动状态"><label><input class="rw-radio" type="radio" name="rpStatus" value="enabled" checked>开启</label><label><input class="rw-radio" type="radio" name="rpStatus" value="disabled">关闭</label></div><small>关闭后不开放新参与，历史记录保留。</small></div>
+                  <div class="rw-field rw-wide rw-required promo-row"><span>活动时间</span><div class="rw-time-row"><label><span class="rw-sr-only">开始时间</span><input id="rpStartTime" type="datetime-local" required></label><em>至</em><label><span class="rw-sr-only">结束时间</span><input id="rpEndTime" type="datetime-local" required></label><label class="rw-inline-check"><input id="rpLongTerm" type="checkbox">长期有效</label></div></div>
+                  <div class="rw-field rw-wide rp-inline-field promo-row promo-audience"><span>代理限制</span><div class="rw-choice-row" role="radiogroup" aria-label="代理限制"><label><input class="rw-radio" type="radio" name="rpAgentMode" value="unlimited" checked>不限</label><label><input class="rw-radio" type="radio" name="rpAgentMode" value="excludeChannel">排除渠道</label><label><input class="rw-radio" type="radio" name="rpAgentMode" value="includeChannel">包含渠道</label><label><input class="rw-radio" type="radio" name="rpAgentMode" value="excludeAgent">排除总代</label><label><input class="rw-radio" type="radio" name="rpAgentMode" value="includeAgent">包含总代</label></div></div>
+                  <div id="rpChannelsField" class="rw-field rp-dependent-field rw-wide promo-row" hidden><span>限制渠道</span><div class="rw-picker"><button id="rpChannelsTrigger" class="rw-picker-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="rpChannelsDropdown"><span id="rpChannelsSummary">请选择渠道</span><span aria-hidden="true">⌄</span></button><div id="rpChannelsDropdown" class="rw-picker-dropdown" hidden><label class="rw-picker-search"><span class="rw-sr-only">搜索渠道</span><input id="rpChannelsSearch" type="search" placeholder="搜索渠道名称或编码"></label><div id="rpChannelsOptions" class="rw-picker-options" role="listbox" aria-multiselectable="true"></div><button type="button" data-rp-picker-done="channels">完成</button></div></div><small id="rpChannelsHelp">排除模式下所选渠道不可参与，包含模式下仅所选渠道可参与。</small></div>
+                  <div id="rpAgentsField" class="rw-field rw-wide rp-dependent-field promo-row" hidden><span>总代 ID</span><div class="rp-id-entry"><input id="rpAgentInput" type="text" placeholder="输入总代 ID 后按 Enter 添加"><button class="rw-button" type="button" data-rp-add-agent>添加</button></div><div id="rpAgentTokens" class="rp-token-list"></div><small>可逐个添加多个总代 ID。</small></div>
+                  <div class="rw-field rw-wide rp-inline-field promo-row"><span>用户标签限制</span><div class="rw-choice-row" role="radiogroup" aria-label="用户标签限制"><label><input class="rw-radio" type="radio" name="rpTagMode" value="unlimited" checked>不限</label><label><input class="rw-radio" type="radio" name="rpTagMode" value="exclude">排除标签</label><label><input class="rw-radio" type="radio" name="rpTagMode" value="include">包含标签</label></div></div>
+                  <div id="rpTagsField" class="rw-field rw-wide rp-dependent-field promo-row" hidden><span>限制用户标签</span><div class="rw-picker"><button id="rpTagsTrigger" class="rw-picker-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="rpTagsDropdown"><span id="rpTagsSummary">请选择用户标签</span><span aria-hidden="true">⌄</span></button><div id="rpTagsDropdown" class="rw-picker-dropdown" hidden><label class="rw-picker-search"><span class="rw-sr-only">搜索用户标签</span><input id="rpTagsSearch" type="search" placeholder="搜索用户标签"></label><div id="rpTagsOptions" class="rw-picker-options" role="listbox" aria-multiselectable="true"></div><button type="button" data-rp-picker-done="tags">完成</button></div></div><small>包含模式命中任一标签即可参与；排除模式命中任一标签不可参与。</small></div>
+                  <div class="rw-field rw-wide rp-inline-field promo-row"><span>参与活动 APP</span><div class="rw-choice-row" role="group" aria-label="参与活动 APP"><label><input type="checkbox" data-rp-app="ios" checked>iOS</label><label><input type="checkbox" data-rp-app="android" checked>Android</label><label><input type="checkbox" data-rp-app="pc" checked>PC</label></div></div>
+                  <div class="rw-field promo-row"><span>同设备参与限制</span><div class="rp-device"><label class="rw-switch-line"><input id="rpSameDeviceEnabled" type="checkbox" role="switch">开启</label><span class="rw-suffix-input" hidden><input id="rpSameDeviceLimit" type="number" min="1" step="1" placeholder="参与人数" aria-label="同设备参与人数"><span>人</span></span></div></div>
+                  <label class="rw-field promo-row"><span>APP 类型限制</span><select id="rpAppType"><option value="">不限制</option></select></label>
+                  <label class="rw-field promo-row"><span>KYC 认证领奖</span><span class="rw-switch-line"><input id="rpKycRequired" type="checkbox"><span>开启后完成 KYC 才可领奖</span></span></label>
+                  <label class="rw-field promo-row"><span>同 IP 参与数量限制</span><div class="rw-suffix-input"><input id="rpSameIpLimit" type="number" min="1" step="1" placeholder="不限制"><span>人</span></div></label>
+                  <label class="rw-field rw-required promo-row"><span>打码适用游戏类型</span><select id="rpTurnoverGameType"><option value="">请选择游戏类型</option><option value="casual">小游戏</option><option value="slots">电子</option><option value="chess">棋牌</option><option value="fishing">捕鱼</option><option value="sports">体育</option><option value="lottery">彩票</option><option value="live">视讯</option></select></label>
                 </div>
               </section>
               <section id="rpActivitySection" class="rw-section">
                 <div class="rw-section-heading"><div><h3>活动配置</h3></div></div>
                 <div class="rw-form-grid rp-period-grid">
-                  <div class="rw-field rw-wide rw-required"><span>活动时间</span><div class="rw-time-row"><label><span class="rw-sr-only">开始时间</span><input id="rpStartTime" type="datetime-local" required></label><em>至</em><label><span class="rw-sr-only">结束时间</span><input id="rpEndTime" type="datetime-local" required></label><label class="rw-inline-check"><input id="rpLongTerm" type="checkbox">长期有效</label></div></div>
                   <div class="rw-field"><span>红包周期</span><div class="rw-choice-row" role="radiogroup" aria-label="活动周期关系"><label><input class="rw-radio" type="radio" name="rpCycleRelation" value="or" checked>满足任一（或）</label><label><input class="rw-radio" type="radio" name="rpCycleRelation" value="and">同时满足（且）</label></div></div>
                   <div class="rw-field rw-wide"><span>每月日期</span><details class="rp-dates"><summary id="rpMonthSummary">请选择日期</summary><div class="rp-calendar-tools"><button type="button" class="rw-button" data-rp-month-tool="all">全选</button><button type="button" class="rw-button" data-rp-month-tool="invert">反选</button><button type="button" class="rw-button" data-rp-month-tool="clear">清空</button><div id="rpMonthDays" class="rp-day-grid"></div></div></details></div>
                   <div class="rw-field rw-wide rp-inline-field"><span>每周星期</span><div class="rw-choice-row" role="group" aria-label="每周星期"><label><input type="checkbox" data-rp-week="1">周一</label><label><input type="checkbox" data-rp-week="2">周二</label><label><input type="checkbox" data-rp-week="3">周三</label><label><input type="checkbox" data-rp-week="4">周四</label><label><input type="checkbox" data-rp-week="5">周五</label><label><input type="checkbox" data-rp-week="6">周六</label><label><input type="checkbox" data-rp-week="7">周日</label></div></div>
@@ -25645,22 +25630,24 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
               </header>
               <form id="rechargeGiftForm" class="rg-scroll" novalidate>
                 <p class="rg-error" id="rechargeGiftError" role="alert" hidden></p>
-                <section class="rw-section">
-                  <div class="rw-section-heading"><h3>基本配置</h3></div>
-                  <div class="rg-grid">
-                    <label class="rg-field"><span class="rg-required">活动名称</span><input class="rg-control" id="rechargeGiftName" maxlength="60" placeholder="请输入活动名称" required></label>
-                    <div class="rg-field" id="rgIdField" hidden><span>活动 ID</span><div class="rg-options"><output id="rgActivityId"></output><button type="button" class="rg-link" id="rgCopy">复制 ID</button></div></div>
-                    <label class="rg-field rg-left"><span class="rg-required">活动标题</span><input class="rg-control" id="rechargeGiftTitle" maxlength="100" placeholder="请输入活动标题" required></label>
-                    <div class="rg-field rg-wide"><span class="rg-required">活动时间</span><div class="rg-options rg-time" role="group" aria-label="活动时间"><input class="rg-control" id="rechargeGiftStart" type="datetime-local" aria-label="活动开始时间" required><span>至</span><input class="rg-control" id="rechargeGiftEnd" type="datetime-local" aria-label="活动结束时间" required><label><input type="checkbox" id="rgLongTerm">长期有效</label></div></div>
-                    <label class="rg-field"><span>打码适用游戏类型</span><input class="rg-control" id="rechargeGiftGameType" placeholder="待业务确认" readonly></label>
-                    <div class="rg-field"><span>活动状态</span><div class="rg-options" role="group" aria-label="活动状态"><label><input type="radio" name="rechargeGiftStatus" value="enabled" checked>开启</label><label><input type="radio" name="rechargeGiftStatus" value="disabled">关闭</label></div></div>
-                    <div class="rg-field"><span>代理限制</span><div class="rg-options" role="group" aria-label="代理限制"><label><input type="radio" name="rechargeGiftAgent" value="unlimited" checked>不限</label><label><input type="radio" name="rechargeGiftAgent" value="excludeChannel">排除渠道</label><label><input type="radio" name="rechargeGiftAgent" value="includeChannel">包含渠道</label></div></div>
-                    <div class="rg-field" id="rgChannelsField" hidden><span id="rgChannelsLabel">限制渠道</span><button type="button" class="rg-control rg-picker" aria-haspopup="dialog" aria-labelledby="rgChannelsLabel rgChannelsSummary" data-rg-picker="Channels"><span id="rgChannelsSummary">请选择渠道</span></button><small>排除所选渠道，或仅允许所选渠道参与。</small></div>
-                    <div class="rg-field rg-left"><span>用户标签限制</span><div class="rg-options" role="group" aria-label="用户标签限制"><label><input type="radio" name="rechargeGiftTag" value="unlimited" checked>不限</label><label><input type="radio" name="rechargeGiftTag" value="exclude">排除标签</label><label><input type="radio" name="rechargeGiftTag" value="include">包含标签</label></div></div>
-                    <div class="rg-field" id="rgTagsField" hidden><span id="rgTagsLabel">限制用户标签</span><button type="button" class="rg-control rg-picker" aria-haspopup="dialog" aria-labelledby="rgTagsLabel rgTagsSummary" data-rg-picker="Tags"><span id="rgTagsSummary">请选择用户标签</span></button><small>包含时命中任一标签即可参与，排除时命中任一标签不可参与。</small></div>
-                    <div class="rg-field rg-left"><span>参与活动 APP</span><div class="rg-options" role="group" aria-label="参与活动 APP"><label><input type="checkbox" name="rgApp" value="ios" checked>iOS</label><label><input type="checkbox" name="rgApp" value="android" checked>Android</label><label><input type="checkbox" name="rgApp" value="pc" checked>PC</label></div></div>
-                    <label class="rg-field"><span>同设备参与限制</span><span class="rg-options"><input type="checkbox" role="switch" id="rgDevice">开启</span></label>
-                    <label class="rg-field"><span>APP 类型限制</span><select class="rg-control" id="rgAppType"><option value="">不限制</option></select></label>
+                <section class="rw-section promo-basic">
+                  <header class="promo-heading"><h3>基本配置</h3></header>
+                  <div class="promo-fields">
+                    <label class="promo-template promo-row"><span>活动模板</span><input value="累充送金（Deposit Bonus）" readonly></label>
+                    <label class="rg-field promo-row"><span class="rg-required">活动名称</span><input class="rg-control" id="rechargeGiftName" maxlength="60" placeholder="请输入活动名称" required></label>
+                    <label class="rg-field rg-left promo-row"><span class="rg-required">活动标题</span><input class="rg-control" id="rechargeGiftTitle" maxlength="100" placeholder="请输入活动标题" required></label>
+                    <div class="rg-field promo-row" id="rgIdField" hidden><span>活动 ID</span><div class="rg-options"><output id="rgActivityId"></output><button type="button" class="rg-link" id="rgCopy">复制 ID</button></div></div>
+                    <div class="rg-field promo-row"><span>活动状态</span><div class="rg-options" role="group" aria-label="活动状态"><label><input type="radio" name="rechargeGiftStatus" value="enabled" checked>开启</label><label><input type="radio" name="rechargeGiftStatus" value="disabled">关闭</label></div></div>
+                    <label class="rg-field promo-row"><span>活动排序</span><input class="rg-control" id="rechargeGiftSort" type="number" min="0" step="1" value="0"></label>
+                    <div class="rg-field rg-wide promo-row"><span class="rg-required">活动时间</span><div class="rg-options rg-time" role="group" aria-label="活动时间"><input class="rg-control" id="rechargeGiftStart" type="datetime-local" aria-label="活动开始时间" required><span>至</span><input class="rg-control" id="rechargeGiftEnd" type="datetime-local" aria-label="活动结束时间" required><label><input type="checkbox" id="rgLongTerm">长期有效</label></div></div>
+                    <div class="rg-field promo-row promo-audience"><span>代理限制</span><div class="rg-options" role="group" aria-label="代理限制"><label><input type="radio" name="rechargeGiftAgent" value="unlimited" checked>不限</label><label><input type="radio" name="rechargeGiftAgent" value="excludeChannel">排除渠道</label><label><input type="radio" name="rechargeGiftAgent" value="includeChannel">包含渠道</label></div></div>
+                    <div class="rg-field promo-row" id="rgChannelsField" hidden><span id="rgChannelsLabel">限制渠道</span><button type="button" class="rg-control rg-picker" aria-haspopup="dialog" aria-labelledby="rgChannelsLabel rgChannelsSummary" data-rg-picker="Channels"><span id="rgChannelsSummary">请选择渠道</span></button><small>排除所选渠道，或仅允许所选渠道参与。</small></div>
+                    <div class="rg-field rg-left promo-row"><span>用户标签限制</span><div class="rg-options" role="group" aria-label="用户标签限制"><label><input type="radio" name="rechargeGiftTag" value="unlimited" checked>不限</label><label><input type="radio" name="rechargeGiftTag" value="exclude">排除标签</label><label><input type="radio" name="rechargeGiftTag" value="include">包含标签</label></div></div>
+                    <div class="rg-field promo-row" id="rgTagsField" hidden><span id="rgTagsLabel">限制用户标签</span><button type="button" class="rg-control rg-picker" aria-haspopup="dialog" aria-labelledby="rgTagsLabel rgTagsSummary" data-rg-picker="Tags"><span id="rgTagsSummary">请选择用户标签</span></button><small>包含时命中任一标签即可参与，排除时命中任一标签不可参与。</small></div>
+                    <div class="rg-field rg-left promo-row"><span>参与活动 APP</span><div class="rg-options" role="group" aria-label="参与活动 APP"><label><input type="checkbox" name="rgApp" value="ios" checked>iOS</label><label><input type="checkbox" name="rgApp" value="android" checked>Android</label><label><input type="checkbox" name="rgApp" value="pc" checked>PC</label></div></div>
+                    <label class="rg-field promo-row"><span>同设备参与限制</span><span class="rg-options"><input type="checkbox" role="switch" id="rgDevice">开启</span></label>
+                    <label class="rg-field promo-row"><span>APP 类型限制</span><select class="rg-control" id="rgAppType"><option value="">不限制</option></select></label>
+                    <label class="rg-field promo-row"><span>打码适用游戏类型</span><input class="rg-control" id="rechargeGiftGameType" placeholder="待业务确认" readonly></label>
                   </div>
                 </section>
                 <section class="rw-section">
@@ -25709,7 +25696,6 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
                 <section class="rw-section">
                   <div class="rw-section-heading"><h3>活动说明</h3></div>
                   <div class="rg-grid">
-                    <label class="rg-field"><span>排序</span><input class="rg-control" id="rechargeGiftSort" type="number" min="0" step="1" value="0"></label>
                     <label class="rg-field rg-wide"><span>活动简介</span><input class="rg-control" id="rgIntro" placeholder="请输入活动简介"></label>
                     <label class="rg-field rg-wide"><span>活动描述</span><textarea class="rg-control" id="rechargeGiftDescription" rows="5" placeholder="请输入活动说明"></textarea></label>
                   </div>
@@ -25739,74 +25725,31 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
                 <button type="button" data-wc-jump="wcDisplay">活动说明</button>
               </nav>
               <p id="weeklyCardError" class="wc-error" role="alert" hidden></p>
-              <section id="wcBasic" class="wc-section">
-                <header><h3>基本配置</h3></header>
-                <div class="wc-fields">
-                  <div class="wc-identity">
-                    <label class="wc-row"><span>活动模板</span><input value="周卡（Weekly Card）" readonly></label>
-                    <label class="wc-row wc-required"><span>活动名称</span><input id="weeklyCardName" maxlength="40" placeholder="请输入活动名称" required></label>
-                  </div>
-                  <div class="wc-row"><span>活动 ID</span><div class="wc-inline"><span id="wcActivityId">保存后生成</span><button id="wcCopyId" class="wc-link" type="button" hidden>复制 ID</button><small id="wcCopyStatus" role="status"></small></div></div>
-                  <div class="wc-row wc-required"><span>活动状态</span><div class="wc-options" role="radiogroup" aria-label="活动状态"><label><input type="radio" name="wcStatus" value="enabled">开启</label><label><input type="radio" name="wcStatus" value="disabled" checked>关闭</label></div></div>
-                  <div class="wc-row"><span>代理限制</span><div class="wc-options" role="radiogroup" aria-label="代理限制"><label><input type="radio" name="wcAgentMode" value="unlimited" checked>不限</label><label><input type="radio" name="wcAgentMode" value="excludeChannel">排除渠道</label><label><input type="radio" name="wcAgentMode" value="includeChannel">包含渠道</label><label><input type="radio" name="wcAgentMode" value="excludeAgent">排除总代</label><label><input type="radio" name="wcAgentMode" value="includeAgent">包含总代</label></div></div>
-                  <div class="wc-row wc-required" data-wc-picker="channels" hidden>
-                    <span>限制渠道</span>
-                    <div class="wc-picker">
-                      <button type="button" class="wc-trigger" aria-expanded="false" aria-controls="wc-channels">请选择渠道</button>
-                      <div class="wc-dropdown" id="wc-channels" hidden>
-                        <input type="search" placeholder="搜索渠道" aria-label="搜索限制渠道">
-                        <div class="wc-choices"></div>
-                        <button type="button" class="wc-link" data-wc-done>完成</button>
-                      </div>
-                    </div>
-                    <small>排除所选渠道，或仅允许所选渠道参与。</small>
-                  </div>
-                  <div id="wcAgents" class="wc-row wc-required" hidden><span>总代 ID</span>
-                    <div class="wc-agent-entry"><input id="wcAgentInput" aria-label="总代 ID" maxlength="64" placeholder="输入总代 ID 后按 Enter 添加"><button type="button" class="wc-button" id="wcAddAgent">添加</button></div>
-                    <div id="wcAgentList"></div>
-                  </div>
-                  <div class="wc-row"><span>用户标签限制</span><div class="wc-options" role="radiogroup" aria-label="用户标签限制"><label><input type="radio" name="wcTagMode" value="unlimited" checked>不限</label><label><input type="radio" name="wcTagMode" value="exclude">排除标签</label><label><input type="radio" name="wcTagMode" value="include">包含标签</label></div></div>
-                  <div class="wc-row wc-required" data-wc-picker="tags" hidden>
-                    <span>限制标签</span>
-                    <div class="wc-picker">
-                      <button type="button" class="wc-trigger" aria-expanded="false" aria-controls="wc-tags">请选择用户标签</button>
-                      <div class="wc-dropdown" id="wc-tags" hidden>
-                        <input type="search" placeholder="搜索标签" aria-label="搜索限制标签">
-                        <div class="wc-choices"></div>
-                        <button type="button" class="wc-link" data-wc-done>完成</button>
-                      </div>
-                    </div>
-                    <small>包含模式下命中任一标签即可参与；排除模式下命中任一标签不可参与。</small>
-                  </div>
-                  <div class="wc-row wc-required"><span>参与活动 APP</span><div class="wc-options" role="group" aria-label="参与活动 APP"><label><input type="checkbox" name="wcApps" value="ios" checked>iOS</label><label><input type="checkbox" name="wcApps" value="android" checked>Android</label><label><input type="checkbox" name="wcApps" value="pc" checked>PC</label></div></div>
-                  <div class="wc-row"><span>同 IP 限制</span><label><input id="weeklyCardSameIpOnce" type="checkbox">同 IP 仅限一个会员参与</label></div>
-                  <div class="wc-row"><span>同提现账号限制</span><label><input id="weeklyCardWithdrawalAccountOnce" type="checkbox">同提现账号仅限一个会员参与</label></div>
-                  <div class="wc-row"><span>同设备参与限制</span><div class="wc-inline">
-                    <label><input id="wcDeviceEnabled" class="wc-switch" type="checkbox" role="switch">开启</label>
-                    <label id="wcDeviceField" hidden>有效持卡账号上限<input id="wcDeviceLimit" type="number" min="0" step="1" value="0" disabled></label>
-                  </div><small id="wcDeviceHelp" hidden>0 表示不限。各档共用名额，同一账号持有多档只计一次，最后一张卡到期后释放名额。</small></div>
-                  <label class="wc-row"><span>APP 类型限制</span><select id="wcAppType"><option value="">不限制</option></select></label>
-                  <div class="wc-row wc-required" data-wc-picker="gameTypes">
-                    <span>打码适用游戏类型</span>
-                    <div class="wc-picker">
-                      <button type="button" class="wc-trigger" aria-expanded="false" aria-controls="wc-gameTypes">请选择一个或多个游戏类型</button>
-                      <div class="wc-dropdown" id="wc-gameTypes" hidden>
-                        <input type="search" placeholder="搜索游戏类型" aria-label="搜索打码适用游戏类型">
-                        <div class="wc-choices"></div>
-                        <button type="button" class="wc-link" data-wc-done>完成</button>
-                      </div>
-                    </div>
-                    <small>所有奖励共用，仅统计所选游戏类型的有效投注。</small>
-                  </div>
+              <section id="wcBasic" class="wc-section promo-basic">
+                <header class="promo-heading"><h3>基本配置</h3></header>
+                <div class="promo-fields">
+                  <label class="wc-row promo-row"><span>活动模板</span><input value="周卡（Weekly Card）" readonly></label>
+                  <label class="wc-row wc-required promo-row"><span>活动名称</span><input id="weeklyCardName" maxlength="40" placeholder="请输入活动名称" required></label>
+                  <label class="wc-row wc-required promo-row"><span>活动标题</span><input id="weeklyCardTitle" maxlength="60" placeholder="请输入玩家端展示标题" required></label>
+                  <div class="wc-row promo-row"><span>活动 ID</span><div class="wc-inline"><span id="wcActivityId">保存后生成</span><button id="wcCopyId" class="wc-link" type="button" hidden>复制 ID</button><small id="wcCopyStatus" role="status"></small></div></div>
+                  <div class="wc-row wc-required promo-row"><span>活动状态</span><div class="wc-options" role="radiogroup" aria-label="活动状态"><label><input type="radio" name="wcStatus" value="enabled">开启</label><label><input type="radio" name="wcStatus" value="disabled" checked>关闭</label></div></div>
+                  <label class="wc-row wc-required promo-row"><span>活动排序</span><input id="weeklyCardSort" type="number" min="0" step="1" value="0" required></label>
+                  <div class="wc-row promo-row"><span>活动时间</span><div class="promo-time"><input aria-label="活动开始时间" id="weeklyCardStartTime" type="datetime-local" required><span>至</span><input aria-label="活动结束时间" id="weeklyCardEndTime" type="datetime-local" required><label><input id="weeklyCardLongTerm" type="checkbox">长期有效</label></div></div>
+                  <div class="wc-row promo-row promo-audience"><span>代理限制</span><div class="wc-options" role="radiogroup" aria-label="代理限制"><label><input type="radio" name="wcAgentMode" value="unlimited" checked>不限</label><label><input type="radio" name="wcAgentMode" value="excludeChannel">排除渠道</label><label><input type="radio" name="wcAgentMode" value="includeChannel">包含渠道</label><label><input type="radio" name="wcAgentMode" value="excludeAgent">排除总代</label><label><input type="radio" name="wcAgentMode" value="includeAgent">包含总代</label></div></div>
+                  <div class="wc-row wc-required promo-row" data-wc-picker="channels" hidden><span>限制渠道</span><div class="wc-picker"><button type="button" class="wc-trigger" aria-expanded="false" aria-controls="wc-channels">请选择渠道</button><div class="wc-dropdown" id="wc-channels" hidden><input type="search" placeholder="搜索渠道" aria-label="搜索限制渠道"><div class="wc-choices"></div><button type="button" class="wc-link" data-wc-done>完成</button></div></div><small>排除所选渠道，或仅允许所选渠道参与。</small></div>
+                  <div id="wcAgents" class="wc-row wc-required promo-row" hidden><span>总代 ID</span><div class="wc-agent-entry"><input id="wcAgentInput" aria-label="总代 ID" maxlength="64" placeholder="输入总代 ID 后按 Enter 添加"><button type="button" class="wc-button" id="wcAddAgent">添加</button></div><div id="wcAgentList"></div></div>
+                  <div class="wc-row promo-row"><span>用户标签限制</span><div class="wc-options" role="radiogroup" aria-label="用户标签限制"><label><input type="radio" name="wcTagMode" value="unlimited" checked>不限</label><label><input type="radio" name="wcTagMode" value="exclude">排除标签</label><label><input type="radio" name="wcTagMode" value="include">包含标签</label></div></div>
+                  <div class="wc-row wc-required promo-row" data-wc-picker="tags" hidden><span>限制用户标签</span><div class="wc-picker"><button type="button" class="wc-trigger" aria-expanded="false" aria-controls="wc-tags">请选择用户标签</button><div class="wc-dropdown" id="wc-tags" hidden><input type="search" placeholder="搜索标签" aria-label="搜索限制标签"><div class="wc-choices"></div><button type="button" class="wc-link" data-wc-done>完成</button></div></div><small>包含模式下命中任一标签即可参与；排除模式下命中任一标签不可参与。</small></div>
+                  <div class="wc-row wc-required promo-row"><span>参与活动 APP</span><div class="wc-options" role="group" aria-label="参与活动 APP"><label><input type="checkbox" name="wcApps" value="ios" checked>iOS</label><label><input type="checkbox" name="wcApps" value="android" checked>Android</label><label><input type="checkbox" name="wcApps" value="pc" checked>PC</label></div></div>
+                  <div class="wc-row promo-row"><span>同设备参与限制</span><div class="wc-inline"><label><input id="wcDeviceEnabled" class="wc-switch" type="checkbox" role="switch">开启</label><label id="wcDeviceField" hidden>有效持卡账号上限<input id="wcDeviceLimit" type="number" min="0" step="1" value="0" disabled></label></div><small id="wcDeviceHelp" hidden>0 表示不限。各档共用名额，同一账号持有多档只计一次，最后一张卡到期后释放名额。</small></div>
+                  <label class="wc-row promo-row"><span>APP 类型限制</span><select id="wcAppType"><option value="">不限制</option></select></label>
+                  <div class="wc-row promo-row"><span>同 IP 限制</span><label><input id="weeklyCardSameIpOnce" type="checkbox">同 IP 仅限一个会员参与</label></div>
+                  <div class="wc-row promo-row"><span>同提现账号限制</span><label><input id="weeklyCardWithdrawalAccountOnce" type="checkbox">同提现账号仅限一个会员参与</label></div>
+                  <div class="wc-row wc-required promo-row" data-wc-picker="gameTypes"><span>打码适用游戏类型</span><div class="wc-picker"><button type="button" class="wc-trigger" aria-expanded="false" aria-controls="wc-gameTypes">请选择一个或多个游戏类型</button><div class="wc-dropdown" id="wc-gameTypes" hidden><input type="search" placeholder="搜索游戏类型" aria-label="搜索打码适用游戏类型"><div class="wc-choices"></div><button type="button" class="wc-link" data-wc-done>完成</button></div></div><small>所有奖励共用，仅统计所选游戏类型的有效投注。</small></div>
                 </div>
               </section>
               <section id="wcPeriod" class="wc-section">
                 <header><h3>活动配置</h3></header>
-                <div class="wc-times">
-                  <label>活动开始时间<input id="weeklyCardStartTime" type="datetime-local" required></label>
-                  <label>活动结束时间<input id="weeklyCardEndTime" type="datetime-local" required></label>
-                  <label><input id="weeklyCardLongTerm" type="checkbox">长期有效</label>
-                </div>
                 <div class="wc-rules">
                   <div><strong>售卖时间</strong>未开始、已结束或停用时不可新购。停售前的有效订单仍可支付，已购卡可继续领取。</div>
                   <div><strong>奖励领取</strong>支付成功自动发放即时奖励。第 1 至 7 天手动领取当日奖励，逾期不补发。</div>
@@ -25846,8 +25789,6 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
               <section id="wcDisplay" class="wc-section">
                 <header><h3>活动说明</h3></header>
                 <div class="wc-fields">
-                  <label class="wc-row wc-required"><span>活动标题</span><input id="weeklyCardTitle" maxlength="60" placeholder="请输入玩家端展示标题" required></label>
-                  <label class="wc-row wc-required"><span>排序</span><input id="weeklyCardSort" type="number" min="0" step="1" value="0" required></label>
                   <div class="wc-row"><span>内容语言</span><div class="wc-langs" role="group" aria-label="活动说明语言">
                     <button type="button" data-wc-language="en" aria-pressed="true">English</button>
                     <button type="button" data-wc-language="pt" aria-pressed="false">Português</button>
@@ -25874,39 +25815,27 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
                   <p id="luckyWheelError" class="lw-error" role="alert" hidden></p>
                   <div id="prizeWheelEditor" class="rw-editor" hidden>
                     <div class="rw-editor-content">
-                      <section id="prizeWheelBasic" class="rw-section">
-                        <div class="rw-section-heading"><div><h3>基础配置</h3><p>活动奖项直接配置在当前活动中，保存后按活动状态生效。</p></div></div>
-                        <div class="rw-form-grid">
-                          <div class="rw-field"><span>活动 ID</span><div class="rw-id-control"><input id="pwActivityId" readonly aria-label="活动 ID"><button class="rw-button rw-secondary" type="button" data-pw-copy-id>复制</button></div><small id="pwCopyStatus" role="status"></small></div>
-                          <label class="rw-field"><span>活动模板</span><input value="奖励转盘（Prize Wheel）" readonly></label>
-                          <label class="rw-field rw-required"><span>活动名称</span><input id="pwName" maxlength="40" value="Prize Wheel" placeholder="请输入活动名称" required></label>
-                          <label class="rw-field rw-required"><span>活动标题</span><input id="pwTitle" maxlength="60" value="Prize Wheel" placeholder="请输入活动标题" required></label>
-                          <div class="rw-field"><span>活动状态</span><div class="rw-choice-row" role="radiogroup" aria-label="活动状态"><label><input class="rw-radio" type="radio" name="pwStatus" value="enabled" checked>开启</label><label><input class="rw-radio" type="radio" name="pwStatus" value="disabled">关闭</label></div></div>
-                          <div class="rw-field rw-wide"><span>活动时间</span><div class="rw-time-row"><label><span class="rw-sr-only">开始时间</span><input id="pwStartTime" type="datetime-local" required></label><em>至</em><label><span class="rw-sr-only">结束时间</span><input id="pwEndTime" type="datetime-local" required></label><label class="rw-inline-check"><input id="pwLongTerm" type="checkbox">长期有效</label></div></div>
-                          <label class="rw-field"><span>个人活动持续时间（选填）</span><div class="rw-suffix-input"><input id="pwDurationHours" type="number" min="0.01" step="0.01" placeholder="不限制"><span>小时</span></div><small>个人截止时间取首次进入时间加持续时长与活动结束时间中较早者。</small></label>
-                          <label class="rw-field"><span>活动排序</span><input id="pwSort" type="number" min="0" step="1" value="0"></label>
-                          <fieldset class="rw-field rw-wide rw-game-types"><legend>打码适用游戏类型</legend><div class="rw-check-row" role="group" aria-label="打码适用游戏类型">
-                            <label><input type="checkbox" data-pw-game="小游戏" checked>小游戏</label><label><input type="checkbox" data-pw-game="彩票" checked>彩票</label><label><input type="checkbox" data-pw-game="电子" checked>电子</label><label><input type="checkbox" data-pw-game="棋牌" checked>棋牌</label><label><input type="checkbox" data-pw-game="捕鱼" checked>捕鱼</label><label><input type="checkbox" data-pw-game="视讯" checked>视讯</label><label><input type="checkbox" data-pw-game="体育" checked>体育</label>
-                          </div><small>仅所选游戏类型的有效投注计入奖励打码量。</small></fieldset>
-                        </div>
-                      </section>
-
-                      <section id="prizeWheelAudience" class="rw-section">
-                        <div class="rw-section-heading"><div><h3>参与限制</h3><p>代理和标签选择限制模式后，至少选择一个对象；APP 至少保留一个可参与端。</p></div></div>
-                        <div class="rw-audience-grid">
-                          <div class="rw-audience-card">
-                            <div class="rw-field"><span>代理限制</span><div class="rw-choice-row" role="radiogroup" aria-label="代理限制"><label><input class="rw-radio" type="radio" name="pwAgentMode" value="unlimited" checked>不限</label><label><input class="rw-radio" type="radio" name="pwAgentMode" value="exclude">排除渠道</label><label><input class="rw-radio" type="radio" name="pwAgentMode" value="include">包含渠道</label></div></div>
-                            <div id="pwChannelsField" class="rw-dependent-field" hidden><span>选择渠道</span><div class="rw-picker"><button id="pwChannelsTrigger" class="rw-picker-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="pwChannelsDropdown"><span id="pwChannelsSummary">请选择渠道</span><span aria-hidden="true">⌄</span></button><div id="pwChannelsDropdown" class="rw-picker-dropdown" hidden><label class="rw-picker-search"><span class="rw-sr-only">搜索渠道</span><input id="pwChannelsSearch" type="search" placeholder="搜索渠道名称或编码"></label><div id="pwChannelsOptions" class="rw-picker-options" role="listbox" aria-multiselectable="true"></div><button type="button" data-pw-picker-done="channels">完成</button></div><small>渠道选项来自渠道管理共享数据。排除模式下所选渠道不可参与，包含模式下仅所选渠道可参与。</small></div></div>
-                          </div>
-                          <div class="rw-audience-card">
-                            <div class="rw-field"><span>用户标签限制</span><div class="rw-choice-row" role="radiogroup" aria-label="用户标签限制"><label><input class="rw-radio" type="radio" name="pwTagMode" value="unlimited" checked>不限</label><label><input class="rw-radio" type="radio" name="pwTagMode" value="exclude">排除标签</label><label><input class="rw-radio" type="radio" name="pwTagMode" value="include">包含标签</label></div></div>
-                            <div id="pwTagsField" class="rw-dependent-field" hidden><span>选择标签</span><div class="rw-picker"><button id="pwTagsTrigger" class="rw-picker-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="pwTagsDropdown"><span id="pwTagsSummary">请选择用户标签</span><span aria-hidden="true">⌄</span></button><div id="pwTagsDropdown" class="rw-picker-dropdown" hidden><label class="rw-picker-search"><span class="rw-sr-only">搜索用户标签</span><input id="pwTagsSearch" type="search" placeholder="搜索用户标签"></label><div id="pwTagsOptions" class="rw-picker-options" role="listbox" aria-multiselectable="true"></div><button type="button" data-pw-picker-done="tags">完成</button></div><small>标签选项来自用户标签共享数据。包含模式命中任一标签即可参与，排除模式命中任一标签不可参与。</small></div></div>
-                          </div>
-                          <fieldset class="rw-audience-card rw-field"><legend>参与活动 APP</legend><div class="rw-choice-row rw-apps" role="group" aria-label="参与活动 APP"><label><input type="checkbox" data-pw-app="ios" checked>iOS</label><label><input type="checkbox" data-pw-app="android" checked>Android</label><label><input type="checkbox" data-pw-app="pc" checked>PC</label></div></fieldset>
-                          <label class="rw-audience-card rw-field"><span>KYC 认证领取奖励</span><span class="rw-switch-line"><input id="pwKycRequired" type="checkbox"><span>开启后，完成 KYC 才可领取</span></span></label>
-                          <label class="rw-audience-card rw-field"><span>同 IP 参与数量限制</span><div class="rw-suffix-input"><input id="pwSameIpLimit" type="number" min="1" step="1" placeholder="不限制"><span>人</span></div></label>
-                          <label class="rw-audience-card rw-field"><span>同设备参与限制</span><span class="rw-switch-line"><input id="pwSameDeviceEnabled" type="checkbox"><span>开启</span></span></label>
-                          <label class="rw-audience-card rw-field"><span>APP 类型限制</span><select id="pwAppType"><option value="">不限制</option></select></label>
+                      <section id="prizeWheelBasic" class="rw-section promo-basic">
+                        <header class="promo-heading"><h3>基本配置</h3></header>
+                        <div class="promo-fields">
+                          <label class="rw-field promo-row"><span>活动模板</span><input value="奖励转盘（Prize Wheel）" readonly></label>
+                          <label class="rw-field rw-required promo-row"><span>活动名称</span><input id="pwName" maxlength="40" value="Prize Wheel" placeholder="请输入活动名称" required></label>
+                          <label class="rw-field rw-required promo-row"><span>活动标题</span><input id="pwTitle" maxlength="60" value="Prize Wheel" placeholder="请输入活动标题" required></label>
+                          <div class="rw-field promo-row"><span>活动 ID</span><div class="rw-id-control"><input id="pwActivityId" readonly aria-label="活动 ID"><button class="rw-button rw-secondary" type="button" data-pw-copy-id>复制</button></div><small id="pwCopyStatus" role="status"></small></div>
+                          <div class="rw-field promo-row"><span>活动状态</span><div class="rw-choice-row" role="radiogroup" aria-label="活动状态"><label><input class="rw-radio" type="radio" name="pwStatus" value="enabled" checked>开启</label><label><input class="rw-radio" type="radio" name="pwStatus" value="disabled">关闭</label></div></div>
+                          <label class="rw-field promo-row"><span>活动排序</span><input id="pwSort" type="number" min="0" step="1" value="0"></label>
+                          <div class="rw-field rw-wide promo-row"><span>活动时间</span><div class="rw-time-row"><label><span class="rw-sr-only">开始时间</span><input id="pwStartTime" type="datetime-local" required></label><em>至</em><label><span class="rw-sr-only">结束时间</span><input id="pwEndTime" type="datetime-local" required></label><label class="rw-inline-check"><input id="pwLongTerm" type="checkbox">长期有效</label></div></div>
+                          <label class="rw-field promo-row"><span>个人活动持续时间（选填）</span><div class="rw-suffix-input"><input id="pwDurationHours" type="number" min="0.01" step="0.01" placeholder="不限制"><span>小时</span></div><small>个人截止时间取首次进入时间加持续时长与活动结束时间中较早者。</small></label>
+                          <div class="rw-field promo-row promo-audience"><span>代理限制</span><div class="rw-choice-row" role="radiogroup" aria-label="代理限制"><label><input class="rw-radio" type="radio" name="pwAgentMode" value="unlimited" checked>不限</label><label><input class="rw-radio" type="radio" name="pwAgentMode" value="exclude">排除渠道</label><label><input class="rw-radio" type="radio" name="pwAgentMode" value="include">包含渠道</label></div></div>
+                          <div id="pwChannelsField" class="rw-dependent-field promo-row" hidden><span>限制渠道</span><div class="rw-picker"><button id="pwChannelsTrigger" class="rw-picker-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="pwChannelsDropdown"><span id="pwChannelsSummary">请选择渠道</span><span aria-hidden="true">⌄</span></button><div id="pwChannelsDropdown" class="rw-picker-dropdown" hidden><label class="rw-picker-search"><span class="rw-sr-only">搜索渠道</span><input id="pwChannelsSearch" type="search" placeholder="搜索渠道名称或编码"></label><div id="pwChannelsOptions" class="rw-picker-options" role="listbox" aria-multiselectable="true"></div><button type="button" data-pw-picker-done="channels">完成</button></div><small>渠道选项来自渠道管理共享数据。排除模式下所选渠道不可参与，包含模式下仅所选渠道可参与。</small></div></div>
+                          <div class="rw-field promo-row"><span>用户标签限制</span><div class="rw-choice-row" role="radiogroup" aria-label="用户标签限制"><label><input class="rw-radio" type="radio" name="pwTagMode" value="unlimited" checked>不限</label><label><input class="rw-radio" type="radio" name="pwTagMode" value="exclude">排除标签</label><label><input class="rw-radio" type="radio" name="pwTagMode" value="include">包含标签</label></div></div>
+                          <div id="pwTagsField" class="rw-dependent-field promo-row" hidden><span>限制用户标签</span><div class="rw-picker"><button id="pwTagsTrigger" class="rw-picker-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="pwTagsDropdown"><span id="pwTagsSummary">请选择用户标签</span><span aria-hidden="true">⌄</span></button><div id="pwTagsDropdown" class="rw-picker-dropdown" hidden><label class="rw-picker-search"><span class="rw-sr-only">搜索用户标签</span><input id="pwTagsSearch" type="search" placeholder="搜索用户标签"></label><div id="pwTagsOptions" class="rw-picker-options" role="listbox" aria-multiselectable="true"></div><button type="button" data-pw-picker-done="tags">完成</button></div><small>标签选项来自用户标签共享数据。包含模式命中任一标签即可参与，排除模式命中任一标签不可参与。</small></div></div>
+                          <div class="rw-field promo-row" role="group" aria-label="参与活动 APP"><span>参与活动 APP</span><div class="rw-choice-row rw-apps" role="group" aria-label="参与活动 APP"><label><input type="checkbox" data-pw-app="ios" checked>iOS</label><label><input type="checkbox" data-pw-app="android" checked>Android</label><label><input type="checkbox" data-pw-app="pc" checked>PC</label></div></div>
+                          <label class="rw-field promo-row"><span>同设备参与限制</span><span class="rw-switch-line"><input id="pwSameDeviceEnabled" type="checkbox" role="switch"><span>开启</span></span></label>
+                          <label class="rw-field promo-row"><span>APP 类型限制</span><select id="pwAppType"><option value="">不限制</option></select></label>
+                          <label class="rw-field promo-row"><span>KYC 认证领取奖励</span><span class="rw-switch-line"><input id="pwKycRequired" type="checkbox"><span>开启后，完成 KYC 才可领取</span></span></label>
+                          <label class="rw-field promo-row"><span>同 IP 参与数量限制</span><div class="rw-suffix-input"><input id="pwSameIpLimit" type="number" min="1" step="1" placeholder="不限制"><span>人</span></div></label>
+                          <div class="rw-field rw-wide rw-game-types promo-row" role="group" aria-label="打码适用游戏类型"><span>打码适用游戏类型</span><div class="rw-check-row" role="group" aria-label="打码适用游戏类型"><label><input type="checkbox" data-pw-game="小游戏" checked>小游戏</label><label><input type="checkbox" data-pw-game="彩票" checked>彩票</label><label><input type="checkbox" data-pw-game="电子" checked>电子</label><label><input type="checkbox" data-pw-game="棋牌" checked>棋牌</label><label><input type="checkbox" data-pw-game="捕鱼" checked>捕鱼</label><label><input type="checkbox" data-pw-game="视讯" checked>视讯</label><label><input type="checkbox" data-pw-game="体育" checked>体育</label></div><small>仅所选游戏类型的有效投注计入奖励打码量。</small></div>
                         </div>
                       </section>
 
@@ -26075,23 +26004,23 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
                 <h1 class="fra-sr-only">Flash Rebate 活动配置</h1>
               <form id="flashRebateForm" class="fra-scroll" novalidate>
                 <p id="fraError" class="fra-error" role="alert" hidden></p>
-                <section class="fra-section fra-basic-section">
-                  <h3>基础配置</h3>
-                  <div class="fra-grid fra-basic-grid">
-                    <div id="fraActivityIdField" class="fra-field" hidden><span>活动 ID</span><div class="fra-inline-control"><input id="fraActivityId" readonly><button type="button" data-fra-copy-id>复制</button></div><span id="fraCopyStatus" class="fra-help" role="status"></span></div>
-                    <label class="fra-field"><span>活动模板</span><input value="Flash Rebate · 打码赠金" readonly></label>
-                    <label class="fra-field fra-required"><span>活动名称</span><input id="fraName" maxlength="60" placeholder="请输入活动名称" required></label>
-                    <label class="fra-field fra-required"><span>活动标题</span><input id="fraTitle" maxlength="100" placeholder="请输入活动标题" required></label>
-                    <div id="fraEnabledField" class="fra-field"><span id="fraEnabledLabel">活动状态</span><div class="fra-choice-set" role="radiogroup" aria-labelledby="fraEnabledLabel"><label class="fra-option"><input type="radio" name="fraEnabled" value="on">开启</label><label class="fra-option"><input type="radio" name="fraEnabled" value="off" checked>关闭</label></div></div>
-                    <label class="fra-field"><span>排序</span><input id="fraSort" type="number" min="0" step="1" placeholder="请输入排序"></label>
-                    <div class="fra-field fra-wide fra-required"><span>活动时间</span><div class="fra-time-control"><div id="fraTimeRange" class="fra-range-control"><input id="fraStart" type="datetime-local" aria-label="开始时间" required><em>至</em><input id="fraEnd" type="datetime-local" aria-label="结束时间" required><button id="fraTimePickerButton" type="button" aria-label="选择活动时间">⌄</button></div><label class="fra-long-term"><input id="fraLongTerm" type="checkbox">长期有效</label></div></div>
-                    <div class="fra-field fra-wide"><span id="fraAgentModeLabel">代理限制</span><div class="fra-choice-set" role="radiogroup" aria-labelledby="fraAgentModeLabel"><label class="fra-option"><input type="radio" name="fraAgentMode" value="all" checked>不限制</label><label class="fra-option"><input type="radio" name="fraAgentMode" value="exclude-channel">排除渠道</label><label class="fra-option"><input type="radio" name="fraAgentMode" value="include-channel">包含渠道</label></div></div>
-                    <div id="fraAgentChannelField" class="fra-field fra-dependent-field" hidden><span>渠道</span><div id="fraAgentChannelPicker" class="fra-search-multiselect"><button id="fraAgentChannelTrigger" class="fra-search-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="fraAgentChannelDropdown"><span id="fraAgentChannelSummary">请选择渠道</span><span class="fra-search-arrow" aria-hidden="true">⌄</span></button><div id="fraAgentChannelDropdown" class="fra-search-dropdown" hidden><label class="fra-search-input-wrap"><span class="fra-sr-only">搜索渠道名称或编码</span><input id="fraAgentChannelSearch" type="search" placeholder="搜索渠道名称或编码"></label><div id="fraAgentChannelOptions" class="fra-search-options" role="listbox" aria-multiselectable="true"><p class="fra-help">暂无可选渠道。</p></div></div></div><select id="fraAgentChannel" multiple hidden aria-hidden="true"></select></div>
-                    <div class="fra-field fra-wide"><span id="fraTagModeLabel">用户标签限制</span><div class="fra-choice-set" role="radiogroup" aria-labelledby="fraTagModeLabel"><label class="fra-option"><input type="radio" name="fraTagMode" value="all" checked>不限制</label><label class="fra-option"><input type="radio" name="fraTagMode" value="exclude">排除标签</label><label class="fra-option"><input type="radio" name="fraTagMode" value="include">包含标签</label></div></div>
-                    <label id="fraTagSelector" class="fra-field fra-dependent-field" hidden><span>用户标签</span><select id="fraPlayerTag"><option value="">请选择用户标签</option></select></label>
-                    <div class="fra-field fra-wide"><span id="fraAppTargetsLabel">参与活动 APP</span><div id="fraAppTargets" class="fra-choice-set" role="group" aria-labelledby="fraAppTargetsLabel"><label class="fra-option"><input type="checkbox" value="ios" checked>iOS</label><label class="fra-option"><input type="checkbox" value="android" checked>Android</label><label class="fra-option"><input type="checkbox" value="pc" checked>PC</label></div></div>
-                    <div class="fra-field"><span>同设备参与限制</span><label class="fra-option"><input id="fraDeviceLimit" type="checkbox">开启</label></div>
-                    <label class="fra-field"><span>APP 类型限制</span><select id="fraAppType"><option value="">请选择 APP 类型</option></select></label>
+                <section class="fra-section fra-basic-section promo-basic">
+                  <header class="promo-heading"><h3>基本配置</h3></header>
+                  <div class="promo-fields">
+                    <label class="fra-field promo-row"><span>活动模板</span><input value="打码赠金（Flash Rebate）" readonly></label>
+                    <label class="fra-field fra-required promo-row"><span>活动名称</span><input id="fraName" maxlength="60" placeholder="请输入活动名称" required></label>
+                    <label class="fra-field fra-required promo-row"><span>活动标题</span><input id="fraTitle" maxlength="100" placeholder="请输入活动标题" required></label>
+                    <div id="fraActivityIdField" class="fra-field promo-row" hidden><span>活动 ID</span><div class="fra-inline-control"><input id="fraActivityId" readonly><button type="button" data-fra-copy-id>复制</button></div><span id="fraCopyStatus" class="fra-help" role="status"></span></div>
+                    <div id="fraEnabledField" class="fra-field promo-row"><span id="fraEnabledLabel">活动状态</span><div class="fra-choice-set" role="radiogroup" aria-labelledby="fraEnabledLabel"><label class="fra-option"><input type="radio" name="fraEnabled" value="on">开启</label><label class="fra-option"><input type="radio" name="fraEnabled" value="off" checked>关闭</label></div></div>
+                    <label class="fra-field promo-row"><span>活动排序</span><input id="fraSort" type="number" min="0" step="1" placeholder="请输入排序"></label>
+                    <div class="fra-field fra-wide fra-required promo-row"><span>活动时间</span><div class="fra-time-control"><div id="fraTimeRange" class="fra-range-control"><input id="fraStart" type="datetime-local" aria-label="开始时间" required><em>至</em><input id="fraEnd" type="datetime-local" aria-label="结束时间" required><button id="fraTimePickerButton" type="button" aria-label="选择活动时间">⌄</button></div><label class="fra-long-term"><input id="fraLongTerm" type="checkbox">长期有效</label></div></div>
+                    <div class="fra-field fra-wide promo-row promo-audience"><span id="fraAgentModeLabel">代理限制</span><div class="fra-choice-set" role="radiogroup" aria-labelledby="fraAgentModeLabel"><label class="fra-option"><input type="radio" name="fraAgentMode" value="all" checked>不限</label><label class="fra-option"><input type="radio" name="fraAgentMode" value="exclude-channel">排除渠道</label><label class="fra-option"><input type="radio" name="fraAgentMode" value="include-channel">包含渠道</label></div></div>
+                    <div id="fraAgentChannelField" class="fra-field fra-dependent-field promo-row" hidden><span>限制渠道</span><div id="fraAgentChannelPicker" class="fra-search-multiselect"><button id="fraAgentChannelTrigger" class="fra-search-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="fraAgentChannelDropdown"><span id="fraAgentChannelSummary">请选择渠道</span><span class="fra-search-arrow" aria-hidden="true">⌄</span></button><div id="fraAgentChannelDropdown" class="fra-search-dropdown" hidden><label class="fra-search-input-wrap"><span class="fra-sr-only">搜索渠道名称或编码</span><input id="fraAgentChannelSearch" type="search" placeholder="搜索渠道名称或编码"></label><div id="fraAgentChannelOptions" class="fra-search-options" role="listbox" aria-multiselectable="true"><p class="fra-help">暂无可选渠道。</p></div></div></div><select id="fraAgentChannel" multiple hidden aria-hidden="true"></select></div>
+                    <div class="fra-field fra-wide promo-row"><span id="fraTagModeLabel">用户标签限制</span><div class="fra-choice-set" role="radiogroup" aria-labelledby="fraTagModeLabel"><label class="fra-option"><input type="radio" name="fraTagMode" value="all" checked>不限</label><label class="fra-option"><input type="radio" name="fraTagMode" value="exclude">排除标签</label><label class="fra-option"><input type="radio" name="fraTagMode" value="include">包含标签</label></div></div>
+                    <div id="fraTagSelector" class="fra-field fra-dependent-field promo-row" hidden><span>限制用户标签</span><div id="fraPlayerTagPicker" class="fra-search-multiselect"><button id="fraPlayerTagTrigger" class="fra-search-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="fraPlayerTagDropdown"><span id="fraPlayerTagSummary">请选择用户标签</span><span class="fra-search-arrow" aria-hidden="true">⌄</span></button><div id="fraPlayerTagDropdown" class="fra-search-dropdown" hidden><label class="fra-search-input-wrap"><span class="fra-sr-only">搜索用户标签</span><input id="fraPlayerTagSearch" type="search" placeholder="搜索用户标签"></label><div id="fraPlayerTagOptions" class="fra-search-options" role="listbox" aria-multiselectable="true"><p class="fra-help">暂无可选用户标签。</p></div></div></div><select id="fraPlayerTag" multiple hidden aria-hidden="true"></select></div>
+                    <div class="fra-field fra-wide promo-row"><span id="fraAppTargetsLabel">参与活动 APP</span><div id="fraAppTargets" class="fra-choice-set" role="group" aria-labelledby="fraAppTargetsLabel"><label class="fra-option"><input type="checkbox" value="ios" checked>iOS</label><label class="fra-option"><input type="checkbox" value="android" checked>Android</label><label class="fra-option"><input type="checkbox" value="pc" checked>PC</label></div></div>
+                    <div class="fra-field promo-row"><span>同设备参与限制</span><label class="fra-option"><input id="fraDeviceLimit" type="checkbox" role="switch">开启</label></div>
+                    <label class="promo-type promo-row"><span>APP 类型限制</span><select id="fraAppType"><option value="">不限制</option></select></label>
                   </div>
                 </section>
                 <section class="fra-section">
@@ -26174,25 +26103,21 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
             <form id="specialPackForm" class="sp-form" novalidate>
               <header class="sp-page-heading"><h2>Special Offer</h2><p>活动特惠礼包配置</p></header>
               <p id="specialPackError" class="sp-error" role="alert" hidden></p>
-              <section class="sp-section" aria-labelledby="specialPackBasicTitle">
-                <div class="sp-section-heading"><div><h3 id="specialPackBasicTitle">基本配置</h3><p>设置活动规则和参与范围</p></div></div>
-                <div class="sp-grid sp-basic-grid">
-                  <label class="sp-field"><span>活动 ID</span><input id="specialPackActivityId" class="sp-readonly-field" type="text" readonly="readonly" aria-readonly="true"><small class="sp-help">系统生成，不可修改</small></label>
-                  <fieldset class="sp-field sp-fieldset"><legend>活动状态</legend><div class="sp-choice-set"><label class="sp-option"><input type="radio" name="specialPackStatus" value="enabled" checked>开启</label><label class="sp-option"><input type="radio" name="specialPackStatus" value="disabled">关闭</label></div></fieldset>
-                  <label class="sp-field"><span>活动排序</span><input id="specialPackSort" type="number" min="0" step="1" value="0" required></label>
-                  <div class="sp-field sp-wide"><span>打码适用游戏</span><div class="sp-multiselect" data-sp-select="games"><button id="specialPackGamesTrigger" class="sp-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="specialPackGamesSummary">请选择游戏</span><span class="sp-select-arrow" aria-hidden="true">⌄</span></button><div id="specialPackGamesDropdown" class="sp-select-dropdown" role="listbox" aria-multiselectable="true" hidden><label class="sp-select-search"><span class="sp-sr-only">搜索适用游戏</span><input id="specialPackGamesSearch" type="search" placeholder="搜索游戏名称"></label><div id="specialPackGamesOptions" class="sp-select-options"></div><button class="sp-select-done" type="button" data-sp-select-done="games">完成</button></div><p class="sp-help">所选游戏的有效流水汇总，用于活动内所有礼包奖励的流水要求。</p></div></div>
-                  <p class="sp-help sp-wide">未设置限制时，符合活动时间的会员均可参与</p>
-                  <div class="sp-restriction-group">
-                    <fieldset class="sp-field sp-fieldset"><legend>代理限制</legend><div class="sp-choice-set"><label class="sp-option"><input type="radio" name="specialPackAgentMode" value="unlimited" checked>不限</label><label class="sp-option"><input type="radio" name="specialPackAgentMode" value="excludeChannel">排除渠道</label><label class="sp-option"><input type="radio" name="specialPackAgentMode" value="includeChannel">包含渠道</label></div></fieldset>
-                    <div id="specialPackChannelsField" class="sp-field" hidden><span>限制渠道</span><div class="sp-multiselect" data-sp-select="channels"><button id="specialPackChannelsTrigger" class="sp-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="specialPackChannelsSummary">请选择渠道</span><span class="sp-select-arrow" aria-hidden="true">⌄</span></button><div id="specialPackChannelsDropdown" class="sp-select-dropdown" role="listbox" aria-multiselectable="true" hidden><label class="sp-select-search"><span class="sp-sr-only">搜索渠道</span><input id="specialPackChannelsSearch" type="search" placeholder="搜索渠道名称或 ID"></label><div id="specialPackChannelsOptions" class="sp-select-options"><p class="sp-empty-selection">暂无可选渠道。</p></div><button class="sp-select-done" type="button" data-sp-select-done="channels">完成</button></div></div></div>
-                  </div>
-                  <div class="sp-restriction-group">
-                    <fieldset class="sp-field sp-fieldset"><legend>用户标签限制</legend><div class="sp-choice-set"><label class="sp-option"><input type="radio" name="specialPackAudienceMode" value="all" checked>不限</label><label class="sp-option"><input type="radio" name="specialPackAudienceMode" value="exclude">排除标签</label><label class="sp-option"><input type="radio" name="specialPackAudienceMode" value="include">包含标签</label></div><p class="sp-help">包含模式命中任一标签即可参与；排除模式命中任一标签不可参与。</p></fieldset>
-                    <div id="specialPackTagsField" class="sp-field" hidden><span>限制用户标签</span><div class="sp-multiselect" data-sp-select="tags"><button id="specialPackTagsTrigger" class="sp-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="specialPackTagsSummary">请选择用户标签</span><span class="sp-select-arrow" aria-hidden="true">⌄</span></button><div id="specialPackTagsDropdown" class="sp-select-dropdown" role="listbox" aria-multiselectable="true" hidden><label class="sp-select-search"><span class="sp-sr-only">搜索用户标签</span><input id="specialPackTagsSearch" type="search" placeholder="搜索用户标签"></label><div id="specialPackTagsOptions" class="sp-select-options"><p class="sp-empty-selection">暂无可选标签。</p></div><button class="sp-select-done" type="button" data-sp-select-done="tags">完成</button></div></div></div>
-                  </div>
-                  <fieldset class="sp-field sp-fieldset"><legend>参与活动 APP</legend><div class="sp-choice-set"><label class="sp-option"><input type="checkbox" data-sp-app="ios">iOS</label><label class="sp-option"><input type="checkbox" data-sp-app="android">Android</label><label class="sp-option"><input type="checkbox" data-sp-app="pc">PC</label></div><p class="sp-help">未选择时不限制参与端。</p></fieldset>
-                  <label class="sp-field"><span>同设备参与限制</span><span class="sp-number-unit"><input id="specialPackSameDeviceLimit" type="number" min="0" step="1" value="0" aria-label="同设备参与限制人数"><span>人</span></span><span class="sp-help">0 表示不限制。</span></label>
-                  <label class="sp-field"><span>App 类型限制</span><select id="specialPackAppType"><option value="" selected>请选择 App 类型</option><option value="native">原生包</option><option value="pwa">PWA 快捷 APP</option><option value="fast">极速包</option></select><span class="sp-help">未选择时不限制。</span></label>
+              <section class="sp-section promo-basic" aria-labelledby="specialPackBasicTitle">
+                <header class="promo-heading"><h3 id="specialPackBasicTitle">基本配置</h3></header>
+                <div class="promo-fields">
+                  <label class="promo-template promo-row"><span>活动模板</span><input value="特惠礼包（Special Offer）" readonly></label>
+                  <label class="sp-field promo-row"><span>活动 ID</span><input id="specialPackActivityId" class="sp-readonly-field" type="text" readonly="readonly" aria-readonly="true"><small class="sp-help">系统生成，不可修改</small></label>
+                  <div class="sp-field sp-fieldset promo-row" role="group" aria-label="活动状态"><span>活动状态</span><div class="sp-choice-set"><label class="sp-option"><input type="radio" name="specialPackStatus" value="enabled" checked>开启</label><label class="sp-option"><input type="radio" name="specialPackStatus" value="disabled">关闭</label></div></div>
+                  <label class="sp-field promo-row"><span>活动排序</span><input id="specialPackSort" type="number" min="0" step="1" value="0" required></label>
+                  <div class="sp-field sp-fieldset promo-row promo-audience" role="group" aria-label="代理限制"><span>代理限制</span><div class="sp-choice-set"><label class="sp-option"><input type="radio" name="specialPackAgentMode" value="unlimited" checked>不限</label><label class="sp-option"><input type="radio" name="specialPackAgentMode" value="excludeChannel">排除渠道</label><label class="sp-option"><input type="radio" name="specialPackAgentMode" value="includeChannel">包含渠道</label></div></div>
+                  <div id="specialPackChannelsField" class="sp-field promo-row" hidden><span>限制渠道</span><div class="sp-multiselect" data-sp-select="channels"><button id="specialPackChannelsTrigger" class="sp-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="specialPackChannelsSummary">请选择渠道</span><span class="sp-select-arrow" aria-hidden="true">⌄</span></button><div id="specialPackChannelsDropdown" class="sp-select-dropdown" role="listbox" aria-multiselectable="true" hidden><label class="sp-select-search"><span class="sp-sr-only">搜索渠道</span><input id="specialPackChannelsSearch" type="search" placeholder="搜索渠道名称或 ID"></label><div id="specialPackChannelsOptions" class="sp-select-options"><p class="sp-empty-selection">暂无可选渠道。</p></div><button class="sp-select-done" type="button" data-sp-select-done="channels">完成</button></div></div></div>
+                  <div class="sp-field sp-fieldset promo-row" role="group" aria-label="用户标签限制"><span>用户标签限制</span><div class="sp-choice-set"><label class="sp-option"><input type="radio" name="specialPackAudienceMode" value="all" checked>不限</label><label class="sp-option"><input type="radio" name="specialPackAudienceMode" value="exclude">排除标签</label><label class="sp-option"><input type="radio" name="specialPackAudienceMode" value="include">包含标签</label></div><p class="sp-help">包含模式命中任一标签即可参与；排除模式命中任一标签不可参与。</p></div>
+                  <div id="specialPackTagsField" class="sp-field promo-row" hidden><span>限制用户标签</span><div class="sp-multiselect" data-sp-select="tags"><button id="specialPackTagsTrigger" class="sp-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="specialPackTagsSummary">请选择用户标签</span><span class="sp-select-arrow" aria-hidden="true">⌄</span></button><div id="specialPackTagsDropdown" class="sp-select-dropdown" role="listbox" aria-multiselectable="true" hidden><label class="sp-select-search"><span class="sp-sr-only">搜索用户标签</span><input id="specialPackTagsSearch" type="search" placeholder="搜索用户标签"></label><div id="specialPackTagsOptions" class="sp-select-options"><p class="sp-empty-selection">暂无可选标签。</p></div><button class="sp-select-done" type="button" data-sp-select-done="tags">完成</button></div></div></div>
+                  <div class="sp-field sp-fieldset promo-row" role="group" aria-label="参与活动 APP"><span>参与活动 APP</span><div class="sp-choice-set"><label class="sp-option"><input type="checkbox" data-sp-app="ios" checked>iOS</label><label class="sp-option"><input type="checkbox" data-sp-app="android" checked>Android</label><label class="sp-option"><input type="checkbox" data-sp-app="pc" checked>PC</label></div></div>
+                  <div class="promo-device promo-row"><span>同设备参与限制</span><div class="promo-options"><label><input id="specialPackDeviceEnabled" type="checkbox" role="switch">开启</label><label id="specialPackDeviceField" hidden>参与人数上限<input id="specialPackSameDeviceLimit" type="number" min="1" step="1" value="1">人</label></div></div>
+                  <label class="promo-type promo-row"><span>APP 类型限制</span><select id="specialPackAppType"><option value="">不限制</option></select></label>
+                  <div class="sp-field sp-wide promo-row"><span>打码适用游戏</span><div class="sp-multiselect" data-sp-select="games"><button id="specialPackGamesTrigger" class="sp-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="specialPackGamesSummary">请选择游戏</span><span class="sp-select-arrow" aria-hidden="true">⌄</span></button><div id="specialPackGamesDropdown" class="sp-select-dropdown" role="listbox" aria-multiselectable="true" hidden><label class="sp-select-search"><span class="sp-sr-only">搜索适用游戏</span><input id="specialPackGamesSearch" type="search" placeholder="搜索游戏名称"></label><div id="specialPackGamesOptions" class="sp-select-options"></div><button class="sp-select-done" type="button" data-sp-select-done="games">完成</button></div><p class="sp-help">所选游戏的有效流水汇总，用于活动内所有礼包奖励的流水要求。</p></div></div>
                 </div>
               </section>
               <section class="sp-section" aria-labelledby="specialPackActivityTitle">
@@ -26262,57 +26187,22 @@ Successful delayed payments are settled under the reward rules saved with the or
                 <button type="button" role="tab" aria-selected="false" data-ba-nav="description">活动说明</button>
               </nav>
               <p id="bargainError" class="ba-error" role="alert" hidden></p>
-              <section id="bargainBasicSection" class="ba-section" data-ba-section="basic">
-                <div class="ba-section-heading"><div><h2>基本配置</h2><p>设置活动信息、参与限制和奖金流水规则</p></div></div>
-                <div class="ba-grid ba-basic-grid">
-                  <div class="ba-field"><span>活动模板</span><span class="ba-static-value">砍一刀（Free Cash）</span></div>
-                  <label class="ba-field ba-required"><span>活动名称</span><input id="bargainName" maxlength="40" value="Free Cash" placeholder="请输入活动名称" required></label>
-                  <label class="ba-field ba-required"><span>活动标题</span><input id="bargainTitle" maxlength="60" value="Free cash" placeholder="请输入活动标题" required></label>
-                  <div class="ba-field ba-wide"><span>活动时间</span><div class="ba-time"><input id="bargainStartTime" type="datetime-local" aria-label="活动开始时间" value="2026-11-04T00:00"><em>至</em><input id="bargainEndTime" type="datetime-local" aria-label="活动结束时间" value="2029-01-13T00:00"><label class="ba-check"><input id="bargainLongTerm" type="checkbox">长期有效</label></div></div>
-                  <div class="ba-field"><span>活动状态</span><label class="ba-check"><input id="bargainEnabled" type="checkbox" checked><span id="bargainEnabledText">开启</span></label></div>
-                  <label class="ba-field"><span>活动排序</span><input id="bargainSort" type="number" min="0" step="1" value="0" required></label>
-                </div>
-              </section>
-              <section class="ba-section" data-ba-section="basic">
-                <div class="ba-section-heading"><div><h2>活动限制</h2><p>未设置限制时，符合活动时间的会员均可参与</p></div></div>
-                <div class="ba-restriction-list">
-                  <div class="ba-restriction-row"><span class="ba-row-label">代理限制</span><div class="ba-row-content">
-                    <div class="ba-radio-group" role="radiogroup" aria-label="代理限制">
-                      <label><input type="radio" name="bargainAgentMode" value="unlimited" checked>不限</label>
-                      <label><input type="radio" name="bargainAgentMode" value="excludeChannel">排除渠道</label>
-                      <label><input type="radio" name="bargainAgentMode" value="includeChannel">包含渠道</label>
-                    </div>
-                    <div id="bargainAgentObjectsField" class="ba-dependent-field" hidden>
-                      <span>限制渠道</span>
-                      <div class="ba-multiselect" data-ba-multiselect="channels">
-                        <button id="bargainChannelsTrigger" class="ba-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="bargainChannelsSummary">请选择渠道</span><span class="ba-select-arrow" aria-hidden="true">⌄</span></button>
-                        <div id="bargainChannelsDropdown" class="ba-select-dropdown" hidden><label class="ba-select-search"><span class="ba-sr-only">搜索渠道</span><input id="bargainChannelsSearch" type="search" placeholder="按渠道名称或编码搜索"></label><div id="bargainChannelsOptions" class="ba-select-options" role="listbox" aria-multiselectable="true"></div></div>
-                      </div>
-                    </div>
-                  </div></div>
-                  <div class="ba-restriction-row"><span class="ba-row-label">用户标签限制</span><div class="ba-row-content">
-                    <div class="ba-radio-group" role="radiogroup" aria-label="用户标签限制">
-                      <label><input type="radio" name="bargainTagMode" value="unlimited" checked>不限</label>
-                      <label><input type="radio" name="bargainTagMode" value="exclude">排除标签</label>
-                      <label><input type="radio" name="bargainTagMode" value="include">包含标签</label>
-                    </div>
-                    <div id="bargainUserTagsField" class="ba-dependent-field" hidden>
-                      <span>限制标签</span>
-                      <div class="ba-multiselect" data-ba-multiselect="tags">
-                        <button id="bargainTagsTrigger" class="ba-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="bargainTagsSummary">请选择限制标签</span><span class="ba-select-arrow" aria-hidden="true">⌄</span></button>
-                        <div id="bargainTagsDropdown" class="ba-select-dropdown" hidden><label class="ba-select-search"><span class="ba-sr-only">搜索标签</span><input id="bargainTagsSearch" type="search" placeholder="搜索标签名称"></label><div id="bargainTagsOptions" class="ba-select-options" role="listbox" aria-multiselectable="true"></div></div>
-                      </div>
-                    </div>
-                    <small class="ba-hint">包含模式命中任一标签即可参与；排除模式命中任一标签不可参与。</small>
-                  </div></div>
-                  <div class="ba-restriction-row"><span class="ba-row-label">参与活动 APP</span><div class="ba-row-content ba-check-group"><label class="ba-check"><input type="checkbox" data-ba-app="iOS">iOS</label><label class="ba-check"><input type="checkbox" data-ba-app="Android">Android</label><label class="ba-check"><input type="checkbox" data-ba-app="PC">PC</label><small class="ba-hint">未选择时不限制参与端。</small></div></div>
-                  <div class="ba-restriction-row"><label class="ba-row-label" for="bargainSameDeviceLimit">同设备参与限制</label><div class="ba-row-content ba-inline-control"><input id="bargainSameDeviceLimit" type="number" min="0" step="1" value="0"><span>人</span><small class="ba-hint">0 表示不限制。</small></div></div>
-                  <div class="ba-restriction-row"><span class="ba-row-label">App 类型限制</span><div class="ba-row-content">
-                    <div class="ba-multiselect" data-ba-multiselect="appTypes">
-                      <button id="bargainAppTypesTrigger" class="ba-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="bargainAppTypesSummary">请选择 App 类型</span><span class="ba-select-arrow" aria-hidden="true">⌄</span></button>
-                      <div id="bargainAppTypesDropdown" class="ba-select-dropdown" hidden><label class="ba-select-search"><span class="ba-sr-only">搜索 App 类型</span><input id="bargainAppTypesSearch" type="search" placeholder="搜索 App 类型"></label><div id="bargainAppTypesOptions" class="ba-select-options" role="listbox" aria-multiselectable="true"></div></div>
-                    </div>
-                  </div></div>
+              <section id="bargainBasicSection" class="ba-section promo-basic" data-ba-section="basic">
+                <header class="promo-heading"><h3>基本配置</h3></header>
+                <div class="promo-fields">
+                  <div class="ba-field promo-row"><span>活动模板</span><span class="ba-static-value">砍一刀（Free Cash）</span></div>
+                  <label class="ba-field ba-required promo-row"><span>活动名称</span><input id="bargainName" maxlength="40" value="Free Cash" placeholder="请输入活动名称" required></label>
+                  <label class="ba-field ba-required promo-row"><span>活动标题</span><input id="bargainTitle" maxlength="60" value="Free cash" placeholder="请输入活动标题" required></label>
+                  <div class="ba-field promo-row"><span>活动状态</span><label class="ba-check"><input id="bargainEnabled" type="checkbox" role="switch" checked><span id="bargainEnabledText">开启</span></label></div>
+                  <label class="ba-field promo-row"><span>活动排序</span><input id="bargainSort" type="number" min="0" step="1" value="0" required></label>
+                  <div class="ba-field ba-wide promo-row"><span>活动时间</span><div class="ba-time"><input id="bargainStartTime" type="datetime-local" aria-label="活动开始时间" value="2026-11-04T00:00"><em>至</em><input id="bargainEndTime" type="datetime-local" aria-label="活动结束时间" value="2029-01-13T00:00"><label class="ba-check"><input id="bargainLongTerm" type="checkbox">长期有效</label></div></div>
+                  <div class="ba-restriction-row promo-row promo-audience"><span class="ba-row-label">代理限制</span><div class="ba-row-content"><div class="ba-radio-group" role="radiogroup" aria-label="代理限制"><label><input type="radio" name="bargainAgentMode" value="unlimited" checked>不限</label><label><input type="radio" name="bargainAgentMode" value="excludeChannel">排除渠道</label><label><input type="radio" name="bargainAgentMode" value="includeChannel">包含渠道</label></div></div></div>
+                  <div id="bargainAgentObjectsField" class="ba-dependent-field promo-row" hidden><span>限制渠道</span><div class="ba-multiselect" data-ba-multiselect="channels"><button id="bargainChannelsTrigger" class="ba-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="bargainChannelsSummary">请选择渠道</span><span class="ba-select-arrow" aria-hidden="true">⌄</span></button><div id="bargainChannelsDropdown" class="ba-select-dropdown" hidden><label class="ba-select-search"><span class="ba-sr-only">搜索渠道</span><input id="bargainChannelsSearch" type="search" placeholder="按渠道名称或编码搜索"></label><div id="bargainChannelsOptions" class="ba-select-options" role="listbox" aria-multiselectable="true"></div></div></div></div>
+                  <div class="ba-restriction-row promo-row"><span class="ba-row-label">用户标签限制</span><div class="ba-row-content"><div class="ba-radio-group" role="radiogroup" aria-label="用户标签限制"><label><input type="radio" name="bargainTagMode" value="unlimited" checked>不限</label><label><input type="radio" name="bargainTagMode" value="exclude">排除标签</label><label><input type="radio" name="bargainTagMode" value="include">包含标签</label></div></div></div>
+                  <div id="bargainUserTagsField" class="ba-dependent-field promo-row" hidden><span>限制用户标签</span><div class="ba-multiselect" data-ba-multiselect="tags"><button id="bargainTagsTrigger" class="ba-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="bargainTagsSummary">请选择限制标签</span><span class="ba-select-arrow" aria-hidden="true">⌄</span></button><div id="bargainTagsDropdown" class="ba-select-dropdown" hidden><label class="ba-select-search"><span class="ba-sr-only">搜索标签</span><input id="bargainTagsSearch" type="search" placeholder="搜索标签名称"></label><div id="bargainTagsOptions" class="ba-select-options" role="listbox" aria-multiselectable="true"></div></div></div></div>
+                  <div class="ba-restriction-row promo-row"><span class="ba-row-label">参与活动 APP</span><div class="ba-row-content ba-check-group"><label class="ba-check"><input type="checkbox" data-ba-app="iOS" checked>iOS</label><label class="ba-check"><input type="checkbox" data-ba-app="Android" checked>Android</label><label class="ba-check"><input type="checkbox" data-ba-app="PC" checked>PC</label></div></div>
+                  <div class="promo-device promo-row"><span>同设备参与限制</span><div class="promo-options"><label><input id="bargainDeviceEnabled" type="checkbox" role="switch">开启</label><label id="bargainDeviceField" hidden>参与人数上限<input id="bargainSameDeviceLimit" type="number" min="1" step="1" value="1">人</label></div></div>
+                  <label class="promo-type promo-row"><span>APP 类型限制</span><select id="bargainAppType"><option value="">不限制</option></select></label>
                 </div>
               </section>
               <section class="ba-section" data-ba-section="basic">
@@ -26394,26 +26284,25 @@ Successful delayed payments are settled under the reward rules saved with the or
               <form id="dcForm" class="dc-scroll" novalidate>
                 <p id="dcError" class="dc-error" role="alert" hidden></p>
                 <p id="dcSaveStatus" class="dc-save-status" role="status" hidden></p>
-                <section id="dcBasicSection" class="dc-section" data-dc-section="basic">
-                  <div class="dc-section-heading"><div><h3>基本配置</h3><p>维护活动信息与参与人群</p></div></div>
-                  <div class="dc-grid dc-basic-grid">
-                    <label class="dc-field"><span>活动 ID</span><span class="dc-inline"><input id="dcActivityId" type="text" readonly><button class="dc-button dc-light" type="button" data-dc-copy>复制</button></span></label>
-                    <label class="dc-field"><span>活动模板</span><input value="幸运转盘（Lucky Wheel）" readonly></label>
-                    <label class="dc-field dc-required"><span>活动名称</span><input id="dcName" type="text" maxlength="60" value="Lucky Wheel" required></label>
-                    <label class="dc-field dc-required"><span>活动标题</span><input id="dcTitleInput" type="text" maxlength="80" value="Lucky Wheel" required></label>
-                    <label class="dc-field dc-required"><span>开始时间</span><input id="dcStartTime" type="datetime-local" value="2026-12-10T00:00" required></label>
-                    <label class="dc-field dc-required"><span>结束时间</span><input id="dcEndTime" type="datetime-local" value="2027-12-31T23:59" required></label>
-                    <label class="dc-field"><span>活动状态</span><span class="dc-switch-wrap"><input id="dcEnabled" type="checkbox" checked><b>开启</b></span></label>
-                    <div class="dc-field"><span>代理限制</span><fieldset class="dc-choice-set"><legend class="dc-sr-only">代理限制</legend><label><input type="radio" name="dcAgentMode" value="unlimited" checked>不限</label><label><input type="radio" name="dcAgentMode" value="exclude">排除渠道</label><label><input type="radio" name="dcAgentMode" value="include">包含渠道</label></fieldset></div>
-                    <div id="dcChannelField" class="dc-field dc-dependent" hidden><span>限制渠道</span><button class="dc-picker-trigger" type="button" data-dc-open-picker="channels"><span id="dcChannelsSummary">请选择渠道</span><span aria-hidden="true">⌄</span></button></div>
-                    <div class="dc-field"><span>用户标签限制</span><fieldset class="dc-choice-set"><legend class="dc-sr-only">用户标签限制</legend><label><input type="radio" name="dcTagMode" value="unlimited" checked>不限</label><label><input type="radio" name="dcTagMode" value="exclude">排除标签</label><label><input type="radio" name="dcTagMode" value="include">包含标签</label></fieldset></div>
-                    <div id="dcTagField" class="dc-field dc-dependent" hidden><span>限制用户标签</span><button class="dc-picker-trigger" type="button" data-dc-open-picker="tags"><span id="dcTagsSummary">请选择用户标签</span><span aria-hidden="true">⌄</span></button></div>
-                    <div class="dc-field dc-app-field"><span>参与活动 APP</span><fieldset class="dc-choice-set"><legend class="dc-sr-only">参与活动 APP</legend><label><input type="checkbox" data-dc-app="iOS" checked>iOS</label><label><input type="checkbox" data-dc-app="Android" checked>Android</label><label><input type="checkbox" data-dc-app="PC" checked>PC</label></fieldset></div>
-                    <div class="dc-field"><span>KYC 认证领取奖励</span><fieldset class="dc-choice-set"><legend class="dc-sr-only">KYC 认证领取奖励</legend><label><input type="radio" name="dcKyc" value="off" checked>关闭</label><label><input type="radio" name="dcKyc" value="on">开启</label></fieldset></div>
-                    <label class="dc-field"><span>同 IP 参与数量限制</span><span class="dc-inline"><input id="dcIpLimit" type="number" min="0" step="1" value="0"><small>0 表示不限制</small></span></label>
-                    <label class="dc-field"><span>同设备参与限制</span><span class="dc-switch-wrap"><input id="dcDeviceLimit" type="checkbox"><b>关闭</b></span></label>
-                    <label class="dc-field"><span>APP 类型限制</span><select id="dcAppType"><option value="" selected>不限制</option></select></label>
-                    <div class="dc-field dc-wide"><span>打码适用游戏类型</span><button class="dc-picker-trigger" type="button" data-dc-open-picker="wagerGames"><span id="dcWagerGamesSummary">请选择游戏类型</span><span aria-hidden="true">⌄</span></button></div>
+                <section id="dcBasicSection" class="dc-section promo-basic" data-dc-section="basic">
+                  <header class="promo-heading"><h3>基本配置</h3></header>
+                  <div class="promo-fields">
+                    <label class="dc-field promo-row"><span>活动模板</span><input value="幸运转盘（Lucky Wheel）" readonly></label>
+                    <label class="dc-field dc-required promo-row"><span>活动名称</span><input id="dcName" type="text" maxlength="60" value="Lucky Wheel" required></label>
+                    <label class="dc-field dc-required promo-row"><span>活动标题</span><input id="dcTitleInput" type="text" maxlength="80" value="Lucky Wheel" required></label>
+                    <label class="dc-field promo-row"><span>活动 ID</span><span class="dc-inline"><input id="dcActivityId" type="text" readonly><button class="dc-button dc-light" type="button" data-dc-copy>复制</button></span></label>
+                    <label class="dc-field promo-row"><span>活动状态</span><span class="dc-switch-wrap"><input id="dcEnabled" type="checkbox" role="switch" checked><b>开启</b></span></label>
+                    <div class="dc-field dc-required promo-row"><span>活动时间</span><div class="promo-time"><input aria-label="活动开始时间" id="dcStartTime" type="datetime-local" value="2026-12-10T00:00" required><span>至</span><input aria-label="活动结束时间" id="dcEndTime" type="datetime-local" value="2027-12-31T23:59" required></div></div>
+                    <div class="dc-field promo-row promo-audience"><span>代理限制</span><fieldset class="dc-choice-set"><legend class="dc-sr-only">代理限制</legend><label><input type="radio" name="dcAgentMode" value="unlimited" checked>不限</label><label><input type="radio" name="dcAgentMode" value="exclude">排除渠道</label><label><input type="radio" name="dcAgentMode" value="include">包含渠道</label></fieldset></div>
+                    <div id="dcChannelField" class="dc-field dc-dependent promo-row" hidden><span>限制渠道</span><button class="dc-picker-trigger" type="button" data-dc-open-picker="channels"><span id="dcChannelsSummary">请选择渠道</span><span aria-hidden="true">⌄</span></button></div>
+                    <div class="dc-field promo-row"><span>用户标签限制</span><fieldset class="dc-choice-set"><legend class="dc-sr-only">用户标签限制</legend><label><input type="radio" name="dcTagMode" value="unlimited" checked>不限</label><label><input type="radio" name="dcTagMode" value="exclude">排除标签</label><label><input type="radio" name="dcTagMode" value="include">包含标签</label></fieldset></div>
+                    <div id="dcTagField" class="dc-field dc-dependent promo-row" hidden><span>限制用户标签</span><button class="dc-picker-trigger" type="button" data-dc-open-picker="tags"><span id="dcTagsSummary">请选择用户标签</span><span aria-hidden="true">⌄</span></button></div>
+                    <div class="dc-field dc-app-field promo-row"><span>参与活动 APP</span><fieldset class="dc-choice-set"><legend class="dc-sr-only">参与活动 APP</legend><label><input type="checkbox" data-dc-app="iOS" checked>iOS</label><label><input type="checkbox" data-dc-app="Android" checked>Android</label><label><input type="checkbox" data-dc-app="PC" checked>PC</label></fieldset></div>
+                    <label class="dc-field promo-row"><span>同设备参与限制</span><span class="dc-switch-wrap"><input id="dcDeviceLimit" type="checkbox" role="switch"><b>关闭</b></span></label>
+                    <label class="dc-field promo-row"><span>APP 类型限制</span><select id="dcAppType"><option value="" selected>不限制</option></select></label>
+                    <div class="dc-field promo-row"><span>KYC 认证领取奖励</span><fieldset class="dc-choice-set"><legend class="dc-sr-only">KYC 认证领取奖励</legend><label><input type="radio" name="dcKyc" value="off" checked>关闭</label><label><input type="radio" name="dcKyc" value="on">开启</label></fieldset></div>
+                    <label class="dc-field promo-row"><span>同 IP 参与数量限制</span><span class="dc-inline"><input id="dcIpLimit" type="number" min="0" step="1" value="0"><small>0 表示不限制</small></span></label>
+                    <div class="dc-field dc-wide promo-row"><span>打码适用游戏类型</span><button class="dc-picker-trigger" type="button" data-dc-open-picker="wagerGames"><span id="dcWagerGamesSummary">请选择游戏类型</span><span aria-hidden="true">⌄</span></button></div>
                   </div>
                 </section>
                 <section id="dcActivitySection" class="dc-section" data-dc-section="activity">

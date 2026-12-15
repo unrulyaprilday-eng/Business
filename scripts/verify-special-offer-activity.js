@@ -11,10 +11,8 @@ assert(html.includes('系统生成，不可修改'), 'activity ID explains its r
 assert(!html.includes('specialPackRestrictionTitle'), 'audience restrictions belong to the basic configuration section');
 assert(html.includes('custom/css/special-offer-activity.css'));
 assert(html.includes('custom/js/special-offer-activity.js'));
-assert(html.includes('未设置限制时，符合活动时间的会员均可参与'));
 assert(html.includes('包含模式命中任一标签即可参与；排除模式命中任一标签不可参与。'));
-assert(html.includes('未选择时不限制参与端。'));
-assert(html.includes('0 表示不限制。'));
+assert(html.includes('id="specialPackDeviceEnabled" type="checkbox" role="switch"'));
 assert(html.includes('data-sp-locale-tab="en"') && html.includes('data-sp-locale-tab="pt"') && html.includes('data-sp-locale-tab="es"'));
 assert(html.includes('id="specialPackLocaleImageFile"'), 'each language has an activity image control');
 assert(css.includes('[hidden]'));
@@ -84,6 +82,11 @@ function makeDom(htmlText, initialRecords = [], search = '', channelConfig = nul
 
   for (const match of htmlText.matchAll(/<([a-z][\w:-]*)\b[^>]*>/gi)) {
     const node = element(match[1]);
+    node.checked = /\schecked\b/.test(match[0]);
+    if (match[1] === 'select') {
+      node.options = node.children;
+      node.remove = index => node.children.splice(index, 1);
+    }
     for (const attribute of match[0].matchAll(/\b(id|data-[\w-]+|name|value|class|type|aria-[\w-]+|role|hidden|checked|selected|disabled|readonly|scope|colspan|for)="([^"]*)"/g)) {
       const name = attribute[1], value = attribute[2];
       if (name === 'id') { node.id = value; nodes[value] = node; }
@@ -130,6 +133,7 @@ function makeDom(htmlText, initialRecords = [], search = '', channelConfig = nul
     abort() { if (this.onabort) this.onabort(); }
   }
   const exposed = '  window.testApi = { parseHundredths, computeTier, summarizeCycle, makeSampleCycles, normalizeCycles, collectRecord, firstIssue, saveActivity, updateCycleSummary };\n';
+  vm.runInNewContext(fs.readFileSync('custom/js/activity-app-types.js', 'utf8'), { window, document });
   vm.runInNewContext(source.replace("  if (document.readyState === 'loading')", exposed + "  if (document.readyState === 'loading')"), { window, document, URLSearchParams, FileReader: FileReaderStub, console });
   document.ready();
   function queryAttr(name, value) { return attributeNodes.find(node => node.getAttribute(name) === value); }
@@ -170,11 +174,12 @@ assert.equal(legacyCycles.daily.oneClickEnabled, false);
 assert.equal(legacyCycles.daily.duration, '24');
 assert.equal(test.nodes.specialPackTagsField.hidden, true, 'all-audience mode hides tags');
 assert.equal(test.nodes.specialPackChannelsField.hidden, true, 'unlimited agent mode hides channel picker');
-assert.equal(test.nodes.specialPackSameDeviceLimit.value, '0', 'device limit defaults to unlimited');
+assert.equal(test.nodes.specialPackDeviceField.hidden, true);
+assert.equal(api.collectRecord().sameDeviceLimit, 0);
 assert.equal(test.nodes.specialPackAppType.value, '', 'app type defaults to unlimited');
 assert.equal(test.queryAttr('data-sp-locale-tab', 'en').getAttribute('aria-selected'), 'true');
 assert.equal(test.nodes.specialPackDescriptionHeading.value, 'Special Offer Gift Packs');
-assert.deepEqual(test.document.querySelectorAll('[data-sp-app]').map(input => [input.getAttribute('data-sp-app'), input.checked]), [['ios', false], ['android', false], ['pc', false]], 'no selected app leaves all platforms unrestricted');
+assert.deepEqual(test.document.querySelectorAll('[data-sp-app]').map(input => [input.getAttribute('data-sp-app'), input.checked]), [['ios', true], ['android', true], ['pc', true]]);
 assert(test.nodes.specialPackChannelsOptions.textContent.includes('Facebook 主渠道（FB01）'));
 assert(test.nodes.specialPackChannelsOptions.textContent.includes('TikTok 渠道（TT02）'));
 assert(!test.nodes.specialPackChannelsOptions.textContent.includes('已停用渠道'), 'disabled channels are excluded from shared options');
@@ -236,7 +241,14 @@ assert.equal(test.nodes.specialPackTagsSummary.textContent, '新注册');
 const game = test.document.createElement('input'); game.setAttribute('data-sp-option-kind', 'games'); game.value = 'slot-games'; game.checked = true;
 test.nodes.specialPackForm.dispatch('change', game);
 assert.equal(test.nodes.specialPackGamesSummary.textContent, '老虎机、真人游戏');
+test.document.querySelectorAll('[data-sp-app]').forEach(input => { input.checked = false; });
+assert.equal(api.firstIssue(api.collectRecord(), []).message, '请至少选择一个参与端。');
 test.queryAttr('data-sp-app', 'ios').checked = true;
+test.nodes.specialPackDeviceEnabled.checked = true;
+test.nodes.specialPackDeviceEnabled.dispatch('change', test.nodes.specialPackDeviceEnabled);
+assert.equal(test.nodes.specialPackDeviceField.hidden, false);
+test.nodes.specialPackSameDeviceLimit.value = '0';
+assert.equal(api.firstIssue(api.collectRecord(), []).message, '同设备参与人数上限须为正整数。');
 test.nodes.specialPackSameDeviceLimit.value = '2';
 test.nodes.specialPackAppType.value = 'pwa';
 

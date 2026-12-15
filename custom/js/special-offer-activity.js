@@ -19,11 +19,6 @@
     { id: 'blockchain-games', name: '区块链' }
   ];
   var CHANNEL_CONFIG_KEY = 'business.channel-management.v1';
-  var APP_TYPES = [
-    { id: 'native', name: '原生包' },
-    { id: 'pwa', name: 'PWA 快捷 APP' },
-    { id: 'fast', name: '极速包' }
-  ];
   var SUPPORTED_LOCALES = [
     { value: 'en', label: 'English' },
     { value: 'pt', label: 'Português' },
@@ -288,12 +283,13 @@
     if (record.userTagRestriction.mode !== 'unlimited' && !record.userTagRestriction.tags.length) {
       return { message: '请选择用户标签限制对应的用户标签。', target: byId('specialPackTagsTrigger') };
     }
-    if (!/^\d+$/.test(String(record.sameDeviceLimit)) || !Number.isSafeInteger(Number(record.sameDeviceLimit)) || Number(record.sameDeviceLimit) < 0) {
-      return { message: '同设备参与限制须为不小于 0 的整数。', target: byId('specialPackSameDeviceLimit') };
+    if (!record.participationApps.length) {
+      return { message: '请至少选择一个参与端。', target: all('[data-sp-app]')[0] };
     }
-    if (record.appTypes.length > 1 || record.appTypes.some(function (value) {
-      return !APP_TYPES.some(function (item) { return item.id === value; });
-    })) {
+    if (record.sameDeviceLimit !== 0 && (!/^\d+$/.test(record.sameDeviceLimit) || !Number.isSafeInteger(Number(record.sameDeviceLimit)) || Number(record.sameDeviceLimit) < 1)) {
+      return { message: '同设备参与人数上限须为正整数。', target: byId('specialPackSameDeviceLimit') };
+    }
+    if (record.appTypes.length > 1 || !window.ActivityAppTypes.isValid(record.appTypes[0])) {
       return { message: '请选择有效的 App 类型。', target: byId('specialPackAppType') };
     }
     if (!record.localizedContent || typeof record.localizedContent !== 'object') {
@@ -357,7 +353,7 @@
       userTagRestriction: { mode: tagMode, tags: selection.tags.slice() },
       audience: { mode: tagMode === 'unlimited' ? 'all' : tagMode, tagIds: selection.tags.slice() },
       participationApps: selectedApps,
-      sameDeviceLimit: byId('specialPackSameDeviceLimit').value.trim(),
+      sameDeviceLimit: byId('specialPackDeviceEnabled').checked ? byId('specialPackSameDeviceLimit').value.trim() : 0,
       appTypes: appType ? [appType] : [],
       localizedContent: localizedContent,
       wagerGames: selection.games.slice(),
@@ -558,14 +554,11 @@
     var savedTags = Array.isArray(tagRestriction.tags) ? tagRestriction.tags : tagRestriction.tagIds;
     selection.tags = Array.isArray(savedTags) ? savedTags.map(String) : [];
     var savedApps = Array.isArray(original.participationApps) ? original.participationApps.map(String) : [];
-    all('[data-sp-app]').forEach(function (input) { input.checked = savedApps.indexOf(input.getAttribute('data-sp-app')) !== -1; });
-    setField('specialPackSameDeviceLimit', original.sameDeviceLimit == null ? '0' : original.sameDeviceLimit);
+    all('[data-sp-app]').forEach(function (input) { input.checked = !savedApps.length || savedApps.indexOf(input.getAttribute('data-sp-app')) !== -1; });
+    byId('specialPackDeviceEnabled').checked = Number(original.sameDeviceLimit) > 0;
+    if (byId('specialPackDeviceEnabled').checked) { setField('specialPackSameDeviceLimit', original.sameDeviceLimit); }
     var appType = original.appType || (Array.isArray(original.appTypes) ? original.appTypes[0] : '') || '';
-    if (appType && !APP_TYPES.some(function (item) { return item.id === String(appType); })) {
-      var unavailable = document.createElement('option'); unavailable.value = String(appType); unavailable.textContent = String(appType) + '（当前不可用）';
-      byId('specialPackAppType').appendChild(unavailable);
-    }
-    setField('specialPackAppType', appType);
+    window.ActivityAppTypes.populateSelect(byId('specialPackAppType'), appType);
     selection.games = Array.isArray(original.wagerGames) ? original.wagerGames.map(String) : ['slot-games', 'live-games'];
     cycles = normalizeCycles(original);
   }
@@ -632,7 +625,12 @@
     var form = byId('specialPackForm');
     if (!form || form.getAttribute('data-sp-bound') === 'true') { return; }
     form.setAttribute('data-sp-bound', 'true');
+    window.ActivityAppTypes.populateSelect(byId('specialPackAppType'));
     loadActivity(); initializeActivityId(); initLocalizedContent(original); prepareSelectionCatalog(); syncRestrictionFields(); CYCLES.forEach(renderCycle);
+    var device = byId('specialPackDeviceEnabled');
+    function syncDevice() { byId('specialPackDeviceField').hidden = !device.checked; }
+    device.addEventListener('change', syncDevice);
+    syncDevice();
     bindLocaleContent();
     ['channels', 'tags', 'games'].forEach(function (kind) {
       var ids = selectionIds(kind), trigger = byId(ids.trigger);

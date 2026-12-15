@@ -32,7 +32,7 @@
     sameIpLimit: "",
     sameDeviceEnabled: false,
     sameDeviceLimit: "",
-    appType: "all",
+    appType: "",
     agentMode: "unlimited",
     agentIds: [],
     tagMode: "unlimited",
@@ -354,6 +354,8 @@
 
   function applyState(next) {
     state = next;
+    if (state.appType === "all") { state.appType = ""; }
+    window.ActivityAppTypes.populateSelect(pageQuery('[data-ju-field="appType"]'), state.appType);
     pageAll("[data-ju-field]").forEach(function (control) {
       var key = control.getAttribute("data-ju-field");
       if (key === "longTerm") { control.checked = Boolean(state.longTerm); }
