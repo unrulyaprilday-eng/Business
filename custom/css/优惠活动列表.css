@@ -24,6 +24,21 @@ body {
   box-sizing: border-box;
 }
 
+#rechargeGiftSaveFeedback {
+  position: fixed;
+  z-index: 10;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 9px 16px;
+  border: 1px solid #c9ddff;
+  border-radius: 6px;
+  color: #245dcc;
+  background: #f0f6ff;
+  pointer-events: none;
+}
+
 .tabs {
   height: 28px;
   border-bottom: 1px solid #d6dde6;
@@ -63,6 +78,11 @@ body {
   width: 136px;
   padding: 0 26px 0 8px;
   color: #a5adba;
+}
+
+#activityTypeFilter:has(option[value="累计充值送金"]:checked) {
+  width: 232px;
+  color: #303744;
 }
 
 .btn {

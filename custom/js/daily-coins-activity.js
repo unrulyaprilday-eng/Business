@@ -13,7 +13,7 @@
   var pickerDefinitions = {
     channels: { title: "选择渠道", summary: "dcChannelsSummary", placeholder: "请选择渠道" },
     tags: { title: "选择用户标签", summary: "dcTagsSummary", placeholder: "请选择用户标签" },
-    wagerGames: { title: "选择奖金流水适用游戏类型", summary: "dcWagerGamesSummary", placeholder: "请选择游戏类型" },
+    wagerGames: { title: "选择打码适用游戏类型", summary: "dcWagerGamesSummary", placeholder: "请选择游戏类型" },
     additionalGames: { title: "选择附加打码游戏", summary: "dcAdditionalGamesSummary", placeholder: "请选择游戏" },
     excludedGames: { title: "选择排除打码游戏", summary: "dcExcludedGamesSummary", placeholder: "请选择游戏" }
   };
@@ -145,12 +145,12 @@
       row.innerHTML = '<th scope="row" class="dc-slot-index">' + escapeHtml(item.order || "1") + '</th>' +
         '<td><input data-dc-name value="' + escapeHtml(item.name || "金额奖励") + '" aria-label="转盘1奖项名称"></td>' +
         '<td><input data-dc-key value="' + escapeHtml(item.key || ("inner-amount-" + Date.now().toString(36))) + '" aria-label="转盘1奖项标识"></td>' +
-        '<td><input data-dc-value type="number" min="0" step="0.01" value="' + escapeHtml(item.value == null ? "10" : item.value) + '" aria-label="内圈金额"></td>' +
+        '<td><input data-dc-value type="number" min="0" step="0.01" value="' + escapeHtml(item.value == null ? "10" : item.value) + '" aria-label="内圈奖励金额"></td>' +
         '<td><input data-dc-weight type="number" min="0" step="0.01" value="' + escapeHtml(item.weight == null ? "10" : item.weight) + '" aria-label="转盘1奖项权重"></td>' +
         '<td><input data-dc-wager type="number" min="0" step="0.1" value="' + escapeHtml(item.wager == null ? "1" : item.wager) + '" aria-label="转盘1奖励打码倍数"></td>';
     } else {
       row.innerHTML = '<th scope="row" class="dc-slot-index">' + escapeHtml(item.order || "1") + '</th>' +
-        '<td><input data-dc-name value="' + escapeHtml(item.name || "额外金币") + '" aria-label="转盘2奖项名称"></td>' +
+        '<td><input data-dc-name value="' + escapeHtml(item.name || "额外奖励金额") + '" aria-label="转盘2奖项名称"></td>' +
         '<td><input data-dc-key value="' + escapeHtml(item.key || ("outer-coin-" + Date.now().toString(36))) + '" aria-label="转盘2奖项标识"></td>' +
         '<td><select data-dc-mode aria-label="奖励模式"><option value="amount"' + (item.mode !== "multiplier" ? " selected" : "") + '>金额</option><option value="multiplier"' + (item.mode === "multiplier" ? " selected" : "") + '>倍率</option></select></td>' +
         '<td><input data-dc-min type="number" min="0" step="' + (item.mode === "multiplier" ? "0.1" : "0.01") + '" value="' + escapeHtml(item.min == null ? "5" : item.min) + '" aria-label="最小值"></td>' +
@@ -165,7 +165,7 @@
     if (kind === "one") {
       return { order: slot, name: "金额奖励", key: "inner-amount-" + slot, value: slot === 1 ? "10" : slot === 2 ? "20" : "0", weight: slot === 1 ? "70" : slot === 2 ? "30" : "0", wager: "1" };
     }
-    return { order: slot, name: "额外金币", key: "outer-coin-" + slot, mode: "amount", min: slot === 1 ? "5" : "0", max: slot === 1 ? "15" : "0", weight: slot === 1 ? "100" : "0", wager: "1" };
+    return { order: slot, name: "额外奖励金额", key: "outer-coin-" + slot, mode: "amount", min: slot === 1 ? "5" : "0", max: slot === 1 ? "15" : "0", weight: slot === 1 ? "100" : "0", wager: "1" };
   }
   function normalizeAwards(kind, awards) {
     var source = Array.isArray(awards) ? awards : [];
@@ -353,7 +353,7 @@
         if (!numeric(award.weight)) { errors.push(rowLabel + "权重须为非负数。"); }
         else { totalWeight += Number(award.weight); }
         if (!numeric(award.wager)) { errors.push(rowLabel + "奖励打码倍数须为非负数。"); }
-        if (kind === "one" && !numeric(award.value)) { errors.push(rowLabel + "内圈金额须为非负数。"); }
+        if (kind === "one" && !numeric(award.value)) { errors.push(rowLabel + "内圈奖励金额须为非负数。"); }
         if (kind === "two") {
           if (!numeric(award.min) || !numeric(award.max)) { errors.push(rowLabel + "请输入有效的奖励区间。"); }
           else if (Number(award.min) > Number(award.max)) { errors.push(rowLabel + "最小值不能大于最大值。"); }

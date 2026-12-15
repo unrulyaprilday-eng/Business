@@ -95,8 +95,7 @@
                   <label class="ju-field"><span>活动模板</span><input class="cl-input" type="text" value="分享活动（Join us）" disabled></label>
                   <label class="ju-field"><span>活动名称</span><input class="cl-input" type="text" data-ju-field="campaignName" data-ju-editable value="Join us（India）" maxlength="80" required></label>
                   <label class="ju-field"><span>活动标题</span><input class="cl-input" type="text" data-ju-field="title" data-ju-editable value="Join us" maxlength="80" required></label>
-                  <label class="ju-field"><span>中奖金额目标</span><select class="cl-select" data-ju-field="rewardTarget" data-ju-editable required><option value="" selected>请选择</option><option value="balance">余额</option><option value="piggy">存钱罐</option></select></label>
-                  <div class="ju-field ju-field-wide"><span>奖金流水适用游戏类型</span><div class="ju-picker-field"><button class="cl-select ju-picker-trigger" type="button" data-ju-picker-trigger="games" data-ju-editable aria-expanded="false"><span data-ju-picker-summary="games">请选择游戏类型</span><span aria-hidden="true">⌄</span></button><div class="ju-picker-panel" data-ju-picker-panel="games" hidden><div class="ju-picker-options"><label class="ju-picker-option"><input type="checkbox" value="casual" data-ju-game data-ju-editable><span>休闲</span></label><label class="ju-picker-option"><input type="checkbox" value="slots" data-ju-game data-ju-editable><span>老虎机</span></label><label class="ju-picker-option"><input type="checkbox" value="sports" data-ju-game data-ju-editable><span>体育</span></label></div><button class="ju-text-button" type="button" data-ju-action="close-game-picker" data-ju-editable>完成</button></div></div><small>仅所选游戏类型的有效投注计入分享奖励打码量。</small></div>
+                  <div class="ju-field ju-field-wide"><span>打码适用游戏类型</span><div class="ju-picker-field"><button class="cl-select ju-picker-trigger" type="button" data-ju-picker-trigger="games" data-ju-editable aria-expanded="false"><span data-ju-picker-summary="games">请选择游戏类型</span><span aria-hidden="true">⌄</span></button><div class="ju-picker-panel" data-ju-picker-panel="games" hidden><div class="ju-picker-options"><label class="ju-picker-option"><input type="checkbox" value="casual" data-ju-game data-ju-editable><span>休闲</span></label><label class="ju-picker-option"><input type="checkbox" value="slots" data-ju-game data-ju-editable><span>老虎机</span></label><label class="ju-picker-option"><input type="checkbox" value="sports" data-ju-game data-ju-editable><span>体育</span></label></div><button class="ju-text-button" type="button" data-ju-action="close-game-picker" data-ju-editable>完成</button></div></div><small>仅所选游戏类型的有效投注计入分享奖励打码量。</small></div>
                   <div class="ju-field ju-status-field"><span>活动状态</span><div class="ju-status-control"><button class="cl-switch-button is-on" type="button" role="switch" aria-label="活动状态" aria-checked="true" data-ju-switch="activityEnabled" data-ju-editable></button><span data-ju-switch-text="activityEnabled">开启</span></div></div>
                 </div>
               </section>
@@ -111,8 +110,8 @@
                     <label class="ju-channel-card"><img src="custom/assets/share-config/x.svg" alt=""><span>X / Twitter</span><input type="checkbox" data-ju-channel="x" data-ju-editable checked><em>已启用</em></label>
                     <label class="ju-channel-card"><img src="custom/assets/share-config/line.svg" alt=""><span>LINE</span><input type="checkbox" data-ju-channel="line" data-ju-editable checked><em>已启用</em></label>
                   </div><small>渠道入口优先级：WhatsApp → Telegram → X → LINE</small></fieldset>
-                  <fieldset class="ju-field ju-fieldset"><legend>派奖方式</legend><div class="ju-radio-row"><label><input class="ju-radio" type="radio" name="juRewardMode" value="immediate" data-ju-editable><span>立即派奖</span></label><label><input class="ju-radio" type="radio" name="juRewardMode" value="claim" data-ju-editable><span>玩家领取</span></label></div><small>派奖方式及其与打码的关联时点待产品确认。</small></fieldset>
-                  <label class="ju-field" data-ju-daily-limit><span>每日领取次数</span><input class="cl-input" type="number" min="1" step="1" data-ju-field="dailyClaimLimit" data-ju-editable placeholder="填写次数"><small>玩家领取模式下生效。</small></label>
+                  <div class="ju-field"><span>奖励发放</span><div class="ju-status-control">自动通过站内邮件派发</div><small>发放成功后，活动弹窗提示玩家查收邮件。</small></div>
+                  <label class="ju-field"><span>每日派奖次数</span><input class="cl-input" type="number" min="1" step="1" data-ju-field="dailyClaimLimit" data-ju-editable required placeholder="填写次数"><small>达到上限后仍可分享，当天不再派发奖励。</small></label>
                   <fieldset class="ju-field ju-field-wide ju-fieldset"><legend>参与活动 APP</legend><div class="ju-check-row"><label><input type="checkbox" data-ju-app="iOS" data-ju-editable checked><span>iOS</span></label><label><input type="checkbox" data-ju-app="Android" data-ju-editable checked><span>Android</span></label><label><input type="checkbox" data-ju-app="PC" data-ju-editable checked><span>PC</span></label></div></fieldset>
                   <fieldset class="ju-field ju-fieldset"><legend>KYC 认证领取奖励</legend><select class="cl-select" data-ju-field="kycRequired" data-ju-editable><option value="" selected>待确认</option><option value="no">关闭</option><option value="yes">开启</option></select><small>默认值与生效条件待产品确认。</small></fieldset>
                   <label class="ju-field"><span>同 IP 参与数量限制</span><input class="cl-input" type="number" min="1" step="1" data-ju-field="sameIpLimit" data-ju-editable placeholder="填写上限"><small>计数对象、周期及 0 值含义待确认。</small></label>
@@ -140,13 +139,13 @@
               </section>
 
               <section class="ju-section" id="ju-reward" aria-labelledby="juRewardTitle">
-                <div class="ju-section-heading"><div><h3 id="juRewardTitle">奖金配置</h3><p>奖励金额在区间内随机确定，按金额与打码倍数计算流水要求。</p></div></div>
+                <div class="ju-section-heading"><div><h3 id="juRewardTitle">奖金配置</h3><p>奖励金额币种跟随站点配置；奖励金额在区间内随机确定，按奖励金额与打码倍数计算所需打码量。</p></div></div>
                 <div class="ju-form-grid ju-reward-grid">
                   <label class="ju-field"><span>最低奖励金额</span><input class="cl-input" type="number" min="0.01" step="0.01" data-ju-field="minReward" data-ju-editable placeholder="填写最低金额"></label>
                   <label class="ju-field"><span>最高奖励金额</span><input class="cl-input" type="number" min="0.01" step="0.01" data-ju-field="maxReward" data-ju-editable placeholder="填写最高金额"></label>
                   <label class="ju-field"><span>奖励打码倍数</span><input class="cl-input" type="number" min="0.01" step="0.01" data-ju-field="wagerMultiplier" data-ju-editable placeholder="填写倍数"></label>
                 </div>
-                <div class="ju-formula"><span>打码量计算</span><strong>W = A × M</strong><small>W 为打码量，A 为实际奖励金额，M 为打码倍数。</small></div>
+                <div class="ju-formula"><span>所需打码量</span><strong>W = A × M</strong><small>W 为所需打码量，A 为实际奖励金额，M 为打码倍数；金额币种沿用站点配置。</small></div>
               </section>
 
               <section class="ju-section" id="ju-description" aria-labelledby="juDescriptionTitle">

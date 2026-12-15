@@ -43,7 +43,7 @@
     app: { label: '下载 / 使用官方 App', kind: 'once', prefix: '下载 / 使用官方 App' }
   };
   var INVITE_TYPES = ['phone', 'email', 'depositAmount', 'wagerAmount'];
-  var initialTasks = defaultInitialTasks();
+  var initialTasks = [];
   var personalTasks = defaultPersonalTasks();
   var invitationTasks = defaultInvitationTasks();
 
@@ -55,12 +55,6 @@
     return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
   function isInteger(value, min) { return /^\d+$/.test(String(value)) && Number.isSafeInteger(Number(value)) && Number(value) >= min; }
-  function defaultInitialTasks() {
-    return [
-      { id: 'initial-official', name: '官方赠送', description: '活动开始后可手动领取', rewardCuts: 1 },
-      { id: 'initial-premium', name: '精英玩家赠送', description: '活动开始后可手动领取', rewardCuts: 1 }
-    ];
-  }
   function defaultPersonalTasks() {
     return [
       { id: 'default-deposit', type: 'depositCount', threshold: '3', rewardCuts: 1, isDefault: true },
@@ -123,7 +117,7 @@
       kind === 'appTypes' ? 'bargainAppTypes' : 'bargainGameTypes';
     var placeholder = kind === 'channels' ? '请选择渠道' :
       kind === 'tags' ? '请选择限制标签' :
-      kind === 'appTypes' ? '请选择 App 类型' : '请选择适用游戏类型';
+      kind === 'appTypes' ? '请选择 App 类型' : '请选择打码适用游戏类型';
     return {
       trigger: prefix + 'Trigger',
       summary: prefix + 'Summary',
@@ -182,7 +176,7 @@
   }
   function normalizeRecord(record) {
     var normalized = copy(record);
-    var oldInitial = Array.isArray(normalized.initialTasks) ? normalized.initialTasks : defaultInitialTasks();
+    var oldInitial = Array.isArray(normalized.initialTasks) ? normalized.initialTasks : [];
     normalized.initialTasks = oldInitial.map(function (task, index) {
       var legacyNames = { officialCut: '官方赠送', premiumGift: '精英玩家赠送' };
       return {
@@ -547,7 +541,7 @@
     if (record.userTagRestriction.mode !== 'unlimited' && !record.userTagRestriction.tags.length) { return '选择标签限制方式后，请至少选择一个标签。'; }
     if (!isInteger(record.sameDeviceLimit, 0)) { return '同设备参与限制须为不小于 0 的整数。'; }
     if (decimalHundredths(record.wagerMultiple, true) === null) { return '打码倍数须不小于 0，最多保留 2 位小数。'; }
-    if (Number(record.wagerMultiple) > 0 && !record.wagerGameTypes.length) { return '打码倍数大于 0 时，至少选择一种适用游戏类型。'; }
+    if (Number(record.wagerMultiple) > 0 && !record.wagerGameTypes.length) { return '打码倍数大于 0 时，至少选择一种打码适用游戏类型。'; }
     var minPercent = decimalHundredths(record.initialPercentMin, true), maxPercent = decimalHundredths(record.initialPercentMax, true);
     if (minPercent === null || maxPercent === null || minPercent >= 10000 || maxPercent >= 10000 || minPercent > maxPercent) { return '初始百分比须在 0 至 99.99 之间，且最小值不能大于最大值。'; }
     var initial = initialCutsFor(record.initialTasks);
@@ -574,7 +568,7 @@
           '<td>' + taskActions(task, 'initial') + '</td></tr>';
       }
       return '<tr' + attrs + '><td>' + escapeHtml(task.name) + '</td><td>' + escapeHtml(task.description) + '</td><td>' + escapeHtml(task.rewardCuts) + ' 刀</td><td>' + taskActions(task, 'initial') + '</td></tr>';
-    }).join('') : '<tr><td class="ba-empty" colspan="4">暂无初始赠送任务，可新增任务。</td></tr>';
+    }).join('') : '<tr><td class="ba-empty" colspan="4">未配置初始赠送任务，会员可通过个人任务和邀请任务获得砍刀。</td></tr>';
     personalBody.innerHTML = personalTasks.length ? personalTasks.map(function (task) {
       var attrs = ' data-ba-kind="personal" data-ba-task="' + escapeHtml(task.id) + '"';
       if (task.editing) {
@@ -606,9 +600,12 @@
         return escapeHtml(TYPES[condition.type] && TYPES[condition.type].kind === 'amount' ? taskCondition(condition) : TYPES[condition.type] ? TYPES[condition.type].label : condition.type);
       }).join(' + ') + '</td><td>' + escapeHtml(task.rewardCuts) + ' 刀</td><td>' + taskActions(task, 'invitation') + '</td></tr>';
     }).join('') : '<tr><td class="ba-empty" colspan="4">暂无邀请任务，可添加任务。</td></tr>';
-    var total = initialCutsFor(initialTasks);
-    byId('bargainInitialCuts').textContent = total === null ? '配置异常' : total + ' 刀';
-    byId('bargainInitialTotal').textContent = total === null ? '配置异常' : total + ' 刀';
+    var clearInitial = byId('bargainClearInitial');
+    clearInitial.hidden = isReadOnly || !initialTasks.some(function (task) { return !task.draft; });
+    clearInitial.disabled = Boolean(editor);
+    all('[data-ba-add], [data-ba-edit], [data-ba-delete]', byId('bargainForm')).forEach(function (button) {
+      button.disabled = isReadOnly || Boolean(editor);
+    });
     syncProgress();
   }
   function taskActions(task, kind) {
@@ -978,7 +975,15 @@
     byId('bargainDescription').addEventListener('input', updateDescriptionCount);
     form.addEventListener('click', function (event) {
       var button = event.target.closest('button');
-      if (!button) { return; }
+      if (!button || isReadOnly) { return; }
+      if (button.id === 'bargainClearInitial') {
+        if (editor || !initialTasks.length || !window.confirm('确定清空全部 ' + initialTasks.length + ' 项初始赠送任务吗？保存活动后生效。')) { return; }
+        initialTasks = [];
+        renderTasks();
+        clearError();
+        form.querySelector('[data-ba-add="initial"]').focus();
+        return;
+      }
       if (button.hasAttribute('data-ba-add')) { beginTask(button.getAttribute('data-ba-add'), null); return; }
       var kind = button.getAttribute('data-ba-kind');
       var tasks = kind === 'initial' ? initialTasks : kind === 'personal' ? personalTasks : invitationTasks;

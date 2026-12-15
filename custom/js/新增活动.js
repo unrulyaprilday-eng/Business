@@ -8,7 +8,7 @@
     "\u8fde\u7eed\u6311\u6218": 5,
     "\u7ea2\u5305\u96e8": 6,
     "\u6708\u7b7e\u5230\u6d3b\u52a8": 7,
-    "\u5145\u503c\u9001\u91d1": 8,
+    "累计充值送金": 8,
     "\u5468\u5361": 9,
     "\u5956\u52b1\u8f6c\u76d8": 10,
     "\u5e78\u8fd0\u8f6c\u76d8": 14,
@@ -49,54 +49,6 @@
     var node = document.querySelector("#" + id + "_text span");
     if (node && node.textContent !== text) {
       node.textContent = text;
-    }
-  }
-
-  function createRewardTargetField(stateIndex) {
-    var field = document.createElement("div");
-    var inputName = "activityRewardTarget" + stateIndex;
-
-    field.className = "custom-field activity-reward-target";
-    field.setAttribute("data-activity-reward-target", String(stateIndex));
-    field.innerHTML = [
-      "<span>\u4e2d\u5956\u91d1\u989d\u76ee\u6807</span>",
-      '<div class="custom-radio-group">',
-      '<label><input type="radio" name="' + inputName + '" value="\u4f59\u989d" checked>\u4f59\u989d</label>',
-      '<label><input type="radio" name="' + inputName + '" value="\u5b58\u94b1\u7f50">\u5b58\u94b1\u7f50</label>',
-      "</div>"
-    ].join("");
-    return field;
-  }
-
-  function ensureRewardTargetFields() {
-    var stateIndex;
-
-    for (stateIndex = 0; stateIndex <= 5; stateIndex += 1) {
-      var state = document.getElementById("u6_state" + stateIndex);
-      var content;
-      var grid;
-      var field;
-
-      if (!state) {
-        continue;
-      }
-
-      if (state.querySelector("[data-activity-reward-target]")) {
-        continue;
-      }
-
-      field = createRewardTargetField(stateIndex);
-      grid = state.querySelector(".custom-relief-grid, .custom-share-grid");
-      if (grid) {
-        grid.insertBefore(field, grid.children[2] || null);
-        continue;
-      }
-
-      content = document.getElementById("u6_state" + stateIndex + "_content");
-      if (content) {
-        field.classList.add("activity-reward-target-legacy");
-        content.appendChild(field);
-      }
     }
   }
 
@@ -168,7 +120,7 @@
     var isChallenge = template === "\u8fde\u7eed\u6311\u6218";
     var isRedPacket = template === "\u7ea2\u5305\u96e8";
     var isMonthlyCheckin = template === "\u6708\u7b7e\u5230\u6d3b\u52a8";
-    var isRechargeGift = template === "\u5145\u503c\u9001\u91d1";
+    var isRechargeGift = template === "累计充值送金";
     var isWeeklyCard = template === "\u5468\u5361";
     var isLuckyWheel = template === "\u5e78\u8fd0\u8f6c\u76d8";
     var isRewardWheel = template === "\u5956\u52b1\u8f6c\u76d8";
@@ -214,6 +166,17 @@
       (type.value === "recharge" ? "\u5145\u503c\u6392\u884c\u699c" : "\u9080\u8bf7\u6392\u884c\u699c");
   }
 
+  // First visit, before the channel management page has initialized its store.
+  window.activityChannelDefaults = function () {
+    return [
+      ["CH1001", "Facebook 印度主渠道（AAAA）"],
+      ["CH1002", "TikTok 短视频渠道（CCCC）"],
+      ["CH1003", "Google 品牌搜索（DDDD）"],
+      ["CH1004", "PWA 自然推广（PWA01）"],
+      ["CH1005", "Facebook 游戏试玩（APK01）"]
+    ];
+  };
+
   function bindRankActivity() {
     var body = document.getElementById("rankRewardTiers");
     var form = document.getElementById("rankActivityForm");
@@ -228,13 +191,6 @@
     var demoOccupiedKeys = { "bet:month": true, "recharge:week": true, "invite:day": true };
     var restrictionCatalog = { channels: [], tags: [] };
     var restrictionValues = { channels: [], tags: [] };
-    var demoChannels = [
-      ["CH1001", "Facebook 印度主渠道（AAAA）"],
-      ["CH1002", "TikTok 短视频渠道（CCCC）"],
-      ["CH1003", "Google 品牌搜索（DDDD）"],
-      ["CH1004", "PWA 自然推广（PWA01）"],
-      ["CH1005", "Facebook 游戏试玩（APK01）"]
-    ];
     if (!body || !form || !error || !add) { return; }
     if (rankType) { rankType.addEventListener("change", syncRankType); }
     function syncLongTermFields() {
@@ -258,7 +214,7 @@
           });
         }
       } catch (channelError) { restrictionCatalog.channels = []; }
-      if (!restrictionCatalog.channels.length) { restrictionCatalog.channels = demoChannels.slice(); }
+      if (!restrictionCatalog.channels.length) { restrictionCatalog.channels = window.activityChannelDefaults(); }
       try {
         var tagStore = window.MemberTagStore;
         var tags = tagStore && typeof tagStore.getTags === "function" ? tagStore.getTags() : [];
@@ -973,7 +929,7 @@
     row.innerHTML = [
       "<td><select class=\"challenge-task-type-select\">" + getChallengeTaskTypeOptions(type) + "</select></td>",
       "<td><div class=\"challenge-condition\"><span class=\"challenge-condition-label\">" + meta.label + "</span><input type=\"number\" value=\"" + meta.condition + "\" min=\"1\"><span class=\"challenge-condition-unit\">" + meta.unit + "</span></div></td>",
-      "<td class=\"challenge-row-reward\"><select class=\"challenge-reward-type\"><option value=\"\u91d1\u989d\">\u91d1\u989d</option><option value=\"\u5b58\u94b1\u7f50\">\u5b58\u94b1\u7f50</option><option value=\"\u4f18\u60e0\u5238\">\u4f18\u60e0\u5238</option></select><span class=\"challenge-unified-label\">\u5168\u90e8\u4efb\u52a1\u5b8c\u6210\u540e\u7edf\u4e00\u53d1\u653e</span></td>",
+      "<td class=\"challenge-row-reward\"><select class=\"challenge-reward-type\"><option value=\"\u91d1\u989d\">\u91d1\u989d</option><option value=\"\u4f18\u60e0\u5238\">\u4f18\u60e0\u5238</option></select><span class=\"challenge-unified-label\">\u5168\u90e8\u4efb\u52a1\u5b8c\u6210\u540e\u7edf\u4e00\u53d1\u653e</span></td>",
       "<td class=\"challenge-row-reward\"><input class=\"challenge-reward-value\" type=\"number\" value=\"5\" min=\"0\" step=\"0.01\"><span class=\"challenge-unified-label\">--</span></td>",
       "<td class=\"challenge-order-cell\"><span class=\"challenge-order-index\">" + orderIndex + "</span><span class=\"challenge-order-actions\"><button type=\"button\" data-challenge-move-up title=\"\u4e0a\u79fb\u4efb\u52a1\" aria-label=\"\u4e0a\u79fb\u4efb\u52a1\">\u2191</button><button type=\"button\" data-challenge-move-down title=\"\u4e0b\u79fb\u4efb\u52a1\" aria-label=\"\u4e0b\u79fb\u4efb\u52a1\">\u2193</button></span></td>",
       "<td><button class=\"challenge-row-action danger\" type=\"button\" data-challenge-delete-task>\u5220\u9664</button></td>"
@@ -1011,6 +967,10 @@
       if (up) { up.disabled = index === 0; }
       if (down) { down.disabled = index === rowList.length - 1; }
     });
+  }
+
+  function challengeRewardType(value) {
+    return value === "优惠券" ? "优惠券" : "金额";
   }
 
   function syncChallengeRewardControl(row) {
@@ -1308,14 +1268,14 @@
     (record.tasks || []).forEach(function (task, index) {
       var row = createChallengeTaskRow(task.taskType, index + 1);
       row.querySelector(".challenge-condition input").value = task.condition;
-      row.querySelector(".challenge-reward-type").value = task.rewardType;
+      row.querySelector(".challenge-reward-type").value = challengeRewardType(task.rewardType);
       rows.appendChild(row);
       syncChallengeRewardControl(row);
       row.querySelector(".challenge-reward-value").value = task.rewardValue;
     });
     savedGrandReward = record.grandReward || record.unifiedReward;
     if (savedGrandReward) {
-      document.getElementById("challengeGrandRewardType").value = savedGrandReward.type || "\u91d1\u989d";
+      document.getElementById("challengeGrandRewardType").value = challengeRewardType(savedGrandReward.type);
       syncChallengeGrandRewardControl();
       document.getElementById("challengeGrandRewardValue").value = savedGrandReward.value || "50";
     }
@@ -1457,7 +1417,6 @@
       id: new URLSearchParams(window.location.search).get("monthlyCheckinId") || "monthly-checkin-" + Date.now(),
       name: document.getElementById("monthCheckinName").value.trim(),
       title: document.getElementById("monthCheckinTitle").value.trim(),
-      rewardTarget: getCheckedValue("activityRewardTarget7", "\u4f59\u989d"),
       startTime: document.getElementById("monthCheckinStartTime").value,
       endTime: document.getElementById("monthCheckinLongTerm").checked ? "" : document.getElementById("monthCheckinEndTime").value,
       endTimeFallback: document.getElementById("monthCheckinEndTime").dataset.longTermFallback || "",
@@ -1560,9 +1519,6 @@
     if (!record) { return; }
     document.getElementById("monthCheckinName").value = record.name || "";
     document.getElementById("monthCheckinTitle").value = record.title || "";
-    Array.prototype.forEach.call(document.querySelectorAll('input[name="activityRewardTarget7"]'), function (input) {
-      input.checked = input.value === (record.rewardTarget === "\u5b58\u94b1\u7f50" ? "\u5b58\u94b1\u7f50" : "\u4f59\u989d");
-    });
     document.getElementById("monthCheckinStartTime").value = record.startTime || "";
     endTimeInput.dataset.longTermFallback = record.endTimeFallback || record.endTime || endTimeInput.dataset.longTermFallback || "";
     endTimeInput.value = record.longTerm ? "" : (record.endTime || endTimeInput.dataset.longTermFallback);
@@ -1709,7 +1665,6 @@
     var select = document.getElementById("u3012_input");
 
     setText("u3011", "\u6d3b\u52a8\u6a21\u677f");
-    ensureRewardTargetFields();
     Array.prototype.forEach.call(document.querySelectorAll(".custom-relief-table"), bindReliefRewardTable);
     bindActivityOgSelection();
     bindCustomActivityJump();
@@ -1740,8 +1695,9 @@
       if (new URLSearchParams(window.location.search).has("monthlyCheckinId")) {
         select.value = "\u6708\u7b7e\u5230\u6d3b\u52a8";
       }
-      if (new URLSearchParams(window.location.search).has("rechargeGiftId")) {
-        select.value = "\u5145\u503c\u9001\u91d1";
+      var rechargeQuery = new URLSearchParams(window.location.search);
+      if (rechargeQuery.has("rechargeGiftId") || ["充值送金", "累计充值送金"].includes(rechargeQuery.get("template"))) {
+        select.value = "累计充值送金";
       }
       if (new URLSearchParams(window.location.search).has("weeklyCardId")) {
         select.value = "\u5468\u5361";

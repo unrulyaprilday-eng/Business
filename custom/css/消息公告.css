@@ -190,7 +190,11 @@ textarea:focus {
 .push-table th:nth-child(7) { width: 145px; }
 .push-table th:nth-child(8) { width: 215px; }
 .push-table th:nth-child(9) { width: 160px; }
-.push-table th:nth-child(10) { width: 140px; }
+.push-table th:nth-child(10) { width: 210px; }
+.push-table td:nth-child(10), [data-inbox-attachments] {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .push-table th:nth-child(11) { width: 125px; }
 
 .push-page #manualMessagesPanel .table-wrap { height: calc(100vh - 180px); }
@@ -470,8 +474,30 @@ textarea:focus {
   font-weight: 500;
 }
 
-#attachmentCoupon {
-  width: 280px;
+#couponRows {
+  flex: 0 0 100%;
+  display: grid;
+  gap: 8px;
+}
+
+.message-coupon-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.message-coupon-row select {
+  width: 410px;
+}
+
+.message-coupon-row input {
+  width: 96px;
+}
+
+#addCoupon:disabled {
+  color: #8996a9;
+  cursor: not-allowed;
 }
 
 .message-attachment-empty {

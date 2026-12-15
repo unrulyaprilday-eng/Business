@@ -278,7 +278,7 @@
     row.appendChild(heading);
     [
       { field: "depositAmount", className: "fr-amount", min: "0.01", step: "0.01", label: "充值金额" },
-      { field: "bonusAmount", className: "fr-reward", min: "0.01", step: "0.01", label: "赠金" },
+      { field: "bonusAmount", className: "fr-reward", min: "0.01", step: "0.01", label: "奖励金额" },
       { field: "wagerMultiple", className: "fr-multiple", min: "0", step: "0.01", label: "赠金打码倍数" }
     ].forEach(function (meta) {
       var cell = document.createElement("td");
@@ -314,7 +314,7 @@
       var label = "第" + (index + 1) + "档";
       row.querySelector("th").textContent = label;
       ["depositAmount", "bonusAmount", "wagerMultiple", "purchaseLimit"].forEach(function (field) {
-        row.querySelector('[data-fr-tier-field="' + field + '"]').setAttribute("aria-label", label + ({ depositAmount: "充值金额", bonusAmount: "赠金", wagerMultiple: "赠金打码倍数", purchaseLimit: "限购次数" }[field]));
+        row.querySelector('[data-fr-tier-field="' + field + '"]').setAttribute("aria-label", label + ({ depositAmount: "充值金额", bonusAmount: "奖励金额", wagerMultiple: "赠金打码倍数", purchaseLimit: "限购次数" }[field]));
       });
       var remove = row.querySelector("[data-remove-tier]");
       remove.hidden = readOnly || rows.length === 1;
@@ -592,7 +592,7 @@
     } else if (["registration", "daily"].indexOf(record.packageMode) < 0 || !/^\d+$/.test(String(record.timeLimitHours)) || !Number.isSafeInteger(Number(record.timeLimitHours)) || Number(record.timeLimitHours) < 1) {
       return { message: "礼包限时时长须为大于 0 的整数小时。", control: byId("firstRechargeLimitHours") };
     }
-    if (!record.gameTypes.length) { return { message: "至少选择一种奖金流水适用游戏类型。", control: document.querySelector('[data-fr-game]') }; }
+    if (!record.gameTypes.length) { return { message: "至少选择一种打码适用游戏类型。", control: document.querySelector('[data-fr-game]') }; }
     if (record.participation.mode !== "all" && !record.participation.vipLevels.length) { return { message: "请选择至少一个参与 VIP 等级。", control: document.querySelector('[data-fr-vip]') }; }
     if (record.agentRestriction.mode !== "unlimited" && !record.agentRestriction.targets.length) { return { message: "选择代理限制后至少选择一个渠道。", control: byId("firstRechargeChannelsTrigger") }; }
     if (record.userTagRestriction.mode !== "unlimited" && !record.userTagRestriction.tags.length) { return { message: "选择标签限制后至少选择一个用户标签。", control: byId("firstRechargeTagsTrigger") }; }

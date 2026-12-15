@@ -15,9 +15,10 @@
     <link href="custom/css/daily-coins-activity.css" type="text/css" rel="stylesheet"/>
     <link href="custom/css/flash-rebate-activity.css?v=20261208-no-duplicate-header" type="text/css" rel="stylesheet"/>
     <link href="custom/css/special-offer-activity.css" type="text/css" rel="stylesheet"/>
-    <link href="custom/css/bargain-activity.css" type="text/css" rel="stylesheet"/>
+    <link href="custom/css/bargain-activity.css?v=20261214-initial-tasks" type="text/css" rel="stylesheet"/>
     <link href="custom/css/new-activity-layout.css" type="text/css" rel="stylesheet"/>
     <link href="custom/css/reward-wheel-activity.css" type="text/css" rel="stylesheet"/>
+    <link href="custom/css/red-packet-activity.css" type="text/css" rel="stylesheet"/>
     <link href="https://demo.axureux.com/fontawesome/5.7.2/pro/css/all.min.css" type="text/css" rel="stylesheet" media="print" onload="this.media='all'"/>
     <script src="resources/scripts/jquery-3.7.1.min.js"></script>
     <script src="resources/scripts/axure/axQuery.js"></script>
@@ -125,7 +126,7 @@
                     <div class="fr-field fr-choice-field"><span>活动状态</span><div class="fr-choice-set" role="radiogroup" aria-label="活动状态"><label><input type="radio" name="firstRechargeStatus" value="enabled" checked>开启</label><label><input type="radio" name="firstRechargeStatus" value="disabled">关闭</label></div></div>
                     <label class="fr-field"><span>活动名称</span><input id="firstRechargeName" maxlength="40" value="首充礼包" required></label>
                     <label class="fr-field"><span>活动标题</span><input id="firstRechargeTitle" maxlength="60" value="首充礼包" required></label>
-                    <div class="fr-field fr-wide fr-game-field"><span>奖金流水适用游戏类型</span><div><div class="fr-check-grid" role="group" aria-label="奖金流水适用游戏类型">
+                    <div class="fr-field fr-wide fr-game-field"><span>打码适用游戏类型</span><div><div class="fr-check-grid" role="group" aria-label="打码适用游戏类型">
                       <label><input type="checkbox" data-fr-game="小游戏" checked>小游戏</label><label><input type="checkbox" data-fr-game="彩票" checked>彩票</label><label><input type="checkbox" data-fr-game="电子" checked>电子</label><label><input type="checkbox" data-fr-game="棋牌" checked>棋牌</label><label><input type="checkbox" data-fr-game="捕鱼" checked>捕鱼</label><label><input type="checkbox" data-fr-game="视讯" checked>视讯</label><label><input type="checkbox" data-fr-game="体育" checked>体育</label>
                     </div><p class="fr-hint">只有所选游戏类型的有效投注计入本活动赠金流水。</p></div></div>
                   </div>
@@ -163,12 +164,12 @@
                 <section id="firstRechargeRewardSection" class="fr-section">
                   <div class="fr-section-head"><div><h3>充值奖励档位</h3><p class="fr-section-note">按充值金额递增配置各档奖励和限购次数</p></div><button class="fr-add-tier" id="firstRechargeAddTier" type="button"><span aria-hidden="true">＋</span> 添加档位</button></div>
                   <p class="fr-hint">实际到账 = 充值金额 + 赠金；折数 = 充值金额 ÷ 实际到账 × 10，金额变更时自动重算。限购次数按会员和档位分别累计。</p>
-                  <div class="fr-table-wrap"><table class="fr-table"><thead><tr><th scope="col">档位</th><th scope="col">充值金额（Rp）</th><th scope="col">赠金（Rp）</th><th scope="col">赠金打码倍数</th><th scope="col">实际到账</th><th scope="col">折扣</th><th scope="col">限购次数</th><th scope="col"><span class="fr-sr-only">删除档位</span></th></tr></thead><tbody id="firstRechargeTiers">
-                    <tr data-tier-id="tier-50000"><th scope="row">第 1 档</th><td><input class="fr-amount" type="number" min="0.01" step="0.01" value="50000" data-fr-tier-field="depositAmount" aria-label="第1档充值金额" required></td><td><input class="fr-reward" type="number" min="0.01" step="0.01" value="10000" data-fr-tier-field="bonusAmount" aria-label="第1档赠金" required></td><td><input class="fr-multiple" type="number" min="0" step="0.01" value="2" data-fr-tier-field="wagerMultiple" aria-label="第1档赠金打码倍数" required></td><td><output data-fr-derived="receipt">60,000</output></td><td><output data-fr-derived="discount">8.33 折</output></td><td><input class="fr-limit" type="number" min="1" step="1" value="1" data-fr-tier-field="purchaseLimit" aria-label="第1档限购次数" required></td><td><button class="fr-delete-tier" type="button" data-remove-tier aria-label="删除第1档" hidden>删除</button></td></tr>
-                    <tr data-tier-id="tier-100000"><th scope="row">第 2 档</th><td><input class="fr-amount" type="number" min="0.01" step="0.01" value="100000" data-fr-tier-field="depositAmount" aria-label="第2档充值金额" required></td><td><input class="fr-reward" type="number" min="0.01" step="0.01" value="20000" data-fr-tier-field="bonusAmount" aria-label="第2档赠金" required></td><td><input class="fr-multiple" type="number" min="0" step="0.01" value="3" data-fr-tier-field="wagerMultiple" aria-label="第2档赠金打码倍数" required></td><td><output data-fr-derived="receipt">120,000</output></td><td><output data-fr-derived="discount">8.33 折</output></td><td><input class="fr-limit" type="number" min="1" step="1" value="1" data-fr-tier-field="purchaseLimit" aria-label="第2档限购次数" required></td><td><button class="fr-delete-tier" type="button" data-remove-tier aria-label="删除第2档">删除</button></td></tr>
-                    <tr data-tier-id="tier-200000"><th scope="row">第 3 档</th><td><input class="fr-amount" type="number" min="0.01" step="0.01" value="200000" data-fr-tier-field="depositAmount" aria-label="第3档充值金额" required></td><td><input class="fr-reward" type="number" min="0.01" step="0.01" value="50000" data-fr-tier-field="bonusAmount" aria-label="第3档赠金" required></td><td><input class="fr-multiple" type="number" min="0" step="0.01" value="5" data-fr-tier-field="wagerMultiple" aria-label="第3档赠金打码倍数" required></td><td><output data-fr-derived="receipt">250,000</output></td><td><output data-fr-derived="discount">8.00 折</output></td><td><input class="fr-limit" type="number" min="1" step="1" value="1" data-fr-tier-field="purchaseLimit" aria-label="第3档限购次数" required></td><td><button class="fr-delete-tier" type="button" data-remove-tier aria-label="删除第3档">删除</button></td></tr>
+                  <div class="fr-table-wrap"><table class="fr-table"><thead><tr><th scope="col">档位</th><th scope="col">充值金额（Rp）</th><th scope="col">奖励金额（Rp）</th><th scope="col">赠金打码倍数</th><th scope="col">实际到账</th><th scope="col">折扣</th><th scope="col">限购次数</th><th scope="col"><span class="fr-sr-only">删除档位</span></th></tr></thead><tbody id="firstRechargeTiers">
+                    <tr data-tier-id="tier-50000"><th scope="row">第 1 档</th><td><input class="fr-amount" type="number" min="0.01" step="0.01" value="50000" data-fr-tier-field="depositAmount" aria-label="第1档充值金额" required></td><td><input class="fr-reward" type="number" min="0.01" step="0.01" value="10000" data-fr-tier-field="bonusAmount" aria-label="第1档奖励金额" required></td><td><input class="fr-multiple" type="number" min="0" step="0.01" value="2" data-fr-tier-field="wagerMultiple" aria-label="第1档赠金打码倍数" required></td><td><output data-fr-derived="receipt">60,000</output></td><td><output data-fr-derived="discount">8.33 折</output></td><td><input class="fr-limit" type="number" min="1" step="1" value="1" data-fr-tier-field="purchaseLimit" aria-label="第1档限购次数" required></td><td><button class="fr-delete-tier" type="button" data-remove-tier aria-label="删除第1档" hidden>删除</button></td></tr>
+                    <tr data-tier-id="tier-100000"><th scope="row">第 2 档</th><td><input class="fr-amount" type="number" min="0.01" step="0.01" value="100000" data-fr-tier-field="depositAmount" aria-label="第2档充值金额" required></td><td><input class="fr-reward" type="number" min="0.01" step="0.01" value="20000" data-fr-tier-field="bonusAmount" aria-label="第2档奖励金额" required></td><td><input class="fr-multiple" type="number" min="0" step="0.01" value="3" data-fr-tier-field="wagerMultiple" aria-label="第2档赠金打码倍数" required></td><td><output data-fr-derived="receipt">120,000</output></td><td><output data-fr-derived="discount">8.33 折</output></td><td><input class="fr-limit" type="number" min="1" step="1" value="1" data-fr-tier-field="purchaseLimit" aria-label="第2档限购次数" required></td><td><button class="fr-delete-tier" type="button" data-remove-tier aria-label="删除第2档">删除</button></td></tr>
+                    <tr data-tier-id="tier-200000"><th scope="row">第 3 档</th><td><input class="fr-amount" type="number" min="0.01" step="0.01" value="200000" data-fr-tier-field="depositAmount" aria-label="第3档充值金额" required></td><td><input class="fr-reward" type="number" min="0.01" step="0.01" value="50000" data-fr-tier-field="bonusAmount" aria-label="第3档奖励金额" required></td><td><input class="fr-multiple" type="number" min="0" step="0.01" value="5" data-fr-tier-field="wagerMultiple" aria-label="第3档赠金打码倍数" required></td><td><output data-fr-derived="receipt">250,000</output></td><td><output data-fr-derived="discount">8.00 折</output></td><td><input class="fr-limit" type="number" min="1" step="1" value="1" data-fr-tier-field="purchaseLimit" aria-label="第3档限购次数" required></td><td><button class="fr-delete-tier" type="button" data-remove-tier aria-label="删除第3档">删除</button></td></tr>
                   </tbody></table></div>
-                  <ul class="fr-rules"><li>仅从本活动入口发起且支付成功的订单计入对应档位；普通充值和失败订单不计次。</li><li>本次订单只发放充值本金与本档赠金，不叠加普通充值赠送、充值券、首充奖励或充值送金。</li><li>赠金流水按本档赠金 × 打码倍数计算，只有所选游戏类型的有效投注计入；同一成功订单只结算一次。</li><li>修改活动配置前已开启的会员礼包窗口继续使用原规则。</li></ul>
+                  <ul class="fr-rules"><li>仅从本活动入口发起且支付成功的订单计入对应档位；普通充值和失败订单不计次。</li><li>本次订单只发放充值本金与本档赠金，不叠加普通充值赠送、充值券、首充奖励或充值送金。</li><li>所需打码量按本档奖励金额 × 打码倍数计算，只有所选游戏类型的有效投注计入；同一成功订单只结算一次。</li><li>修改活动配置前已开启的会员礼包窗口继续使用原规则。</li></ul>
                 </section>
                 <section id="firstRechargeDescriptionSection" class="fr-section">
                   <div class="fr-section-heading"><div><h3>活动说明</h3><p>按语言分别维护活动简介、入口图和说明内容</p></div></div>
@@ -275,8 +276,7 @@
                 <section class="ra-section">
                   <h3>奖励通用设置</h3>
                   <div class="ra-grid">
-                    <div class="ra-field"><span>奖励到账目标</span><span class="ra-radio-group"><label><input type="radio" name="rankRewardTarget" value="balance" checked><b>余额</b></label><label><input type="radio" name="rankRewardTarget" value="piggy-bank"><b>存钱罐</b></label></span></div>
-                    <label class="ra-field"><span>活动奖励打码量倍数</span><span class="ra-duration"><input id="rankActivityWagerMultiple" type="number" min="0" step="0.1" value="1" required><b>×</b></span></label>
+                    <label class="ra-field"><span>活动奖励打码倍数</span><span class="ra-duration"><input id="rankActivityWagerMultiple" type="number" min="0" step="0.1" value="1" required><b>×</b></span></label>
                   </div>
                 </section>
                 <section class="ra-section">
@@ -2329,7 +2329,7 @@
                             <div id="u261" class="ax_default _默认样式 transition notrs">
                               <div id="u261_div" class=""></div>
                               <div id="u261_text" class="text ">
-                                <p><span>奖金洗码倍数</span></p>
+                                <p><span>奖金打码倍数</span></p>
                               </div>
                             </div>
 
@@ -3856,7 +3856,7 @@
                             <div id="u435" class="ax_default _默认样式 transition notrs">
                               <div id="u435_div" class=""></div>
                               <div id="u435_text" class="text ">
-                                <p><span>奖金洗码倍数</span></p>
+                                <p><span>奖金打码倍数</span></p>
                               </div>
                             </div>
 
@@ -4314,7 +4314,7 @@
                           <div id="u494" class="ax_default _默认样式 transition notrs">
                             <div id="u494_div" class=""></div>
                             <div id="u494_text" class="text ">
-                              <p><span>奖金洗码倍数</span></p>
+                              <p><span>奖金打码倍数</span></p>
                             </div>
                           </div>
 
@@ -6066,7 +6066,7 @@
                             <div id="u703" class="ax_default _默认样式 transition notrs">
                               <div id="u703_div" class=""></div>
                               <div id="u703_text" class="text ">
-                                <p><span>奖金洗码倍数</span></p>
+                                <p><span>奖金打码倍数</span></p>
                               </div>
                             </div>
 
@@ -9077,7 +9077,7 @@
                             <div id="u1083" class="ax_default _默认样式 transition notrs">
                               <div id="u1083_div" class=""></div>
                               <div id="u1083_text" class="text ">
-                                <p><span>奖金洗码倍数</span></p>
+                                <p><span>奖金打码倍数</span></p>
                               </div>
                             </div>
 
@@ -9794,7 +9794,7 @@
                         <div id="u1171" class="ax_default _默认样式 transition notrs">
                           <div id="u1171_div" class=""></div>
                           <div id="u1171_text" class="text ">
-                            <p><span>奖金洗码倍数</span></p>
+                            <p><span>奖金打码倍数</span></p>
                           </div>
                         </div>
 
@@ -10693,7 +10693,7 @@
                           <div id="u1281" class="ax_default _默认样式 transition notrs">
                             <div id="u1281_div" class=""></div>
                             <div id="u1281_text" class="text ">
-                              <p><span>奖金洗码倍数</span></p>
+                              <p><span>奖金打码倍数</span></p>
                             </div>
                           </div>
 
@@ -11352,7 +11352,7 @@
                           <div id="u1354" class="ax_default _默认样式 transition notrs">
                             <div id="u1354_div" class=""></div>
                             <div id="u1354_text" class="text ">
-                              <p><span>奖金洗码倍数</span></p>
+                              <p><span>奖金打码倍数</span></p>
                             </div>
                           </div>
 
@@ -15027,7 +15027,7 @@
                             <div id="u1794" class="ax_default _默认样式 transition notrs">
                               <div id="u1794_div" class=""></div>
                               <div id="u1794_text" class="text ">
-                                <p><span>奖金洗码倍数</span></p>
+                                <p><span>奖金打码倍数</span></p>
                               </div>
                             </div>
 
@@ -16554,7 +16554,7 @@
                             <div id="u1968" class="ax_default _默认样式 transition notrs">
                               <div id="u1968_div" class=""></div>
                               <div id="u1968_text" class="text ">
-                                <p><span>奖金洗码倍数</span></p>
+                                <p><span>奖金打码倍数</span></p>
                               </div>
                             </div>
 
@@ -17012,7 +17012,7 @@
                           <div id="u2027" class="ax_default _默认样式 transition notrs">
                             <div id="u2027_div" class=""></div>
                             <div id="u2027_text" class="text ">
-                              <p><span>奖金洗码倍数</span></p>
+                              <p><span>奖金打码倍数</span></p>
                             </div>
                           </div>
 
@@ -18764,7 +18764,7 @@
                             <div id="u2236" class="ax_default _默认样式 transition notrs">
                               <div id="u2236_div" class=""></div>
                               <div id="u2236_text" class="text ">
-                                <p><span>奖金洗码倍数</span></p>
+                                <p><span>奖金打码倍数</span></p>
                               </div>
                             </div>
 
@@ -21775,7 +21775,7 @@
                             <div id="u2616" class="ax_default _默认样式 transition notrs">
                               <div id="u2616_div" class=""></div>
                               <div id="u2616_text" class="text ">
-                                <p><span>奖金洗码倍数</span></p>
+                                <p><span>奖金打码倍数</span></p>
                               </div>
                             </div>
 
@@ -22492,7 +22492,7 @@
                         <div id="u2704" class="ax_default _默认样式 transition notrs">
                           <div id="u2704_div" class=""></div>
                           <div id="u2704_text" class="text ">
-                            <p><span>奖金洗码倍数</span></p>
+                            <p><span>奖金打码倍数</span></p>
                           </div>
                         </div>
 
@@ -23391,7 +23391,7 @@
                           <div id="u2814" class="ax_default _默认样式 transition notrs">
                             <div id="u2814_div" class=""></div>
                             <div id="u2814_text" class="text ">
-                              <p><span>奖金洗码倍数</span></p>
+                              <p><span>奖金打码倍数</span></p>
                             </div>
                           </div>
 
@@ -24050,7 +24050,7 @@
                           <div id="u2887" class="ax_default _默认样式 transition notrs">
                             <div id="u2887_div" class=""></div>
                             <div id="u2887_text" class="text ">
-                              <p><span>奖金洗码倍数</span></p>
+                              <p><span>奖金打码倍数</span></p>
                             </div>
                           </div>
 
@@ -25380,13 +25380,13 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
                 <div class="custom-share-section-head challenge-task-head"><h3>任务配置</h3><button id="challengeAddTask" class="challenge-add-task" type="button">+ 添加任务</button></div>
                 <div class="challenge-table-wrap">
                   <table class="challenge-task-table"><thead><tr><th>任务类型</th><th>达成条件</th><th>奖励类型</th><th>奖励内容</th><th id="challengeOrderHeader">执行顺序</th><th>操作</th></tr></thead><tbody id="challengeTaskRows">
-                    <tr data-task-type="充值"><td><select class="challenge-task-type-select"><option selected>充值</option><option>有效打码</option><option>每日登录</option><option>邀请好友</option></select></td><td><div class="challenge-condition"><span class="challenge-condition-label">累计充值满</span><input type="number" value="100" min="1"><span class="challenge-condition-unit"></span></div></td><td class="challenge-row-reward"><select class="challenge-reward-type"><option value="金额">金额</option><option value="存钱罐">存钱罐</option><option value="优惠券">优惠券</option></select><span class="challenge-unified-label">全部任务完成后统一发放</span></td><td class="challenge-row-reward"><input class="challenge-reward-value" type="number" value="5" min="0" step="0.01"><span class="challenge-unified-label">--</span></td><td class="challenge-order-cell"><span class="challenge-order-index">1</span><span class="challenge-order-actions"><button type="button" data-challenge-move-up title="上移任务" aria-label="上移任务">↑</button><button type="button" data-challenge-move-down title="下移任务" aria-label="下移任务">↓</button></span></td><td><button class="challenge-row-action danger" type="button" data-challenge-delete-task>删除</button></td></tr>
-                    <tr data-task-type="充值"><td><select class="challenge-task-type-select"><option selected>充值</option><option>有效打码</option><option>每日登录</option><option>邀请好友</option></select></td><td><div class="challenge-condition"><span class="challenge-condition-label">累计充值满</span><input type="number" value="500" min="1"><span class="challenge-condition-unit"></span></div></td><td class="challenge-row-reward"><select class="challenge-reward-type"><option value="金额">金额</option><option value="存钱罐">存钱罐</option><option value="优惠券">优惠券</option></select><span class="challenge-unified-label">全部任务完成后统一发放</span></td><td class="challenge-row-reward"><input class="challenge-reward-value" type="number" value="30" min="0" step="0.01"><span class="challenge-unified-label">--</span></td><td class="challenge-order-cell"><span class="challenge-order-index">2</span><span class="challenge-order-actions"><button type="button" data-challenge-move-up title="上移任务" aria-label="上移任务">↑</button><button type="button" data-challenge-move-down title="下移任务" aria-label="下移任务">↓</button></span></td><td><button class="challenge-row-action danger" type="button" data-challenge-delete-task>删除</button></td></tr>
-                    <tr data-task-type="有效打码"><td><select class="challenge-task-type-select"><option>充值</option><option selected>有效打码</option><option>每日登录</option><option>邀请好友</option></select></td><td><div class="challenge-condition"><span class="challenge-condition-label">有效打码满</span><input type="number" value="1000" min="1"><span class="challenge-condition-unit"></span></div></td><td class="challenge-row-reward"><select class="challenge-reward-type"><option value="金额">金额</option><option value="存钱罐">存钱罐</option><option value="优惠券">优惠券</option></select><span class="challenge-unified-label">全部任务完成后统一发放</span></td><td class="challenge-row-reward"><input class="challenge-reward-value" type="number" value="10" min="0" step="0.01"><span class="challenge-unified-label">--</span></td><td class="challenge-order-cell"><span class="challenge-order-index">3</span><span class="challenge-order-actions"><button type="button" data-challenge-move-up title="上移任务" aria-label="上移任务">↑</button><button type="button" data-challenge-move-down title="下移任务" aria-label="下移任务">↓</button></span></td><td><button class="challenge-row-action danger" type="button" data-challenge-delete-task>删除</button></td></tr>
+                    <tr data-task-type="充值"><td><select class="challenge-task-type-select"><option selected>充值</option><option>有效打码</option><option>每日登录</option><option>邀请好友</option></select></td><td><div class="challenge-condition"><span class="challenge-condition-label">累计充值满</span><input type="number" value="100" min="1"><span class="challenge-condition-unit"></span></div></td><td class="challenge-row-reward"><select class="challenge-reward-type"><option value="金额">金额</option><option value="优惠券">优惠券</option></select><span class="challenge-unified-label">全部任务完成后统一发放</span></td><td class="challenge-row-reward"><input class="challenge-reward-value" type="number" value="5" min="0" step="0.01"><span class="challenge-unified-label">--</span></td><td class="challenge-order-cell"><span class="challenge-order-index">1</span><span class="challenge-order-actions"><button type="button" data-challenge-move-up title="上移任务" aria-label="上移任务">↑</button><button type="button" data-challenge-move-down title="下移任务" aria-label="下移任务">↓</button></span></td><td><button class="challenge-row-action danger" type="button" data-challenge-delete-task>删除</button></td></tr>
+                    <tr data-task-type="充值"><td><select class="challenge-task-type-select"><option selected>充值</option><option>有效打码</option><option>每日登录</option><option>邀请好友</option></select></td><td><div class="challenge-condition"><span class="challenge-condition-label">累计充值满</span><input type="number" value="500" min="1"><span class="challenge-condition-unit"></span></div></td><td class="challenge-row-reward"><select class="challenge-reward-type"><option value="金额">金额</option><option value="优惠券">优惠券</option></select><span class="challenge-unified-label">全部任务完成后统一发放</span></td><td class="challenge-row-reward"><input class="challenge-reward-value" type="number" value="30" min="0" step="0.01"><span class="challenge-unified-label">--</span></td><td class="challenge-order-cell"><span class="challenge-order-index">2</span><span class="challenge-order-actions"><button type="button" data-challenge-move-up title="上移任务" aria-label="上移任务">↑</button><button type="button" data-challenge-move-down title="下移任务" aria-label="下移任务">↓</button></span></td><td><button class="challenge-row-action danger" type="button" data-challenge-delete-task>删除</button></td></tr>
+                    <tr data-task-type="有效打码"><td><select class="challenge-task-type-select"><option>充值</option><option selected>有效打码</option><option>每日登录</option><option>邀请好友</option></select></td><td><div class="challenge-condition"><span class="challenge-condition-label">有效打码满</span><input type="number" value="1000" min="1"><span class="challenge-condition-unit"></span></div></td><td class="challenge-row-reward"><select class="challenge-reward-type"><option value="金额">金额</option><option value="优惠券">优惠券</option></select><span class="challenge-unified-label">全部任务完成后统一发放</span></td><td class="challenge-row-reward"><input class="challenge-reward-value" type="number" value="10" min="0" step="0.01"><span class="challenge-unified-label">--</span></td><td class="challenge-order-cell"><span class="challenge-order-index">3</span><span class="challenge-order-actions"><button type="button" data-challenge-move-up title="上移任务" aria-label="上移任务">↑</button><button type="button" data-challenge-move-down title="下移任务" aria-label="下移任务">↓</button></span></td><td><button class="challenge-row-action danger" type="button" data-challenge-delete-task>删除</button></td></tr>
                   </tbody></table>
                   <div id="challengeTaskEmpty" class="challenge-task-empty" hidden>请先选择至少一种任务类型。</div>
                 </div>
-                <div id="challengeGrandReward" class="challenge-grand-reward"><div class="challenge-grand-reward-head"><strong>完成大奖</strong><span>完成全部任务后发放一次</span></div><label><span>奖励类型</span><select id="challengeGrandRewardType" required><option value="金额">金额</option><option value="存钱罐">存钱罐</option><option value="优惠券">优惠券</option></select></label><label><span>奖励内容</span><input id="challengeGrandRewardValue" type="number" value="50" min="0" step="0.01" required></label></div>
+                <div id="challengeGrandReward" class="challenge-grand-reward"><div class="challenge-grand-reward-head"><strong>完成大奖</strong><span>完成全部任务后发放一次</span></div><label><span>奖励类型</span><select id="challengeGrandRewardType" required><option value="金额">金额</option><option value="优惠券">优惠券</option></select></label><label><span>奖励内容</span><input id="challengeGrandRewardValue" type="number" value="50" min="0" step="0.01" required></label></div>
               </section>
               <section class="custom-share-section">
                 <h3>展示与规则</h3>
@@ -25412,45 +25412,51 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
         <div id="u6_state6" class="panel_state" data-label="红包雨" style="visibility: hidden; display: none;" aria-hidden="true">
           <div id="u6_state6_content" class="panel_state_content">
             <form id="redPacketConfigForm" class="rp-editor" novalidate>
+              <nav id="rpJump" class="rp-jump" aria-label="红包雨（Red Packet Rain）配置导航">
+                <button type="button" data-rp-jump="rpBasicSection" aria-current="location">基本配置</button>
+                <button type="button" data-rp-jump="rpSessionsSection">红包场次</button>
+              </nav>
               <p id="rpSaveStatus" class="rp-save-status" role="status" hidden></p>
               <p id="rpError" class="rp-error" role="alert" hidden></p>
               <section id="rpBasicSection" class="rw-section">
                 <div class="rw-section-heading"><div><h3>基本配置</h3></div></div>
                 <div class="rw-form-grid rp-basic-grid">
-                  <label class="rw-field"><span>活动模板</span><input value="红包雨" readonly></label>
-                  <label class="rw-field rw-required"><span>活动名称</span><input id="rpName" maxlength="40" placeholder="请输入活动名称" required></label>
-                  <label class="rw-field rw-required"><span>活动标题</span><input id="rpTitle" maxlength="60" placeholder="请输入活动标题" required></label>
+                  <label class="rw-field"><span>活动模板</span><input value="红包雨（Red Packet Rain）" readonly></label>
+                  <label class="rw-field rw-required"><span>活动名称</span><input id="rpName" maxlength="40" value="红包雨（Red Packet Rain）" placeholder="请输入活动名称" required></label>
+                  <label class="rw-field rw-required"><span>活动标题</span><input id="rpTitle" maxlength="60" value="Red Packet Rain" placeholder="请输入活动标题" required></label>
                   <div class="rw-field"><span>活动 ID</span><div class="rw-id-control"><input id="rpActivityId" readonly aria-label="活动 ID"><button class="rw-button rw-secondary" type="button" data-rp-copy-id>复制 ID</button></div><small id="rpCopyStatus" role="status"></small></div>
                   <div class="rw-field"><span>活动状态</span><div class="rw-choice-row" role="radiogroup" aria-label="活动状态"><label><input class="rw-radio" type="radio" name="rpStatus" value="enabled" checked>开启</label><label><input class="rw-radio" type="radio" name="rpStatus" value="disabled">关闭</label></div><small>关闭后不开放新参与，历史记录保留。</small></div>
-                  <fieldset class="rw-field rw-wide rp-inline-field"><legend>代理限制</legend><div class="rw-choice-row" role="radiogroup" aria-label="代理限制"><label><input class="rw-radio" type="radio" name="rpAgentMode" value="unlimited" checked>不限</label><label><input class="rw-radio" type="radio" name="rpAgentMode" value="excludeChannel">排除渠道</label><label><input class="rw-radio" type="radio" name="rpAgentMode" value="includeChannel">包含渠道</label><label><input class="rw-radio" type="radio" name="rpAgentMode" value="excludeAgent">排除总代</label><label><input class="rw-radio" type="radio" name="rpAgentMode" value="includeAgent">包含总代</label></div></fieldset>
-                  <div id="rpChannelsField" class="rw-field rp-dependent-field rw-wide" hidden><span>限制渠道</span><div class="rw-picker"><button id="rpChannelsTrigger" class="rw-picker-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="rpChannelsDropdown"><span id="rpChannelsSummary">请选择渠道</span><span aria-hidden="true">⌄</span></button><div id="rpChannelsDropdown" class="rw-picker-dropdown" hidden><label class="rw-picker-search"><span class="rw-sr-only">搜索渠道</span><input id="rpChannelsSearch" type="search" placeholder="搜索渠道名称或编码"></label><div id="rpChannelsOptions" class="rw-picker-options" role="listbox" aria-multiselectable="true"></div><button type="button" data-rp-picker-done="channels">完成</button></div></div><small id="rpChannelsHelp">渠道选项来自渠道管理共享数据；排除模式下所选渠道不可参与，包含模式下仅所选渠道可参与。</small></div>
-                  <div id="rpAgentsField" class="rw-field rw-wide rp-dependent-field" hidden><span>总代 ID</span><div class="rp-id-entry"><input id="rpAgentInput" type="text" placeholder="输入总代 ID 后按 Enter 添加"><button class="rw-button" type="button" data-rp-add-agent>添加</button></div><div id="rpAgentTokens" class="rp-token-list"></div><small>项目暂未提供总代共享目录，请按后台实际总代 ID 维护。</small></div>
-                  <fieldset class="rw-field rw-wide rp-inline-field"><legend>用户标签限制</legend><div class="rw-choice-row" role="radiogroup" aria-label="用户标签限制"><label><input class="rw-radio" type="radio" name="rpTagMode" value="unlimited" checked>不限</label><label><input class="rw-radio" type="radio" name="rpTagMode" value="exclude">排除标签</label><label><input class="rw-radio" type="radio" name="rpTagMode" value="include">包含标签</label></div></fieldset>
+                  <div class="rw-field rw-wide rp-inline-field"><span>代理限制</span><div class="rw-choice-row" role="radiogroup" aria-label="代理限制"><label><input class="rw-radio" type="radio" name="rpAgentMode" value="unlimited" checked>不限</label><label><input class="rw-radio" type="radio" name="rpAgentMode" value="excludeChannel">排除渠道</label><label><input class="rw-radio" type="radio" name="rpAgentMode" value="includeChannel">包含渠道</label><label><input class="rw-radio" type="radio" name="rpAgentMode" value="excludeAgent">排除总代</label><label><input class="rw-radio" type="radio" name="rpAgentMode" value="includeAgent">包含总代</label></div></div>
+                  <div id="rpChannelsField" class="rw-field rp-dependent-field rw-wide" hidden><span>限制渠道</span><div class="rw-picker"><button id="rpChannelsTrigger" class="rw-picker-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="rpChannelsDropdown"><span id="rpChannelsSummary">请选择渠道</span><span aria-hidden="true">⌄</span></button><div id="rpChannelsDropdown" class="rw-picker-dropdown" hidden><label class="rw-picker-search"><span class="rw-sr-only">搜索渠道</span><input id="rpChannelsSearch" type="search" placeholder="搜索渠道名称或编码"></label><div id="rpChannelsOptions" class="rw-picker-options" role="listbox" aria-multiselectable="true"></div><button type="button" data-rp-picker-done="channels">完成</button></div></div><small id="rpChannelsHelp">排除模式下所选渠道不可参与，包含模式下仅所选渠道可参与。</small></div>
+                  <div id="rpAgentsField" class="rw-field rw-wide rp-dependent-field" hidden><span>总代 ID</span><div class="rp-id-entry"><input id="rpAgentInput" type="text" placeholder="输入总代 ID 后按 Enter 添加"><button class="rw-button" type="button" data-rp-add-agent>添加</button></div><div id="rpAgentTokens" class="rp-token-list"></div><small>可逐个添加多个总代 ID。</small></div>
+                  <div class="rw-field rw-wide rp-inline-field"><span>用户标签限制</span><div class="rw-choice-row" role="radiogroup" aria-label="用户标签限制"><label><input class="rw-radio" type="radio" name="rpTagMode" value="unlimited" checked>不限</label><label><input class="rw-radio" type="radio" name="rpTagMode" value="exclude">排除标签</label><label><input class="rw-radio" type="radio" name="rpTagMode" value="include">包含标签</label></div></div>
                   <div id="rpTagsField" class="rw-field rw-wide rp-dependent-field" hidden><span>限制用户标签</span><div class="rw-picker"><button id="rpTagsTrigger" class="rw-picker-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="rpTagsDropdown"><span id="rpTagsSummary">请选择用户标签</span><span aria-hidden="true">⌄</span></button><div id="rpTagsDropdown" class="rw-picker-dropdown" hidden><label class="rw-picker-search"><span class="rw-sr-only">搜索用户标签</span><input id="rpTagsSearch" type="search" placeholder="搜索用户标签"></label><div id="rpTagsOptions" class="rw-picker-options" role="listbox" aria-multiselectable="true"></div><button type="button" data-rp-picker-done="tags">完成</button></div></div><small>包含模式命中任一标签即可参与；排除模式命中任一标签不可参与。</small></div>
-                  <fieldset class="rw-field rw-wide rp-inline-field"><legend>参与活动 APP</legend><div class="rw-choice-row" role="group" aria-label="参与活动 APP"><label><input type="checkbox" data-rp-app="ios" checked>iOS</label><label><input type="checkbox" data-rp-app="android" checked>Android</label><label><input type="checkbox" data-rp-app="pc" checked>PC</label></div></fieldset>
+                  <div class="rw-field rw-wide rp-inline-field"><span>参与活动 APP</span><div class="rw-choice-row" role="group" aria-label="参与活动 APP"><label><input type="checkbox" data-rp-app="ios" checked>iOS</label><label><input type="checkbox" data-rp-app="android" checked>Android</label><label><input type="checkbox" data-rp-app="pc" checked>PC</label></div></div>
                   <label class="rw-field"><span>KYC 认证领奖</span><span class="rw-switch-line"><input id="rpKycRequired" type="checkbox"><span>开启后完成 KYC 才可领奖</span></span></label>
                   <label class="rw-field"><span>同 IP 参与数量限制</span><div class="rw-suffix-input"><input id="rpSameIpLimit" type="number" min="1" step="1" placeholder="不限制"><span>人</span></div></label>
-                  <label class="rw-field"><span>同设备参与限制</span><span class="rw-switch-line"><input id="rpSameDeviceEnabled" type="checkbox"><span>开启</span></span></label>
+                  <div class="rw-field"><span>同设备参与限制</span><div class="rp-device">
+                    <label class="rw-switch-line"><input id="rpSameDeviceEnabled" type="checkbox">开启</label>
+                    <span class="rw-suffix-input" hidden><input id="rpSameDeviceLimit" type="number" min="1" step="1" placeholder="参与人数" aria-label="同设备参与人数"><span>人</span></span>
+                  </div></div>
                   <label class="rw-field"><span>APP 类型限制</span><select id="rpAppType"><option value="">不限制</option></select></label>
-                  <label class="rw-field"><span>奖金流水适用游戏类型</span><select id="rpTurnoverGameType"><option value="">请选择游戏类型</option><option value="casual">小游戏</option><option value="slots">电子</option><option value="chess">棋牌</option><option value="fishing">捕鱼</option><option value="sports">体育</option><option value="lottery">彩票</option><option value="live">视讯</option></select></label>
+                  <label class="rw-field rw-required"><span>打码适用游戏类型</span><select id="rpTurnoverGameType"><option value="">请选择游戏类型</option><option value="casual">小游戏</option><option value="slots">电子</option><option value="chess">棋牌</option><option value="fishing">捕鱼</option><option value="sports">体育</option><option value="lottery">彩票</option><option value="live">视讯</option></select></label>
                 </div>
               </section>
               <section id="rpActivitySection" class="rw-section">
                 <div class="rw-section-heading"><div><h3>活动配置</h3></div></div>
                 <div class="rw-form-grid rp-period-grid">
-                  <div class="rw-field rw-wide"><span>活动时间</span><div class="rw-time-row"><label><span class="rw-sr-only">开始时间</span><input id="rpStartTime" type="datetime-local" required></label><em>至</em><label><span class="rw-sr-only">结束时间</span><input id="rpEndTime" type="datetime-local" required></label><label class="rw-inline-check"><input id="rpLongTerm" type="checkbox">长期有效</label></div></div>
-                  <fieldset class="rw-field"><legend>中奖金额目标</legend><div class="rw-choice-row" role="radiogroup" aria-label="中奖金额目标"><label><input class="rw-radio" type="radio" name="rpRewardTarget" value="余额" checked>余额</label><label><input class="rw-radio" type="radio" name="rpRewardTarget" value="存钱罐">存钱罐</label></div></fieldset>
-                  <fieldset class="rw-field"><legend>活动周期关系</legend><div class="rw-choice-row" role="radiogroup" aria-label="活动周期关系"><label><input class="rw-radio" type="radio" name="rpCycleRelation" value="or" checked>满足任一（或）</label><label><input class="rw-radio" type="radio" name="rpCycleRelation" value="and">同时满足（且）</label></div></fieldset>
-                  <div class="rw-field rw-wide"><span>每月日期</span><div class="rp-calendar-tools"><button type="button" class="rw-button" data-rp-month-tool="all">全选</button><button type="button" class="rw-button" data-rp-month-tool="invert">反选</button><button type="button" class="rw-button" data-rp-month-tool="clear">清空</button><div id="rpMonthDays" class="rp-day-grid"></div></div></div>
-                  <fieldset class="rw-field rw-wide rp-inline-field"><legend>每周星期</legend><div class="rw-choice-row" role="group" aria-label="每周星期"><label><input type="checkbox" data-rp-week="1">周一</label><label><input type="checkbox" data-rp-week="2">周二</label><label><input type="checkbox" data-rp-week="3">周三</label><label><input type="checkbox" data-rp-week="4">周四</label><label><input type="checkbox" data-rp-week="5">周五</label><label><input type="checkbox" data-rp-week="6">周六</label><label><input type="checkbox" data-rp-week="7">周日</label></div></fieldset>
+                  <div class="rw-field rw-wide rw-required"><span>活动时间</span><div class="rw-time-row"><label><span class="rw-sr-only">开始时间</span><input id="rpStartTime" type="datetime-local" required></label><em>至</em><label><span class="rw-sr-only">结束时间</span><input id="rpEndTime" type="datetime-local" required></label><label class="rw-inline-check"><input id="rpLongTerm" type="checkbox">长期有效</label></div></div>
+                  <div class="rw-field"><span>红包周期</span><div class="rw-choice-row" role="radiogroup" aria-label="活动周期关系"><label><input class="rw-radio" type="radio" name="rpCycleRelation" value="or" checked>满足任一（或）</label><label><input class="rw-radio" type="radio" name="rpCycleRelation" value="and">同时满足（且）</label></div></div>
+                  <div class="rw-field rw-wide"><span>每月日期</span><details class="rp-dates"><summary id="rpMonthSummary">请选择日期</summary><div class="rp-calendar-tools"><button type="button" class="rw-button" data-rp-month-tool="all">全选</button><button type="button" class="rw-button" data-rp-month-tool="invert">反选</button><button type="button" class="rw-button" data-rp-month-tool="clear">清空</button><div id="rpMonthDays" class="rp-day-grid"></div></div></details></div>
+                  <div class="rw-field rw-wide rp-inline-field"><span>每周星期</span><div class="rw-choice-row" role="group" aria-label="每周星期"><label><input type="checkbox" data-rp-week="1">周一</label><label><input type="checkbox" data-rp-week="2">周二</label><label><input type="checkbox" data-rp-week="3">周三</label><label><input type="checkbox" data-rp-week="4">周四</label><label><input type="checkbox" data-rp-week="5">周五</label><label><input type="checkbox" data-rp-week="6">周六</label><label><input type="checkbox" data-rp-week="7">周日</label></div></div>
                 </div>
-                <p class="rw-help">场次受活动有效期和已选活动周期约束；未选择的周期维度不参与判断，两种维度都为空时每天投放。</p>
+                <p class="rw-help">只按已选的日期或星期投放，两项都不选时每天投放。</p>
               </section>
               <section id="rpSessionsSection" class="rp-sessions-section">
                 <div class="rw-section-heading rp-sessions-heading"><div><h3>红包场次</h3><p>每场独立配置时间、领取条件和红包档位；已开启场次沿用开场配置，修改从下一场生效。</p></div><button class="rw-button rw-secondary" type="button" data-rp-add-session>＋ 新增场次</button></div>
-                <div id="rpSessions" class="rp-session-list"><article class="rp-session" data-rp-session data-session-id="session-initial"><header class="rp-session-head"><h4 data-rp-session-title>场次 1</h4><div><button class="rw-button" type="button" data-rp-toggle-session aria-expanded="true">收起</button><button class="rw-button rp-danger-button" type="button" data-rp-remove-session>删除场次</button></div></header><div class="rp-session-body" data-rp-session-body><div class="rp-session-fields"><label class="rw-field"><span>开始时间</span><input data-rp-session-field="startTime" type="time" required></label><label class="rw-field"><span>结束时间</span><input data-rp-session-field="endTime" type="time" required></label><label class="rw-field"><span>单场每人可领次数</span><input data-rp-session-field="dailyClaimLimit" type="number" min="1" step="1" required></label><label class="rw-field"><span>场次红包总额展示</span><input data-rp-session-field="totalDisplay" type="number" min="0" step="0.01" required></label><label class="rw-field"><span>场次总金额限制</span><input data-rp-session-field="totalLimit" type="number" min="0" step="0.01" required></label><label class="rw-field"><span>单个红包金额上限</span><input data-rp-session-field="singleLimit" type="number" min="0" step="0.01" required></label></div><div class="rp-condition-row"><strong>领取条件</strong><div class="rw-choice-row"><label><input class="rw-radio" type="radio" data-rp-condition="any" checked>满足任意一个</label><label><input class="rw-radio" type="radio" data-rp-condition="all">必须全部满足</label><label><input class="rw-radio" type="radio" data-rp-condition="unlimited">不限制</label></div><label class="rw-field rp-lookback"><span>统计最近天数（含今日）</span><input data-rp-session-field="lookbackDays" type="number" min="1" step="1"></label></div><div class="rp-tier-heading"><div><strong>红包档位</strong><span>按行从上到下，取首个命中档位</span></div><button class="rw-button" type="button" data-rp-add-tier>＋ 新增档位</button></div><div class="rw-table-wrap"><table class="rw-table rp-tier-table"><thead><tr><th>#</th><th>充值达到</th><th>有效投注达到</th><th>最小金额</th><th>最大金额</th><th>红包数量</th><th>打码倍数</th><th>操作</th></tr></thead><tbody data-rp-tier-rows><tr data-rp-tier><th scope="row" data-rp-tier-index>1</th><td><input data-rp-tier-field="recharge" type="number" min="0" step="0.01" required aria-label="充值达到"></td><td><input data-rp-tier-field="validBet" type="number" min="0" step="0.01" required aria-label="有效投注达到"></td><td><input data-rp-tier-field="min" type="number" min="0" step="0.01" required aria-label="最小金额"></td><td><input data-rp-tier-field="max" type="number" min="0" step="0.01" required aria-label="最大金额"></td><td><input data-rp-tier-field="count" type="number" min="1" step="1" required aria-label="红包数量"></td><td><input data-rp-tier-field="wagerMultiple" type="number" min="0" step="0.01" required aria-label="打码倍数"></td><td><button class="rw-link rw-danger" type="button" data-rp-remove-tier>删除</button></td></tr></tbody></table></div></div></article></div>
+                <div id="rpSessions" class="rp-session-list"><article class="rp-session" data-rp-session data-session-id="session-initial"><header class="rp-session-head"><h4 data-rp-session-title>场次 1</h4><div><button class="rw-button" type="button" data-rp-copy-session>复制场次</button><button type="button" class="rw-button" data-rp-toggle-session aria-expanded="true">收起</button><button class="rw-button rp-danger-button" type="button" data-rp-remove-session>删除场次</button></div></header><div class="rp-session-body" data-rp-session-body><div class="rp-session-fields"><label class="rw-field"><span>开始时间</span><input data-rp-session-field="startTime" type="time" required></label><label class="rw-field"><span>结束时间</span><input data-rp-session-field="endTime" type="time" required></label><label class="rw-field"><span>单场每人可领次数</span><input data-rp-session-field="dailyClaimLimit" type="number" min="1" step="1" required></label><label class="rw-field"><span>场次红包总额展示</span><input data-rp-session-field="totalDisplay" type="number" min="0" step="0.01" required></label><label class="rw-field"><span>场次总金额限制</span><input data-rp-session-field="totalLimit" type="number" min="0" step="0.01" required></label><label class="rw-field"><span>单个红包金额上限</span><input data-rp-session-field="singleLimit" type="number" min="0" step="0.01" required></label></div><div class="rp-condition-row"><strong>领取条件</strong><div class="rw-choice-row"><label><input class="rw-radio" type="radio" data-rp-condition="any" checked>满足任意一个</label><label><input class="rw-radio" type="radio" data-rp-condition="all">必须全部满足</label><label><input class="rw-radio" type="radio" data-rp-condition="unlimited">不限制</label></div><label class="rw-field rp-lookback"><span>统计最近天数（含今日）</span><input data-rp-session-field="lookbackDays" type="number" min="1" step="1"></label></div><div class="rp-tier-heading"><div><strong>红包档位</strong><span>按行从上到下，取首个命中档位</span></div><button class="rw-button" type="button" data-rp-add-tier>＋ 新增档位</button></div><div class="rw-table-wrap"><table class="rw-table rp-tier-table"><thead><tr><th>#</th><th>充值达到</th><th>有效投注达到</th><th>最低奖励金额</th><th>最高奖励金额</th><th>红包数量</th><th>打码倍数</th><th>操作</th></tr></thead><tbody data-rp-tier-rows><tr data-rp-tier><th scope="row" data-rp-tier-index>1</th><td><input data-rp-tier-field="recharge" type="number" min="0" step="0.01" required aria-label="充值达到"></td><td><input data-rp-tier-field="validBet" type="number" min="0" step="0.01" required aria-label="有效投注达到"></td><td><input data-rp-tier-field="min" type="number" min="0" step="0.01" required aria-label="最低奖励金额"></td><td><input data-rp-tier-field="max" type="number" min="0" step="0.01" required aria-label="最高奖励金额"></td><td><input data-rp-tier-field="count" type="number" min="1" step="1" required aria-label="红包数量"></td><td><input data-rp-tier-field="wagerMultiple" type="number" min="0" step="0.01" required aria-label="打码倍数"></td><td><button class="rw-link rw-danger" type="button" data-rp-remove-tier>删除</button></td></tr></tbody></table></div></div></article></div>
               </section>
-              <section class="rw-section rp-description-section"><div class="rw-section-heading"><div><h3>活动说明</h3></div></div><label class="rw-field"><span>活动描述</span><textarea id="rpDescription" rows="4" placeholder="请输入活动说明"></textarea></label></section>
+              <section id="rpDescriptionSection" class="rw-section rp-description-section"><div class="rw-section-heading"><div><h3>活动说明</h3></div></div><label class="rw-field"><span>活动描述</span><textarea id="rpDescription" rows="4" placeholder="请输入活动说明"></textarea></label></section>
               <div id="rpDeleteModal" class="rp-modal-layer" hidden><section class="rp-modal" role="alertdialog" aria-modal="true" aria-labelledby="rpDeleteTitle"><header><h3 id="rpDeleteTitle">删除红包场次</h3><button class="rw-button" type="button" data-rp-delete-cancel aria-label="关闭">×</button></header><div class="rp-modal-body"><p id="rpDeleteMessage">确认删除该场次？</p><p>已有领取记录和已发奖记录将保留。</p></div><footer><button class="rw-button" type="button" data-rp-delete-cancel>返回编辑</button><button class="rw-button rp-danger-button" type="button" data-rp-delete-confirm>确认删除</button></footer></section></div>
             </form>
           </div>
@@ -25463,13 +25469,6 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
                 <div class="custom-share-grid">
                   <label class="custom-field required"><span>活动名称</span><input id="monthCheckinName" type="text" value="月签到活动" maxlength="40" required></label>
                   <label class="custom-field required"><span>活动标题</span><input id="monthCheckinTitle" type="text" value="每日签到领基础奖励，充值达标可领取5倍奖励" maxlength="60" required></label>
-                  <div class="custom-field activity-reward-target" data-activity-reward-target="7">
-                    <span id="monthCheckinRewardTargetLabel">中奖金额目标</span>
-                    <div class="custom-radio-group" role="radiogroup" aria-labelledby="monthCheckinRewardTargetLabel">
-                      <label><input type="radio" name="activityRewardTarget7" value="余额" checked>余额</label>
-                      <label><input type="radio" name="activityRewardTarget7" value="存钱罐">存钱罐</label>
-                    </div>
-                  </div>
                   <div class="custom-field required custom-field-wide custom-time-range custom-month-checkin-time-range"><span>活动时间</span><input id="monthCheckinStartTime" type="datetime-local" value="2026-10-22T00:00" required><em>至</em><input id="monthCheckinEndTime" type="datetime-local" value="2026-12-31T23:59" required><label class="month-checkin-long-term"><input id="monthCheckinLongTerm" type="checkbox"><b>长期有效</b></label></div>
                   <label class="custom-field"><span>活动排序</span><input id="monthCheckinSort" type="number" value="0" min="0"></label>
                   <div class="custom-field"><span>启用状态</span><label class="red-packet-switch"><input id="monthCheckinEnabled" type="checkbox" checked><i></i><b>开启</b></label></div>
@@ -25488,7 +25487,7 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
                 <section id="monthCheckinRewardSection" class="custom-share-section">
                   <h3>奖励设置</h3>
                   <div class="custom-share-grid month-checkin-setting-grid">
-                    <label class="custom-field"><span>活动奖励打码量倍数</span><div class="month-checkin-inline-input"><input id="monthCheckinWagerMultiple" type="number" min="0" step="0.1" value="1" required><b>×</b></div></label>
+                    <label class="custom-field"><span>活动奖励打码倍数</span><div class="month-checkin-inline-input"><input id="monthCheckinWagerMultiple" type="number" min="0" step="0.1" value="1" required><b>×</b></div></label>
                     <p class="month-checkin-hint">统一应用于每日签到（含补签）奖励、充值复领奖励及里程碑宝箱奖励。</p>
                   </div>
                 </section>
@@ -25637,128 +25636,229 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
             </form>
           </div>
         </div>
-        <div id="u6_state8" class="panel_state" data-label="充值送金" style="visibility: hidden; display: none;" aria-hidden="true">
+        <div id="u6_state8" class="panel_state" data-label="累计充值送金" style="visibility: hidden; display: none;" aria-hidden="true">
           <div id="u6_state8_content" class="panel_state_content">
-            <section class="rg-dialog" id="rechargeGiftDialog" role="dialog" aria-modal="true" aria-labelledby="rechargeGiftDialogTitle">
+            <section class="rg-dialog" id="rechargeGiftDialog" aria-labelledby="rechargeGiftDialogTitle">
               <header class="rg-head">
                 <h2 id="rechargeGiftDialogTitle">新增活动</h2>
                 <button class="rg-close" type="button" data-rg-close aria-label="关闭">×</button>
               </header>
               <form id="rechargeGiftForm" class="rg-scroll" novalidate>
                 <p class="rg-error" id="rechargeGiftError" role="alert" hidden></p>
-                <div class="rg-grid">
-                  <label class="rg-field"><span class="rg-label rg-required">活动模板</span><select class="rg-control" id="rechargeGiftTemplate"><option value="充值送金">充值送金</option></select></label>
-                  <label class="rg-field"><span class="rg-label rg-required">活动名称</span><input class="rg-control" id="rechargeGiftName" maxlength="60" placeholder="请输入活动名称" required></label>
-                  <label class="rg-field"><span class="rg-label rg-required">活动标题</span><input class="rg-control" id="rechargeGiftTitle" maxlength="100" placeholder="请输入活动标题" required></label>
-                  <div class="rg-field"><span class="rg-label" id="rgTargetLabel">中奖金额目标</span><div class="rg-options" role="group" aria-labelledby="rgTargetLabel"><label><input type="radio" name="rechargeGiftTarget" value="余额" checked>余额</label><label><input type="radio" name="rechargeGiftTarget" value="存钱罐">存钱罐</label></div></div>
-                  <div class="rg-field rg-wide"><span class="rg-label rg-required" id="rgTimeLabel">活动时间</span><div class="rg-time" role="group" aria-labelledby="rgTimeLabel"><input class="rg-control" id="rechargeGiftStart" type="datetime-local" aria-label="开始时间" required><em>至</em><input class="rg-control" id="rechargeGiftEnd" type="datetime-local" aria-label="结束时间" required></div></div>
-                  <div class="rg-field rg-wide"><span class="rg-label" id="rgClaimLabel">派发方式</span><div class="rg-options" role="group" aria-labelledby="rgClaimLabel"><label><input type="radio" name="rechargeGiftClaim" value="immediate" checked>立即派发</label><label><input type="radio" name="rechargeGiftClaim" value="manual">玩家自领</label></div></div>
-                  <div class="rg-field rg-wide"><span class="rg-label">活动限制</span><div class="rg-options"><label><input type="checkbox" id="rechargeGiftFirst">完成首充</label><label><input type="checkbox" id="rechargeGiftIp">同ip只能领取一次</label></div></div>
-                  <div class="rg-field rg-wide"><span class="rg-label" id="rgMembersLabel">参与会员</span><div class="rg-members" role="group" aria-labelledby="rgMembersLabel">
-                    <div class="rg-member-tools"><button class="rg-link" type="button" data-rg-members="all">全选</button><span class="rg-muted">|</span><button class="rg-link" type="button" data-rg-members="clear">清空</button><span class="rg-muted" id="rechargeGiftMemberCount" aria-live="polite">已选 0 / 18</span></div>
-                    <div class="rg-member-list" id="rechargeGiftMembers">
-                      <button class="rg-member" type="button" aria-pressed="false" data-rg-member="全体用户">全体用户</button>
-                      <button class="rg-member" type="button" aria-pressed="false" data-rg-member="VIP1">VIP1</button><button class="rg-member" type="button" aria-pressed="false" data-rg-member="VIP2">VIP2</button><button class="rg-member" type="button" aria-pressed="false" data-rg-member="VIP3">VIP3</button><button class="rg-member" type="button" aria-pressed="false" data-rg-member="VIP4">VIP4</button><button class="rg-member" type="button" aria-pressed="false" data-rg-member="VIP5">VIP5</button><button class="rg-member" type="button" aria-pressed="false" data-rg-member="VIP6">VIP6</button><button class="rg-member" type="button" aria-pressed="false" data-rg-member="VIP7">VIP7</button><button class="rg-member" type="button" aria-pressed="false" data-rg-member="VIP8">VIP8</button><button class="rg-member" type="button" aria-pressed="false" data-rg-member="VIP9">VIP9</button><button class="rg-member" type="button" aria-pressed="false" data-rg-member="VIP10">VIP10</button><button class="rg-member" type="button" aria-pressed="false" data-rg-member="VIP11">VIP11</button><button class="rg-member" type="button" aria-pressed="false" data-rg-member="VIP12">VIP12</button><button class="rg-member" type="button" aria-pressed="false" data-rg-member="VIP13">VIP13</button><button class="rg-member" type="button" aria-pressed="false" data-rg-member="VIP14">VIP14</button><button class="rg-member" type="button" aria-pressed="false" data-rg-member="VIP15">VIP15</button><button class="rg-member" type="button" aria-pressed="false" data-rg-member="代理">代理</button><button class="rg-member" type="button" aria-pressed="false" data-rg-member="大R">大R</button>
+                <section class="rw-section">
+                  <div class="rw-section-heading"><h3>基本配置</h3></div>
+                  <div class="rg-grid">
+                    <label class="rg-field"><span class="rg-required">活动名称</span><input class="rg-control" id="rechargeGiftName" maxlength="60" placeholder="请输入活动名称" required></label>
+                    <div class="rg-field" id="rgIdField" hidden><span>活动 ID</span><div class="rg-options"><output id="rgActivityId"></output><button type="button" class="rg-link" id="rgCopy">复制 ID</button></div></div>
+                    <label class="rg-field rg-left"><span class="rg-required">活动标题</span><input class="rg-control" id="rechargeGiftTitle" maxlength="100" placeholder="请输入活动标题" required></label>
+                    <div class="rg-field rg-wide"><span class="rg-required">活动时间</span><div class="rg-options rg-time" role="group" aria-label="活动时间"><input class="rg-control" id="rechargeGiftStart" type="datetime-local" aria-label="活动开始时间" required><span>至</span><input class="rg-control" id="rechargeGiftEnd" type="datetime-local" aria-label="活动结束时间" required><label><input type="checkbox" id="rgLongTerm">长期有效</label></div></div>
+                    <label class="rg-field"><span>打码适用游戏类型</span><input class="rg-control" id="rechargeGiftGameType" placeholder="待业务确认" readonly></label>
+                    <div class="rg-field"><span>活动状态</span><div class="rg-options" role="group" aria-label="活动状态"><label><input type="radio" name="rechargeGiftStatus" value="enabled" checked>开启</label><label><input type="radio" name="rechargeGiftStatus" value="disabled">关闭</label></div></div>
+                    <div class="rg-field"><span>代理限制</span><div class="rg-options" role="group" aria-label="代理限制"><label><input type="radio" name="rechargeGiftAgent" value="unlimited" checked>不限</label><label><input type="radio" name="rechargeGiftAgent" value="excludeChannel">排除渠道</label><label><input type="radio" name="rechargeGiftAgent" value="includeChannel">包含渠道</label></div></div>
+                    <div class="rg-field" id="rgChannelsField" hidden><span id="rgChannelsLabel">限制渠道</span><button type="button" class="rg-control rg-picker" aria-haspopup="dialog" aria-labelledby="rgChannelsLabel rgChannelsSummary" data-rg-picker="Channels"><span id="rgChannelsSummary">请选择渠道</span></button><small>排除所选渠道，或仅允许所选渠道参与。</small></div>
+                    <div class="rg-field rg-left"><span>用户标签限制</span><div class="rg-options" role="group" aria-label="用户标签限制"><label><input type="radio" name="rechargeGiftTag" value="unlimited" checked>不限</label><label><input type="radio" name="rechargeGiftTag" value="exclude">排除标签</label><label><input type="radio" name="rechargeGiftTag" value="include">包含标签</label></div></div>
+                    <div class="rg-field" id="rgTagsField" hidden><span id="rgTagsLabel">限制用户标签</span><button type="button" class="rg-control rg-picker" aria-haspopup="dialog" aria-labelledby="rgTagsLabel rgTagsSummary" data-rg-picker="Tags"><span id="rgTagsSummary">请选择用户标签</span></button><small>包含时命中任一标签即可参与，排除时命中任一标签不可参与。</small></div>
+                    <div class="rg-field rg-left"><span>参与活动 APP</span><div class="rg-options" role="group" aria-label="参与活动 APP"><label><input type="checkbox" name="rgApp" value="ios" checked>iOS</label><label><input type="checkbox" name="rgApp" value="android" checked>Android</label><label><input type="checkbox" name="rgApp" value="pc" checked>PC</label></div></div>
+                    <label class="rg-field"><span>同设备参与限制</span><span class="rg-options"><input type="checkbox" role="switch" id="rgDevice">开启</span></label>
+                    <label class="rg-field"><span>APP 类型限制</span><select class="rg-control" id="rgAppType"><option value="">不限制</option></select></label>
+                  </div>
+                </section>
+                <section class="rw-section">
+                  <div class="rw-section-heading"><h3>活动配置</h3></div>
+                  <div class="rg-grid">
+                    <label class="rg-field"><span class="rg-required">活动持续时间</span><span class="rg-duration"><input class="rg-control" id="rgDuration" type="number" step="any" placeholder="请输入时长" required>小时</span><small>从玩家首次参与时开始计时，与活动整体有效期分开计算。</small></label>
+                    <div class="rg-field"><span>赠金方式</span><div class="rg-options" role="group" aria-label="赠金方式"><label><input type="radio" name="rechargeGiftRewardMode" value="ratio">按比例送金</label><label><input type="radio" name="rechargeGiftRewardMode" value="amount" checked>累计充值达标固定奖励</label></div></div>
+                    <div class="rg-field"><span>发放方式</span><div class="rg-options" role="group" aria-label="发放方式"><label><input type="radio" name="rechargeGiftClaim" value="immediate" checked>立即派发</label><label><input type="radio" name="rechargeGiftClaim" value="manual">玩家自领（待确认）</label></div></div>
+                    <div class="rg-field"><span>参与条件</span><div class="rg-options" role="group" aria-label="参与条件"><label><input type="checkbox" id="rechargeGiftFirst">完成首充</label><label><input type="checkbox" id="rechargeGiftIp">同 IP 只能领取一次</label></div></div>
+                    <div class="rg-field" id="rgMembersField"><span id="rgMembersLabel">适用人群</span><button type="button" class="rg-control rg-picker" aria-haspopup="dialog" aria-labelledby="rgMembersLabel rgMembersSummary" data-rg-picker="Members"><span id="rgMembersSummary">全体用户</span></button></div>
+                    <label class="rg-field"><span>统计周期</span><select class="rg-control" id="rgPeriod"><option>日</option><option>周</option><option selected>活动期间</option><option>月</option><option>历史</option></select></label>
+                    <div class="rg-field"><span>活动触发方式</span><button class="rg-control rg-trigger" id="rgTrigger" type="button" aria-haspopup="dialog">累计充值达到配置档位</button></div>
+                  </div>
+                </section>
+                <section class="rw-section">
+                  <div class="rw-section-heading"><h3>奖金配置</h3></div>
+                  <fieldset id="rechargeGiftAmountSection">
+                    <div class="rg-table-wrap">
+                      <table class="rg-table">
+                        <thead><tr><th>序号</th><th>活动累计充值金额</th><th>固定奖励金额</th><th>奖励打码倍数</th></tr></thead>
+                        <tbody id="rechargeGiftAmountTiers">
+                          <tr><th scope="row">1</th><td><input class="rg-control rg-deposit-amount" type="number" min="0.01" step="0.01" placeholder="请输入金额" aria-label="第1档累计充值金额"></td><td><input class="rg-control rg-gift-amount" type="number" min="0.01" step="0.01" placeholder="请输入金额" aria-label="第1档固定奖励金额"></td><td><input class="rg-control rg-multiple" type="number" step="any" placeholder="请输入倍数" aria-label="第1档奖励打码倍数"></td></tr>
+                          <tr><th scope="row">2</th><td><input class="rg-control rg-deposit-amount" type="number" min="0.01" step="0.01" placeholder="请输入金额" aria-label="第2档累计充值金额"></td><td><input class="rg-control rg-gift-amount" type="number" min="0.01" step="0.01" placeholder="请输入金额" aria-label="第2档固定奖励金额"></td><td><input class="rg-control rg-multiple" type="number" step="any" placeholder="请输入倍数" aria-label="第2档奖励打码倍数"></td></tr>
+                          <tr><th scope="row">3</th><td><input class="rg-control rg-deposit-amount" type="number" min="0.01" step="0.01" placeholder="请输入金额" aria-label="第3档累计充值金额"></td><td><input class="rg-control rg-gift-amount" type="number" min="0.01" step="0.01" placeholder="请输入金额" aria-label="第3档固定奖励金额"></td><td><input class="rg-control rg-multiple" type="number" step="any" placeholder="请输入倍数" aria-label="第3档奖励打码倍数"></td></tr>
+                          <tr><th scope="row">4</th><td><input class="rg-control rg-deposit-amount" type="number" min="0.01" step="0.01" placeholder="请输入金额" aria-label="第4档累计充值金额"></td><td><input class="rg-control rg-gift-amount" type="number" min="0.01" step="0.01" placeholder="请输入金额" aria-label="第4档固定奖励金额"></td><td><input class="rg-control rg-multiple" type="number" step="any" placeholder="请输入倍数" aria-label="第4档奖励打码倍数"></td></tr>
+                          <tr><th scope="row">5</th><td><input class="rg-control rg-deposit-amount" type="number" min="0.01" step="0.01" placeholder="请输入金额" aria-label="第5档累计充值金额"></td><td><input class="rg-control rg-gift-amount" type="number" min="0.01" step="0.01" placeholder="请输入金额" aria-label="第5档固定奖励金额"></td><td><input class="rg-control rg-multiple" type="number" step="any" placeholder="请输入倍数" aria-label="第5档奖励打码倍数"></td></tr>
+                          <tr><th scope="row">6</th><td><input class="rg-control rg-deposit-amount" type="number" min="0.01" step="0.01" placeholder="请输入金额" aria-label="第6档累计充值金额"></td><td><input class="rg-control rg-gift-amount" type="number" min="0.01" step="0.01" placeholder="请输入金额" aria-label="第6档固定奖励金额"></td><td><input class="rg-control rg-multiple" type="number" step="any" placeholder="请输入倍数" aria-label="第6档奖励打码倍数"></td></tr>
+                          <tr><th scope="row">7</th><td><input class="rg-control rg-deposit-amount" type="number" min="0.01" step="0.01" placeholder="请输入金额" aria-label="第7档累计充值金额"></td><td><input class="rg-control rg-gift-amount" type="number" min="0.01" step="0.01" placeholder="请输入金额" aria-label="第7档固定奖励金额"></td><td><input class="rg-control rg-multiple" type="number" step="any" placeholder="请输入倍数" aria-label="第7档奖励打码倍数"></td></tr>
+                        </tbody>
+                      </table>
                     </div>
-                  </div></div>
-                  <div class="rg-field rg-wide"><span class="rg-label" id="rgRewardModeLabel">奖励类型</span><div class="rg-options" role="group" aria-labelledby="rgRewardModeLabel"><label><input type="radio" name="rechargeGiftRewardMode" value="ratio" checked>按比例</label><label><input type="radio" name="rechargeGiftRewardMode" value="amount">按金额</label></div></div>
-                  <fieldset class="rg-field rg-wide rg-reward-config" id="rechargeGiftRatioSection"><span class="rg-label">VIP等级/百分比（%）</span><div class="rg-table-wrap">
-                    <table class="rg-table"><thead><tr><th>档位</th><th><span class="rg-required">VIP等级</span></th><th><span class="rg-required">百分比（%）</span></th><th aria-label="操作"></th></tr></thead>
-                      <tbody id="rechargeGiftTiers"><tr><td><span class="rg-tier">1 - 15</span></td><td><input class="rg-control rg-vip-end" type="number" min="1" max="15" step="1" value="15" aria-label="第1档 VIP等级上限" disabled required></td><td><input class="rg-control rg-percent" type="number" min="0.01" max="100" step="0.01" placeholder="必填" aria-label="第1档百分比" required></td><td><button class="rg-delete-tier" type="button" data-rg-delete-tier hidden>删除</button></td></tr></tbody>
-                    </table><button class="rg-add-tier" type="button" id="rechargeGiftAddTier">＋ 添加档位</button>
-                  </div></fieldset>
-                  <fieldset class="rg-field rg-wide rg-reward-config" id="rechargeGiftAmountSection" hidden disabled><span class="rg-label">金额奖励</span><div class="rg-amount-config">
-                    <div class="rg-options" role="group" aria-label="充值方式"><label><input type="radio" name="rechargeGiftDepositMode" value="cumulative" checked>累计充值</label><label><input type="radio" name="rechargeGiftDepositMode" value="single">单笔充值</label></div>
-                    <p class="rg-amount-hint" id="rechargeGiftAmountHint">活动期间累计充值达到门槛，按满足的最高档赠送，不叠加档位奖励。</p>
-                    <div class="rg-table-wrap"><table class="rg-table"><thead><tr><th>档位</th><th><span class="rg-required">充值达到</span></th><th><span class="rg-required">赠送金额</span></th><th aria-label="操作"></th></tr></thead>
-                      <tbody id="rechargeGiftAmountTiers"><tr><td><span class="rg-tier rg-amount-index">1</span></td><td><input class="rg-control rg-deposit-amount" type="number" min="0.01" step="0.01" placeholder="必填" aria-label="第1档充值达到" required></td><td><input class="rg-control rg-gift-amount" type="number" min="0.01" step="0.01" placeholder="必填" aria-label="第1档赠送金额" required></td><td><button class="rg-delete-tier" type="button" data-rg-delete-amount-tier hidden>删除</button></td></tr></tbody>
-                    </table><button class="rg-add-tier" type="button" id="rechargeGiftAddAmountTier">＋ 添加档位</button></div>
-                  </div></fieldset>
-                  <div class="rg-field rg-wide"><span class="rg-label rg-required">活动Banner</span><div class="rg-upload-content">
-                    <input id="rechargeGiftBannerFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
-                    <button class="rg-upload" id="rechargeGiftUpload" type="button" aria-label="上传活动 Banner">
-                      <span id="rechargeGiftUploadHint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M7 17H6a4 4 0 0 1-1-7.9A7 7 0 0 1 18.8 8a4.5 4.5 0 0 1-.8 9h-1M12 20V10m-4 4 4-4 4 4"/></svg><br><small>点击或拖拽上传图片</small></span>
-                      <img id="rechargeGiftBannerPreview" alt="活动 Banner 预览" hidden>
-                    </button><button class="rg-link" id="rechargeGiftRemoveBanner" type="button" hidden>移除图片</button><p>Banner 建议尺寸 800×400，支持等比例缩放，最大 500KB；支持 JPG、PNG、WebP。</p>
-                  </div></div>
-                  <label class="rg-field"><span class="rg-label rg-required">打码倍数</span><input class="rg-control" id="rechargeGiftWager" type="number" min="0" step="0.01" value="1" required></label>
-                  <label class="rg-field"><span class="rg-label">排序</span><input class="rg-control" id="rechargeGiftSort" type="number" min="0" step="1" value="0"></label>
-                  <div class="rg-field rg-wide"><span class="rg-label" id="rgDescriptionLabel">活动描述</span><div class="rg-editor">
-                    <div class="rg-editor-tools" role="toolbar" aria-label="活动描述格式">
-                      <button type="button" data-rg-command="bold" title="加粗"><b>B</b></button><button type="button" data-rg-command="underline" title="下划线"><u>U</u></button><button type="button" data-rg-command="italic" title="斜体"><i>I</i></button><button type="button" data-rg-command="strikeThrough" title="删除线"><s>S</s></button><button type="button" data-rg-command="formatBlock" data-rg-value="h3" title="标题">H</button><button type="button" data-rg-command="subscript" title="下标">x₂</button><button type="button" data-rg-command="superscript" title="上标">x²</button><button type="button" data-rg-command="formatBlock" data-rg-value="blockquote" title="引用">❞</button><button type="button" data-rg-command="insertUnorderedList" title="项目符号列表">☷</button><button type="button" data-rg-command="insertOrderedList" title="编号列表">1≡</button><button type="button" data-rg-command="removeFormat" title="清除格式">Tx</button><button type="button" data-rg-command="undo" title="撤销">↶</button><button type="button" data-rg-command="redo" title="重做">↷</button>
+                    <p class="rg-hint">累计充值金额按档位递增。每档单独填写打码倍数，仅对应本行固定奖励金额。</p>
+                  </fieldset>
+                  <fieldset id="rechargeGiftRatioSection" hidden disabled>
+                    <div class="rg-table-wrap">
+                      <table class="rg-table rg-ratio">
+                        <thead><tr><th>VIP 范围</th><th>VIP 等级上限</th><th>赠金比例（%）</th><th>奖励打码倍数</th><th>操作</th></tr></thead>
+                        <tbody id="rechargeGiftTiers">
+                          <tr><td class="rg-tier">1 - 15</td><td><input class="rg-control rg-vip-end" type="number" min="1" max="15" step="1" value="15" required disabled></td><td><input class="rg-control rg-percent" type="number" min="0.01" max="100" step="0.01" placeholder="请输入比例" required></td><td><input class="rg-control rg-multiple" type="number" step="any" placeholder="请输入倍数"></td><td><button class="rg-delete-tier" type="button" data-rg-delete-tier hidden>删除</button></td></tr>
+                        </tbody>
+                      </table>
+                      <button class="rg-add-tier" type="button" id="rechargeGiftAddTier">＋ 添加档位</button>
                     </div>
-                    <div class="rg-editor-body" id="rechargeGiftDescription" contenteditable="true" role="textbox" aria-labelledby="rgDescriptionLabel" aria-multiline="true"></div>
-                    <div class="rg-editor-foot" id="rechargeGiftCharCount">Character Count: 0</div>
-                  </div></div>
-                </div>
+                  </fieldset>
+                </section>
+                <section class="rw-section">
+                  <div class="rw-section-heading"><h3>活动说明</h3></div>
+                  <div class="rg-grid">
+                    <label class="rg-field"><span>排序</span><input class="rg-control" id="rechargeGiftSort" type="number" min="0" step="1" value="0"></label>
+                    <label class="rg-field rg-wide"><span>活动简介</span><input class="rg-control" id="rgIntro" placeholder="请输入活动简介"></label>
+                    <label class="rg-field rg-wide"><span>活动描述</span><textarea class="rg-control" id="rechargeGiftDescription" rows="5" placeholder="请输入活动说明"></textarea></label>
+                  </div>
+                </section>
               </form>
-              <footer class="rg-foot"><button class="rg-btn" type="button" data-rg-close>取消</button><button class="rg-btn rg-primary" type="submit" form="rechargeGiftForm" id="rechargeGiftSave">确定</button></footer>
+              <footer class="rg-foot"><button class="rg-btn" type="button" data-rg-close>取消</button><button class="rg-btn rg-primary" type="submit" form="rechargeGiftForm" id="rechargeGiftSave">保存</button></footer>
+              <dialog class="rg-modal" id="rgModal" aria-labelledby="rgModalTitle" hidden>
+                <header><h3 id="rgModalTitle">保存配置</h3><button class="rg-close" type="button" data-rg-dismiss aria-label="关闭">×</button></header>
+                <p id="rgMessage"></p>
+                <div id="rgChoices" hidden>
+                  <input class="rg-control" id="rgSearch" type="search" aria-label="搜索选项">
+                  <div id="rgOptions"></div>
+                  <p class="rg-hint" id="rgSelection" aria-live="polite"></p>
+                </div>
+                <footer><button class="rg-link" type="button" id="rgClear" hidden>清空</button><button class="rg-btn" type="button" id="rgBack" data-rg-dismiss>返回表单</button><button class="rg-btn rg-primary" type="button" id="rgConfirm">确认保存</button></footer>
+              </dialog>
             </section>
           </div>
         </div>
         <div id="u6_state9" class="panel_state" data-label="周卡" style="visibility: hidden; display: none;" aria-hidden="true">
           <div id="u6_state9_content" class="panel_state_content">
             <form id="weeklyCardForm" class="weekly-card-form" novalidate>
+              <nav class="wc-nav" aria-label="周卡配置导航">
+                <button type="button" data-wc-jump="wcBasic" aria-current="true">基本配置</button>
+                <button type="button" data-wc-jump="wcPeriod">活动配置</button>
+                <button type="button" data-wc-jump="wcRewards">奖金配置</button>
+                <button type="button" data-wc-jump="wcDisplay">活动说明</button>
+              </nav>
               <p id="weeklyCardError" class="wc-error" role="alert" hidden></p>
-              <section class="wc-section">
-                <h3>基础配置</h3>
-                <div class="wc-grid">
-                  <label class="wc-field wc-required"><span>活动名称</span><input id="weeklyCardName" type="text" value="周卡活动" maxlength="40" required></label>
-                  <label class="wc-field wc-required"><span>活动标题</span><input id="weeklyCardTitle" type="text" value="充值即领奖励，连续7日领取周卡奖励" maxlength="60" required></label>
-                  <div class="wc-field"><span id="weeklyCardTargetLabel">中奖金额目标</span><div class="wc-options" role="radiogroup" aria-labelledby="weeklyCardTargetLabel"><label><input type="radio" name="weeklyCardRewardTarget" value="余额" checked>余额</label><label><input type="radio" name="weeklyCardRewardTarget" value="存钱罐">存钱罐</label></div></div>
-                  <div class="wc-field wc-required wc-wide wc-time-field"><span>活动时间</span><div class="wc-time-range"><input id="weeklyCardStartTime" type="datetime-local" required aria-label="活动开始时间"><em>至</em><input id="weeklyCardEndTime" type="datetime-local" required aria-label="活动结束时间"><label class="wc-check"><input id="weeklyCardLongTerm" type="checkbox">长期有效</label></div></div>
-                  <label class="wc-field"><span>活动排序</span><input id="weeklyCardSort" type="number" value="0" min="0" step="1" required></label>
-                  <div class="wc-field"><span>启用状态</span><label class="wc-check"><input id="weeklyCardEnabled" type="checkbox" checked><b id="weeklyCardEnabledText">开启</b></label></div>
+              <section id="wcBasic" class="wc-section">
+                <header><h3>基本配置</h3></header>
+                <div class="wc-fields">
+                  <div class="wc-identity">
+                    <label class="wc-row"><span>活动模板</span><input value="周卡（Weekly Card）" readonly></label>
+                    <label class="wc-row wc-required"><span>活动名称</span><input id="weeklyCardName" maxlength="40" placeholder="请输入活动名称" required></label>
+                  </div>
+                  <div class="wc-row"><span>活动 ID</span><div class="wc-inline"><span id="wcActivityId">保存后生成</span><button id="wcCopyId" class="wc-link" type="button" hidden>复制 ID</button><small id="wcCopyStatus" role="status"></small></div></div>
+                  <div class="wc-row wc-required"><span>活动状态</span><div class="wc-options" role="radiogroup" aria-label="活动状态"><label><input type="radio" name="wcStatus" value="enabled">开启</label><label><input type="radio" name="wcStatus" value="disabled" checked>关闭</label></div></div>
+                  <div class="wc-row"><span>代理限制</span><div class="wc-options" role="radiogroup" aria-label="代理限制"><label><input type="radio" name="wcAgentMode" value="unlimited" checked>不限</label><label><input type="radio" name="wcAgentMode" value="excludeChannel">排除渠道</label><label><input type="radio" name="wcAgentMode" value="includeChannel">包含渠道</label><label><input type="radio" name="wcAgentMode" value="excludeAgent">排除总代</label><label><input type="radio" name="wcAgentMode" value="includeAgent">包含总代</label></div></div>
+                  <div class="wc-row wc-required" data-wc-picker="channels" hidden>
+                    <span>限制渠道</span>
+                    <div class="wc-picker">
+                      <button type="button" class="wc-trigger" aria-expanded="false" aria-controls="wc-channels">请选择渠道</button>
+                      <div class="wc-dropdown" id="wc-channels" hidden>
+                        <input type="search" placeholder="搜索渠道" aria-label="搜索限制渠道">
+                        <div class="wc-choices"></div>
+                        <button type="button" class="wc-link" data-wc-done>完成</button>
+                      </div>
+                    </div>
+                    <small>排除所选渠道，或仅允许所选渠道参与。</small>
+                  </div>
+                  <div id="wcAgents" class="wc-row wc-required" hidden><span>总代 ID</span>
+                    <div class="wc-agent-entry"><input id="wcAgentInput" aria-label="总代 ID" maxlength="64" placeholder="输入总代 ID 后按 Enter 添加"><button type="button" class="wc-button" id="wcAddAgent">添加</button></div>
+                    <div id="wcAgentList"></div>
+                  </div>
+                  <div class="wc-row"><span>用户标签限制</span><div class="wc-options" role="radiogroup" aria-label="用户标签限制"><label><input type="radio" name="wcTagMode" value="unlimited" checked>不限</label><label><input type="radio" name="wcTagMode" value="exclude">排除标签</label><label><input type="radio" name="wcTagMode" value="include">包含标签</label></div></div>
+                  <div class="wc-row wc-required" data-wc-picker="tags" hidden>
+                    <span>限制标签</span>
+                    <div class="wc-picker">
+                      <button type="button" class="wc-trigger" aria-expanded="false" aria-controls="wc-tags">请选择用户标签</button>
+                      <div class="wc-dropdown" id="wc-tags" hidden>
+                        <input type="search" placeholder="搜索标签" aria-label="搜索限制标签">
+                        <div class="wc-choices"></div>
+                        <button type="button" class="wc-link" data-wc-done>完成</button>
+                      </div>
+                    </div>
+                    <small>包含模式下命中任一标签即可参与；排除模式下命中任一标签不可参与。</small>
+                  </div>
+                  <div class="wc-row wc-required"><span>参与活动 APP</span><div class="wc-options" role="group" aria-label="参与活动 APP"><label><input type="checkbox" name="wcApps" value="ios" checked>iOS</label><label><input type="checkbox" name="wcApps" value="android" checked>Android</label><label><input type="checkbox" name="wcApps" value="pc" checked>PC</label></div></div>
+                  <div class="wc-row"><span>同 IP 限制</span><label><input id="weeklyCardSameIpOnce" type="checkbox">同 IP 仅限一个会员参与</label></div>
+                  <div class="wc-row"><span>同提现账号限制</span><label><input id="weeklyCardWithdrawalAccountOnce" type="checkbox">同提现账号仅限一个会员参与</label></div>
+                  <div class="wc-row"><span>同设备参与限制</span><div class="wc-inline">
+                    <label><input id="wcDeviceEnabled" class="wc-switch" type="checkbox" role="switch">开启</label>
+                    <label id="wcDeviceField" hidden>有效持卡账号上限<input id="wcDeviceLimit" type="number" min="0" step="1" value="0" disabled></label>
+                  </div><small id="wcDeviceHelp" hidden>0 表示不限。各档共用名额，同一账号持有多档只计一次，最后一张卡到期后释放名额。</small></div>
+                  <label class="wc-row"><span>APP 类型限制</span><select id="wcAppType"><option value="">不限制</option></select></label>
+                  <div class="wc-row wc-required" data-wc-picker="gameTypes">
+                    <span>打码适用游戏类型</span>
+                    <div class="wc-picker">
+                      <button type="button" class="wc-trigger" aria-expanded="false" aria-controls="wc-gameTypes">请选择一个或多个游戏类型</button>
+                      <div class="wc-dropdown" id="wc-gameTypes" hidden>
+                        <input type="search" placeholder="搜索游戏类型" aria-label="搜索打码适用游戏类型">
+                        <div class="wc-choices"></div>
+                        <button type="button" class="wc-link" data-wc-done>完成</button>
+                      </div>
+                    </div>
+                    <small>所有奖励共用，仅统计所选游戏类型的有效投注。</small>
+                  </div>
                 </div>
               </section>
-              <section class="wc-section">
-                <h3>活动限制</h3>
-                <div class="wc-grid wc-two-columns">
-                  <div class="wc-field"><span>同 IP 领取限制</span><label class="wc-check"><input id="weeklyCardSameIpOnce" type="checkbox" checked>只能领取 1 次</label></div>
-                  <div class="wc-field"><span>同提现账户</span><label class="wc-check"><input id="weeklyCardWithdrawalAccountOnce" type="checkbox" checked>只能领取 1 次</label></div>
+              <section id="wcPeriod" class="wc-section">
+                <header><h3>活动配置</h3></header>
+                <div class="wc-times">
+                  <label>活动开始时间<input id="weeklyCardStartTime" type="datetime-local" required></label>
+                  <label>活动结束时间<input id="weeklyCardEndTime" type="datetime-local" required></label>
+                  <label><input id="weeklyCardLongTerm" type="checkbox">长期有效</label>
+                </div>
+                <div class="wc-rules">
+                  <div><strong>售卖时间</strong>未开始、已结束或停用时不可新购。停售前的有效订单仍可支付，已购卡可继续领取。</div>
+                  <div><strong>奖励领取</strong>支付成功自动发放即时奖励。第 1 至 7 天手动领取当日奖励，逾期不补发。</div>
+                  <div><strong>周卡周期</strong>按站点时区计算，购买日为第 1 天，第 8 天 00:00 到期。同档限一张有效卡，不同档可同时持有。</div>
                 </div>
               </section>
-              <section class="wc-section">
-                <h3>奖励通用设置</h3>
-                <div class="wc-grid wc-two-columns">
-                  <label class="wc-field wc-required"><span>活动奖励打码量倍数</span><div class="wc-inline"><input id="weeklyCardWagerMultiple" type="number" min="0" step="0.1" value="1" required><b>×</b></div></label>
+              <section id="wcRewards" class="wc-section">
+                <header>
+                  <div><h3>奖金配置</h3><p>购买金额按档位递增，最多 7 档。每项奖励的所需打码量 = 实际到账金额 × 该项打码倍数。</p></div>
+                  <button type="button" class="wc-button wc-primary" id="weeklyCardAddTier">＋ 新增档位</button>
+                </header>
+                <p class="wc-hint"><strong id="weeklyCardTierCount">已配置 2 / 7 档</strong>领取条件统计当日 00:00 至申请领取时的充值金额和有效打码量，填 0 表示不限。</p>
+                <div id="weeklyCardTierRows">
+                  <article class="wc-tier">
+                    <header><h4>档位 1</h4><button class="wc-link wc-danger" type="button" data-wc-remove>移除档位</button></header>
+                    <div class="wc-tier-top">
+                      <label>购买金额<input data-wc-key="purchaseAmount" type="number" min="0.01" step="0.01" placeholder="请输入金额" required></label>
+                      <label>即时奖励金额<input data-wc-key="immediateReward" type="number" min="0" step="0.01" placeholder="请输入金额" required></label>
+                      <label>即时奖励打码倍数<input data-wc-key="immediateWagerMultiple" type="number" min="0" step="any" placeholder="请输入倍数" required></label>
+                      <label>本档奖励合计<output class="wc-grand-total">系统自动汇总</output></label>
+                    </div>
+                    <p>7 日每日奖励</p>
+                    <div class="wc-days">
+                      <div class="wc-day">
+                        <h5>第 1 天</h5>
+                        <label>奖励金额<input data-wc-key="reward" type="number" min="0" step="0.01" placeholder="请输入金额" required></label>
+                        <label>打码倍数<input data-wc-key="wagerMultiple" type="number" min="0" step="any" placeholder="请输入倍数" required></label>
+                        <strong>领取条件（领取当日）</strong>
+                        <label>充值要求<input data-wc-key="rechargeRequired" type="number" min="0" step="0.01" value="0" required></label>
+                        <label>有效打码量要求<input data-wc-key="wagerRequired" type="number" min="0" step="0.01" value="0" required></label>
+                      </div>
+                    </div>
+                    <footer><span>7 日奖励合计：<output class="wc-daily-total">系统自动汇总</output></span><span>即时奖励自动发放，日奖励由玩家手动领取。</span></footer>
+                  </article>
                 </div>
-                <p class="wc-hint">打码倍数统一应用于即时奖励和7日每日奖励。每日领取按站点时区当地自然日计算（00:00 至次日 00:00）。</p>
               </section>
-              <section class="wc-section">
-                <div class="wc-section-head"><h3>周卡奖励配置</h3><span id="weeklyCardTierCount">已配置 1 / 7 档</span></div>
-                <p class="wc-hint">最多配置7档，充值金额按档位递增。每档独立配置充值金额、即时奖励和第1至第7日奖励；总奖励自动合计。</p>
-                <div class="wc-table-wrap"><table class="wc-table">
-                  <thead><tr><th>档位</th><th>充值金额</th><th>即时奖励</th><th>7日每日奖励</th><th>7日奖励合计</th><th>总奖励</th><th>操作</th></tr></thead>
-                  <tbody id="weeklyCardTierRows">
-                    <tr data-daily-rewards='["","","","","","",""]'>
-                      <th scope="row" class="wc-tier-index">第1档</th>
-                      <td><input class="wc-tier-deposit" type="number" min="0.01" step="0.01" placeholder="请输入充值金额" required aria-label="第1档充值金额"></td>
-                      <td><input class="wc-tier-immediate" type="number" min="0" step="0.01" placeholder="请输入即时奖励" required aria-label="第1档即时奖励"></td>
-                      <td class="wc-daily-cell"><div class="wc-daily-preview" aria-label="7日每日奖励明细">
-                        <div class="wc-day-item wc-day-first"><span>第1日 <em>当日</em></span><strong data-wc-preview-day="1" data-empty="true">—</strong></div>
-                        <div class="wc-day-item"><span>第2日</span><strong data-wc-preview-day="2" data-empty="true">—</strong></div>
-                        <div class="wc-day-item"><span>第3日</span><strong data-wc-preview-day="3" data-empty="true">—</strong></div>
-                        <div class="wc-day-item"><span>第4日</span><strong data-wc-preview-day="4" data-empty="true">—</strong></div>
-                        <div class="wc-day-item"><span>第5日</span><strong data-wc-preview-day="5" data-empty="true">—</strong></div>
-                        <div class="wc-day-item"><span>第6日</span><strong data-wc-preview-day="6" data-empty="true">—</strong></div>
-                        <div class="wc-day-item"><span>第7日</span><strong data-wc-preview-day="7" data-empty="true">—</strong></div>
-                        <div class="wc-day-actions"><button class="wc-link" type="button" data-wc-configure-days>配置7日奖励</button><small class="wc-day-status">未配置</small></div>
-                      </div></td>
-                      <td class="wc-daily-total">—</td><td class="wc-grand-total">—</td>
-                      <td><button class="wc-link wc-danger" type="button" data-wc-delete-tier disabled>删除</button></td>
-                    </tr>
-                  </tbody>
-                </table></div>
-                <button id="weeklyCardAddTier" class="wc-button wc-add" type="button">+ 添加周卡档位</button>
-                <div class="wc-rules"><strong>领取规则</strong><ol><li>充值成功后立即获得该档即时奖励，并激活周卡。</li><li>按站点时区当地自然日计算，充值当日为第1日；自充值当日起连续7个自然日，每日可领取一次对应奖励。</li><li>每日奖励需手动领取，当日未领取视为放弃，不补发；同一时间只能购买一个档位，当前周卡奖励结算后可再次购买。</li></ol></div>
-              </section>
-              <section class="wc-section">
-                <h3>活动展示与说明</h3>
-                <div class="wc-grid wc-two-columns">
-                  <div class="wc-upload"><span>活动 Banner</span><div><input id="weeklyCardBannerFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><button class="wc-upload-button" type="button" data-wc-upload="Banner">+ 点击上传 Banner</button><img id="weeklyCardBannerPreview" alt="活动 Banner 预览" hidden><button class="wc-link" type="button" data-wc-remove-image="Banner" hidden>移除图片</button><p class="wc-hint">建议尺寸 800 × 400，支持 JPG、PNG、WebP，最大500KB。</p></div></div>
+              <section id="wcDisplay" class="wc-section">
+                <header><h3>活动说明</h3></header>
+                <div class="wc-fields">
+                  <label class="wc-row wc-required"><span>活动标题</span><input id="weeklyCardTitle" maxlength="60" placeholder="请输入玩家端展示标题" required></label>
+                  <label class="wc-row wc-required"><span>排序</span><input id="weeklyCardSort" type="number" min="0" step="1" value="0" required></label>
+                  <div class="wc-row"><span>内容语言</span><div class="wc-langs" role="group" aria-label="活动说明语言">
+                    <button type="button" data-wc-language="en" aria-pressed="true">English</button>
+                    <button type="button" data-wc-language="pt" aria-pressed="false">Português</button>
+                    <button type="button" data-wc-language="es" aria-pressed="false">Español</button>
+                  </div></div>
+                  <div class="wc-uploads">
+                  <div class="wc-upload"><span>活动 Banner</span><div><input id="weeklyCardBannerFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><button class="wc-upload-button" type="button" data-wc-upload="Banner">+ 点击上传 Banner</button><img id="weeklyCardBannerPreview" alt="活动 Banner 预览" hidden><button class="wc-link" type="button" data-wc-remove-image="Banner" hidden>移除图片</button><p class="wc-hint">建议尺寸 500 × 262，支持 JPG、PNG、WebP，最大500KB。</p></div></div>
                   <div class="wc-upload"><span>活动内页图</span><div><input id="weeklyCardDetailFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><button class="wc-upload-button" type="button" data-wc-upload="Detail">+ 点击上传内页图</button><img id="weeklyCardDetailPreview" alt="活动内页图预览" hidden><button class="wc-link" type="button" data-wc-remove-image="Detail" hidden>移除图片</button><p class="wc-hint">支持 JPG、PNG、WebP，最大1MB。</p></div></div>
-                  <div class="wc-field wc-wide wc-description-field"><span id="weeklyCardDescriptionLabel">活动文本</span><div class="wc-editor"><div class="wc-editor-toolbar" role="toolbar" aria-label="活动文本格式"><button type="button" data-wc-command="bold" title="加粗"><b>B</b></button><button type="button" data-wc-command="italic" title="斜体"><i>I</i></button><button type="button" data-wc-command="underline" title="下划线"><u>U</u></button><button type="button" data-wc-command="insertUnorderedList" title="项目符号列表">•</button><button type="button" data-wc-command="insertOrderedList" title="编号列表">1.</button><button type="button" data-wc-command="undo" title="撤销">↶</button><button type="button" data-wc-command="redo" title="重做">↷</button></div><div id="weeklyCardDescription" class="wc-editor-body" contenteditable="true" role="textbox" aria-labelledby="weeklyCardDescriptionLabel" aria-multiline="true"><p>充值购买周卡后立即获得即时奖励。按站点时区当地自然日计算，充值当日为第1日，连续7个自然日每日可手动领取对应奖励。每日未领取奖励视为放弃。</p></div></div></div>
+                  </div>
+                  <div class="wc-row wc-description-field"><span id="weeklyCardDescriptionLabel">活动说明</span><div class="wc-editor"><div class="wc-editor-toolbar" role="toolbar" aria-label="活动文本格式"><button type="button" data-wc-command="bold" title="加粗"><b>B</b></button><button type="button" data-wc-command="italic" title="斜体"><i>I</i></button><button type="button" data-wc-command="underline" title="下划线"><u>U</u></button><button type="button" data-wc-command="insertUnorderedList" title="项目符号列表">•</button><button type="button" data-wc-command="insertOrderedList" title="编号列表">1.</button><button type="button" data-wc-command="undo" title="撤销">↶</button><button type="button" data-wc-command="redo" title="重做">↷</button></div><div id="weeklyCardDescription" class="wc-editor-body" contenteditable="true" role="textbox" aria-labelledby="weeklyCardDescriptionLabel" aria-multiline="true"></div></div></div>
+                  <p class="wc-description-hint">按语言维护图片和说明，请写明各档奖励、领取方式、当日领取条件及到期规则。</p>
                 </div>
               </section>
             </form>
@@ -25782,13 +25882,12 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
                           <label class="rw-field rw-required"><span>活动名称</span><input id="pwName" maxlength="40" value="Prize Wheel" placeholder="请输入活动名称" required></label>
                           <label class="rw-field rw-required"><span>活动标题</span><input id="pwTitle" maxlength="60" value="Prize Wheel" placeholder="请输入活动标题" required></label>
                           <div class="rw-field"><span>活动状态</span><div class="rw-choice-row" role="radiogroup" aria-label="活动状态"><label><input class="rw-radio" type="radio" name="pwStatus" value="enabled" checked>开启</label><label><input class="rw-radio" type="radio" name="pwStatus" value="disabled">关闭</label></div></div>
-                          <div class="rw-field"><span>中奖金额目标</span><div class="rw-choice-row" role="radiogroup" aria-label="中奖金额目标"><label><input class="rw-radio" type="radio" name="pwRewardTarget" value="余额" checked>余额</label><label><input class="rw-radio" type="radio" name="pwRewardTarget" value="存钱罐">存钱罐</label></div></div>
                           <div class="rw-field rw-wide"><span>活动时间</span><div class="rw-time-row"><label><span class="rw-sr-only">开始时间</span><input id="pwStartTime" type="datetime-local" required></label><em>至</em><label><span class="rw-sr-only">结束时间</span><input id="pwEndTime" type="datetime-local" required></label><label class="rw-inline-check"><input id="pwLongTerm" type="checkbox">长期有效</label></div></div>
                           <label class="rw-field"><span>个人活动持续时间（选填）</span><div class="rw-suffix-input"><input id="pwDurationHours" type="number" min="0.01" step="0.01" placeholder="不限制"><span>小时</span></div><small>个人截止时间取首次进入时间加持续时长与活动结束时间中较早者。</small></label>
                           <label class="rw-field"><span>活动排序</span><input id="pwSort" type="number" min="0" step="1" value="0"></label>
-                          <fieldset class="rw-field rw-wide rw-game-types"><legend>奖金流水适用游戏类型</legend><div class="rw-check-row" role="group" aria-label="奖金流水适用游戏类型">
+                          <fieldset class="rw-field rw-wide rw-game-types"><legend>打码适用游戏类型</legend><div class="rw-check-row" role="group" aria-label="打码适用游戏类型">
                             <label><input type="checkbox" data-pw-game="小游戏" checked>小游戏</label><label><input type="checkbox" data-pw-game="彩票" checked>彩票</label><label><input type="checkbox" data-pw-game="电子" checked>电子</label><label><input type="checkbox" data-pw-game="棋牌" checked>棋牌</label><label><input type="checkbox" data-pw-game="捕鱼" checked>捕鱼</label><label><input type="checkbox" data-pw-game="视讯" checked>视讯</label><label><input type="checkbox" data-pw-game="体育" checked>体育</label>
-                          </div><small>金币奖励流水按所选游戏类型统计。</small></fieldset>
+                          </div><small>仅所选游戏类型的有效投注计入奖励打码量。</small></fieldset>
                         </div>
                       </section>
 
@@ -25838,21 +25937,21 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
                           <div class="rw-field"><span>转盘是否需要充值</span><div class="rw-choice-row" role="radiogroup" aria-label="转盘是否需要充值"><label><input class="rw-radio" type="radio" name="pwNeedsDeposit" value="no" checked>否</label><label><input class="rw-radio" type="radio" name="pwNeedsDeposit" value="yes">是</label></div></div>
                         </div>
                         <p class="rw-note">免费次数按所选周期遵循统一活动规则重置，本配置不指定具体重置时刻。任务赠送次数与免费次数分别计算；中奖概率按单项权重占总权重的比例计算。</p>
-                        <div class="rw-table-wrap"><table class="rw-table rw-prize-table"><thead><tr><th>序号</th><th>奖项名称</th><th>奖项标识</th><th>奖项类型</th><th>奖项数值</th><th>权重</th><th>奖励流水倍数</th></tr></thead><tbody id="pwPrizeRows">
-                          <tr data-pw-prize-row><th scope="row" data-pw-index>1</th><td><input data-pw-prize-name maxlength="40" placeholder="请输入名称"></td><td><input data-pw-prize-code maxlength="40" placeholder="可重复"></td><td><select data-pw-prize-type><option value="coin">金币</option><option value="item">道具</option><option value="extra">再来一次</option><option value="none">未中奖</option></select></td><td><input data-pw-prize-value type="text" placeholder="请输入数值"></td><td><input data-pw-prize-weight type="number" min="0.01" step="0.01" value="1"></td><td><input data-pw-prize-multiple type="number" min="1" step="0.01" value="1"></td></tr>
-                          <tr data-pw-prize-row><th scope="row" data-pw-index>2</th><td><input data-pw-prize-name maxlength="40" placeholder="请输入名称"></td><td><input data-pw-prize-code maxlength="40" placeholder="可重复"></td><td><select data-pw-prize-type><option value="coin">金币</option><option value="item">道具</option><option value="extra">再来一次</option><option value="none">未中奖</option></select></td><td><input data-pw-prize-value type="text" placeholder="请输入数值"></td><td><input data-pw-prize-weight type="number" min="0.01" step="0.01" value="1"></td><td><input data-pw-prize-multiple type="number" min="1" step="0.01" value="1"></td></tr>
-                          <tr data-pw-prize-row><th scope="row" data-pw-index>3</th><td><input data-pw-prize-name maxlength="40" placeholder="请输入名称"></td><td><input data-pw-prize-code maxlength="40" placeholder="可重复"></td><td><select data-pw-prize-type><option value="coin">金币</option><option value="item">道具</option><option value="extra">再来一次</option><option value="none">未中奖</option></select></td><td><input data-pw-prize-value type="text" placeholder="请输入数值"></td><td><input data-pw-prize-weight type="number" min="0.01" step="0.01" value="1"></td><td><input data-pw-prize-multiple type="number" min="1" step="0.01" value="1"></td></tr>
-                          <tr data-pw-prize-row><th scope="row" data-pw-index>4</th><td><input data-pw-prize-name maxlength="40" placeholder="请输入名称"></td><td><input data-pw-prize-code maxlength="40" placeholder="可重复"></td><td><select data-pw-prize-type><option value="coin">金币</option><option value="item">道具</option><option value="extra">再来一次</option><option value="none">未中奖</option></select></td><td><input data-pw-prize-value type="text" placeholder="请输入数值"></td><td><input data-pw-prize-weight type="number" min="0.01" step="0.01" value="1"></td><td><input data-pw-prize-multiple type="number" min="1" step="0.01" value="1"></td></tr>
-                          <tr data-pw-prize-row><th scope="row" data-pw-index>5</th><td><input data-pw-prize-name maxlength="40" placeholder="请输入名称"></td><td><input data-pw-prize-code maxlength="40" placeholder="可重复"></td><td><select data-pw-prize-type><option value="coin">金币</option><option value="item">道具</option><option value="extra">再来一次</option><option value="none">未中奖</option></select></td><td><input data-pw-prize-value type="text" placeholder="请输入数值"></td><td><input data-pw-prize-weight type="number" min="0.01" step="0.01" value="1"></td><td><input data-pw-prize-multiple type="number" min="1" step="0.01" value="1"></td></tr>
-                          <tr data-pw-prize-row><th scope="row" data-pw-index>6</th><td><input data-pw-prize-name maxlength="40" placeholder="请输入名称"></td><td><input data-pw-prize-code maxlength="40" placeholder="可重复"></td><td><select data-pw-prize-type><option value="coin">金币</option><option value="item">道具</option><option value="extra">再来一次</option><option value="none">未中奖</option></select></td><td><input data-pw-prize-value type="text" placeholder="请输入数值"></td><td><input data-pw-prize-weight type="number" min="0.01" step="0.01" value="1"></td><td><input data-pw-prize-multiple type="number" min="1" step="0.01" value="1"></td></tr>
-                          <tr data-pw-prize-row><th scope="row" data-pw-index>7</th><td><input data-pw-prize-name maxlength="40" placeholder="请输入名称"></td><td><input data-pw-prize-code maxlength="40" placeholder="可重复"></td><td><select data-pw-prize-type><option value="coin">金币</option><option value="item">道具</option><option value="extra">再来一次</option><option value="none">未中奖</option></select></td><td><input data-pw-prize-value type="text" placeholder="请输入数值"></td><td><input data-pw-prize-weight type="number" min="0.01" step="0.01" value="1"></td><td><input data-pw-prize-multiple type="number" min="1" step="0.01" value="1"></td></tr>
-                          <tr data-pw-prize-row><th scope="row" data-pw-index>8</th><td><input data-pw-prize-name maxlength="40" placeholder="请输入名称"></td><td><input data-pw-prize-code maxlength="40" placeholder="可重复"></td><td><select data-pw-prize-type><option value="coin">金币</option><option value="item">道具</option><option value="extra">再来一次</option><option value="none">未中奖</option></select></td><td><input data-pw-prize-value type="text" placeholder="请输入数值"></td><td><input data-pw-prize-weight type="number" min="0.01" step="0.01" value="1"></td><td><input data-pw-prize-multiple type="number" min="1" step="0.01" value="1"></td></tr>
-                          <tr data-pw-prize-row><th scope="row" data-pw-index>9</th><td><input data-pw-prize-name maxlength="40" placeholder="请输入名称"></td><td><input data-pw-prize-code maxlength="40" placeholder="可重复"></td><td><select data-pw-prize-type><option value="coin">金币</option><option value="item">道具</option><option value="extra">再来一次</option><option value="none">未中奖</option></select></td><td><input data-pw-prize-value type="text" placeholder="请输入数值"></td><td><input data-pw-prize-weight type="number" min="0.01" step="0.01" value="1"></td><td><input data-pw-prize-multiple type="number" min="1" step="0.01" value="1"></td></tr>
-                          <tr data-pw-prize-row><th scope="row" data-pw-index>10</th><td><input data-pw-prize-name maxlength="40" placeholder="请输入名称"></td><td><input data-pw-prize-code maxlength="40" placeholder="可重复"></td><td><select data-pw-prize-type><option value="coin">金币</option><option value="item">道具</option><option value="extra">再来一次</option><option value="none">未中奖</option></select></td><td><input data-pw-prize-value type="text" placeholder="请输入数值"></td><td><input data-pw-prize-weight type="number" min="0.01" step="0.01" value="1"></td><td><input data-pw-prize-multiple type="number" min="1" step="0.01" value="1"></td></tr>
-                          <tr data-pw-prize-row><th scope="row" data-pw-index>11</th><td><input data-pw-prize-name maxlength="40" placeholder="请输入名称"></td><td><input data-pw-prize-code maxlength="40" placeholder="可重复"></td><td><select data-pw-prize-type><option value="coin">金币</option><option value="item">道具</option><option value="extra">再来一次</option><option value="none">未中奖</option></select></td><td><input data-pw-prize-value type="text" placeholder="请输入数值"></td><td><input data-pw-prize-weight type="number" min="0.01" step="0.01" value="1"></td><td><input data-pw-prize-multiple type="number" min="1" step="0.01" value="1"></td></tr>
-                          <tr data-pw-prize-row><th scope="row" data-pw-index>12</th><td><input data-pw-prize-name maxlength="40" placeholder="请输入名称"></td><td><input data-pw-prize-code maxlength="40" placeholder="可重复"></td><td><select data-pw-prize-type><option value="coin">金币</option><option value="item">道具</option><option value="extra">再来一次</option><option value="none">未中奖</option></select></td><td><input data-pw-prize-value type="text" placeholder="请输入数值"></td><td><input data-pw-prize-weight type="number" min="0.01" step="0.01" value="1"></td><td><input data-pw-prize-multiple type="number" min="1" step="0.01" value="1"></td></tr>
+                        <div class="rw-table-wrap"><table class="rw-table rw-prize-table"><thead><tr><th>序号</th><th>奖项名称</th><th>奖项标识</th><th>奖励类型</th><th>奖励内容</th><th>权重</th><th>奖励打码倍数</th></tr></thead><tbody id="pwPrizeRows">
+                          <tr data-pw-prize-row><th scope="row" data-pw-index>1</th><td><input data-pw-prize-name maxlength="40" placeholder="请输入名称"></td><td><input data-pw-prize-code maxlength="40" placeholder="可重复"></td><td><select data-pw-prize-type><option value="coin">金额</option><option value="item">优惠券</option><option value="extra">再来一次</option><option value="none">未中奖</option></select></td><td><input data-pw-prize-value type="text" placeholder="请输入数值"></td><td><input data-pw-prize-weight type="number" min="0.01" step="0.01" value="1"></td><td><input data-pw-prize-multiple type="number" min="1" step="0.01" value="1"></td></tr>
+                          <tr data-pw-prize-row><th scope="row" data-pw-index>2</th><td><input data-pw-prize-name maxlength="40" placeholder="请输入名称"></td><td><input data-pw-prize-code maxlength="40" placeholder="可重复"></td><td><select data-pw-prize-type><option value="coin">金额</option><option value="item">优惠券</option><option value="extra">再来一次</option><option value="none">未中奖</option></select></td><td><input data-pw-prize-value type="text" placeholder="请输入数值"></td><td><input data-pw-prize-weight type="number" min="0.01" step="0.01" value="1"></td><td><input data-pw-prize-multiple type="number" min="1" step="0.01" value="1"></td></tr>
+                          <tr data-pw-prize-row><th scope="row" data-pw-index>3</th><td><input data-pw-prize-name maxlength="40" placeholder="请输入名称"></td><td><input data-pw-prize-code maxlength="40" placeholder="可重复"></td><td><select data-pw-prize-type><option value="coin">金额</option><option value="item">优惠券</option><option value="extra">再来一次</option><option value="none">未中奖</option></select></td><td><input data-pw-prize-value type="text" placeholder="请输入数值"></td><td><input data-pw-prize-weight type="number" min="0.01" step="0.01" value="1"></td><td><input data-pw-prize-multiple type="number" min="1" step="0.01" value="1"></td></tr>
+                          <tr data-pw-prize-row><th scope="row" data-pw-index>4</th><td><input data-pw-prize-name maxlength="40" placeholder="请输入名称"></td><td><input data-pw-prize-code maxlength="40" placeholder="可重复"></td><td><select data-pw-prize-type><option value="coin">金额</option><option value="item">优惠券</option><option value="extra">再来一次</option><option value="none">未中奖</option></select></td><td><input data-pw-prize-value type="text" placeholder="请输入数值"></td><td><input data-pw-prize-weight type="number" min="0.01" step="0.01" value="1"></td><td><input data-pw-prize-multiple type="number" min="1" step="0.01" value="1"></td></tr>
+                          <tr data-pw-prize-row><th scope="row" data-pw-index>5</th><td><input data-pw-prize-name maxlength="40" placeholder="请输入名称"></td><td><input data-pw-prize-code maxlength="40" placeholder="可重复"></td><td><select data-pw-prize-type><option value="coin">金额</option><option value="item">优惠券</option><option value="extra">再来一次</option><option value="none">未中奖</option></select></td><td><input data-pw-prize-value type="text" placeholder="请输入数值"></td><td><input data-pw-prize-weight type="number" min="0.01" step="0.01" value="1"></td><td><input data-pw-prize-multiple type="number" min="1" step="0.01" value="1"></td></tr>
+                          <tr data-pw-prize-row><th scope="row" data-pw-index>6</th><td><input data-pw-prize-name maxlength="40" placeholder="请输入名称"></td><td><input data-pw-prize-code maxlength="40" placeholder="可重复"></td><td><select data-pw-prize-type><option value="coin">金额</option><option value="item">优惠券</option><option value="extra">再来一次</option><option value="none">未中奖</option></select></td><td><input data-pw-prize-value type="text" placeholder="请输入数值"></td><td><input data-pw-prize-weight type="number" min="0.01" step="0.01" value="1"></td><td><input data-pw-prize-multiple type="number" min="1" step="0.01" value="1"></td></tr>
+                          <tr data-pw-prize-row><th scope="row" data-pw-index>7</th><td><input data-pw-prize-name maxlength="40" placeholder="请输入名称"></td><td><input data-pw-prize-code maxlength="40" placeholder="可重复"></td><td><select data-pw-prize-type><option value="coin">金额</option><option value="item">优惠券</option><option value="extra">再来一次</option><option value="none">未中奖</option></select></td><td><input data-pw-prize-value type="text" placeholder="请输入数值"></td><td><input data-pw-prize-weight type="number" min="0.01" step="0.01" value="1"></td><td><input data-pw-prize-multiple type="number" min="1" step="0.01" value="1"></td></tr>
+                          <tr data-pw-prize-row><th scope="row" data-pw-index>8</th><td><input data-pw-prize-name maxlength="40" placeholder="请输入名称"></td><td><input data-pw-prize-code maxlength="40" placeholder="可重复"></td><td><select data-pw-prize-type><option value="coin">金额</option><option value="item">优惠券</option><option value="extra">再来一次</option><option value="none">未中奖</option></select></td><td><input data-pw-prize-value type="text" placeholder="请输入数值"></td><td><input data-pw-prize-weight type="number" min="0.01" step="0.01" value="1"></td><td><input data-pw-prize-multiple type="number" min="1" step="0.01" value="1"></td></tr>
+                          <tr data-pw-prize-row><th scope="row" data-pw-index>9</th><td><input data-pw-prize-name maxlength="40" placeholder="请输入名称"></td><td><input data-pw-prize-code maxlength="40" placeholder="可重复"></td><td><select data-pw-prize-type><option value="coin">金额</option><option value="item">优惠券</option><option value="extra">再来一次</option><option value="none">未中奖</option></select></td><td><input data-pw-prize-value type="text" placeholder="请输入数值"></td><td><input data-pw-prize-weight type="number" min="0.01" step="0.01" value="1"></td><td><input data-pw-prize-multiple type="number" min="1" step="0.01" value="1"></td></tr>
+                          <tr data-pw-prize-row><th scope="row" data-pw-index>10</th><td><input data-pw-prize-name maxlength="40" placeholder="请输入名称"></td><td><input data-pw-prize-code maxlength="40" placeholder="可重复"></td><td><select data-pw-prize-type><option value="coin">金额</option><option value="item">优惠券</option><option value="extra">再来一次</option><option value="none">未中奖</option></select></td><td><input data-pw-prize-value type="text" placeholder="请输入数值"></td><td><input data-pw-prize-weight type="number" min="0.01" step="0.01" value="1"></td><td><input data-pw-prize-multiple type="number" min="1" step="0.01" value="1"></td></tr>
+                          <tr data-pw-prize-row><th scope="row" data-pw-index>11</th><td><input data-pw-prize-name maxlength="40" placeholder="请输入名称"></td><td><input data-pw-prize-code maxlength="40" placeholder="可重复"></td><td><select data-pw-prize-type><option value="coin">金额</option><option value="item">优惠券</option><option value="extra">再来一次</option><option value="none">未中奖</option></select></td><td><input data-pw-prize-value type="text" placeholder="请输入数值"></td><td><input data-pw-prize-weight type="number" min="0.01" step="0.01" value="1"></td><td><input data-pw-prize-multiple type="number" min="1" step="0.01" value="1"></td></tr>
+                          <tr data-pw-prize-row><th scope="row" data-pw-index>12</th><td><input data-pw-prize-name maxlength="40" placeholder="请输入名称"></td><td><input data-pw-prize-code maxlength="40" placeholder="可重复"></td><td><select data-pw-prize-type><option value="coin">金额</option><option value="item">优惠券</option><option value="extra">再来一次</option><option value="none">未中奖</option></select></td><td><input data-pw-prize-value type="text" placeholder="请输入数值"></td><td><input data-pw-prize-weight type="number" min="0.01" step="0.01" value="1"></td><td><input data-pw-prize-multiple type="number" min="1" step="0.01" value="1"></td></tr>
                         </tbody></table></div>
-                        <div class="rw-prize-summary"><span>奖项数量：<strong id="pwPrizeCount">12</strong></span><span>总权重：<strong id="pwTotalWeight">12</strong></span><span>金币奖励流水倍数最低为 1；优惠券沿用票券中心规则。</span></div>
+                        <div class="rw-prize-summary"><span>奖项数量：<strong id="pwPrizeCount">12</strong></span><span>总权重：<strong id="pwTotalWeight">12</strong></span><span>金额奖励的打码倍数最低为 1；优惠券沿用票券中心规则。</span></div>
                       </section>
                     </div>
                   </div>
@@ -25862,7 +25961,6 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
                       <label class="lw-field lw-required"><span>活动模板</span><select id="luckyWheelTemplate" required><option value="奖励转盘" selected>奖励转盘（Prize Wheel）</option></select></label>
                       <label class="lw-field lw-required"><span>活动名称</span><input id="luckyWheelName" type="text" maxlength="40" placeholder="请输入活动名称" required></label>
                       <label class="lw-field lw-required"><span>活动标题</span><input id="luckyWheelTitle" type="text" maxlength="60" placeholder="请输入活动标题" required></label>
-                      <div class="lw-field"><span id="luckyWheelTargetLabel">中奖金额目标</span><div class="lw-options" role="radiogroup" aria-labelledby="luckyWheelTargetLabel"><label><input type="radio" name="luckyWheelRewardTarget" value="余额" checked>余额</label><label><input type="radio" name="luckyWheelRewardTarget" value="存钱罐">存钱罐</label></div></div>
                       <div class="lw-field lw-wide lw-required"><span>活动时间</span><div class="lw-time-range"><input id="luckyWheelStartTime" type="datetime-local" aria-label="活动开始时间" required><em>至</em><input id="luckyWheelEndTime" type="datetime-local" aria-label="活动结束时间" required><label class="lw-check"><input id="luckyWheelLongTerm" type="checkbox">长期有效</label></div></div>
                       <div class="lw-field"><span>抽奖周期</span><div class="lw-options" role="radiogroup" aria-label="抽奖周期"><label><input type="radio" name="luckyWheelDrawPeriod" value="活动期间仅一次" checked>活动期间仅一次</label><label><input type="radio" name="luckyWheelDrawPeriod" value="每日一次">每日一次</label><label><input type="radio" name="luckyWheelDrawPeriod" value="每周一次">每周一次</label></div></div>
                       <label class="lw-field lw-required"><span id="luckyWheelIdLabel">Prize Wheel ID</span><select id="luckyWheelId" required><option value="">请选择转盘</option><option value="e7664329-9bc6-4de0-b608-dfad784a">VIP抽奖</option></select></label>
@@ -26012,7 +26110,7 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
                     <p class="fra-help">Go 进入当前活动游戏列表，再选择游戏开始。</p>
                   </div>
                   <div class="fra-binding-panel" data-fra-binding-panel="type" hidden><label class="fra-field fra-required"><span>游戏类型</span><select id="fraGameType"><option value="">请选择游戏类型</option></select></label><div id="fraTypeSummary" class="fra-selection-box" aria-live="polite">请选择游戏类型，游戏名单随当前盘口游戏目录更新。</div><p class="fra-help">Go 进入当前活动游戏列表。</p></div>
-                  <label class="fra-field fra-required"><span>奖金打码倍数</span><input id="fraWagerMultiple" type="number" min="0" step="0.01" value="1" required><small class="fra-help">用于计算奖金的流水要求，与活动累计有效流水分开。</small></label>
+                  <label class="fra-field fra-required"><span>奖金打码倍数</span><input id="fraWagerMultiple" type="number" min="0" step="0.01" value="1" required><small class="fra-help">用于计算奖励的所需打码量，与活动累计有效流水分开。</small></label>
                 </section>
                 <section class="fra-section">
                   <div class="fra-section-title"><div><h3>奖励配置</h3><p>最多 20 档，门槛须逐档递增，固定奖励金额最多两位小数。所有档位共用活动游戏累计有效流水；领取奖励不扣减累计流水。</p></div></div>
@@ -26082,7 +26180,7 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
                   <label class="sp-field"><span>活动 ID</span><input id="specialPackActivityId" class="sp-readonly-field" type="text" readonly="readonly" aria-readonly="true"><small class="sp-help">系统生成，不可修改</small></label>
                   <fieldset class="sp-field sp-fieldset"><legend>活动状态</legend><div class="sp-choice-set"><label class="sp-option"><input type="radio" name="specialPackStatus" value="enabled" checked>开启</label><label class="sp-option"><input type="radio" name="specialPackStatus" value="disabled">关闭</label></div></fieldset>
                   <label class="sp-field"><span>活动排序</span><input id="specialPackSort" type="number" min="0" step="1" value="0" required></label>
-                  <div class="sp-field sp-wide"><span>奖金流水适用游戏</span><div class="sp-multiselect" data-sp-select="games"><button id="specialPackGamesTrigger" class="sp-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="specialPackGamesSummary">请选择游戏</span><span class="sp-select-arrow" aria-hidden="true">⌄</span></button><div id="specialPackGamesDropdown" class="sp-select-dropdown" role="listbox" aria-multiselectable="true" hidden><label class="sp-select-search"><span class="sp-sr-only">搜索适用游戏</span><input id="specialPackGamesSearch" type="search" placeholder="搜索游戏名称"></label><div id="specialPackGamesOptions" class="sp-select-options"></div><button class="sp-select-done" type="button" data-sp-select-done="games">完成</button></div><p class="sp-help">所选游戏的有效流水汇总，用于活动内所有礼包奖励的流水要求。</p></div></div>
+                  <div class="sp-field sp-wide"><span>打码适用游戏</span><div class="sp-multiselect" data-sp-select="games"><button id="specialPackGamesTrigger" class="sp-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="specialPackGamesSummary">请选择游戏</span><span class="sp-select-arrow" aria-hidden="true">⌄</span></button><div id="specialPackGamesDropdown" class="sp-select-dropdown" role="listbox" aria-multiselectable="true" hidden><label class="sp-select-search"><span class="sp-sr-only">搜索适用游戏</span><input id="specialPackGamesSearch" type="search" placeholder="搜索游戏名称"></label><div id="specialPackGamesOptions" class="sp-select-options"></div><button class="sp-select-done" type="button" data-sp-select-done="games">完成</button></div><p class="sp-help">所选游戏的有效流水汇总，用于活动内所有礼包奖励的流水要求。</p></div></div>
                   <p class="sp-help sp-wide">未设置限制时，符合活动时间的会员均可参与</p>
                   <div class="sp-restriction-group">
                     <fieldset class="sp-field sp-fieldset"><legend>代理限制</legend><div class="sp-choice-set"><label class="sp-option"><input type="radio" name="specialPackAgentMode" value="unlimited" checked>不限</label><label class="sp-option"><input type="radio" name="specialPackAgentMode" value="excludeChannel">排除渠道</label><label class="sp-option"><input type="radio" name="specialPackAgentMode" value="includeChannel">包含渠道</label></div></fieldset>
@@ -26107,10 +26205,10 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
                       <fieldset class="sp-field sp-fieldset"><legend>是否支持一键购买</legend><div class="sp-choice-set"><label class="sp-option"><input type="radio" name="spOneClickDaily" value="yes" checked data-sp-one-click="daily">开启</label><label class="sp-option"><input type="radio" name="spOneClickDaily" value="no" data-sp-one-click="daily">关闭</label></div></fieldset>
                       <label class="sp-field sp-combo-price" data-sp-combo-field="daily" hidden><span>组合实付价</span><input type="number" min="0.01" step="0.01" value="270" data-sp-combo-price="daily" aria-label="日礼包组合实付价"></label>
                     </div>
-                    <div class="sp-table-wrap"><table class="sp-table"><thead><tr><th scope="col">礼包档位</th><th scope="col">充值金额（实付）</th><th scope="col">礼包金额（赠送）</th><th scope="col">赠送流水倍数</th><th scope="col">合计到账</th><th scope="col">等效折扣</th><th scope="col"><span class="sp-sr-only">删除档位</span></th></tr></thead><tbody data-sp-rows="daily"><tr><td class="sp-empty" colspan="7">正在载入档位…</td></tr></tbody></table></div>
+                    <div class="sp-table-wrap"><table class="sp-table"><thead><tr><th scope="col">礼包档位</th><th scope="col">充值金额（实付）</th><th scope="col">奖励金额（赠送）</th><th scope="col">赠送打码倍数</th><th scope="col">合计到账</th><th scope="col">等效折扣</th><th scope="col"><span class="sp-sr-only">删除档位</span></th></tr></thead><tbody data-sp-rows="daily"><tr><td class="sp-empty" colspan="7">正在载入档位…</td></tr></tbody></table></div>
                     <p class="sp-tier-error" data-sp-cycle-error="daily" role="alert" hidden></p>
-                    <div class="sp-combo-summary" data-sp-summary="daily" hidden><div><span>单买实付合计</span><output data-sp-output="daily:paid">—</output></div><div><span>优惠差额补赠</span><output data-sp-output="daily:gap">—</output></div><div><span>各档赠送合计</span><output data-sp-output="daily:bonus">—</output></div><div><span>组合赠送</span><output data-sp-output="daily:comboBonus">—</output></div><div><span>组合到账</span><output data-sp-output="daily:receipt">—</output></div><div><span>赠送总流水</span><output data-sp-output="daily:wager">—</output></div></div>
-                    <div class="sp-tier-editor" data-sp-editor="daily" hidden><h5>新增日礼包档位</h5><div class="sp-tier-draft-grid"><label class="sp-field"><span>充值金额（实付）</span><input type="number" min="0.01" step="0.01" data-sp-draft-field="daily:paid"></label><label class="sp-field"><span>礼包金额（赠送）</span><input type="number" min="0.01" step="0.01" data-sp-draft-field="daily:bonus"></label><label class="sp-field"><span>赠送流水倍数</span><input type="number" min="0" step="0.01" data-sp-draft-field="daily:wagerMultiple"></label></div><p data-sp-draft-error="daily" role="alert" hidden></p><footer><button class="sp-button" type="button" data-sp-cancel-add="daily">取消</button><button class="sp-button sp-primary" type="button" data-sp-commit-add="daily">添加档位</button></footer></div>
+                    <div class="sp-combo-summary" data-sp-summary="daily" hidden><div><span>单买实付合计</span><output data-sp-output="daily:paid">—</output></div><div><span>优惠差额补赠</span><output data-sp-output="daily:gap">—</output></div><div><span>各档赠送合计</span><output data-sp-output="daily:bonus">—</output></div><div><span>组合赠送</span><output data-sp-output="daily:comboBonus">—</output></div><div><span>组合到账</span><output data-sp-output="daily:receipt">—</output></div><div><span>所需打码量</span><output data-sp-output="daily:wager">—</output></div></div>
+                    <div class="sp-tier-editor" data-sp-editor="daily" hidden><h5>新增日礼包档位</h5><div class="sp-tier-draft-grid"><label class="sp-field"><span>充值金额（实付）</span><input type="number" min="0.01" step="0.01" data-sp-draft-field="daily:paid"></label><label class="sp-field"><span>奖励金额（赠送）</span><input type="number" min="0.01" step="0.01" data-sp-draft-field="daily:bonus"></label><label class="sp-field"><span>赠送打码倍数</span><input type="number" min="0" step="0.01" data-sp-draft-field="daily:wagerMultiple"></label></div><p data-sp-draft-error="daily" role="alert" hidden></p><footer><button class="sp-button" type="button" data-sp-cancel-add="daily">取消</button><button class="sp-button sp-primary" type="button" data-sp-commit-add="daily">添加档位</button></footer></div>
                   </section>
                   <section id="specialPackPanelWeekly" class="sp-cycle" aria-labelledby="specialPackHeadingWeekly" data-sp-panel="weekly">
                     <div class="sp-cycle-heading"><div><h4 id="specialPackHeadingWeekly">周礼包</h4><p>本组时段从活动本次开启时间起计算。</p></div><button class="sp-button sp-add-tier" type="button" data-sp-add="weekly">＋ 新增档位</button></div>
@@ -26119,10 +26217,10 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
                       <fieldset class="sp-field sp-fieldset"><legend>是否支持一键购买</legend><div class="sp-choice-set"><label class="sp-option"><input type="radio" name="spOneClickWeekly" value="yes" checked data-sp-one-click="weekly">开启</label><label class="sp-option"><input type="radio" name="spOneClickWeekly" value="no" data-sp-one-click="weekly">关闭</label></div></fieldset>
                       <label class="sp-field sp-combo-price" data-sp-combo-field="weekly" hidden><span>组合实付价</span><input type="number" min="0.01" step="0.01" value="540" data-sp-combo-price="weekly" aria-label="周礼包组合实付价"></label>
                     </div>
-                    <div class="sp-table-wrap"><table class="sp-table"><thead><tr><th scope="col">礼包档位</th><th scope="col">充值金额（实付）</th><th scope="col">礼包金额（赠送）</th><th scope="col">赠送流水倍数</th><th scope="col">合计到账</th><th scope="col">等效折扣</th><th scope="col"><span class="sp-sr-only">删除档位</span></th></tr></thead><tbody data-sp-rows="weekly"><tr><td class="sp-empty" colspan="7">正在载入档位…</td></tr></tbody></table></div>
+                    <div class="sp-table-wrap"><table class="sp-table"><thead><tr><th scope="col">礼包档位</th><th scope="col">充值金额（实付）</th><th scope="col">奖励金额（赠送）</th><th scope="col">赠送打码倍数</th><th scope="col">合计到账</th><th scope="col">等效折扣</th><th scope="col"><span class="sp-sr-only">删除档位</span></th></tr></thead><tbody data-sp-rows="weekly"><tr><td class="sp-empty" colspan="7">正在载入档位…</td></tr></tbody></table></div>
                     <p class="sp-tier-error" data-sp-cycle-error="weekly" role="alert" hidden></p>
-                    <div class="sp-combo-summary" data-sp-summary="weekly" hidden><div><span>单买实付合计</span><output data-sp-output="weekly:paid">—</output></div><div><span>优惠差额补赠</span><output data-sp-output="weekly:gap">—</output></div><div><span>各档赠送合计</span><output data-sp-output="weekly:bonus">—</output></div><div><span>组合赠送</span><output data-sp-output="weekly:comboBonus">—</output></div><div><span>组合到账</span><output data-sp-output="weekly:receipt">—</output></div><div><span>赠送总流水</span><output data-sp-output="weekly:wager">—</output></div></div>
-                    <div class="sp-tier-editor" data-sp-editor="weekly" hidden><h5>新增周礼包档位</h5><div class="sp-tier-draft-grid"><label class="sp-field"><span>充值金额（实付）</span><input type="number" min="0.01" step="0.01" data-sp-draft-field="weekly:paid"></label><label class="sp-field"><span>礼包金额（赠送）</span><input type="number" min="0.01" step="0.01" data-sp-draft-field="weekly:bonus"></label><label class="sp-field"><span>赠送流水倍数</span><input type="number" min="0" step="0.01" data-sp-draft-field="weekly:wagerMultiple"></label></div><p data-sp-draft-error="weekly" role="alert" hidden></p><footer><button class="sp-button" type="button" data-sp-cancel-add="weekly">取消</button><button class="sp-button sp-primary" type="button" data-sp-commit-add="weekly">添加档位</button></footer></div>
+                    <div class="sp-combo-summary" data-sp-summary="weekly" hidden><div><span>单买实付合计</span><output data-sp-output="weekly:paid">—</output></div><div><span>优惠差额补赠</span><output data-sp-output="weekly:gap">—</output></div><div><span>各档赠送合计</span><output data-sp-output="weekly:bonus">—</output></div><div><span>组合赠送</span><output data-sp-output="weekly:comboBonus">—</output></div><div><span>组合到账</span><output data-sp-output="weekly:receipt">—</output></div><div><span>所需打码量</span><output data-sp-output="weekly:wager">—</output></div></div>
+                    <div class="sp-tier-editor" data-sp-editor="weekly" hidden><h5>新增周礼包档位</h5><div class="sp-tier-draft-grid"><label class="sp-field"><span>充值金额（实付）</span><input type="number" min="0.01" step="0.01" data-sp-draft-field="weekly:paid"></label><label class="sp-field"><span>奖励金额（赠送）</span><input type="number" min="0.01" step="0.01" data-sp-draft-field="weekly:bonus"></label><label class="sp-field"><span>赠送打码倍数</span><input type="number" min="0" step="0.01" data-sp-draft-field="weekly:wagerMultiple"></label></div><p data-sp-draft-error="weekly" role="alert" hidden></p><footer><button class="sp-button" type="button" data-sp-cancel-add="weekly">取消</button><button class="sp-button sp-primary" type="button" data-sp-commit-add="weekly">添加档位</button></footer></div>
                   </section>
                   <section id="specialPackPanelMonthly" class="sp-cycle" aria-labelledby="specialPackHeadingMonthly" data-sp-panel="monthly">
                     <div class="sp-cycle-heading"><div><h4 id="specialPackHeadingMonthly">月礼包</h4><p>本组时段从活动本次开启时间起计算。</p></div><button class="sp-button sp-add-tier" type="button" data-sp-add="monthly">＋ 新增档位</button></div>
@@ -26131,10 +26229,10 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
                       <fieldset class="sp-field sp-fieldset"><legend>是否支持一键购买</legend><div class="sp-choice-set"><label class="sp-option"><input type="radio" name="spOneClickMonthly" value="yes" checked data-sp-one-click="monthly">开启</label><label class="sp-option"><input type="radio" name="spOneClickMonthly" value="no" data-sp-one-click="monthly">关闭</label></div></fieldset>
                       <label class="sp-field sp-combo-price" data-sp-combo-field="monthly" hidden><span>组合实付价</span><input type="number" min="0.01" step="0.01" value="1080" data-sp-combo-price="monthly" aria-label="月礼包组合实付价"></label>
                     </div>
-                    <div class="sp-table-wrap"><table class="sp-table"><thead><tr><th scope="col">礼包档位</th><th scope="col">充值金额（实付）</th><th scope="col">礼包金额（赠送）</th><th scope="col">赠送流水倍数</th><th scope="col">合计到账</th><th scope="col">等效折扣</th><th scope="col"><span class="sp-sr-only">删除档位</span></th></tr></thead><tbody data-sp-rows="monthly"><tr><td class="sp-empty" colspan="7">正在载入档位…</td></tr></tbody></table></div>
+                    <div class="sp-table-wrap"><table class="sp-table"><thead><tr><th scope="col">礼包档位</th><th scope="col">充值金额（实付）</th><th scope="col">奖励金额（赠送）</th><th scope="col">赠送打码倍数</th><th scope="col">合计到账</th><th scope="col">等效折扣</th><th scope="col"><span class="sp-sr-only">删除档位</span></th></tr></thead><tbody data-sp-rows="monthly"><tr><td class="sp-empty" colspan="7">正在载入档位…</td></tr></tbody></table></div>
                     <p class="sp-tier-error" data-sp-cycle-error="monthly" role="alert" hidden></p>
-                    <div class="sp-combo-summary" data-sp-summary="monthly" hidden><div><span>单买实付合计</span><output data-sp-output="monthly:paid">—</output></div><div><span>优惠差额补赠</span><output data-sp-output="monthly:gap">—</output></div><div><span>各档赠送合计</span><output data-sp-output="monthly:bonus">—</output></div><div><span>组合赠送</span><output data-sp-output="monthly:comboBonus">—</output></div><div><span>组合到账</span><output data-sp-output="monthly:receipt">—</output></div><div><span>赠送总流水</span><output data-sp-output="monthly:wager">—</output></div></div>
-                    <div class="sp-tier-editor" data-sp-editor="monthly" hidden><h5>新增月礼包档位</h5><div class="sp-tier-draft-grid"><label class="sp-field"><span>充值金额（实付）</span><input type="number" min="0.01" step="0.01" data-sp-draft-field="monthly:paid"></label><label class="sp-field"><span>礼包金额（赠送）</span><input type="number" min="0.01" step="0.01" data-sp-draft-field="monthly:bonus"></label><label class="sp-field"><span>赠送流水倍数</span><input type="number" min="0" step="0.01" data-sp-draft-field="monthly:wagerMultiple"></label></div><p data-sp-draft-error="monthly" role="alert" hidden></p><footer><button class="sp-button" type="button" data-sp-cancel-add="monthly">取消</button><button class="sp-button sp-primary" type="button" data-sp-commit-add="monthly">添加档位</button></footer></div>
+                    <div class="sp-combo-summary" data-sp-summary="monthly" hidden><div><span>单买实付合计</span><output data-sp-output="monthly:paid">—</output></div><div><span>优惠差额补赠</span><output data-sp-output="monthly:gap">—</output></div><div><span>各档赠送合计</span><output data-sp-output="monthly:bonus">—</output></div><div><span>组合赠送</span><output data-sp-output="monthly:comboBonus">—</output></div><div><span>组合到账</span><output data-sp-output="monthly:receipt">—</output></div><div><span>所需打码量</span><output data-sp-output="monthly:wager">—</output></div></div>
+                    <div class="sp-tier-editor" data-sp-editor="monthly" hidden><h5>新增月礼包档位</h5><div class="sp-tier-draft-grid"><label class="sp-field"><span>充值金额（实付）</span><input type="number" min="0.01" step="0.01" data-sp-draft-field="monthly:paid"></label><label class="sp-field"><span>奖励金额（赠送）</span><input type="number" min="0.01" step="0.01" data-sp-draft-field="monthly:bonus"></label><label class="sp-field"><span>赠送打码倍数</span><input type="number" min="0" step="0.01" data-sp-draft-field="monthly:wagerMultiple"></label></div><p data-sp-draft-error="monthly" role="alert" hidden></p><footer><button class="sp-button" type="button" data-sp-cancel-add="monthly">取消</button><button class="sp-button sp-primary" type="button" data-sp-commit-add="monthly">添加档位</button></footer></div>
                   </section>
                 </div>
               </section>
@@ -26218,11 +26316,11 @@ Successful delayed payments are settled under the reward rules saved with the or
                 </div>
               </section>
               <section class="ba-section" data-ba-section="basic">
-                <div class="ba-section-heading"><div><h2>奖金流水规则</h2><p>按实际到账奖金与打码倍数计算流水要求</p></div></div>
+                <div class="ba-section-heading"><div><h2>奖金流水规则</h2><p>按实际奖励金额与打码倍数计算所需打码量</p></div></div>
                 <div class="ba-grid ba-flow-grid">
                   <label class="ba-field ba-required"><span>打码倍数</span><span class="ba-inline"><input id="bargainWagerMultiple" type="number" min="0" step="0.01" value="1" required><span>倍</span></span></label>
-                  <div class="ba-field ba-wide"><span>适用游戏类型</span><div class="ba-multiselect" data-ba-multiselect="gameTypes">
-                    <button id="bargainGameTypesTrigger" class="ba-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="bargainGameTypesSummary">请选择适用游戏类型</span><span class="ba-select-arrow" aria-hidden="true">⌄</span></button>
+                  <div class="ba-field ba-wide"><span>打码适用游戏类型</span><div class="ba-multiselect" data-ba-multiselect="gameTypes">
+                    <button id="bargainGameTypesTrigger" class="ba-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="bargainGameTypesSummary">请选择打码适用游戏类型</span><span class="ba-select-arrow" aria-hidden="true">⌄</span></button>
                     <div id="bargainGameTypesDropdown" class="ba-select-dropdown" hidden><label class="ba-select-search"><span class="ba-sr-only">搜索游戏类型</span><input id="bargainGameTypesSearch" type="search" placeholder="搜索游戏类型"></label><div id="bargainGameTypesOptions" class="ba-select-options" role="listbox" aria-multiselectable="true"></div></div>
                   </div></div>
                   <p class="ba-hint ba-wide">仅所选游戏类型的有效投注计入流水；打码倍数为 0 时免流水。</p>
@@ -26241,7 +26339,7 @@ Successful delayed payments are settled under the reward rules saved with the or
                     <div class="ba-range-field"><span>初始百分比</span><div class="ba-range-inputs"><input id="bargainInitialPercentMin" type="number" min="0" max="99.99" step="0.01" value="80" required><em>至</em><input id="bargainInitialPercentMax" type="number" min="0" max="99.99" step="0.01" value="88" required><span>%</span></div><small>首次进入活动页时随机抽取，保留两位小数。</small><small id="bargainInitialPercentError" class="ba-field-error" hidden>最小值须小于或等于最大值。</small></div>
                     <div class="ba-range-field"><span>获奖总刀数</span><div class="ba-range-inputs"><input id="bargainTotalCutsMin" type="number" min="1" step="1" value="18" required><em>至</em><input id="bargainTotalCutsMax" type="number" min="1" step="1" value="22" required><span>刀</span></div><small>随机抽取整数，包含本轮初始赠送刀数。</small><small id="bargainTotalCutsError" class="ba-field-error" hidden>最小值须小于或等于最大值，且大于初始赠送合计。</small></div>
                   </div>
-                  <div class="ba-progress-summary"><span>初始赠送合计</span><strong id="bargainInitialCuts" aria-live="polite">2 刀</strong></div>
+                  <div class="ba-progress-summary"><span>初始赠送合计</span><strong id="bargainInitialCuts" aria-live="polite">0 刀</strong></div>
                   <p id="bargainProgressHint" class="ba-hint" aria-live="polite">随机区间由服务端按会员参与记录抽取并保存；配置修改不影响已参与会员。</p>
                 </div>
               </section>
@@ -26252,9 +26350,12 @@ Successful delayed payments are settled under the reward rules saved with the or
                   <label class="ba-field ba-reward-amount ba-required"><span>最终奖励金额</span><input id="bargainRewardAmount" type="number" min="0.01" step="0.01" value="100" placeholder="进度达到 100% 时获得" required></label>
                 </div>
                 <div class="ba-config-panel ba-task-panel">
-                  <div class="ba-toolbar"><div><h3>初始赠送任务</h3><p class="ba-hint">会员手动领取；每项任务每轮仅可领取一次。</p></div><button class="ba-button" type="button" data-ba-add="initial">新增任务</button></div>
-                  <div class="ba-table-wrap"><table class="ba-table"><thead><tr><th scope="col">任务名称</th><th scope="col">领取说明</th><th scope="col">赠送刀数</th><th scope="col">操作</th></tr></thead><tbody id="bargainInitialRows"><tr><td>官方赠送</td><td>活动开始后可手动领取</td><td>1 刀</td><td><span class="ba-hint">加载后可编辑</span></td></tr><tr><td>精英玩家赠送</td><td>活动开始后可手动领取</td><td>1 刀</td><td><span class="ba-hint">加载后可编辑</span></td></tr></tbody></table></div>
-                  <div class="ba-total-row">初始赠送合计 <strong id="bargainInitialTotal">2 刀</strong></div>
+                  <div class="ba-toolbar ba-initial-toolbar">
+                    <div><h3>初始赠送任务<span class="ba-tag">选填</span></h3><p class="ba-hint">可自定义任务名称、领取说明和赠送刀数。会员每轮可手动领取每项任务一次。</p></div>
+                    <div class="ba-initial-actions"><button class="ba-link ba-danger" id="bargainClearInitial" type="button" hidden>清空任务</button><button class="ba-button ba-primary" type="button" data-ba-add="initial">＋ 新增任务</button></div>
+                  </div>
+                  <div class="ba-table-wrap"><table class="ba-table"><thead><tr><th scope="col">任务名称</th><th scope="col">领取说明</th><th scope="col">赠送刀数</th><th scope="col">操作</th></tr></thead><tbody id="bargainInitialRows"><tr><td class="ba-empty" colspan="4">未配置初始赠送任务，会员可通过个人任务和邀请任务获得砍刀。</td></tr></tbody></table></div>
+                  <div class="ba-total-row">初始赠送合计 <strong id="bargainInitialTotal" aria-live="polite">0 刀</strong></div>
                 </div>
                 <div class="ba-config-panel ba-task-panel">
                   <div class="ba-toolbar"><div><h3>个人任务</h3><p class="ba-hint">每项任务本轮达标后可领取一次；打码按本轮结算有效投注统计。</p></div><button class="ba-button" type="button" data-ba-add="personal">添加任务</button></div>
@@ -26312,7 +26413,7 @@ Successful delayed payments are settled under the reward rules saved with the or
                     <label class="dc-field"><span>同 IP 参与数量限制</span><span class="dc-inline"><input id="dcIpLimit" type="number" min="0" step="1" value="0"><small>0 表示不限制</small></span></label>
                     <label class="dc-field"><span>同设备参与限制</span><span class="dc-switch-wrap"><input id="dcDeviceLimit" type="checkbox"><b>关闭</b></span></label>
                     <label class="dc-field"><span>APP 类型限制</span><select id="dcAppType"><option value="" selected>不限制</option></select></label>
-                    <div class="dc-field dc-wide"><span>奖金流水适用游戏类型</span><button class="dc-picker-trigger" type="button" data-dc-open-picker="wagerGames"><span id="dcWagerGamesSummary">请选择游戏类型</span><span aria-hidden="true">⌄</span></button></div>
+                    <div class="dc-field dc-wide"><span>打码适用游戏类型</span><button class="dc-picker-trigger" type="button" data-dc-open-picker="wagerGames"><span id="dcWagerGamesSummary">请选择游戏类型</span><span aria-hidden="true">⌄</span></button></div>
                   </div>
                 </section>
                 <section id="dcActivitySection" class="dc-section" data-dc-section="activity">
@@ -26329,23 +26430,23 @@ Successful delayed payments are settled under the reward rules saved with the or
                   </div>
                 </section>
                 <section id="dcBonusSection" class="dc-section" data-dc-section="bonus">
-                  <div class="dc-section-heading"><div><h3>奖金配置</h3><p>转盘 1 维护内圈金额，转盘 2 在内圈结果上计算外圈奖励</p></div></div>
+                  <div class="dc-section-heading"><div><h3>奖金配置</h3><p>转盘 1 维护内圈奖励金额，转盘 2 在内圈结果上计算外圈奖励</p></div></div>
                   <section class="dc-wheel-section" aria-labelledby="dcWheelOneTitle">
-                    <div class="dc-wheel-heading"><div><h4 id="dcWheelOneTitle">转盘 1 配置</h4><p>固定 12 格 · 内圈金额</p></div></div>
+                    <div class="dc-wheel-heading"><div><h4 id="dcWheelOneTitle">转盘 1 配置</h4><p>固定 12 格 · 内圈奖励金额</p></div></div>
                     <div class="dc-inline-settings"><label class="dc-field"><span>免费次数</span><span class="dc-inline"><input id="dcWheelOneFree" type="number" min="0" step="1" value="1"><small>次</small></span></label></div>
-                    <div class="dc-table-wrap"><table class="dc-table dc-wheel-one-table"><thead><tr><th>格位</th><th>奖项名称</th><th>奖项标识</th><th>内圈金额</th><th>权重</th><th>奖励打码倍数</th></tr></thead><tbody id="dcWheelOneRows">
-                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">1</th><td><input data-dc-name value="金额奖励" aria-label="转盘1第1格奖项名称"></td><td><input data-dc-key value="inner-amount-1" aria-label="转盘1第1格奖项标识"></td><td><input data-dc-value type="number" min="0" step="0.01" value="10" aria-label="转盘1第1格内圈金额"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="70" aria-label="转盘1第1格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘1第1格奖励打码倍数"></td></tr>
-                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">2</th><td><input data-dc-name value="金额奖励" aria-label="转盘1第2格奖项名称"></td><td><input data-dc-key value="inner-amount-2" aria-label="转盘1第2格奖项标识"></td><td><input data-dc-value type="number" min="0" step="0.01" value="20" aria-label="转盘1第2格内圈金额"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="30" aria-label="转盘1第2格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘1第2格奖励打码倍数"></td></tr>
-                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">3</th><td><input data-dc-name value="金额奖励" aria-label="转盘1第3格奖项名称"></td><td><input data-dc-key value="inner-amount-3" aria-label="转盘1第3格奖项标识"></td><td><input data-dc-value type="number" min="0" step="0.01" value="0" aria-label="转盘1第3格内圈金额"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="0" aria-label="转盘1第3格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘1第3格奖励打码倍数"></td></tr>
-                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">4</th><td><input data-dc-name value="金额奖励" aria-label="转盘1第4格奖项名称"></td><td><input data-dc-key value="inner-amount-4" aria-label="转盘1第4格奖项标识"></td><td><input data-dc-value type="number" min="0" step="0.01" value="0" aria-label="转盘1第4格内圈金额"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="0" aria-label="转盘1第4格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘1第4格奖励打码倍数"></td></tr>
-                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">5</th><td><input data-dc-name value="金额奖励" aria-label="转盘1第5格奖项名称"></td><td><input data-dc-key value="inner-amount-5" aria-label="转盘1第5格奖项标识"></td><td><input data-dc-value type="number" min="0" step="0.01" value="0" aria-label="转盘1第5格内圈金额"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="0" aria-label="转盘1第5格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘1第5格奖励打码倍数"></td></tr>
-                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">6</th><td><input data-dc-name value="金额奖励" aria-label="转盘1第6格奖项名称"></td><td><input data-dc-key value="inner-amount-6" aria-label="转盘1第6格奖项标识"></td><td><input data-dc-value type="number" min="0" step="0.01" value="0" aria-label="转盘1第6格内圈金额"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="0" aria-label="转盘1第6格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘1第6格奖励打码倍数"></td></tr>
-                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">7</th><td><input data-dc-name value="金额奖励" aria-label="转盘1第7格奖项名称"></td><td><input data-dc-key value="inner-amount-7" aria-label="转盘1第7格奖项标识"></td><td><input data-dc-value type="number" min="0" step="0.01" value="0" aria-label="转盘1第7格内圈金额"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="0" aria-label="转盘1第7格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘1第7格奖励打码倍数"></td></tr>
-                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">8</th><td><input data-dc-name value="金额奖励" aria-label="转盘1第8格奖项名称"></td><td><input data-dc-key value="inner-amount-8" aria-label="转盘1第8格奖项标识"></td><td><input data-dc-value type="number" min="0" step="0.01" value="0" aria-label="转盘1第8格内圈金额"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="0" aria-label="转盘1第8格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘1第8格奖励打码倍数"></td></tr>
-                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">9</th><td><input data-dc-name value="金额奖励" aria-label="转盘1第9格奖项名称"></td><td><input data-dc-key value="inner-amount-9" aria-label="转盘1第9格奖项标识"></td><td><input data-dc-value type="number" min="0" step="0.01" value="0" aria-label="转盘1第9格内圈金额"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="0" aria-label="转盘1第9格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘1第9格奖励打码倍数"></td></tr>
-                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">10</th><td><input data-dc-name value="金额奖励" aria-label="转盘1第10格奖项名称"></td><td><input data-dc-key value="inner-amount-10" aria-label="转盘1第10格奖项标识"></td><td><input data-dc-value type="number" min="0" step="0.01" value="0" aria-label="转盘1第10格内圈金额"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="0" aria-label="转盘1第10格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘1第10格奖励打码倍数"></td></tr>
-                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">11</th><td><input data-dc-name value="金额奖励" aria-label="转盘1第11格奖项名称"></td><td><input data-dc-key value="inner-amount-11" aria-label="转盘1第11格奖项标识"></td><td><input data-dc-value type="number" min="0" step="0.01" value="0" aria-label="转盘1第11格内圈金额"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="0" aria-label="转盘1第11格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘1第11格奖励打码倍数"></td></tr>
-                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">12</th><td><input data-dc-name value="金额奖励" aria-label="转盘1第12格奖项名称"></td><td><input data-dc-key value="inner-amount-12" aria-label="转盘1第12格奖项标识"></td><td><input data-dc-value type="number" min="0" step="0.01" value="0" aria-label="转盘1第12格内圈金额"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="0" aria-label="转盘1第12格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘1第12格奖励打码倍数"></td></tr>
+                    <div class="dc-table-wrap"><table class="dc-table dc-wheel-one-table"><thead><tr><th>格位</th><th>奖项名称</th><th>奖项标识</th><th>内圈奖励金额</th><th>权重</th><th>奖励打码倍数</th></tr></thead><tbody id="dcWheelOneRows">
+                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">1</th><td><input data-dc-name value="金额奖励" aria-label="转盘1第1格奖项名称"></td><td><input data-dc-key value="inner-amount-1" aria-label="转盘1第1格奖项标识"></td><td><input data-dc-value type="number" min="0" step="0.01" value="10" aria-label="转盘1第1格内圈奖励金额"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="70" aria-label="转盘1第1格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘1第1格奖励打码倍数"></td></tr>
+                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">2</th><td><input data-dc-name value="金额奖励" aria-label="转盘1第2格奖项名称"></td><td><input data-dc-key value="inner-amount-2" aria-label="转盘1第2格奖项标识"></td><td><input data-dc-value type="number" min="0" step="0.01" value="20" aria-label="转盘1第2格内圈奖励金额"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="30" aria-label="转盘1第2格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘1第2格奖励打码倍数"></td></tr>
+                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">3</th><td><input data-dc-name value="金额奖励" aria-label="转盘1第3格奖项名称"></td><td><input data-dc-key value="inner-amount-3" aria-label="转盘1第3格奖项标识"></td><td><input data-dc-value type="number" min="0" step="0.01" value="0" aria-label="转盘1第3格内圈奖励金额"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="0" aria-label="转盘1第3格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘1第3格奖励打码倍数"></td></tr>
+                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">4</th><td><input data-dc-name value="金额奖励" aria-label="转盘1第4格奖项名称"></td><td><input data-dc-key value="inner-amount-4" aria-label="转盘1第4格奖项标识"></td><td><input data-dc-value type="number" min="0" step="0.01" value="0" aria-label="转盘1第4格内圈奖励金额"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="0" aria-label="转盘1第4格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘1第4格奖励打码倍数"></td></tr>
+                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">5</th><td><input data-dc-name value="金额奖励" aria-label="转盘1第5格奖项名称"></td><td><input data-dc-key value="inner-amount-5" aria-label="转盘1第5格奖项标识"></td><td><input data-dc-value type="number" min="0" step="0.01" value="0" aria-label="转盘1第5格内圈奖励金额"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="0" aria-label="转盘1第5格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘1第5格奖励打码倍数"></td></tr>
+                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">6</th><td><input data-dc-name value="金额奖励" aria-label="转盘1第6格奖项名称"></td><td><input data-dc-key value="inner-amount-6" aria-label="转盘1第6格奖项标识"></td><td><input data-dc-value type="number" min="0" step="0.01" value="0" aria-label="转盘1第6格内圈奖励金额"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="0" aria-label="转盘1第6格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘1第6格奖励打码倍数"></td></tr>
+                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">7</th><td><input data-dc-name value="金额奖励" aria-label="转盘1第7格奖项名称"></td><td><input data-dc-key value="inner-amount-7" aria-label="转盘1第7格奖项标识"></td><td><input data-dc-value type="number" min="0" step="0.01" value="0" aria-label="转盘1第7格内圈奖励金额"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="0" aria-label="转盘1第7格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘1第7格奖励打码倍数"></td></tr>
+                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">8</th><td><input data-dc-name value="金额奖励" aria-label="转盘1第8格奖项名称"></td><td><input data-dc-key value="inner-amount-8" aria-label="转盘1第8格奖项标识"></td><td><input data-dc-value type="number" min="0" step="0.01" value="0" aria-label="转盘1第8格内圈奖励金额"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="0" aria-label="转盘1第8格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘1第8格奖励打码倍数"></td></tr>
+                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">9</th><td><input data-dc-name value="金额奖励" aria-label="转盘1第9格奖项名称"></td><td><input data-dc-key value="inner-amount-9" aria-label="转盘1第9格奖项标识"></td><td><input data-dc-value type="number" min="0" step="0.01" value="0" aria-label="转盘1第9格内圈奖励金额"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="0" aria-label="转盘1第9格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘1第9格奖励打码倍数"></td></tr>
+                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">10</th><td><input data-dc-name value="金额奖励" aria-label="转盘1第10格奖项名称"></td><td><input data-dc-key value="inner-amount-10" aria-label="转盘1第10格奖项标识"></td><td><input data-dc-value type="number" min="0" step="0.01" value="0" aria-label="转盘1第10格内圈奖励金额"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="0" aria-label="转盘1第10格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘1第10格奖励打码倍数"></td></tr>
+                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">11</th><td><input data-dc-name value="金额奖励" aria-label="转盘1第11格奖项名称"></td><td><input data-dc-key value="inner-amount-11" aria-label="转盘1第11格奖项标识"></td><td><input data-dc-value type="number" min="0" step="0.01" value="0" aria-label="转盘1第11格内圈奖励金额"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="0" aria-label="转盘1第11格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘1第11格奖励打码倍数"></td></tr>
+                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">12</th><td><input data-dc-name value="金额奖励" aria-label="转盘1第12格奖项名称"></td><td><input data-dc-key value="inner-amount-12" aria-label="转盘1第12格奖项标识"></td><td><input data-dc-value type="number" min="0" step="0.01" value="0" aria-label="转盘1第12格内圈奖励金额"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="0" aria-label="转盘1第12格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘1第12格奖励打码倍数"></td></tr>
                     </tbody></table></div>
                   </section>
                   <section class="dc-wheel-section" aria-labelledby="dcWheelTwoTitle">
@@ -26355,20 +26456,20 @@ Successful delayed payments are settled under the reward rules saved with the or
                       <label class="dc-field"><span>累计充值金额门槛</span><span class="dc-inline"><input id="dcDepositThreshold" type="number" min="0" step="0.01" value="100" required><small>严格大于</small></span></label>
                     </div>
                     <div class="dc-table-wrap"><table class="dc-table dc-wheel-two-table"><thead><tr><th>格位</th><th>奖项名称</th><th>奖项标识</th><th>奖励模式</th><th>最小值</th><th>最大值</th><th>权重</th><th>奖励打码倍数</th></tr></thead><tbody id="dcWheelTwoRows">
-                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">1</th><td><input data-dc-name value="额外金币" aria-label="转盘2第1格奖项名称"></td><td><input data-dc-key value="outer-coin-1" aria-label="转盘2第1格奖项标识"></td><td><select data-dc-mode aria-label="转盘2第1格奖励模式"><option value="amount" selected>金额</option><option value="multiplier">倍率</option></select></td><td><input data-dc-min type="number" min="0" step="0.01" value="5" aria-label="转盘2第1格最小值"></td><td><input data-dc-max type="number" min="0" step="0.01" value="15" aria-label="转盘2第1格最大值"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="100" aria-label="转盘2第1格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘2第1格奖励打码倍数"></td></tr>
-                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">2</th><td><input data-dc-name value="额外金币" aria-label="转盘2第2格奖项名称"></td><td><input data-dc-key value="outer-coin-2" aria-label="转盘2第2格奖项标识"></td><td><select data-dc-mode aria-label="转盘2第2格奖励模式"><option value="amount" selected>金额</option><option value="multiplier">倍率</option></select></td><td><input data-dc-min type="number" min="0" step="0.01" value="0" aria-label="转盘2第2格最小值"></td><td><input data-dc-max type="number" min="0" step="0.01" value="0" aria-label="转盘2第2格最大值"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="0" aria-label="转盘2第2格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘2第2格奖励打码倍数"></td></tr>
-                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">3</th><td><input data-dc-name value="额外金币" aria-label="转盘2第3格奖项名称"></td><td><input data-dc-key value="outer-coin-3" aria-label="转盘2第3格奖项标识"></td><td><select data-dc-mode aria-label="转盘2第3格奖励模式"><option value="amount" selected>金额</option><option value="multiplier">倍率</option></select></td><td><input data-dc-min type="number" min="0" step="0.01" value="0" aria-label="转盘2第3格最小值"></td><td><input data-dc-max type="number" min="0" step="0.01" value="0" aria-label="转盘2第3格最大值"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="0" aria-label="转盘2第3格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘2第3格奖励打码倍数"></td></tr>
-                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">4</th><td><input data-dc-name value="额外金币" aria-label="转盘2第4格奖项名称"></td><td><input data-dc-key value="outer-coin-4" aria-label="转盘2第4格奖项标识"></td><td><select data-dc-mode aria-label="转盘2第4格奖励模式"><option value="amount" selected>金额</option><option value="multiplier">倍率</option></select></td><td><input data-dc-min type="number" min="0" step="0.01" value="0" aria-label="转盘2第4格最小值"></td><td><input data-dc-max type="number" min="0" step="0.01" value="0" aria-label="转盘2第4格最大值"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="0" aria-label="转盘2第4格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘2第4格奖励打码倍数"></td></tr>
-                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">5</th><td><input data-dc-name value="额外金币" aria-label="转盘2第5格奖项名称"></td><td><input data-dc-key value="outer-coin-5" aria-label="转盘2第5格奖项标识"></td><td><select data-dc-mode aria-label="转盘2第5格奖励模式"><option value="amount" selected>金额</option><option value="multiplier">倍率</option></select></td><td><input data-dc-min type="number" min="0" step="0.01" value="0" aria-label="转盘2第5格最小值"></td><td><input data-dc-max type="number" min="0" step="0.01" value="0" aria-label="转盘2第5格最大值"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="0" aria-label="转盘2第5格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘2第5格奖励打码倍数"></td></tr>
-                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">6</th><td><input data-dc-name value="额外金币" aria-label="转盘2第6格奖项名称"></td><td><input data-dc-key value="outer-coin-6" aria-label="转盘2第6格奖项标识"></td><td><select data-dc-mode aria-label="转盘2第6格奖励模式"><option value="amount" selected>金额</option><option value="multiplier">倍率</option></select></td><td><input data-dc-min type="number" min="0" step="0.01" value="0" aria-label="转盘2第6格最小值"></td><td><input data-dc-max type="number" min="0" step="0.01" value="0" aria-label="转盘2第6格最大值"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="0" aria-label="转盘2第6格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘2第6格奖励打码倍数"></td></tr>
-                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">7</th><td><input data-dc-name value="额外金币" aria-label="转盘2第7格奖项名称"></td><td><input data-dc-key value="outer-coin-7" aria-label="转盘2第7格奖项标识"></td><td><select data-dc-mode aria-label="转盘2第7格奖励模式"><option value="amount" selected>金额</option><option value="multiplier">倍率</option></select></td><td><input data-dc-min type="number" min="0" step="0.01" value="0" aria-label="转盘2第7格最小值"></td><td><input data-dc-max type="number" min="0" step="0.01" value="0" aria-label="转盘2第7格最大值"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="0" aria-label="转盘2第7格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘2第7格奖励打码倍数"></td></tr>
-                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">8</th><td><input data-dc-name value="额外金币" aria-label="转盘2第8格奖项名称"></td><td><input data-dc-key value="outer-coin-8" aria-label="转盘2第8格奖项标识"></td><td><select data-dc-mode aria-label="转盘2第8格奖励模式"><option value="amount" selected>金额</option><option value="multiplier">倍率</option></select></td><td><input data-dc-min type="number" min="0" step="0.01" value="0" aria-label="转盘2第8格最小值"></td><td><input data-dc-max type="number" min="0" step="0.01" value="0" aria-label="转盘2第8格最大值"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="0" aria-label="转盘2第8格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘2第8格奖励打码倍数"></td></tr>
-                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">9</th><td><input data-dc-name value="额外金币" aria-label="转盘2第9格奖项名称"></td><td><input data-dc-key value="outer-coin-9" aria-label="转盘2第9格奖项标识"></td><td><select data-dc-mode aria-label="转盘2第9格奖励模式"><option value="amount" selected>金额</option><option value="multiplier">倍率</option></select></td><td><input data-dc-min type="number" min="0" step="0.01" value="0" aria-label="转盘2第9格最小值"></td><td><input data-dc-max type="number" min="0" step="0.01" value="0" aria-label="转盘2第9格最大值"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="0" aria-label="转盘2第9格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘2第9格奖励打码倍数"></td></tr>
-                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">10</th><td><input data-dc-name value="额外金币" aria-label="转盘2第10格奖项名称"></td><td><input data-dc-key value="outer-coin-10" aria-label="转盘2第10格奖项标识"></td><td><select data-dc-mode aria-label="转盘2第10格奖励模式"><option value="amount" selected>金额</option><option value="multiplier">倍率</option></select></td><td><input data-dc-min type="number" min="0" step="0.01" value="0" aria-label="转盘2第10格最小值"></td><td><input data-dc-max type="number" min="0" step="0.01" value="0" aria-label="转盘2第10格最大值"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="0" aria-label="转盘2第10格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘2第10格奖励打码倍数"></td></tr>
-                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">11</th><td><input data-dc-name value="额外金币" aria-label="转盘2第11格奖项名称"></td><td><input data-dc-key value="outer-coin-11" aria-label="转盘2第11格奖项标识"></td><td><select data-dc-mode aria-label="转盘2第11格奖励模式"><option value="amount" selected>金额</option><option value="multiplier">倍率</option></select></td><td><input data-dc-min type="number" min="0" step="0.01" value="0" aria-label="转盘2第11格最小值"></td><td><input data-dc-max type="number" min="0" step="0.01" value="0" aria-label="转盘2第11格最大值"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="0" aria-label="转盘2第11格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘2第11格奖励打码倍数"></td></tr>
-                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">12</th><td><input data-dc-name value="额外金币" aria-label="转盘2第12格奖项名称"></td><td><input data-dc-key value="outer-coin-12" aria-label="转盘2第12格奖项标识"></td><td><select data-dc-mode aria-label="转盘2第12格奖励模式"><option value="amount" selected>金额</option><option value="multiplier">倍率</option></select></td><td><input data-dc-min type="number" min="0" step="0.01" value="0" aria-label="转盘2第12格最小值"></td><td><input data-dc-max type="number" min="0" step="0.01" value="0" aria-label="转盘2第12格最大值"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="0" aria-label="转盘2第12格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘2第12格奖励打码倍数"></td></tr>
+                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">1</th><td><input data-dc-name value="额外奖励金额" aria-label="转盘2第1格奖项名称"></td><td><input data-dc-key value="outer-coin-1" aria-label="转盘2第1格奖项标识"></td><td><select data-dc-mode aria-label="转盘2第1格奖励模式"><option value="amount" selected>金额</option><option value="multiplier">倍率</option></select></td><td><input data-dc-min type="number" min="0" step="0.01" value="5" aria-label="转盘2第1格最小值"></td><td><input data-dc-max type="number" min="0" step="0.01" value="15" aria-label="转盘2第1格最大值"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="100" aria-label="转盘2第1格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘2第1格奖励打码倍数"></td></tr>
+                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">2</th><td><input data-dc-name value="额外奖励金额" aria-label="转盘2第2格奖项名称"></td><td><input data-dc-key value="outer-coin-2" aria-label="转盘2第2格奖项标识"></td><td><select data-dc-mode aria-label="转盘2第2格奖励模式"><option value="amount" selected>金额</option><option value="multiplier">倍率</option></select></td><td><input data-dc-min type="number" min="0" step="0.01" value="0" aria-label="转盘2第2格最小值"></td><td><input data-dc-max type="number" min="0" step="0.01" value="0" aria-label="转盘2第2格最大值"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="0" aria-label="转盘2第2格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘2第2格奖励打码倍数"></td></tr>
+                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">3</th><td><input data-dc-name value="额外奖励金额" aria-label="转盘2第3格奖项名称"></td><td><input data-dc-key value="outer-coin-3" aria-label="转盘2第3格奖项标识"></td><td><select data-dc-mode aria-label="转盘2第3格奖励模式"><option value="amount" selected>金额</option><option value="multiplier">倍率</option></select></td><td><input data-dc-min type="number" min="0" step="0.01" value="0" aria-label="转盘2第3格最小值"></td><td><input data-dc-max type="number" min="0" step="0.01" value="0" aria-label="转盘2第3格最大值"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="0" aria-label="转盘2第3格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘2第3格奖励打码倍数"></td></tr>
+                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">4</th><td><input data-dc-name value="额外奖励金额" aria-label="转盘2第4格奖项名称"></td><td><input data-dc-key value="outer-coin-4" aria-label="转盘2第4格奖项标识"></td><td><select data-dc-mode aria-label="转盘2第4格奖励模式"><option value="amount" selected>金额</option><option value="multiplier">倍率</option></select></td><td><input data-dc-min type="number" min="0" step="0.01" value="0" aria-label="转盘2第4格最小值"></td><td><input data-dc-max type="number" min="0" step="0.01" value="0" aria-label="转盘2第4格最大值"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="0" aria-label="转盘2第4格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘2第4格奖励打码倍数"></td></tr>
+                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">5</th><td><input data-dc-name value="额外奖励金额" aria-label="转盘2第5格奖项名称"></td><td><input data-dc-key value="outer-coin-5" aria-label="转盘2第5格奖项标识"></td><td><select data-dc-mode aria-label="转盘2第5格奖励模式"><option value="amount" selected>金额</option><option value="multiplier">倍率</option></select></td><td><input data-dc-min type="number" min="0" step="0.01" value="0" aria-label="转盘2第5格最小值"></td><td><input data-dc-max type="number" min="0" step="0.01" value="0" aria-label="转盘2第5格最大值"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="0" aria-label="转盘2第5格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘2第5格奖励打码倍数"></td></tr>
+                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">6</th><td><input data-dc-name value="额外奖励金额" aria-label="转盘2第6格奖项名称"></td><td><input data-dc-key value="outer-coin-6" aria-label="转盘2第6格奖项标识"></td><td><select data-dc-mode aria-label="转盘2第6格奖励模式"><option value="amount" selected>金额</option><option value="multiplier">倍率</option></select></td><td><input data-dc-min type="number" min="0" step="0.01" value="0" aria-label="转盘2第6格最小值"></td><td><input data-dc-max type="number" min="0" step="0.01" value="0" aria-label="转盘2第6格最大值"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="0" aria-label="转盘2第6格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘2第6格奖励打码倍数"></td></tr>
+                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">7</th><td><input data-dc-name value="额外奖励金额" aria-label="转盘2第7格奖项名称"></td><td><input data-dc-key value="outer-coin-7" aria-label="转盘2第7格奖项标识"></td><td><select data-dc-mode aria-label="转盘2第7格奖励模式"><option value="amount" selected>金额</option><option value="multiplier">倍率</option></select></td><td><input data-dc-min type="number" min="0" step="0.01" value="0" aria-label="转盘2第7格最小值"></td><td><input data-dc-max type="number" min="0" step="0.01" value="0" aria-label="转盘2第7格最大值"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="0" aria-label="转盘2第7格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘2第7格奖励打码倍数"></td></tr>
+                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">8</th><td><input data-dc-name value="额外奖励金额" aria-label="转盘2第8格奖项名称"></td><td><input data-dc-key value="outer-coin-8" aria-label="转盘2第8格奖项标识"></td><td><select data-dc-mode aria-label="转盘2第8格奖励模式"><option value="amount" selected>金额</option><option value="multiplier">倍率</option></select></td><td><input data-dc-min type="number" min="0" step="0.01" value="0" aria-label="转盘2第8格最小值"></td><td><input data-dc-max type="number" min="0" step="0.01" value="0" aria-label="转盘2第8格最大值"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="0" aria-label="转盘2第8格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘2第8格奖励打码倍数"></td></tr>
+                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">9</th><td><input data-dc-name value="额外奖励金额" aria-label="转盘2第9格奖项名称"></td><td><input data-dc-key value="outer-coin-9" aria-label="转盘2第9格奖项标识"></td><td><select data-dc-mode aria-label="转盘2第9格奖励模式"><option value="amount" selected>金额</option><option value="multiplier">倍率</option></select></td><td><input data-dc-min type="number" min="0" step="0.01" value="0" aria-label="转盘2第9格最小值"></td><td><input data-dc-max type="number" min="0" step="0.01" value="0" aria-label="转盘2第9格最大值"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="0" aria-label="转盘2第9格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘2第9格奖励打码倍数"></td></tr>
+                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">10</th><td><input data-dc-name value="额外奖励金额" aria-label="转盘2第10格奖项名称"></td><td><input data-dc-key value="outer-coin-10" aria-label="转盘2第10格奖项标识"></td><td><select data-dc-mode aria-label="转盘2第10格奖励模式"><option value="amount" selected>金额</option><option value="multiplier">倍率</option></select></td><td><input data-dc-min type="number" min="0" step="0.01" value="0" aria-label="转盘2第10格最小值"></td><td><input data-dc-max type="number" min="0" step="0.01" value="0" aria-label="转盘2第10格最大值"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="0" aria-label="转盘2第10格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘2第10格奖励打码倍数"></td></tr>
+                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">11</th><td><input data-dc-name value="额外奖励金额" aria-label="转盘2第11格奖项名称"></td><td><input data-dc-key value="outer-coin-11" aria-label="转盘2第11格奖项标识"></td><td><select data-dc-mode aria-label="转盘2第11格奖励模式"><option value="amount" selected>金额</option><option value="multiplier">倍率</option></select></td><td><input data-dc-min type="number" min="0" step="0.01" value="0" aria-label="转盘2第11格最小值"></td><td><input data-dc-max type="number" min="0" step="0.01" value="0" aria-label="转盘2第11格最大值"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="0" aria-label="转盘2第11格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘2第11格奖励打码倍数"></td></tr>
+                      <tr data-dc-prize-row><th scope="row" class="dc-slot-index">12</th><td><input data-dc-name value="额外奖励金额" aria-label="转盘2第12格奖项名称"></td><td><input data-dc-key value="outer-coin-12" aria-label="转盘2第12格奖项标识"></td><td><select data-dc-mode aria-label="转盘2第12格奖励模式"><option value="amount" selected>金额</option><option value="multiplier">倍率</option></select></td><td><input data-dc-min type="number" min="0" step="0.01" value="0" aria-label="转盘2第12格最小值"></td><td><input data-dc-max type="number" min="0" step="0.01" value="0" aria-label="转盘2第12格最大值"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="0" aria-label="转盘2第12格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘2第12格奖励打码倍数"></td></tr>
                     </tbody></table></div>
-                    <p class="dc-note">金额模式：最终奖励 = 转盘 1 内圈金额 + 区间随机金额。倍率模式：最终奖励 = 内圈金额 × 区间随机倍率，倍率保留 1 位小数；上下限均包含。</p>
+                    <p class="dc-note">金额模式：最终奖励 = 转盘 1 内圈奖励金额 + 区间随机金额。倍率模式：最终奖励 = 内圈奖励金额 × 区间随机倍率，倍率保留 1 位小数；上下限均包含。</p>
                   </section>
                 </section>
                 <section id="dcDescriptionSection" class="dc-section" data-dc-section="description">
@@ -26393,7 +26494,7 @@ Successful delayed payments are settled under the reward rules saved with the or
               </form>
               <footer class="dc-foot"><button class="dc-button" type="button" data-dc-cancel>取消</button><button class="dc-button dc-primary" type="button" data-dc-save>保存</button></footer>
               <div id="dcPickerModal" class="dc-modal-layer" hidden><section class="dc-modal" role="dialog" aria-modal="true" aria-labelledby="dcPickerTitle"><header><h3 id="dcPickerTitle">选择</h3><button class="dc-modal-close" type="button" data-dc-picker-close aria-label="关闭">×</button></header><div class="dc-modal-body"><input id="dcPickerSearch" type="search" placeholder="搜索名称或 ID"><div id="dcPickerOptions" class="dc-picker-options" role="listbox" aria-multiselectable="true"></div><p id="dcPickerEmpty" class="dc-empty" hidden>没有匹配选项</p></div><footer><button class="dc-button" type="button" data-dc-picker-close>取消</button><button class="dc-button dc-primary" type="button" data-dc-picker-confirm>确定</button></footer></section></div>
-              <div id="dcSaveModal" class="dc-modal-layer" hidden><section class="dc-modal dc-save-modal" role="dialog" aria-modal="true" aria-labelledby="dcSaveTitle"><header><h3 id="dcSaveTitle">确认保存</h3><button class="dc-modal-close" type="button" data-dc-save-close aria-label="关闭">×</button></header><div class="dc-modal-body"><p id="dcSaveMessage">请检查两套转盘的奖项和流水倍数。</p><p id="dcSaveError" class="dc-error" role="alert" hidden></p></div><footer><button class="dc-button" type="button" data-dc-save-close>返回编辑</button><button class="dc-button dc-primary" type="button" data-dc-confirm-save>确认保存</button></footer></section></div>
+              <div id="dcSaveModal" class="dc-modal-layer" hidden><section class="dc-modal dc-save-modal" role="dialog" aria-modal="true" aria-labelledby="dcSaveTitle"><header><h3 id="dcSaveTitle">确认保存</h3><button class="dc-modal-close" type="button" data-dc-save-close aria-label="关闭">×</button></header><div class="dc-modal-body"><p id="dcSaveMessage">请检查两套转盘的奖项和打码倍数。</p><p id="dcSaveError" class="dc-error" role="alert" hidden></p></div><footer><button class="dc-button" type="button" data-dc-save-close>返回编辑</button><button class="dc-button dc-primary" type="button" data-dc-confirm-save>确认保存</button></footer></section></div>
             </section>
           </div>
         </div>
@@ -26414,11 +26515,11 @@ Successful delayed payments are settled under the reward rules saved with the or
           <option class="u3012_input_option" value="">请选择活动模板</option>
           <option class="u3012_input_option" value="首充奖励">首充礼包（Welcome Bonus）</option>
           <option class="u3012_input_option" value="新客礼包">新客礼包（New User Bonus）</option>
-          <option class="u3012_input_option" value="充值送金">充值送金</option>
+          <option class="u3012_input_option" value="累计充值送金">累计充值送金（Deposit Bonus）</option>
           <option class="u3012_input_option" value="拉新返金">拉新返金</option>
           <option class="u3012_input_option" value="签到奖励">签到奖励</option>
           <option class="u3012_input_option" value="月签到活动">月签到</option>
-          <option class="u3012_input_option" value="周卡">周卡</option>
+          <option class="u3012_input_option" value="周卡">周卡（Weekly Card）</option>
           <option class="u3012_input_option" value="特惠礼包">特惠礼包（Special Offer）</option>
           <option class="u3012_input_option" value="砍一刀">砍一刀（Free Cash）</option>
           <option class="u3012_input_option" value="打码返水">打码返水</option>
@@ -26428,7 +26529,7 @@ Successful delayed payments are settled under the reward rules saved with the or
           <option class="u3012_input_option" selected value="分享活动">分享活动（Join us）</option>
           <option class="u3012_input_option" value="自定义活动">自定义活动</option>
           <option class="u3012_input_option" value="连续挑战">连续挑战</option>
-          <option class="u3012_input_option" value="红包雨">红包雨</option>
+          <option class="u3012_input_option" value="红包雨">红包雨（Red Packet Rain）</option>
           <option class="u3012_input_option" value="奖励转盘">奖励转盘（Prize Wheel）</option>
           <option class="u3012_input_option" value="幸运转盘">幸运转盘（Lucky Wheel）</option>
           <option class="u3012_input_option" value="拼多多">拼多多</option>
@@ -26437,23 +26538,26 @@ Successful delayed payments are settled under the reward rules saved with the or
       </div>
     </div>
     <script src="custom/js/axure-custom-page-ready.js"></script>
-    <div id="weeklyCardDayModal" class="wc-modal-layer" hidden>
-      <section class="wc-modal" role="dialog" aria-modal="true" aria-labelledby="weeklyCardDayModalTitle">
-        <header><h3 id="weeklyCardDayModalTitle">配置7日奖励 · 第1档</h3><button class="wc-modal-close" type="button" data-wc-close-days aria-label="关闭">×</button></header>
-        <form id="weeklyCardDayForm">
-          <div class="wc-modal-body"><p class="wc-hint">按站点时区当地自然日计算，第1日为充值当日；以下为该档每日可领取金额，可逐日独立配置。</p><p id="weeklyCardDayError" class="wc-error" role="alert" hidden></p><table class="wc-table wc-days-table"><thead><tr><th>领取日</th><th>每日奖励</th></tr></thead><tbody>
-            <tr><th scope="row">第1日（充值当日）</th><td><input data-wc-day="1" type="number" min="0" step="0.01" required aria-label="第1日奖励"></td></tr>
-            <tr><th scope="row">第2日</th><td><input data-wc-day="2" type="number" min="0" step="0.01" required aria-label="第2日奖励"></td></tr>
-            <tr><th scope="row">第3日</th><td><input data-wc-day="3" type="number" min="0" step="0.01" required aria-label="第3日奖励"></td></tr>
-            <tr><th scope="row">第4日</th><td><input data-wc-day="4" type="number" min="0" step="0.01" required aria-label="第4日奖励"></td></tr>
-            <tr><th scope="row">第5日</th><td><input data-wc-day="5" type="number" min="0" step="0.01" required aria-label="第5日奖励"></td></tr>
-            <tr><th scope="row">第6日</th><td><input data-wc-day="6" type="number" min="0" step="0.01" required aria-label="第6日奖励"></td></tr>
-            <tr><th scope="row">第7日</th><td><input data-wc-day="7" type="number" min="0" step="0.01" required aria-label="第7日奖励"></td></tr>
-          </tbody></table><p class="wc-dialog-total">7日奖励合计：<output id="weeklyCardDayTotal">—</output></p></div>
-          <footer><button class="wc-button" type="button" data-wc-close-days>取消</button><button class="wc-button wc-primary" type="submit">确定</button></footer>
-        </form>
-      </section>
-    </div>
+    <dialog id="wcAddDialog" class="wc-modal" aria-labelledby="wcAddHeading" hidden>
+      <form id="wcAddForm" novalidate>
+        <header><h3 id="wcAddHeading">新增周卡档位</h3><button type="button" class="wc-close" data-wc-cancel aria-label="关闭">×</button></header>
+        <p>新增后继续配置该档 7 日奖励和各项打码倍数，最多配置 7 档。</p>
+        <div class="wc-add-grid">
+          <label>购买金额<input data-wc-key="purchaseAmount" type="number" min="0.01" step="0.01" placeholder="请输入金额" required></label>
+          <label>即时奖励金额<input data-wc-key="immediateReward" type="number" min="0" step="0.01" placeholder="请输入金额" required></label>
+          <label>即时奖励打码倍数<input data-wc-key="immediateWagerMultiple" type="number" min="0" step="any" placeholder="请输入倍数" required></label>
+          <label>档位顺序<input readonly value="按购买金额递增"></label>
+        </div>
+        <p id="wcAddHint"></p>
+        <p class="wc-error" role="alert" hidden></p>
+        <footer><button type="button" class="wc-button" data-wc-cancel>取消</button><button type="submit" class="wc-button wc-primary">添加档位</button></footer>
+      </form>
+    </dialog>
+    <dialog id="wcSavedDialog" class="wc-modal" aria-labelledby="wcSavedHeading" hidden>
+      <header><h3 id="wcSavedHeading">周卡配置已保存</h3><button type="button" class="wc-close" data-wc-return aria-label="关闭">×</button></header>
+      <p>活动 ID：<span id="wcSavedId"></span></p>
+      <footer><button type="button" class="wc-button wc-primary" data-wc-return>知道了</button></footer>
+    </dialog>
     <script src="custom/js/og-shared-data.js"></script>
     <script src="custom/js/activity-app-types.js"></script>
     <script src="custom/js/新增活动.js"></script>
@@ -26467,7 +26571,7 @@ Successful delayed payments are settled under the reward rules saved with the or
     <script src="custom/js/daily-coins-activity.js"></script>
     <script src="custom/js/flash-rebate-activity.js"></script>
     <script src="custom/js/special-offer-activity.js"></script>
-    <script src="custom/js/bargain-activity.js"></script>
+    <script src="custom/js/bargain-activity.js?v=20261214-initial-tasks"></script>
     <script src="resources/scripts/axure/ios.js"></script>
   </body>
 </html>

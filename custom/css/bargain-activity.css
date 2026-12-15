@@ -608,6 +608,23 @@ body.bargain-template-active #u6 > #u6_state13 {
   margin-top: 3px;
 }
 
+.ba-initial-toolbar {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+
+.ba-initial-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  white-space: nowrap;
+}
+
+.ba-task-panel button:disabled {
+  cursor: default;
+  opacity: .5;
+}
+
 .ba-table-wrap {
   width: 100%;
   overflow-x: auto;

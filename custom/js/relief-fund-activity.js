@@ -255,7 +255,6 @@
     fields.forEach(function (name) { record[name.toLowerCase()] = byId('rf' + name).value.trim(); });
     record.description = sanitizeDescription(byId('rfDescription').innerHTML);
     record.descriptionFormat = 'html';
-    record.target = byId('reliefFundForm').querySelector('input[name="activityRewardTarget2"]:checked').value;
     return record;
   }
   function restoreRecord() {
@@ -271,7 +270,6 @@
         var value = record[name.toLowerCase()];
         if (typeof value === 'string') { byId('rf' + name).value = value; }
       });
-      all('input[name="activityRewardTarget2"]', byId('reliefFundForm')).forEach(function (input) { input.checked = input.value === (record.target === '存钱罐' ? '存钱罐' : '余额'); });
       if (isValidTiers(restoredTiers)) { tiers = restoredTiers; }
       if (typeof record.description === 'string' && record.description.trim()) {
         var description = record.description.replace('The rescue funds will be reviewed and distributed by customer service.', 'Rescue fund applications are reviewed automatically within the configured amount limit; all other applications require manual review. Approved funds are credited directly without another claim.');
@@ -334,7 +332,6 @@
     form.addEventListener('submit', saveConfiguration);
     var initialState = {
       fields: fields.map(function (name) { return byId('rf' + name).value; }),
-      target: form.querySelector('input[name="activityRewardTarget2"]:checked').value,
       tiers: JSON.parse(JSON.stringify(tiers)),
       description: byId('rfDescription').innerHTML
     };
@@ -357,7 +354,6 @@
     form.addEventListener('submit', function () {
       if (byId('rfFormMessage').classList.contains('is-success')) {
         initialState = { fields: fields.map(function (name) { return byId('rf' + name).value; }),
-          target: form.querySelector('input[name="activityRewardTarget2"]:checked').value,
           tiers: JSON.parse(JSON.stringify(tiers)), description: byId('rfDescription').innerHTML };
         setEditing(false);
         if (editButton) { editButton.focus(); }
@@ -382,7 +378,6 @@
     });
     byId('rfCancel').addEventListener('click', function () {
       fields.forEach(function (name, index) { byId('rf' + name).value = initialState.fields[index]; });
-      all('input[name="activityRewardTarget2"]', form).forEach(function (input) { input.checked = input.value === initialState.target; });
       tiers = JSON.parse(JSON.stringify(initialState.tiers));
       byId('rfDescription').innerHTML = initialState.description;
       renderTiers();

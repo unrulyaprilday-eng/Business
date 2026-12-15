@@ -265,6 +265,19 @@
     }
   }
 
+  function weeklyCardMultiple(record) {
+    var values = new Set();
+    (Array.isArray(record.tiers) ? record.tiers : []).forEach(function (tier) {
+      if (!tier) { return; }
+      if (tier.immediateWagerMultiple != null) { values.add(Number(tier.immediateWagerMultiple)); }
+      (Array.isArray(tier.dailyRewards) ? tier.dailyRewards : []).forEach(function (day) {
+        if (day && day.wagerMultiple != null) { values.add(Number(day.wagerMultiple)); }
+      });
+    });
+    if (!values.size) { return record.wagerMultiple == null ? '—' : record.wagerMultiple; }
+    return values.size === 1 ? Array.from(values)[0] : '按奖励项';
+  }
+
   function renderWeeklyCardRows(records) {
     var tbody = document.getElementById('promoActivityRows');
     if (!tbody) { return; }
@@ -275,14 +288,15 @@
       var row = document.createElement('tr');
       var enabled = record.enabled !== false;
       row.setAttribute('data-weekly-card-id', record.id);
+      var games = Array.isArray(record.gameTypes) ? record.gameTypes.join('、') : '';
       row.innerHTML = [
         '<td>' + escapeHtml(record.name) + '</td>',
-        '<td>-</td>',
+        '<td title="' + escapeHtml(games) + '">' + escapeHtml(games || '—') + '</td>',
         '<td title="' + escapeHtml(record.title) + '">' + escapeHtml(record.title) + '</td>',
         '<td>周卡</td>',
         '<td>' + escapeHtml(formatRechargeGiftTime(record.startTime)) + '</td>',
         '<td>' + (record.longTerm ? '长期有效' : escapeHtml(formatRechargeGiftTime(record.endTime))) + '</td>',
-        '<td>' + escapeHtml(record.wagerMultiple == null ? '1' : record.wagerMultiple) + '</td>',
+        '<td>' + escapeHtml(String(weeklyCardMultiple(record))) + '</td>',
         '<td>-</td>',
         '<td><button class="switch' + (enabled ? ' on' : '') + '" type="button" data-weekly-card-toggle role="switch" aria-checked="' + enabled + '" aria-label="' + (enabled ? '关闭活动' : '启用活动') + '"></button></td>',
         '<td>' + escapeHtml(record.sort == null ? '0' : record.sort) + '</td>',
@@ -449,11 +463,16 @@
       var records;
       if (raw === null) {
         records = [{
-          id: 'recharge-gift-demo', template: '充值送金', name: '充值送金', title: '充值送好礼',
-          startTime: '2026-04-01T00:00', endTime: '2026-05-31T00:00',
-          rewardTarget: '余额', claimMode: 'immediate', firstRechargeOnly: false, ipOnce: false,
-          members: ['全体用户'], tiers: [{ endVip: '15', percent: '5' }], banner: '', description: '',
-          wagerMultiple: '1', sort: '1', enabled: true, visible: true
+          id: 'recharge-gift-demo', template: '累计充值送金', name: '累计充值送金', title: '累计充值送好礼',
+          startTime: '2026-04-01T00:00', endTime: '', longTerm: true, durationHours: '72',
+          claimMode: 'immediate', firstRechargeOnly: false, ipOnce: false,
+          members: ['全体用户'], period: '活动期间', rewardMode: 'amount', depositMode: 'cumulative',
+          amountTiers: [[100, 5, 1], [200, 12, 1], [500, 35, 2], [1000, 80, 2],
+            [2000, 180, 3], [5000, 500, 3], [10000, 1200, 4]].map(function (tier) {
+              return { depositAmount: tier[0], giftAmount: tier[1], wagerMultiple: String(tier[2]) };
+            }),
+          intro: '活动期间累计充值达标即可获得赠金。', description: '首次参与后 72 小时内累计充值，达到对应档位可获得该档赠金。',
+          sort: '1', enabled: true, visible: true
         }];
         if (!setRechargeGiftRecords(records)) { return null; }
         return records;
@@ -464,7 +483,7 @@
       })) { throw new Error('Invalid recharge gift records'); }
       return records;
     } catch (error) {
-      window.alert('充值送金活动数据读取失败，请检查浏览器本地存储后重试。');
+      window.alert('累计充值送金活动数据读取失败，请检查浏览器本地存储后重试。');
       return null;
     }
   }
@@ -474,7 +493,7 @@
       window.localStorage.setItem(RECHARGE_GIFT_STORAGE_KEY, JSON.stringify(records));
       return true;
     } catch (error) {
-      window.alert('充值送金活动保存失败，请检查浏览器存储权限或剩余空间后重试。');
+      window.alert('累计充值送金活动保存失败，请检查浏览器存储权限或剩余空间后重试。');
       return false;
     }
   }
@@ -489,25 +508,28 @@
     if (!tbody) { return; }
     if (!records) { records = getRechargeGiftRecords(); }
     if (!records) { return; }
-    Array.prototype.forEach.call(tbody.querySelectorAll('tr'), function (row) {
-      if (row.hasAttribute('data-recharge-gift-id') || (row.cells.length > 3 &&
-        row.cells[3].textContent.trim() === '充值送金' && row.cells[2].textContent.trim() === '充值送好礼')) {
-        row.remove();
-      }
+    Array.prototype.forEach.call(tbody.querySelectorAll('tr[data-recharge-gift-id]'), function (row) {
+      row.remove();
     });
     records.slice().reverse().forEach(function (record) {
       var row = document.createElement('tr');
       var enabled = record.enabled !== false;
       var visible = record.visible !== false;
       row.setAttribute('data-recharge-gift-id', record.id);
+      var tiers = record.rewardMode === 'amount' ? record.amountTiers : record.tiers;
+      var multiples = (Array.isArray(tiers) ? tiers : []).map(function (tier, i) {
+        if (!tier || !(tier.depositAmount || tier.percent)) { return ''; }
+        var value = tier.wagerMultiple == null ? record.wagerMultiple : tier.wagerMultiple;
+        return '第' + (i + 1) + '档：' + (value == null || value === '' ? '未填写' : value + ' 倍');
+      }).filter(Boolean).join('；');
       row.innerHTML = [
         '<td>' + escapeHtml(record.name) + '</td>',
-        '<td>全部游戏</td>',
+        '<td>待业务确认</td>',
         '<td title="' + escapeHtml(record.title) + '">' + escapeHtml(record.title) + '</td>',
-        '<td>充值送金</td>',
+        '<td>累计充值送金</td>',
         '<td>' + escapeHtml(formatRechargeGiftTime(record.startTime)) + '</td>',
-        '<td>' + escapeHtml(formatRechargeGiftTime(record.endTime)) + '</td>',
-        '<td>' + escapeHtml(record.wagerMultiple == null ? '1' : record.wagerMultiple) + '</td>',
+        '<td>' + (record.longTerm ? '长期有效' : escapeHtml(formatRechargeGiftTime(record.endTime))) + '</td>',
+        '<td title="' + escapeHtml(multiples) + '">按档位</td>',
         '<td><button class="switch' + (visible ? ' on' : '') + '" type="button" data-recharge-gift-visible role="switch" aria-checked="' + visible + '" aria-label="活动可见"></button></td>',
         '<td><button class="switch' + (enabled ? ' on' : '') + '" type="button" data-recharge-gift-enabled role="switch" aria-checked="' + enabled + '" aria-label="活动启用"></button></td>',
         '<td>' + escapeHtml(record.sort == null ? '0' : record.sort) + '</td>',
@@ -524,7 +546,7 @@
     if (!records) { return; }
     var record = records.find(function (item) { return item.id === id; });
     if (!record) {
-      window.alert('该充值送金活动已不存在，请刷新列表。');
+      window.alert('该累计充值送金活动已不存在，请刷新列表。');
       renderRechargeGiftRows(records);
       return;
     }
@@ -813,11 +835,12 @@
       var startTime = record.startTime ? formatTime(record.startTime) : '-';
       var endTime = record.longTerm === true ? '长期有效' : (record.endTime ? formatTime(record.endTime) : '-');
       row.setAttribute('data-red-packet-id', record.id);
+      row.setAttribute('data-activity-type', '红包雨');
       row.innerHTML = [
         '<td>' + escapeHtml(record.name) + '</td>',
         '<td>' + escapeHtml(gameTypes[record.turnoverGameType] || '全部游戏') + '</td>',
         '<td>' + escapeHtml(record.title || record.name) + '</td>',
-        '<td>红包雨</td>',
+        '<td>红包雨（Red Packet Rain）</td>',
         '<td>—</td>',
         '<td>' + escapeHtml(startTime) + '</td>',
         '<td>' + escapeHtml(endTime) + '</td>',
@@ -909,7 +932,13 @@
     var searchButton = document.getElementById('searchActivitiesBtn');
     var resetButton = document.getElementById('resetActivitiesBtn');
     var requestedType = new URLSearchParams(window.location.search).get('activityType');
-    if (requestedType === '砍一刀' && typeFilter) {
+    var rechargeFeedback = document.getElementById('rechargeGiftSaveFeedback');
+    if (rechargeFeedback && new URLSearchParams(window.location.search).get('rechargeGiftSaved') === '1') {
+      rechargeFeedback.hidden = false;
+      window.setTimeout(function () { rechargeFeedback.hidden = true; }, 3000);
+    }
+    if (requestedType === '充值送金') { requestedType = '累计充值送金'; }
+    if ((requestedType === '砍一刀' || requestedType === '累计充值送金') && typeFilter) {
       typeFilter.value = requestedType;
       activeActivityType = requestedType;
     }
@@ -930,6 +959,7 @@
       window.addEventListener('storage', function (event) {
         if (event.storageArea && event.storageArea !== window.localStorage) { return; }
         if (event.key === BARGAIN_STORAGE_KEY || event.key === null) { renderBargainRows(); }
+        if (event.key === RECHARGE_GIFT_STORAGE_KEY || event.key === null) { renderRechargeGiftRows(); }
         if (event.key === REWARD_WHEEL_STORAGE_KEY || event.key === null) { renderRewardWheelRows(); }
       });
     }
@@ -1123,7 +1153,7 @@
             updateRechargeGiftRecord(id, 'enabled');
             return;
           }
-          if (event.target.closest('[data-recharge-gift-delete]') && window.confirm('确定删除该充值送金活动吗？删除后不可恢复。')) {
+          if (event.target.closest('[data-recharge-gift-delete]') && window.confirm('确定删除该累计充值送金活动吗？删除后不可恢复。')) {
             var rechargeGiftRecords = getRechargeGiftRecords();
             if (rechargeGiftRecords && setRechargeGiftRecords(rechargeGiftRecords.filter(function (record) { return record.id !== id; }))) {
               renderRechargeGiftRows();

@@ -307,7 +307,7 @@
     }
     if (!record.localizedContent.en.title.trim()) { return { message: '请填写 English 活动说明标题。', target: byId('specialPackDescriptionHeading') }; }
     if (!record.localizedContent.en.body.trim()) { return { message: '请填写 English 活动说明正文。', target: byId('specialPackDescriptionBody') }; }
-    if (!record.wagerGames.length) { return { message: '至少选择一个奖金流水适用游戏。', target: byId('specialPackGamesTrigger') }; }
+    if (!record.wagerGames.length) { return { message: '至少选择一个打码适用游戏。', target: byId('specialPackGamesTrigger') }; }
     for (var i = 0; i < CYCLES.length; i++) {
       var key = CYCLES[i], cycle = record.cycles[key], meta = CYCLE_META[key];
       var duration = String(cycle.duration).trim();
@@ -319,7 +319,7 @@
         if (!computeTier(cycle.tiers[t])) {
           var field = parseHundredths(cycle.tiers[t].paid, false) === null ? 'paid' :
             parseHundredths(cycle.tiers[t].bonus, false) === null ? 'bonus' : 'wagerMultiple';
-          return { message: meta.label + '第' + (t + 1) + '档金额和流水倍数须为有效数字，金额大于 0，倍数不得小于 0，最多保留 2 位小数。', cycle: key, tierId: cycle.tiers[t].id, field: field };
+          return { message: meta.label + '第' + (t + 1) + '档金额和打码倍数须为有效数字，金额大于 0，倍数不得小于 0，最多保留 2 位小数。', cycle: key, tierId: cycle.tiers[t].id, field: field };
         }
       }
       if (cycle.oneClickEnabled) {
@@ -408,7 +408,7 @@
       var input = document.createElement('input');
       input.type = 'number'; input.min = field === 'wagerMultiple' ? '0' : '0.01'; input.step = '0.01'; input.value = tier[field];
       input.className = 'sp-tier-input'; input.setAttribute('data-sp-tier-field', field);
-      input.setAttribute('aria-label', CYCLE_META[key].label + '档位 ' + (index + 1) + (field === 'paid' ? '充值金额实付' : field === 'bonus' ? '礼包金额赠送' : '赠送流水倍数'));
+      input.setAttribute('aria-label', CYCLE_META[key].label + '档位 ' + (index + 1) + (field === 'paid' ? '充值金额实付' : field === 'bonus' ? '奖励金额赠送' : '赠送打码倍数'));
       var error = document.createElement('small'); error.className = 'sp-field-error'; error.setAttribute('data-sp-field-error', field); error.hidden = true;
       input.setAttribute('aria-describedby', 'sp-error-' + key + '-' + tier.id + '-' + field);
       error.id = 'sp-error-' + key + '-' + tier.id + '-' + field;
@@ -599,7 +599,7 @@
     ['paid', 'bonus', 'wagerMultiple'].forEach(function (field) {
       draft[field] = document.querySelector('[data-sp-draft-field="' + key + ':' + field + '"]').value.trim();
     });
-    var issue = !computeTier(draft) ? '请输入有效金额和流水倍数；金额须大于 0，倍数不得小于 0，最多保留 2 位小数。' : '';
+    var issue = !computeTier(draft) ? '请输入有效金额和打码倍数；金额须大于 0，倍数不得小于 0，最多保留 2 位小数。' : '';
     var error = document.querySelector('[data-sp-draft-error="' + key + '"]');
     if (issue) {
       error.textContent = issue; error.hidden = false;

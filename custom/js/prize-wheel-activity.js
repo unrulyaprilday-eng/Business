@@ -423,7 +423,7 @@
     var coupon = ensurePrizeCouponSelect(row);
     var multiple = row.querySelector("[data-pw-prize-multiple]");
     if (type === "coin") {
-      value.type = "number"; value.min = "0.01"; value.step = "0.01"; value.placeholder = "金币数量"; value.disabled = false;
+      value.type = "number"; value.min = "0.01"; value.step = "0.01"; value.placeholder = "奖励金额"; value.disabled = false;
       value.hidden = false; coupon.hidden = true; coupon.disabled = true;
       multiple.disabled = false; multiple.min = "1"; multiple.placeholder = "最低 1";
       if (reset) { multiple.value = "1"; }
@@ -505,11 +505,11 @@
       var multiple = Number(multipleInput.value);
       if (!failure && !name) { failure = { message: "请填写第 " + (index + 1) + " 个奖项名称。", control: row.querySelector("[data-pw-prize-name]") }; }
       if (!failure && type === "coin" && (!value || !Number.isFinite(Number(value)) || Number(value) <= 0)) {
-        failure = { message: "金币奖项数值须大于 0。", control: row.querySelector("[data-pw-prize-value]") };
+        failure = { message: "奖励金额须大于 0。", control: row.querySelector("[data-pw-prize-value]") };
       }
       if (!failure && type === "item" && !coupon) { failure = { message: "请选择一张优惠券。", control: ensurePrizeCouponSelect(row) }; }
       if (!failure && (!Number.isFinite(weight) || weight <= 0)) { failure = { message: "奖项权重须大于 0。", control: weightInput }; }
-      if (!failure && type === "coin" && (!Number.isFinite(multiple) || multiple < 1)) { failure = { message: "金币奖励流水倍数最低为 1。", control: multipleInput }; }
+      if (!failure && type === "coin" && (!Number.isFinite(multiple) || multiple < 1)) { failure = { message: "金额奖励的打码倍数最低为 1。", control: multipleInput }; }
       result.push({
         id: row.getAttribute("data-pw-prize-id") || makeId("prize"),
         name: name,
@@ -642,7 +642,6 @@
     byId("pwName").value = record.name || "";
     byId("pwTitle").value = record.title || "";
     setRadio("pwStatus", record.enabled === false ? "disabled" : "enabled");
-    setRadio("pwRewardTarget", record.rewardTarget || "余额");
     byId("pwStartTime").value = record.startTime || "";
     byId("pwEndTime").value = record.endTime || "";
     byId("pwLongTerm").checked = record.longTerm === true;
@@ -718,7 +717,7 @@
     if (duration && (!Number.isFinite(Number(duration)) || Number(duration) <= 0)) { showError("个人活动持续时间须大于 0 小时，或留空表示不限制。", byId("pwDurationHours")); return; }
     if (sort && (!/^\d+$/.test(sort) || !Number.isSafeInteger(Number(sort)))) { showError("活动排序请输入大于或等于 0 的整数。", byId("pwSort")); return; }
     if (!/^\d+$/.test(freeCount) || !Number.isSafeInteger(Number(freeCount))) { showError("免费次数须为大于或等于 0 的整数。", byId("pwFreeCount")); return; }
-    if (!games.length) { showError("奖金流水适用游戏类型至少选择一项。", editor.querySelector("[data-pw-game]")); return; }
+    if (!games.length) { showError("打码适用游戏类型至少选择一项。", editor.querySelector("[data-pw-game]")); return; }
     audience = getAudience();
     if (!audience) { return; }
     tasks = collectTasks();
@@ -742,7 +741,6 @@
       endTime: longTerm ? "" : endTime,
       longTerm: longTerm,
       durationHours: duration ? String(Number(duration)) : "",
-      rewardTarget: radioValue("pwRewardTarget", "余额"),
       turnoverGameTypes: games,
       agentRestriction: audience.agentRestriction,
       userTagRestriction: audience.userTagRestriction,
@@ -788,7 +786,7 @@
     var prizeTable = prizeRows.closest("table");
     if (prizeTable) { prizeTable.querySelector("thead th:nth-child(5)").textContent = "奖励内容"; }
     var prizeSummary = document.querySelector(".rw-prize-summary");
-    if (prizeSummary && prizeSummary.lastElementChild) { prizeSummary.lastElementChild.textContent = "金币奖励流水倍数最低为 1；优惠券沿用票券中心规则。"; }
+    if (prizeSummary && prizeSummary.lastElementChild) { prizeSummary.lastElementChild.textContent = "金额奖励的打码倍数最低为 1；优惠券沿用票券中心规则。"; }
     taskTemplate = taskRows.querySelector("[data-pw-task-row]").cloneNode(true);
     giftTemplate = giftRows.querySelector("[data-pw-gift-row]").cloneNode(true);
     prizeTemplate = prizeRows.querySelector("[data-pw-prize-row]").cloneNode(true);

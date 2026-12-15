@@ -42,8 +42,8 @@
     { key: "promoChallengeActivities", id: "challenge", type: "连续挑战", jumpPosition: "activity.challenge" },
     { key: "promoRedPacketActivities", id: "red-packet", type: "红包雨", jumpPosition: "activity.redPacketRain" },
     { key: "promoMonthlyCheckinActivities", id: "monthly-checkin", type: "月签到" },
-    { key: "promoRechargeGiftActivities", id: "recharge-gift", type: "充值送金", defaults: [
-      { id: "recharge-gift-demo", name: "充值送金" }
+    { key: "promoRechargeGiftActivities", id: "recharge-gift", type: "累计充值送金", defaults: [
+      { id: "recharge-gift-demo", name: "累计充值送金" }
     ] },
     { key: "promoCouponTaskActivities", id: "coupon-task", type: "优惠券任务", limit: 1 },
     { key: "promoWeeklyCardActivities", id: "weekly-card", type: "周卡", jumpPosition: "activity.weekCard" },

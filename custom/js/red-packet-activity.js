@@ -40,7 +40,7 @@
     node.textContent = message || "";
     node.hidden = !message;
     if (message) {
-      node.scrollIntoView({ block: "nearest" });
+      (control || node).scrollIntoView({ block: "center" });
       if (control) {
         control.classList.add("rp-invalid");
         if (typeof control.focus === "function") { control.focus(); }
@@ -155,6 +155,15 @@
     input.value = "";
     renderAgents();
   }
+  function syncDevice() {
+    var limit = byId("rpSameDeviceLimit");
+    limit.parentElement.hidden = limit.disabled = !byId("rpSameDeviceEnabled").checked;
+    limit.required = !limit.disabled;
+  }
+  function syncMonthSummary() {
+    var days = all("[data-rp-month]:checked", form).map(function (input) { return input.dataset.rpMonth; });
+    byId("rpMonthSummary").textContent = days.length === 31 ? "每月全部日期" : days.length ? days.join("、") + " 日" : "请选择日期";
+  }
   function syncLongTerm() {
     var longTerm = byId("rpLongTerm");
     var end = byId("rpEndTime");
@@ -190,8 +199,8 @@
     return '<tr data-rp-tier><th scope="row" data-rp-tier-index></th>' +
       '<td><input data-rp-tier-field="recharge" type="number" min="0" step="0.01" value="' + escapeHtml(item.recharge) + '" required aria-label="充值达到"></td>' +
       '<td><input data-rp-tier-field="validBet" type="number" min="0" step="0.01" value="' + escapeHtml(item.validBet) + '" required aria-label="有效投注达到"></td>' +
-      '<td><input data-rp-tier-field="min" type="number" min="0" step="0.01" value="' + escapeHtml(item.min) + '" required aria-label="最小金额"></td>' +
-      '<td><input data-rp-tier-field="max" type="number" min="0" step="0.01" value="' + escapeHtml(item.max) + '" required aria-label="最大金额"></td>' +
+      '<td><input data-rp-tier-field="min" type="number" min="0" step="0.01" value="' + escapeHtml(item.min) + '" required aria-label="最低奖励金额"></td>' +
+      '<td><input data-rp-tier-field="max" type="number" min="0" step="0.01" value="' + escapeHtml(item.max) + '" required aria-label="最高奖励金额"></td>' +
       '<td><input data-rp-tier-field="count" type="number" min="1" step="1" value="' + escapeHtml(item.count) + '" required aria-label="红包数量"></td>' +
       '<td><input data-rp-tier-field="wagerMultiple" type="number" min="0" step="0.01" value="' + escapeHtml(item.wagerMultiple) + '" required aria-label="打码倍数"></td>' +
       '<td><button class="rw-link rw-danger" type="button" data-rp-remove-tier>删除</button></td></tr>';
@@ -203,19 +212,19 @@
     var tiers = Array.isArray(item.tiers) && item.tiers.length ? item.tiers : [{}];
     var rowHtml = tiers.map(tierRow).join("");
     return '<article class="rp-session" data-rp-session data-session-id="' + escapeHtml(id) + '">' +
-      '<header class="rp-session-head"><h4 data-rp-session-title>场次 ' + (index + 1) + '</h4><div><button class="rw-button" type="button" data-rp-toggle-session aria-expanded="true">收起</button><button class="rw-button rp-danger-button" type="button" data-rp-remove-session>删除场次</button></div></header>' +
+      '<header class="rp-session-head"><h4 data-rp-session-title>场次 ' + (index + 1) + '</h4><div><button class="rw-button" type="button" data-rp-copy-session>复制场次</button><button type="button" class="rw-button" data-rp-toggle-session aria-expanded="true">收起</button><button class="rw-button rp-danger-button" type="button" data-rp-remove-session>删除场次</button></div></header>' +
       '<div class="rp-session-body" data-rp-session-body><div class="rp-session-fields">' +
       sessionField("startTime", "开始时间", "time", item.startTime, "", true) +
       sessionField("endTime", "结束时间", "time", item.endTime, "", true) +
-      sessionField("dailyClaimLimit", "单场每人可领次数", "number", item.dailyClaimLimit, ' min="1" step="1"', true) +
+      sessionField("dailyClaimLimit", "单场领取红包次数", "number", item.dailyClaimLimit, ' min="1" step="1"', true) +
       sessionField("totalDisplay", "场次红包总额展示", "number", item.totalDisplay, ' min="0" step="0.01"', true) +
       sessionField("totalLimit", "场次总金额限制", "number", item.totalLimit, ' min="0" step="0.01"', true) +
       sessionField("singleLimit", "单个红包金额上限", "number", item.singleLimit, ' min="0" step="0.01"', true) +
       '</div><div class="rp-condition-row"><strong>领取条件</strong><div class="rw-choice-row">' +
       conditionRadio(id, "any", "满足任意一个", mode) + conditionRadio(id, "all", "必须全部满足", mode) + conditionRadio(id, "unlimited", "不限制", mode) +
       '</div><label class="rw-field rp-lookback"><span>统计最近天数（含今日）</span><input data-rp-session-field="lookbackDays" type="number" min="1" step="1" value="' + escapeHtml(item.lookbackDays) + '"></label></div>' +
-      '<div class="rp-tier-heading"><div><strong>红包档位</strong><span>按行从上到下，取首个命中档位</span></div><button class="rw-button" type="button" data-rp-add-tier>＋ 新增档位</button></div>' +
-      '<div class="rw-table-wrap"><table class="rw-table rp-tier-table"><thead><tr><th>#</th><th>充值达到</th><th>有效投注达到</th><th>最小金额</th><th>最大金额</th><th>红包数量</th><th>打码倍数</th><th>操作</th></tr></thead><tbody data-rp-tier-rows>' + rowHtml + '</tbody></table></div></div></article>';
+      '<div class="rp-tier-heading"><div><strong>红包档位</strong><span>按行从上到下，取首个命中档位；门槛填 0 表示跳过该项</span></div><button class="rw-button" type="button" data-rp-add-tier>＋ 新增档位</button></div>' +
+      '<div class="rw-table-wrap"><table class="rw-table rp-tier-table"><thead><tr><th>#</th><th>充值达到</th><th>有效投注达到</th><th>最低奖励金额</th><th>最高奖励金额</th><th>红包数量</th><th>打码倍数</th><th>操作</th></tr></thead><tbody data-rp-tier-rows>' + rowHtml + '</tbody></table></div></div></article>';
   }
   function sessionField(key, label, type, value, attributes, required) {
     return '<label class="rw-field"><span>' + label + '</span><input data-rp-session-field="' + key + '" type="' + type + '" value="' + escapeHtml(value) + '"' + attributes + (required ? " required" : "") + '></label>';
@@ -236,18 +245,19 @@
       return '<label><input type="checkbox" data-rp-month="' + day + '"' + (selectedValues.indexOf(day) >= 0 ? " checked" : "") + '>' + day + ' 日</label>';
     }).join("");
   }
-  function collectSessions() {
-    return all("[data-rp-session]", sessionRoot).map(function (card) {
-      var mode = card.querySelector("[data-rp-condition]:checked");
-      var result = { id: card.getAttribute("data-session-id"), conditionMode: mode ? mode.getAttribute("data-rp-condition") : "any", tiers: [] };
-      all("[data-rp-session-field]", card).forEach(function (control) { result[control.getAttribute("data-rp-session-field")] = control.value.trim(); });
-      result.tiers = all("[data-rp-tier]", card).map(function (row) {
-        var tier = {};
-        all("[data-rp-tier-field]", row).forEach(function (control) { tier[control.getAttribute("data-rp-tier-field")] = control.value.trim(); });
-        return tier;
-      });
-      return result;
+  function collectSession(card) {
+    var mode = card.querySelector("[data-rp-condition]:checked");
+    var result = { id: card.getAttribute("data-session-id"), conditionMode: mode ? mode.getAttribute("data-rp-condition") : "any", tiers: [] };
+    all("[data-rp-session-field]", card).forEach(function (control) { result[control.getAttribute("data-rp-session-field")] = control.value.trim(); });
+    result.tiers = all("[data-rp-tier]", card).map(function (row) {
+      var tier = {};
+      all("[data-rp-tier-field]", row).forEach(function (control) { tier[control.getAttribute("data-rp-tier-field")] = control.value.trim(); });
+      return tier;
     });
+    return result;
+  }
+  function collectSessions() {
+    return all("[data-rp-session]", sessionRoot).map(collectSession);
   }
   function readCurrentRecord() {
     var agentMode = radioValue("rpAgentMode", "unlimited");
@@ -267,12 +277,12 @@
       kycRequired: byId("rpKycRequired").checked,
       sameIpLimit: byId("rpSameIpLimit").value.trim(),
       sameDeviceEnabled: byId("rpSameDeviceEnabled").checked,
+      sameDeviceLimit: byId("rpSameDeviceEnabled").checked ? byId("rpSameDeviceLimit").value.trim() : "",
       appType: byId("rpAppType").value,
       turnoverGameType: byId("rpTurnoverGameType").value,
       longTerm: byId("rpLongTerm").checked,
       startTime: byId("rpStartTime").value,
       endTime: byId("rpEndTime").value,
-      rewardTarget: radioValue("rpRewardTarget", "余额"),
       cycle: { relation: radioValue("rpCycleRelation", "or"), monthDays: all("[data-rp-month]:checked", form).map(function (input) { return input.getAttribute("data-rp-month"); }), weekDays: all("[data-rp-week]:checked", form).map(function (input) { return input.getAttribute("data-rp-week"); }) },
       sessions: collectSessions(),
       description: byId("rpDescription").value,
@@ -308,8 +318,11 @@
     if (record.agentRestriction.mode !== "unlimited" && !record.agentRestriction.targets.length) { return fail(record.agentRestriction.mode.indexOf("Channel") >= 0 ? "选择代理限制模式后至少选择一个渠道。" : "选择代理限制模式后至少填写一个总代 ID。", record.agentRestriction.mode.indexOf("Channel") >= 0 ? byId("rpChannelsTrigger") : byId("rpAgentInput")); }
     if (record.userTagRestriction.mode !== "unlimited" && !record.userTagRestriction.tags.length) { return fail("选择用户标签限制模式后至少选择一个标签。", byId("rpTagsTrigger")); }
     if (record.sameIpLimit && (!/^\d+$/.test(record.sameIpLimit) || !Number.isSafeInteger(Number(record.sameIpLimit)) || Number(record.sameIpLimit) < 1)) { return fail("同 IP 参与数量限制须为正整数，或留空表示不限制。", sameIp); }
+    if (record.sameDeviceEnabled && (!/^\d+$/.test(record.sameDeviceLimit) || !Number.isSafeInteger(Number(record.sameDeviceLimit)) || Number(record.sameDeviceLimit) < 1)) {
+      return fail("请填写同设备允许参与的人数，须为正整数。", byId("rpSameDeviceLimit"));
+    }
     if (window.ActivityAppTypes && !window.ActivityAppTypes.isValid(record.appType)) { return fail("请选择有效的 APP 类型。", byId("rpAppType")); }
-    if (!record.turnoverGameType) { return fail("请选择奖金流水适用游戏类型。", byId("rpTurnoverGameType")); }
+    if (!record.turnoverGameType) { return fail("请选择打码适用游戏类型。", byId("rpTurnoverGameType")); }
     if (!record.sessions.length) { return fail("请至少配置一个红包场次。", byId("rpSessionsSection")); }
     for (var i = 0; i < record.sessions.length; i += 1) {
       var session = record.sessions[i];
@@ -340,8 +353,8 @@
           var minValue = tierKey === "count" ? 1 : 0;
           if (!numberValue(tier[tierKey]) || Number(tier[tierKey]) < minValue || (tierKey === "count" && !Number.isInteger(Number(tier[tierKey])))) { return fail("请填写场次 " + (i + 1) + " 第 " + (t + 1) + " 档的有效数值。", tierControl); }
         }
-        if (Number(tier.max) < Number(tier.min)) { return fail("第 " + (t + 1) + " 档最大金额不得小于最小金额。", row.querySelector('[data-rp-tier-field="max"]')); }
-        if (Number(tier.max) > Number(session.singleLimit)) { return fail("第 " + (t + 1) + " 档最大金额不得超过本场单个红包金额上限。", row.querySelector('[data-rp-tier-field="max"]')); }
+        if (Number(tier.max) < Number(tier.min)) { return fail("第 " + (t + 1) + " 档最高奖励金额不得小于最低奖励金额。", row.querySelector('[data-rp-tier-field="max"]')); }
+        if (Number(tier.max) > Number(session.singleLimit)) { return fail("第 " + (t + 1) + " 档最高奖励金额不得超过本场单个红包金额上限。", row.querySelector('[data-rp-tier-field="max"]')); }
       }
     }
     for (var a = 0; a < record.sessions.length; a += 1) {
@@ -402,12 +415,12 @@
       kycRequired: record.kycRequired === true,
       sameIpLimit: record.sameIpLimit == null ? "" : String(record.sameIpLimit),
       sameDeviceEnabled: record.sameDeviceEnabled === true,
+      sameDeviceLimit: record.sameDeviceLimit == null ? "" : String(record.sameDeviceLimit),
       appType: record.appType || "",
       turnoverGameType: record.turnoverGameType || "",
       longTerm: record.longTerm == null ? !(record.startTime && record.endTime) : record.longTerm === true,
       startTime: record.startTime || "",
       endTime: record.endTime || "",
-      rewardTarget: record.rewardTarget === "金额" ? "余额" : (record.rewardTarget || "余额"),
       cycle: { relation: cycle.relation || record.cycleRelation || "or", monthDays: monthDays.map(String), weekDays: weekDays.map(String) },
       sessions: oldSessionFromRecord(record),
       description: record.description || ""
@@ -444,14 +457,14 @@
     all("[data-rp-app]", form).forEach(function (input) { input.checked = record.participationApps.indexOf(input.getAttribute("data-rp-app")) >= 0; });
     byId("rpKycRequired").checked = record.kycRequired;
     byId("rpSameIpLimit").value = record.sameIpLimit;
-    byId("rpSameDeviceEnabled").checked = record.sameDeviceEnabled === true;
+    byId("rpSameDeviceEnabled").checked = record.sameDeviceEnabled;
+    byId("rpSameDeviceLimit").value = record.sameDeviceLimit;
     byId("rpStartTime").value = record.startTime;
     byId("rpEndTime").value = record.endTime;
     byId("rpLongTerm").checked = record.longTerm;
     byId("rpTurnoverGameType").value = record.turnoverGameType;
     if (window.ActivityAppTypes) { window.ActivityAppTypes.populateSelect(byId("rpAppType"), record.appType); }
     else { byId("rpAppType").value = record.appType; }
-    setRadio("rpRewardTarget", record.rewardTarget);
     setRadio("rpCycleRelation", record.cycle.relation);
     renderMonthDays(record.cycle.monthDays);
     all("[data-rp-week]", form).forEach(function (input) { input.checked = record.cycle.weekDays.indexOf(input.getAttribute("data-rp-week")) >= 0; });
@@ -491,6 +504,29 @@
   function bind() {
     if (!form || !sessionRoot || form.getAttribute("data-rp-bound") === "true") { return; }
     form.setAttribute("data-rp-bound", "true");
+    var nav = byId("rpJump");
+    var panel = form.closest(".panel_state");
+    var links = all("[data-rp-jump]", nav);
+    function syncJump() {
+      if (!panel.clientHeight) { return; }
+      var atEnd = panel.scrollTop > 0 && panel.scrollTop + panel.clientHeight >= panel.scrollHeight - 1;
+      var inSessions = byId("rpSessionsSection").getBoundingClientRect().top <= nav.getBoundingClientRect().bottom + 18;
+      var current = atEnd || inSessions ? "rpSessionsSection" : "rpBasicSection";
+      links.forEach(function (link) {
+        if (link.dataset.rpJump === current) { link.setAttribute("aria-current", "location"); }
+        else { link.removeAttribute("aria-current"); }
+      });
+    }
+    nav.addEventListener("click", function (event) {
+      var button = event.target.closest("[data-rp-jump]");
+      if (button) { byId(button.dataset.rpJump).scrollIntoView({ block: "start" }); }
+    });
+    panel.addEventListener("scroll", syncJump, { passive: true });
+    if (window.ResizeObserver) {
+      var observer = new window.ResizeObserver(syncJump);
+      observer.observe(form);
+      observer.observe(panel);
+    }
     byId("rpActivityId").value = campaignId;
     catalog.channels = sharedChannels();
     catalog.tags = sharedTags();
@@ -500,12 +536,23 @@
     renderMonthDays([]);
     renderSessions([{ id: "session-initial", tiers: [{}] }]);
     loadRecord();
+    syncDevice();
+    syncMonthSummary();
+    byId("rpSameDeviceEnabled").addEventListener("change", syncDevice);
+    var dates = form.querySelector(".rp-dates");
+    document.addEventListener("click", function (event) {
+      if (!dates.contains(event.target)) { dates.open = false; }
+    });
+    dates.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") { dates.open = false; byId("rpMonthSummary").focus(); }
+    });
 
     form.addEventListener("submit", function (event) { event.preventDefault(); save(); });
     form.addEventListener("input", function () { if (!byId("rpError").hidden) { showError(""); } byId("rpSaveStatus").hidden = true; });
     form.addEventListener("change", function (event) {
       if (!byId("rpError").hidden) { showError(""); }
       byId("rpSaveStatus").hidden = true;
+      if (event.target.matches("[data-rp-month]")) { syncMonthSummary(); }
       if (event.target.matches("[data-rp-condition]")) { syncSessionCondition(event.target.closest("[data-rp-session]")); }
     });
     all('input[name="rpAgentMode"]', form).forEach(function (input) { input.addEventListener("change", function () {
@@ -541,11 +588,25 @@
       var target = event.target.closest("button");
       var card;
       if (!target) { return; }
+      if (target.matches("[data-rp-add-session],[data-rp-copy-session],[data-rp-add-tier],[data-rp-remove-tier],[data-rp-delete-confirm],[data-rp-month-tool],[data-rp-add-agent],[data-rp-remove-agent]")) {
+        showError("");
+        byId("rpSaveStatus").hidden = true;
+      }
       if (target.hasAttribute("data-rp-copy-id")) { copyId(); }
       else if (target.hasAttribute("data-rp-cancel")) { cancel(); }
       else if (target.hasAttribute("data-rp-add-agent")) { addAgentId(); }
       else if (target.hasAttribute("data-rp-remove-agent")) { selection.agents = selection.agents.filter(function (value) { return value !== target.getAttribute("data-rp-remove-agent"); }); renderAgents(); }
-      else if (target.hasAttribute("data-rp-add-session")) { sessionRoot.insertAdjacentHTML("beforeend", sessionCard({ id: makeId("session"), tiers: [{}] }, sessionRoot.children.length)); syncIndexes(); }
+      else if (target.matches("[data-rp-add-session],[data-rp-copy-session]")) {
+        var next = target.hasAttribute("data-rp-copy-session") ? collectSession(target.closest("[data-rp-session]")) : { tiers: [{}] };
+        next.id = makeId("session");
+        next.startTime = next.endTime = "";
+        sessionRoot.insertAdjacentHTML("beforeend", sessionCard(next, sessionRoot.children.length));
+        card = sessionRoot.lastElementChild;
+        syncSessionCondition(card);
+        syncIndexes();
+        card.scrollIntoView({ block: "nearest" });
+        card.querySelector('[data-rp-session-field="startTime"]').focus();
+      }
       else if (target.hasAttribute("data-rp-toggle-session")) {
         card = target.closest("[data-rp-session]");
         var body = card.querySelector("[data-rp-session-body]");
@@ -568,6 +629,7 @@
       } else if (target.hasAttribute("data-rp-month-tool")) {
         var monthMode = target.getAttribute("data-rp-month-tool");
         all("[data-rp-month]", form).forEach(function (input) { if (monthMode === "all") { input.checked = true; } else if (monthMode === "clear") { input.checked = false; } else { input.checked = !input.checked; } });
+        syncMonthSummary();
       }
     });
     byId("rpAgentInput").addEventListener("keydown", function (event) { if (event.key === "Enter") { event.preventDefault(); addAgentId(); } });

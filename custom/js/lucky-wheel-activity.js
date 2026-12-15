@@ -358,9 +358,6 @@
     byId("luckyWheelSort").value = record.sort == null ? "0" : record.sort;
     byId("luckyWheelWagerMultiple").value = record.wagerMultiple == null ? "1" : record.wagerMultiple;
     byId("luckyWheelBonusDays").value = record.bonusDays == null ? "7" : record.bonusDays;
-    each(document.querySelectorAll('input[name="luckyWheelRewardTarget"]'), function (input) {
-      input.checked = input.value === (record.rewardTarget || "余额");
-    });
     each(document.querySelectorAll('input[name="luckyWheelDrawPeriod"]'), function (input) {
       input.checked = input.value === (record.drawPeriod || "活动期间仅一次");
     });
@@ -468,7 +465,6 @@
       startTime: startTime,
       endTime: endTime,
       longTerm: longTerm,
-      rewardTarget: getCheckedValue("luckyWheelRewardTarget", "余额"),
       drawPeriod: getCheckedValue("luckyWheelDrawPeriod", "活动期间仅一次"),
       wheelId: wheelSelect.value,
       wheelName: wheelSelect.options[wheelSelect.selectedIndex].textContent,

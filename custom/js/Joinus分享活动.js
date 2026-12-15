@@ -20,15 +20,13 @@
     schemaVersion: 1,
     campaignName: "Join us（India）",
     title: "Join us",
-    rewardTarget: "",
     turnoverGames: [],
     activityEnabled: true,
     startAt: "",
     endAt: "",
     longTerm: false,
     channels: { whatsapp: true, telegram: true, x: true, line: true },
-    rewardMode: "",
-    dailyClaimLimit: "",
+    dailyClaimLimit: "1",
     apps: ["iOS", "Android", "PC"],
     kycRequired: "",
     sameIpLimit: "",
@@ -92,6 +90,7 @@
     if (Array.isArray(savedGroups) && savedGroups.length >= 1 && savedGroups.length <= MAX_GROUPS) { next.groups = savedGroups; }
     if (!Array.isArray(next.groups) || !next.groups.length || next.groups.length > MAX_GROUPS) { next.groups = copy(DEFAULT_STATE.groups); }
     if (!next.channels || typeof next.channels !== "object") { next.channels = copy(DEFAULT_STATE.channels); }
+    if (!next.dailyClaimLimit) { next.dailyClaimLimit = DEFAULT_STATE.dailyClaimLimit; }
     if (!Array.isArray(next.apps)) { next.apps = copy(DEFAULT_STATE.apps); }
     if (!Array.isArray(next.turnoverGames)) { next.turnoverGames = []; }
     if (!Array.isArray(next.agentIds)) { next.agentIds = []; }
@@ -172,7 +171,8 @@
 
   function collectState() {
     var next = copy(state || DEFAULT_STATE);
-    ["campaignName", "title", "rewardTarget", "startAt", "endAt", "longTerm", "dailyClaimLimit", "kycRequired", "sameIpLimit", "sameDeviceLimit", "appType", "minReward", "maxReward", "wagerMultiplier", "description"].forEach(function (key) {
+    delete next.rewardTarget;
+    ["campaignName", "title", "startAt", "endAt", "longTerm", "dailyClaimLimit", "kycRequired", "sameIpLimit", "sameDeviceLimit", "appType", "minReward", "maxReward", "wagerMultiplier", "description"].forEach(function (key) {
       next[key] = getFieldValue(key);
     });
     next.activityEnabled = pageQuery('[data-ju-switch="activityEnabled"]').getAttribute("aria-checked") === "true";
@@ -184,7 +184,6 @@
     });
     next.apps = pageAll("[data-ju-app]:checked").map(function (input) { return input.getAttribute("data-ju-app"); });
     next.turnoverGames = pageAll("[data-ju-game]:checked").map(function (input) { return input.value; });
-    next.rewardMode = getRadioValue("juRewardMode", "");
     next.agentMode = getRadioValue("juAgentMode", "unlimited");
     next.agentIds = currentPickerValues("channels");
     next.tagMode = getRadioValue("juTagMode", "unlimited");
@@ -309,22 +308,16 @@
     var longTerm = Boolean(getFieldValue("longTerm"));
     var start = pageQuery('[data-ju-field="startAt"]');
     var end = pageQuery('[data-ju-field="endAt"]');
-    var mode = getRadioValue("juRewardMode", "");
-    var daily = pageQuery('[data-ju-field="dailyClaimLimit"]');
-    var dailyWrap = pageQuery("[data-ju-daily-limit]");
     if (deviceField) { deviceField.hidden = !deviceEnabled; }
     if (deviceInput) { deviceInput.disabled = !editing || !deviceEnabled; }
     if (start) { start.disabled = !editing || longTerm; }
     if (end) { end.disabled = !editing || longTerm; end.required = editing && !longTerm; }
-    if (daily) { daily.disabled = !editing || mode !== "claim"; daily.required = editing && mode === "claim"; }
-    if (dailyWrap) { dailyWrap.classList.toggle("is-inactive", mode !== "claim"); }
   }
 
   function setEditableControls(enabled) {
     pageAll("[data-ju-editable]").forEach(function (control) {
       if (control.getAttribute("data-ju-field") === "sameDeviceLimit") { control.disabled = !enabled || !state.sameDeviceEnabled; return; }
       if (control.getAttribute("data-ju-field") === "startAt" || control.getAttribute("data-ju-field") === "endAt") { control.disabled = !enabled || Boolean(state.longTerm); return; }
-      if (control.getAttribute("data-ju-field") === "dailyClaimLimit") { control.disabled = !enabled || state.rewardMode !== "claim"; return; }
       control.disabled = !enabled;
     });
     var addButton = pageQuery('[data-ju-action="add-group"]');
@@ -375,7 +368,6 @@
     activitySwitch.classList.toggle("is-on", Boolean(state.activityEnabled));
     deviceSwitch.setAttribute("aria-checked", String(Boolean(state.sameDeviceEnabled)));
     deviceSwitch.classList.toggle("is-on", Boolean(state.sameDeviceEnabled));
-    pageAll('input[name="juRewardMode"]').forEach(function (input) { input.checked = input.value === state.rewardMode; });
     pageAll('input[name="juAgentMode"]').forEach(function (input) { input.checked = input.value === state.agentMode; });
     pageAll('input[name="juTagMode"]').forEach(function (input) { input.checked = input.value === state.tagMode; });
     renderGroups();
@@ -487,19 +479,17 @@
     clearValidation();
     if (!String(next.campaignName || "").trim()) { addError(errors, '[data-ju-field="campaignName"]', "请填写活动名称。"); }
     if (!String(next.title || "").trim()) { addError(errors, '[data-ju-field="title"]', "请填写活动标题。"); }
-    if (!next.rewardTarget) { addError(errors, '[data-ju-field="rewardTarget"]', "请选择中奖金额目标。"); }
-    if (next.rewardMode !== "immediate" && next.rewardMode !== "claim") { addError(errors, 'input[name="juRewardMode"]', "请选择派奖方式。"); }
     if (!next.longTerm && !next.startAt) { addError(errors, '[data-ju-field="startAt"]', "请设置活动开始时间，或选择长期有效。"); }
     if (!next.longTerm && !next.endAt) { addError(errors, '[data-ju-field="endAt"]', "请设置活动结束时间，或选择长期有效。"); }
     if (!next.longTerm && next.startAt && next.endAt && new Date(next.startAt).getTime() > new Date(next.endAt).getTime()) { addError(errors, '[data-ju-field="endAt"]', "活动结束时间不能早于开始时间。"); }
-    if (!next.turnoverGames.length) { addError(errors, '[data-ju-picker-trigger="games"]', "请选择至少一种奖金流水适用游戏类型。"); }
+    if (!next.turnoverGames.length) { addError(errors, '[data-ju-picker-trigger="games"]', "请选择至少一种打码适用游戏类型。"); }
     if (!CHANNELS.some(function (channel) { return next.channels[channel.id]; })) { addError(errors, '[data-ju-channel="whatsapp"]', "请至少启用一个分享渠道。"); }
     if (!next.apps.length) { addError(errors, '[data-ju-app="iOS"]', "请至少保留一个可参与活动的 APP 端。"); }
     if (next.agentMode !== "unlimited" && !next.agentIds.length) { addError(errors, '[data-ju-picker-trigger="channels"]', "代理限制模式下至少选择一个渠道。"); }
     if (next.tagMode !== "unlimited" && !next.tagIds.length) { addError(errors, '[data-ju-picker-trigger="tags"]', "用户标签限制模式下至少选择一个标签。"); }
     if (next.sameIpLimit && !validPositiveInteger(next.sameIpLimit)) { addError(errors, '[data-ju-field="sameIpLimit"]', "同 IP 参与数量请填写大于 0 的整数；0 值语义待确认。"); }
     if (next.sameDeviceEnabled && !validPositiveInteger(next.sameDeviceLimit)) { addError(errors, '[data-ju-field="sameDeviceLimit"]', "启用同设备限制后，请填写大于 0 的整数。"); }
-    if (next.rewardMode === "claim" && !validPositiveInteger(next.dailyClaimLimit)) { addError(errors, '[data-ju-field="dailyClaimLimit"]', "玩家领取模式下，请填写每日领取次数。"); }
+    if (!validPositiveInteger(next.dailyClaimLimit)) { addError(errors, '[data-ju-field="dailyClaimLimit"]', "每日派奖次数请填写大于 0 的整数。"); }
     if (!validPositiveNumber(next.minReward)) { addError(errors, '[data-ju-field="minReward"]', "请填写大于 0 的最低奖励金额。"); }
     if (!validPositiveNumber(next.maxReward)) { addError(errors, '[data-ju-field="maxReward"]', "请填写大于 0 的最高奖励金额。"); }
     if (validPositiveNumber(next.minReward) && validPositiveNumber(next.maxReward) && Number(next.minReward) > Number(next.maxReward)) { addError(errors, '[data-ju-field="maxReward"]', "最高奖励金额不能低于最低奖励金额。"); }
@@ -708,7 +698,6 @@
       if (target.matches && target.matches("[data-ju-game]")) { updatePickerSummary("games"); }
       if (target.matches && target.matches('input[name="juAgentMode"], input[name="juTagMode"]')) { syncRestrictionVisibility(); }
       if (target.matches && target.matches("[data-ju-field='longTerm']")) { state.longTerm = target.checked; syncConditionalFields(); }
-      if (target.matches && target.matches('input[name="juRewardMode"]')) { state.rewardMode = target.value; syncConditionalFields(); }
       if (target.matches && (target.matches("[data-ju-app]") || target.matches("[data-ju-channel]"))) { updatePreview(); }
       updateGroupField(event);
     });
