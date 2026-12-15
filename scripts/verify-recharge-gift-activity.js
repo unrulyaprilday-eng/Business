@@ -41,7 +41,9 @@ assert.deepEqual([...panel.matchAll(/<h3>([^<]+)<\/h3>/g)].map(m => m[1]), ['基
 assert(!/Banner|rechargeGiftWager|单笔充值|存钱罐/i.test(panel));
 assert.equal((panel.match(/rg-deposit-amount/g) || []).length, 7);
 assert.equal((panel.match(/rg-gift-amount/g) || []).length, 7);
-assert.equal((panel.match(/rg-multiple/g) || []).length, 8); // Seven fixed tiers and the initial VIP row.
+assert.equal((panel.match(/rg-multiple/g) || []).length, 7);
+assert.equal((panel.match(/rg-percent/g) || []).length, 7);
+assert(!panel.includes('rg-vip-end'));
 assert(html.includes('value="累计充值送金">累充送金（Deposit Bonus）</option>'));
 
 function control(value = '') {
@@ -49,13 +51,8 @@ function control(value = '') {
     setAttribute(name, next) { this.attributes[name] = next; }, getAttribute(name) { return this.attributes[name]; },
     focus() {}, scrollIntoView() {}, showModal() { this.open = true; } };
 }
-function tier(end, percent = '5') {
-  const controls = { '.rg-vip-end': control(String(end)), '.rg-percent': control(String(percent)), '.rg-tier': control(),
-    '.rg-multiple': control(), '[data-rg-delete-tier]': control() };
-  return { querySelector(selector) { return controls[selector]; }, cloneNode() { return tier(15); } };
-}
 function amountTier(deposit = '', gift = '', multiple = '') {
-  const controls = { '.rg-deposit-amount': control(deposit), '.rg-gift-amount': control(gift), '.rg-multiple': control(multiple) };
+  const controls = { '.rg-deposit-amount': control(deposit), '.rg-gift-amount': control(gift), '.rg-multiple': control(multiple), '.rg-percent': control() };
   return { querySelector(selector) { return controls[selector]; } };
 }
 function formHarness(search = '', initial = []) {
@@ -80,10 +77,6 @@ function formHarness(search = '', initial = []) {
   nodes.rgPeriod.value = '周';
   nodes.rechargeGiftError.hidden = true;
   nodes.rechargeGiftForm.reportValidity = () => true;
-  nodes.rechargeGiftTiers.rows = [tier(15)];
-  nodes.rechargeGiftTiers.querySelectorAll = () => nodes.rechargeGiftTiers.rows;
-  nodes.rechargeGiftTiers.replaceChildren = (...rows) => { nodes.rechargeGiftTiers.rows = rows; };
-  nodes.rechargeGiftTiers.firstElementChild = tier(15);
   nodes.rechargeGiftAmountTiers.rows = Array.from({ length: 7 }, (_, i) =>
     initial.length ? amountTier() : amountTier((i + 1) * 100, (i + 1) * 5, String(i + 0.125)));
   function find(selector) {
@@ -94,7 +87,7 @@ function formHarness(search = '', initial = []) {
     querySelector(selector) { return find(selector)[0]; }, querySelectorAll: find,
     createElement() { return { innerHTML: '', content: { textContent: '' } }; } };
   const marker = "  if (document.readyState === 'loading')";
-  const api = 'window.testApi = {syncTiers, validTiers, save, getRecords, syncForm, loadRecord, selection, setSelected, confirm() { onConfirm(); }};';
+  const api = 'window.testApi = {save, getRecords, syncForm, loadRecord, selection, setSelected, confirm() { onConfirm(); }};';
   vm.runInNewContext(source.replace(marker, api + '\n' + marker), { document, window, URLSearchParams });
   window.testApi.syncForm();
   return { api: window.testApi, nodes, window, groups, records() { return JSON.parse(raw); },
@@ -103,7 +96,7 @@ function formHarness(search = '', initial = []) {
     load() { window.testApi.loadRecord(); window.testApi.syncForm(); } };
 }
 const create = formHarness();
-assert(create.nodes.rechargeGiftRatioSection.disabled);
+assert(create.nodes.rechargeGiftAmountTiers.rows.every(row => row.querySelector('.rg-percent').disabled));
 create.nodes.rgLongTerm.checked = true;
 create.nodes.rgIntro.value = 'Short intro';
 create.nodes.rechargeGiftDescription.value = 'Detailed text';
@@ -134,21 +127,41 @@ assert(!edit.nodes.rgChannelsField.hidden);
 assert.equal(edit.api.selection.Channels[0], 'CH1001');
 edit.api.setSelected('rechargeGiftRewardMode', 'ratio');
 edit.api.syncForm();
-assert(edit.nodes.rechargeGiftAmountSection.disabled && !edit.nodes.rechargeGiftRatioSection.disabled);
-edit.nodes.rechargeGiftTiers.rows = [tier(5), tier(10), tier(15)];
-edit.api.syncTiers();
-assert.equal(edit.nodes.rechargeGiftTiers.rows[1].querySelector('.rg-tier').textContent, '6 - 10');
-assert(edit.api.validTiers());
-edit.nodes.rechargeGiftTiers.rows[1].querySelector('.rg-vip-end').value = '5';
-assert(!edit.api.validTiers());
-edit.nodes.rechargeGiftTiers.rows[1].querySelector('.rg-vip-end').value = '10';
+const sharedRows = edit.nodes.rechargeGiftAmountTiers.rows;
+assert.equal(edit.nodes.rgRewardHeading.textContent, '赠金比例（%）');
+edit.save();
+assert(!edit.nodes.rgModal.open, 'fixed amounts cannot satisfy missing percentages');
+sharedRows.forEach((row, i) => {
+  assert(row.querySelector('.rg-gift-amount').disabled && !row.querySelector('.rg-percent').hidden);
+  row.querySelector('.rg-percent').value = String(i + 1.5);
+});
+sharedRows[1].querySelector('.rg-deposit-amount').value = 100;
+edit.save();
+assert(!edit.nodes.rgModal.open, 'duplicate thresholds must be rejected in ratio mode');
+sharedRows[1].querySelector('.rg-deposit-amount').value = 250;
+edit.api.setSelected('rechargeGiftRewardMode', 'amount');
+edit.api.syncForm();
+assert.equal(sharedRows[1].querySelector('.rg-gift-amount').value, 10);
+assert.equal(sharedRows[1].querySelector('.rg-deposit-amount').value, 250);
+edit.api.setSelected('rechargeGiftRewardMode', 'ratio');
+edit.api.syncForm();
 edit.api.setSelected('rechargeGiftStatus', 'disabled');
 edit.save();
 edit.api.confirm();
 assert.equal(edit.records().length, 1);
 assert.equal(edit.records()[0].enabled, false);
 assert.equal(edit.records()[0].rewardMode, 'ratio');
-assert.deepEqual(edit.records()[0].amountTiers, record.amountTiers);
+const ratioRecord = edit.records()[0];
+assert(!('tiers' in ratioRecord));
+assert.deepEqual(ratioRecord.amountTiers[1], { depositAmount: 250, giftAmount: 10, percent: 2.5, wagerMultiple: '1.125' });
+const ratioView = formHarness(editQuery + '&mode=view', [ratioRecord]);
+ratioView.load();
+assert.equal(ratioView.nodes.rechargeGiftAmountTiers.rows[6].querySelector('.rg-percent').value, 7.5);
+assert(ratioView.nodes.rechargeGiftAmountSection.disabled);
+const oldRatio = formHarness(editQuery, [{ ...record, rewardMode: 'ratio', tiers: [{ endVip: 15, percent: 6 }] }]);
+oldRatio.load();
+assert(oldRatio.nodes.rgLegacyValues.textContent.includes('6%'));
+assert.equal(oldRatio.nodes.rechargeGiftAmountTiers.rows[0].querySelector('.rg-percent').value, '');
 const legacy = formHarness(editQuery, [{ ...record, wagerMultiple: '3', amountTiers: [{ depositAmount: 100, giftAmount: 10 }] }]);
 legacy.load();
 assert.equal(legacy.nodes.rechargeGiftAmountTiers.rows[0].querySelector('.rg-multiple').value, '3');
@@ -196,4 +209,5 @@ assert(saved.rows[0].innerHTML.includes('累计充值送金'));
 assert(saved.rows[0].innerHTML.includes('长期有效'));
 assert(saved.rows[0].innerHTML.includes('6.125 倍'));
 assert.equal(saved.rows[0].attrs['data-recharge-gift-id'], record.id);
-console.log('PASS: UTF-8, template, seven tiers, VIP ratios, audience, duration, confirmation, save/edit/view, migration and list.');
+assert(render(JSON.stringify([ratioRecord])).rows[0].innerHTML.includes('1.125 倍'));
+console.log('PASS: UTF-8, seven shared deposit tiers, reward modes, audience, duration, confirmation, save/edit/view, migration and list.');

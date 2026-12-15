@@ -117,10 +117,16 @@
   }
   function syncForm() {
     var amount = selected('rechargeGiftRewardMode') === 'amount';
-    byId('rechargeGiftRatioSection').hidden = amount;
-    byId('rechargeGiftRatioSection').disabled = readOnly || amount;
-    byId('rechargeGiftAmountSection').hidden = !amount;
-    byId('rechargeGiftAmountSection').disabled = readOnly || !amount;
+    byId('rgRewardHeading').textContent = amount ? '固定奖励金额' : '赠金比例（%）';
+    byId('rechargeGiftAmountSection').disabled = readOnly || storageFailed;
+    each(byId('rechargeGiftAmountTiers').rows, function (row) {
+      var fixed = row.querySelector('.rg-gift-amount');
+      var percent = row.querySelector('.rg-percent');
+      fixed.hidden = !amount;
+      fixed.disabled = !amount || readOnly || storageFailed;
+      percent.hidden = amount;
+      percent.disabled = amount || readOnly || storageFailed;
+    });
     byId('rgChannelsField').hidden = selected('rechargeGiftAgent') === 'unlimited';
     byId('rgTagsField').hidden = selected('rechargeGiftTag') === 'unlimited';
     var longTerm = byId('rgLongTerm').checked;
@@ -128,46 +134,6 @@
     byId('rechargeGiftEnd').required = !longTerm;
     byId('rechargeGiftEnd').hidden = longTerm;
     byId('rechargeGiftEnd').previousElementSibling.hidden = longTerm;
-  }
-  function syncTiers() {
-    var rows = byId('rechargeGiftTiers').querySelectorAll('tr');
-    var start = 1;
-    each(rows, function (row, index) {
-      var input = row.querySelector('.rg-vip-end');
-      var last = index === rows.length - 1;
-      var end;
-      input.disabled = readOnly || last;
-      input.min = String(start);
-      input.max = String(last ? 15 : 14 - (rows.length - index - 2));
-      if (last) { input.value = '15'; }
-      end = Number(input.value);
-      row.querySelector('.rg-tier').textContent = start === end ? String(start) : start + ' - ' + (input.value || '…');
-      input.setAttribute('aria-label', '第' + (index + 1) + '档 VIP等级上限');
-      row.querySelector('.rg-percent').setAttribute('aria-label', '第' + (index + 1) + '档百分比');
-      row.querySelector('.rg-multiple').setAttribute('aria-label', '第' + (index + 1) + '档奖励打码倍数');
-      row.querySelector('[data-rg-delete-tier]').hidden = readOnly || rows.length === 1;
-      start = end + 1;
-    });
-    byId('rechargeGiftAddTier').disabled = readOnly || rows.length >= 15;
-  }
-  function createTier(tier) {
-    var row = byId('rechargeGiftTiers').firstElementChild.cloneNode(true);
-    row.querySelector('.rg-vip-end').value = String(tier.endVip);
-    row.querySelector('.rg-percent').value = tier.percent == null ? '' : String(tier.percent);
-    row.querySelector('.rg-multiple').value = '';
-    return row;
-  }
-  function validTiers() {
-    var rows = byId('rechargeGiftTiers').querySelectorAll('tr');
-    var end = 0;
-    var valid = true;
-    each(rows, function (row) {
-      var input = row.querySelector('.rg-vip-end');
-      var current = Number(input.value);
-      if (!Number.isInteger(current) || current <= end || current > 15) { valid = false; }
-      end = current;
-    });
-    return valid && end === 15;
   }
   function collectRecord() {
     var record = Object.assign({}, original || {});
@@ -198,15 +164,14 @@
     record.firstRechargeOnly = byId('rechargeGiftFirst').checked;
     record.ipOnce = byId('rechargeGiftIp').checked;
     record.members = selection.Members.slice();
-    record.tiers = Array.from(byId('rechargeGiftTiers').rows, function (row) {
-      var percent = row.querySelector('.rg-percent').value;
-      return { endVip: Number(row.querySelector('.rg-vip-end').value), percent: percent === '' ? '' : Number(percent),
-        wagerMultiple: row.querySelector('.rg-multiple').value };
-    });
+    delete record.tiers;
+    if (record.rechargeRewardType != null) { record.rechargeRewardType = record.rewardMode === 'ratio' ? 0 : 1; }
     record.amountTiers = Array.from(byId('rechargeGiftAmountTiers').rows, function (row) {
       var deposit = row.querySelector('.rg-deposit-amount').value;
       var gift = row.querySelector('.rg-gift-amount').value;
+      var percent = row.querySelector('.rg-percent').value;
       return { depositAmount: deposit === '' ? '' : Number(deposit), giftAmount: gift === '' ? '' : Number(gift),
+        percent: percent === '' ? '' : Number(percent),
         wagerMultiple: row.querySelector('.rg-multiple').value };
     });
     record.sort = byId('rechargeGiftSort').value || '0';
@@ -216,14 +181,16 @@
     return record;
   }
 
-  function amountTierError(tiers) {
+  function amountTierError(tiers, amount) {
     var previous = 0;
     var gap = false;
     for (var i = 0; i < tiers.length; i++) {
       var tier = tiers[i];
-      if (tier.depositAmount === '' && tier.giftAmount === '' && tier.wagerMultiple === '') { gap = true; continue; }
+      var reward = amount ? tier.giftAmount : tier.percent;
+      if (tier.depositAmount === '' && reward === '' && tier.wagerMultiple === '') { gap = true; continue; }
       if (gap) { return '请从第一档开始连续填写充值档位。'; }
-      if (!(tier.depositAmount > 0 && tier.giftAmount > 0)) { return '请填写第' + (i + 1) + '档的累计充值金额和固定奖励金额。'; }
+      if (!(tier.depositAmount > 0)) { return '请填写第' + (i + 1) + '档的累计充值金额。'; }
+      if (!(reward > 0)) { return '请填写第' + (i + 1) + '档的' + (amount ? '固定奖励金额' : '赠金比例') + '。'; }
       if (tier.depositAmount <= previous) { return '第' + (i + 1) + '档充值金额须高于上一档。'; }
       previous = tier.depositAmount;
     }
@@ -245,10 +212,9 @@
     if (!(Number(record.durationHours) > 0)) { return fail('活动持续时间须大于 0 小时。', byId('rgDuration')); }
     if (!record.members.length) { return fail('请至少选择一类适用人群。', byId('rgMembersSummary').parentNode); }
     var amount = record.rewardMode === 'amount';
-    if (!amount && !validTiers()) { return fail('VIP 档位须连续递增并覆盖 VIP1 至 VIP15。'); }
-    var error = amount && amountTierError(record.amountTiers);
+    var error = amountTierError(record.amountTiers, amount);
     if (error) { return fail(error, byId('rechargeGiftAmountTiers').rows[0].querySelector('.rg-deposit-amount')); }
-    var message = amount ? '请核对累计充值门槛、固定奖励金额和各档奖励打码倍数。' : '请核对 VIP 范围、赠金比例和各档奖励打码倍数。';
+    var message = amount ? '请核对累计充值门槛、固定奖励金额和各档奖励打码倍数。' : '请核对累计充值门槛、赠金比例和各档奖励打码倍数。';
     if (original && original.depositMode === 'single') { message += '\n保存后将从单笔充值改为累计充值。'; }
     modal('保存配置', message, '确认保存', function () { persist(record); });
   }
@@ -302,13 +268,16 @@
       if (value == null && populated) { value = original.wagerMultiple; }
       row.querySelector('.rg-multiple').value = value == null ? '' : value;
     }
-    var rows = byId('rechargeGiftTiers');
-    if (original.tiers && original.tiers.length) {
-      rows.replaceChildren.apply(rows, original.tiers.map(function (tier) {
-        var row = createTier(tier);
-        restoreMultiple(row, tier, tier.percent);
-        return row;
-      }));
+    // Membership levels cannot be converted to deposit thresholds.
+    if (original.rewardMode !== 'amount' && Array.isArray(original.tiers) && original.tiers.length) {
+      var start = 1;
+      byId('rgLegacyRewards').hidden = false;
+      byId('rgLegacyValues').textContent = original.tiers.map(function (tier) {
+        var range = start === Number(tier.endVip) ? String(start) : start + '–' + tier.endVip;
+        start = Number(tier.endVip) + 1;
+        var multiple = tier.wagerMultiple == null ? original.wagerMultiple : tier.wagerMultiple;
+        return 'VIP ' + range + '：' + tier.percent + '%' + (multiple == null || multiple === '' ? '' : '，打码 ' + multiple + ' 倍');
+      }).join('；');
     }
     var amountRows = byId('rechargeGiftAmountTiers').rows;
     (original.amountTiers || []).forEach(function (tier, i) {
@@ -316,6 +285,7 @@
       var row = amountRows[i];
       row.querySelector('.rg-deposit-amount').value = tier.depositAmount == null ? '' : tier.depositAmount;
       row.querySelector('.rg-gift-amount').value = tier.giftAmount == null ? '' : tier.giftAmount;
+      row.querySelector('.rg-percent').value = tier.percent == null ? '' : tier.percent;
       restoreMultiple(row, tier, tier.depositAmount);
     });
     if (original.amountTiers && original.amountTiers.length > amountRows.length) {
@@ -342,7 +312,6 @@
     window.ActivityAppTypes.populateSelect(byId('rgAppType'), original && original.appType);
     if (editId) { master.disabled = true; }
     Object.keys(selection).forEach(summary);
-    syncTiers();
     syncForm();
     if (readOnly || storageFailed) {
       each(form.querySelectorAll('input,select,textarea,button:not([data-rg-picker],#rgCopy)'), function (input) { input.disabled = true; });
@@ -379,28 +348,14 @@
     });
     form.addEventListener('submit', save);
     form.addEventListener('change', function () { syncForm(); });
-    form.addEventListener('input', function (event) {
+    form.addEventListener('input', function () {
       if (storageFailed) { return; }
       clearError();
-      if (event.target.classList.contains('rg-vip-end')) { syncTiers(); }
     });
     form.addEventListener('click', function (event) {
       var button = event.target.closest('button');
       if (!button) { return; }
       if (button.hasAttribute('data-rg-picker')) { selectAudience(button.dataset.rgPicker); }
-      if (!readOnly && button.hasAttribute('data-rg-delete-tier')) { button.closest('tr').remove(); syncTiers(); }
-    });
-    byId('rechargeGiftAddTier').addEventListener('click', function () {
-      if (readOnly) { return; }
-      if (!validTiers()) { return fail('请先调整当前档位的 VIP 等级上限。'); }
-      var rows = byId('rechargeGiftTiers').querySelectorAll('tr');
-      if (rows.length >= 15) { return; }
-      var last = rows[rows.length - 1];
-      var start = rows.length > 1 ? Number(rows[rows.length - 2].querySelector('.rg-vip-end').value) + 1 : 1;
-      if (start >= 15) { return fail('VIP15 已占满，请先调小前一档 VIP 等级上限。'); }
-      last.querySelector('.rg-vip-end').value = String(start);
-      byId('rechargeGiftTiers').appendChild(createTier({ endVip: 15, percent: '' }));
-      syncTiers(); clearError();
     });
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', ready); }

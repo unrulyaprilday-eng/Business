@@ -516,7 +516,8 @@
       var enabled = record.enabled !== false;
       var visible = record.visible !== false;
       row.setAttribute('data-recharge-gift-id', record.id);
-      var tiers = record.rewardMode === 'amount' ? record.amountTiers : record.tiers;
+      var legacyRatio = record.rewardMode !== 'amount' && Array.isArray(record.tiers) && record.tiers.length;
+      var tiers = legacyRatio ? record.tiers : record.amountTiers;
       var multiples = (Array.isArray(tiers) ? tiers : []).map(function (tier, i) {
         if (!tier || !(tier.depositAmount || tier.percent)) { return ''; }
         var value = tier.wagerMultiple == null ? record.wagerMultiple : tier.wagerMultiple;

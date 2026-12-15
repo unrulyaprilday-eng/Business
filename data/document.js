@@ -261,6 +261,13 @@ $axure.loadDocument({
             "children": []
           },
           {
+            "id": "promotion_activity_assignment",
+            "pageName": "活动分配",
+            "type": "Wireframe",
+            "url": "活动分配.html",
+            "children": []
+          },
+          {
             "id": "seven_day_benefits_config",
             "pageName": "七日福利",
             "type": "Wireframe",

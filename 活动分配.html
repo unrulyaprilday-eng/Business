@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <title>活动分配</title>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+    <meta http-equiv="content-type" content="text/html; charset=utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link href="resources/css/axure_rp_page.css" type="text/css" rel="stylesheet"/>
+    <link href="data/styles.css" type="text/css" rel="stylesheet"/>
+    <link href="files/活动分配/styles.css" type="text/css" rel="stylesheet"/>
+    <link href="custom/component-library/css/tokens.css" type="text/css" rel="stylesheet"/>
+    <link href="custom/component-library/css/components.css" type="text/css" rel="stylesheet"/>
+    <link href="custom/css/活动分配.css" type="text/css" rel="stylesheet"/>
+    <script src="resources/scripts/jquery-3.7.1.min.js"></script>
+    <script src="resources/scripts/axure/axQuery.js"></script>
+    <script src="resources/scripts/axure/globals.js"></script>
+    <script src="resources/scripts/axutils.js"></script>
+    <script src="resources/scripts/axure/annotation.js"></script>
+    <script src="resources/scripts/axure/axQuery.std.js"></script>
+    <script src="resources/scripts/axure/doc.js"></script>
+    <script src="resources/scripts/messagecenter.js"></script>
+    <script src="resources/scripts/axure/events.js"></script>
+    <script src="resources/scripts/axure/recording.js"></script>
+    <script src="resources/scripts/axure/action.js"></script>
+    <script src="resources/scripts/axure/expr.js"></script>
+    <script src="resources/scripts/axure/geometry.js"></script>
+    <script src="resources/scripts/axure/flyout.js"></script>
+    <script src="resources/scripts/axure/model.js"></script>
+    <script src="resources/scripts/axure/repeater.js"></script>
+    <script src="resources/scripts/axure/sto.js"></script>
+    <script src="resources/scripts/axure/utils.temp.js"></script>
+    <script src="resources/scripts/axure/variables.js"></script>
+    <script src="resources/scripts/axure/drag.js"></script>
+    <script src="resources/scripts/axure/move.js"></script>
+    <script src="resources/scripts/axure/visibility.js"></script>
+    <script src="resources/scripts/axure/style.js"></script>
+    <script src="resources/scripts/axure/adaptive.js"></script>
+    <script src="resources/scripts/axure/tree.js"></script>
+    <script src="resources/scripts/axure/init.temp.js"></script>
+    <script src="resources/scripts/axure/legacy.js"></script>
+    <script src="resources/scripts/axure/viewer.js"></script>
+    <script src="resources/scripts/axure/math.js"></script>
+    <script src="resources/scripts/axure/jquery.nicescroll.min.js"></script>
+    <script src="data/document.js"></script>
+    <script src="files/活动分配/data.js"></script>
+    <script src="custom/js/axure-custom-page-ready.js"></script>
+    <script src="resources/scripts/axure/ios.js"></script>
+    <script type="text/javascript">
+      $axure.utils.getTransparentGifPath = function() { return 'resources/images/transparent.gif'; };
+      $axure.utils.getOtherPath = function() { return 'resources/Other.html'; };
+      $axure.utils.getReloadPath = function() { return 'resources/reload.html'; };
+    </script>
+  </head>
+  <body class="cl-library-page">
+    <div id="base" class="">
+      <main class="custom-page-shell aa" id="assignment">
+        <header class="aa-heading"><span>优惠活动</span> / 活动分配</header>
+        <div class="aa-panel">
+          <div class="cl-tabs">
+            <button type="button" class="cl-tab is-active" data-cl-tab-group="aa" data-cl-tab="sites">活动分配</button>
+            <button type="button" class="cl-tab" data-cl-tab-group="aa" data-cl-tab="log">操作记录</button>
+          </div>
+          <p id="loadError" class="aa-error" role="alert" hidden></p>
+          <section class="cl-tab-panel" data-cl-tab-group="aa" data-cl-tab-panel="sites">
+            <form id="filters" class="aa-bar">
+              <label>站点 <input id="siteQuery" class="cl-input" type="search" list="siteOptions" placeholder="站点名称或编号"></label>
+              <datalist id="siteOptions"></datalist>
+              <label>活动类型 <select id="typeQuery" class="cl-select"><option value="">全部类型</option></select></label>
+              <button class="cl-btn cl-btn-primary" type="submit">搜索</button>
+              <button class="cl-btn" type="reset">重置</button>
+            </form>
+            <div class="aa-bar">
+              <button class="cl-btn cl-btn-primary" data-action="batch">批量分配</button>
+              <button class="cl-btn" data-action="copy">复制站点活动</button>
+              <span id="selection" class="aa-muted"></span>
+              <button class="cl-btn aa-right" data-action="columns">显示列</button>
+            </div>
+            <div class="cl-table-wrap" id="matrixWrap">
+              <table class="cl-table aa-matrix" aria-label="各站点的活动分配" id="matrix">
+                <thead><tr><th>站点名称</th><th>首充奖励</th><th>充值送金</th><th>操作</th></tr></thead>
+                <tbody><tr><td colspan="4" class="aa-empty">正在读取站点和活动配置…</td></tr></tbody>
+              </table>
+            </div>
+            <div class="aa-foot"><span>已关闭的活动保留分配关系，重新开启后按原分配生效。</span><span id="total"></span></div>
+          </section>
+          <section class="cl-tab-panel" data-cl-tab-group="aa" data-cl-tab-panel="log" hidden>
+            <div class="aa-bar">
+              <label>站点 <select id="logSite" class="cl-select"><option value="">全部站点</option></select></label>
+              <label>操作 <select id="logKind" class="cl-select"><option value="">全部操作</option><option>编辑分配</option><option>批量分配</option><option>复制站点活动</option></select></label>
+            </div>
+            <div id="logTable" class="cl-table-wrap"><div class="aa-empty">暂无操作记录</div></div>
+          </section>
+        </div>
+        <dialog class="cl-modal" id="assignmentDialog" aria-labelledby="dialogTitle">
+          <header class="cl-modal-head">
+            <strong id="dialogTitle">编辑活动分配</strong>
+            <button type="button" class="cl-close-btn" aria-label="关闭" data-action="close">×</button>
+          </header>
+          <div id="editor" class="cl-modal-body"></div>
+          <div id="preview" class="cl-modal-body" hidden></div>
+          <p class="aa-error" id="dialogError" role="alert" hidden></p>
+          <footer class="cl-modal-foot">
+            <button class="cl-btn" data-action="back" hidden>返回修改</button>
+            <button class="cl-btn" data-action="close">取消</button>
+            <button id="confirm" class="cl-btn cl-btn-primary" data-action="confirm">预览变更</button>
+          </footer>
+        </dialog>
+        <div role="status" id="notice" hidden></div>
+      </main>
+    </div>
+    <script src="custom/component-library/js/components.js"></script>
+    <script src="custom/js/activity-assignment-data.js"></script>
+    <script src="custom/js/活动分配.js"></script>
+  </body>
+</html>

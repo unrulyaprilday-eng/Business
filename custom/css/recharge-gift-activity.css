@@ -67,11 +67,9 @@
 .rg-table tbody :is(th, td) { border-top: 1px solid #e7edf4; font-weight: normal; }
 .rg-table tbody tr:hover { background: #f8fbff; }
 .rg-table .rg-control { height: 32px; }
-.rg-ratio thead th:last-child { width: 66px; }
-.rg-ratio thead th:first-child { width: 95px; }
-.rg-add-tier { width: 100%; height: 34px; border: 0; border-top: 1px dashed #d4deef; background: #fafbff; color: var(--rg-blue); }
-.rg-link, .rg-delete-tier { border: none; background: none; color: var(--rg-blue); padding: 0; }
-.rg-delete-tier { color: #ce4b56; }
+.rg-link { border: none; background: none; color: var(--rg-blue); padding: 0; }
+#rgLegacyRewards { margin-top: 10px; font-size: 12px; }
+#rgLegacyRewards summary { cursor: pointer; color: var(--rg-blue); }
 .rg-btn { height: 34px; padding: 0 15px; border: 1px solid #d4deef; border-radius: 4px; background: #fff; color: #475972; }
 .rg-btn:hover { color: var(--rg-blue); border-color: var(--rg-blue); }
 .rg-primary { border-color: var(--rg-blue); background: var(--rg-blue); color: #fff; }
