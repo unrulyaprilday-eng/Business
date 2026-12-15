@@ -59,11 +59,9 @@
 .rg-duration { flex-wrap: nowrap; gap: 8px; white-space: nowrap; }
 .rg-field small, .rg-hint { grid-column: 2; color: #738198; font-size: 12px; }
 .rg-hint { margin: 8px 0 0; }
-.rg-trigger, .rg-picker { display: flex; gap: 8px; align-items: center; justify-content: space-between; text-align: left; }
+.rg-picker { display: flex; gap: 8px; align-items: center; justify-content: space-between; text-align: left; }
 .rg-picker span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rg-picker::after { content: ""; width: 6px; height: 6px; border: solid #75859c; border-width: 0 1px 1px 0; transform: translateY(-2px) rotate(45deg); }
-.rg-trigger { background: #f7f9fc; }
-.rg-trigger::after { content: "ⓘ"; color: var(--rg-blue); }
 .rg-scroll fieldset { min-width: 0; padding: 0; margin: 0; border: 0; }
 .rg-table-wrap { border: 1px solid #dbe4ef; border-radius: 5px; overflow: auto; }
 .rg-table { table-layout: fixed; width: 100%; min-width: 570px; border-collapse: collapse; font-size: 12px; }

@@ -193,7 +193,7 @@
     record.claimMode = selected('rechargeGiftClaim');
     record.rewardMode = selected('rechargeGiftRewardMode');
     record.depositMode = 'cumulative';
-    record.trigger = byId('rgTrigger').textContent;
+    record.trigger = '累计充值达到配置档位';
     record.period = byId('rgPeriod').value;
     record.firstRechargeOnly = byId('rechargeGiftFirst').checked;
     record.ipOnce = byId('rechargeGiftIp').checked;
@@ -345,7 +345,7 @@
     syncTiers();
     syncForm();
     if (readOnly || storageFailed) {
-      each(form.querySelectorAll('input,select,textarea,button:not([data-rg-picker],#rgCopy,#rgTrigger)'), function (input) { input.disabled = true; });
+      each(form.querySelectorAll('input,select,textarea,button:not([data-rg-picker],#rgCopy)'), function (input) { input.disabled = true; });
       byId('rechargeGiftSave').hidden = true;
       byId('rechargeGiftDialog').querySelector('.rg-foot [data-rg-close]').textContent = '关闭';
     }
@@ -370,9 +370,6 @@
       var input = event.target;
       if (input.checked) { draft.add(input.value); } else { draft.delete(input.value); }
       byId('rgSelection').textContent = '已选 ' + draft.size + ' 项';
-    });
-    byId('rgTrigger').addEventListener('click', function () {
-      modal('活动触发方式', '累计充值达到配置档位', '');
     });
     byId('rgCopy').addEventListener('click', async function () {
       try {

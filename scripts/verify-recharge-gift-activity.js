@@ -42,7 +42,7 @@ assert(!/Banner|rechargeGiftWager|单笔充值|存钱罐/i.test(panel));
 assert.equal((panel.match(/rg-deposit-amount/g) || []).length, 7);
 assert.equal((panel.match(/rg-gift-amount/g) || []).length, 7);
 assert.equal((panel.match(/rg-multiple/g) || []).length, 8); // Seven fixed tiers and the initial VIP row.
-assert(html.includes('value="累计充值送金">累计充值送金（Deposit Bonus）</option>'));
+assert(html.includes('value="累计充值送金">累充送金（Deposit Bonus）</option>'));
 
 function control(value = '') {
   return { value, hidden: false, disabled: false, checked: false, textContent: '', attributes: {},
