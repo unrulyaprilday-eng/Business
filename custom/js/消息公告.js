@@ -282,7 +282,6 @@
       var select = row.querySelector("select");
       if (coupon.id) select.add(new Option(couponLabel(coupon), coupon.id, false, true));
       else select.options[0].text = couponLabel(coupon) + "（请重新关联）";
-      row.querySelector("input").value = coupon.quantity;
     }
     row.querySelector("button").onclick = function () {
       row.remove();
@@ -295,13 +294,8 @@
   }
 
   function updateCouponTotal() {
-    var total = 0;
-    var complete = $all("#couponRows .message-coupon-row").every(function (row) {
-      var quantity = Number(row.querySelector("input").value);
-      total += quantity;
-      return row.querySelector("select").value && Number.isSafeInteger(quantity) && quantity > 0;
-    });
-    $("#couponTotal").textContent = complete && Number.isSafeInteger(total) ? "每人共 " + total + " 张" : "同一种券可重复添加，保存时合并张数";
+    var total = $all("#couponRows select").filter(function (select) { return select.value; }).length;
+    $("#couponTotal").textContent = total ? "每人共 " + total + " 张" : "每行发放 1 张，可重复添加";
   }
 
   function refreshCouponOptions() {
@@ -436,7 +430,10 @@
     }
     if (coupons.length) {
       $("#attachCoupon").checked = true;
-      coupons.forEach(addCouponRow);
+      coupons.forEach(function (coupon) {
+        var count = Number.isSafeInteger(coupon.quantity) && coupon.quantity > 0 ? coupon.quantity : 1;
+        for (var i = 0; i < count; i++) addCouponRow(coupon);
+      });
       refreshCouponOptions();
     }
     updateAttachmentPanel();
@@ -585,23 +582,16 @@
       if (!coupons.length) return createError("没有启用中的优惠券，请先在票券中心配置。", "#attachCoupon");
       var rows = $all("#couponRows .message-coupon-row");
       var list = [];
-      var total = 0;
       for (var i = 0; i < rows.length; i++) {
         var select = rows[i].querySelector("select");
-        var input = rows[i].querySelector("input");
         var coupon = coupons.find(function (item) { return String(item.id) === select.value; });
         if (!coupon) return createError("请选择启用中的优惠券。", select);
-        var quantity = Number(input.value);
-        total += quantity;
-        if (!/^\d+$/.test(input.value) || !Number.isSafeInteger(quantity) || quantity < 1 || !Number.isSafeInteger(total)) {
-          return createError("发放张数须为正整数，且合计不能超出安全整数范围。", input);
-        }
         var existing = list.find(function (item) { return item.id === coupon.id; });
         if (existing) {
-          existing.coupon_send_num += quantity;
+          existing.coupon_send_num += 1;
           continue;
         }
-        var snapshot = Object.assign({}, coupon, { coupon_type: couponCode(coupon), coupon_send_num: quantity });
+        var snapshot = Object.assign({}, coupon, { coupon_type: couponCode(coupon), coupon_send_num: 1 });
         delete snapshot.distributed;
         delete snapshot.used;
         list.push(snapshot);
@@ -723,7 +713,6 @@
       }
       updateAttachmentPanel();
     });
-    $("#couponRows").addEventListener("input", updateCouponTotal);
     $("#couponRows").addEventListener("change", updateCouponTotal);
     $("#addCoupon").addEventListener("click", function () {
       var row = addCouponRow();
