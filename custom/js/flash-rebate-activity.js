@@ -448,6 +448,7 @@
   function populateRestrictions(restrictions) {
     var saved = restrictions || {};
     var tags = saved.tags || {};
+    window.ActivityVip.restore('fra', saved.participation);
     selectRadio('fraTagMode', tags.mode === 'include' || tags.mode === 'exclude' ? tags.mode : 'all');
     initAudiencePicker('fraPlayerTag', '用户标签', tagOptions(), tags.tagIds);
     all('input[type="checkbox"]', byId('fraAppTargets')).forEach(function (control) {
@@ -465,6 +466,7 @@
     var tags = radioValue('fraTagMode');
     return {
       tags: { mode: tags, tagIds: tags !== 'all' ? selectedValues('fraPlayerTag') : [] },
+      participation: window.ActivityVip.read('fra'),
       appTargets: checkedValues('fraAppTargets'),
       sameDeviceLimit: byId('fraDeviceLimit').checked,
       appType: byId('fraAppType').value
@@ -723,6 +725,7 @@
     if (tags.mode && tags.mode !== 'all' && !(tags.tagIds || []).length) {
       return ['fraPlayerTagTrigger', '请选择要' + (tags.mode === 'exclude' ? '排除' : '包含') + '的用户标签。'];
     }
+    if (window.ActivityVip.invalid(restrictions.participation)) { return ['fraVip0', window.ActivityVip.message]; }
     if (restrictions.appTargets && !restrictions.appTargets.length) {
       return ['fraAppTargets', '请至少选择一个参与终端。'];
     }

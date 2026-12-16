@@ -375,10 +375,6 @@
     byId("firstRechargeTagsField").hidden = restrictionModes.tags === "unlimited";
     if (restrictionModes.tags === "unlimited") { closeSelection("tags"); }
   }
-  function syncParticipants() {
-    var allMembers = byId("firstRechargeAllMembers").checked;
-    all('[data-fr-vip]').forEach(function (input) { input.disabled = allMembers || readOnly; });
-  }
   function syncLongTerm() {
     var end = byId("firstRechargeEndTime"), longTerm = byId("firstRechargeLongTerm").checked;
     if (longTerm) { if (end.value) { end.dataset.longTermFallback = end.value; } end.value = ""; }
@@ -453,8 +449,7 @@
     byId("firstRechargeLimitHours").value = String(record.timeLimitHours || 24);
     byId("firstRechargeResetCycle").value = record.resetCycle || "weekly";
     all('[data-fr-game]').forEach(function (input) { input.checked = record.gameTypes.indexOf(input.getAttribute("data-fr-game")) >= 0; });
-    byId("firstRechargeAllMembers").checked = record.participation.mode === "all" || !Array.isArray(record.participation.vipLevels) || !record.participation.vipLevels.length;
-    all('[data-fr-vip]').forEach(function (input) { input.checked = (record.participation.vipLevels || []).indexOf(input.getAttribute("data-fr-vip")) >= 0; });
+    window.ActivityVip.restore('firstRecharge', record.participation);
     restrictionModes.tags = ["unlimited", "exclude", "include"].indexOf(record.userTagRestriction.mode) >= 0 ? record.userTagRestriction.mode : "unlimited";
     setRadioValue("firstRechargeTagMode", restrictionModes.tags);
     selection.tags = record.userTagRestriction.tags.map(String);
@@ -465,7 +460,7 @@
     byId("firstRechargeIntroduction").value = record.introduction;
     if (typeof record.descriptionHtml === "string") { byId("firstRechargeDescription").innerHTML = sanitizeDescription(record.descriptionHtml); }
     renderTiers(record.tiers);
-    syncRestrictionFields(); syncParticipants(); syncLongTerm(); syncPackageMode(); syncCycleFields(); updateDescriptionCount();
+    syncRestrictionFields(); syncLongTerm(); syncPackageMode(); syncCycleFields(); updateDescriptionCount();
     ["tags"].forEach(function (kind) { updateSelectionSummary(kind); renderSelectionOptions(kind, ""); });
   }
   function loadRecord() {
@@ -498,7 +493,6 @@
     var mode = radioValue("firstRechargePackageMode", "registration");
     var timeLimitHours = byId("firstRechargeLimitHours").value;
     var appType = byId("firstRechargeAppType").value;
-    var vipLevels = checkedValues('[data-fr-vip]:checked', "data-fr-vip");
     var gameTypes = checkedValues('[data-fr-game]:checked', "data-fr-game");
     var hours = Number(timeLimitHours);
     record.id = editId || (isNewUserGift ? "new-user-gift-" + Date.now() : DEFAULT_ID);
@@ -517,7 +511,7 @@
     record.enabled = radioValue("firstRechargeStatus", "enabled") === "enabled";
     record.gameTypes = gameTypes;
     record.wagerGames = gameTypes;
-    record.participation = { mode: byId("firstRechargeAllMembers").checked ? "all" : "vip", vipLevels: vipLevels };
+    record.participation = window.ActivityVip.read('firstRecharge');
     delete record.agentRestriction;
     record.userTagRestriction = { mode: restrictionModes.tags, tags: selection.tags.slice() };
     record.participationApps = checkedValues('[data-fr-app]:checked', "data-fr-app");
@@ -569,7 +563,7 @@
       return { message: "礼包限时时长须为大于 0 的整数小时。", control: byId("firstRechargeLimitHours") };
     }
     if (!record.gameTypes.length) { return { message: "至少选择一种打码适用游戏类型。", control: document.querySelector('[data-fr-game]') }; }
-    if (record.participation.mode !== "all" && !record.participation.vipLevels.length) { return { message: "请选择至少一个参与 VIP 等级。", control: document.querySelector('[data-fr-vip]') }; }
+    if (window.ActivityVip.invalid(record.participation)) { return { message: window.ActivityVip.message, control: byId('firstRechargeVip0') }; }
     if (record.userTagRestriction.mode !== "unlimited" && !record.userTagRestriction.tags.length) { return { message: "选择标签限制后至少选择一个用户标签。", control: byId("firstRechargeTagsTrigger") }; }
     if (!record.participationApps.length) { return { message: "至少保留一个可参与活动的 APP 端。", control: document.querySelector('[data-fr-app]') }; }
     if (record.appTypes.length > 1 || !window.ActivityAppTypes.isValid(record.appType)) { return { message: "请选择有效的 APP 类型。", control: byId("firstRechargeAppType") }; }
@@ -652,12 +646,10 @@
     setReadOnly();
     templateSelect.addEventListener("change", syncTemplate);
     byId("firstRechargeLongTerm").addEventListener("change", syncLongTerm);
-    byId("firstRechargeAllMembers").addEventListener("change", syncParticipants);
     byId("firstRechargeLimitHours").addEventListener("input", function () { showError(""); });
     byId("firstRechargeResetCycle").addEventListener("change", function () { showError(""); });
     all('input[name="firstRechargePackageMode"]').forEach(function (input) { input.addEventListener("change", syncPackageMode); });
     all('input[name="firstRechargeTagMode"]').forEach(function (input) { input.addEventListener("change", syncRestrictionFields); });
-    all('[data-fr-vip]').forEach(function (input) { input.addEventListener("change", function () { if (input.checked) { byId("firstRechargeAllMembers").checked = false; syncParticipants(); } }); });
     all('[data-fr-app], [data-fr-game]').forEach(function (input) { input.addEventListener("change", function () { showError(""); }); });
     ["tags"].forEach(function (kind) {
       var suffix = "Tags";

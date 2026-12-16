@@ -40,7 +40,7 @@
 .rg-field:has(textarea) { align-items: start; }
 .rg-field:has(textarea) > span { padding-top: 6px; }
 .rg-scroll textarea.rg-control { height: 122px; resize: vertical; }
-.rg-options, .rg-duration { display: flex; align-items: center; min-height: 34px; gap: 6px 18px; flex-wrap: wrap; }
+.rg-options { display: flex; align-items: center; min-height: 34px; gap: 6px 18px; flex-wrap: wrap; }
 .rg-options label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; }
 .rg-options label:has(:checked) { color: var(--rg-blue); }
 .rg-dialog input[type="radio"] {
@@ -52,7 +52,6 @@
 .rg-dialog input[type="checkbox"] { margin: 0; accent-color: var(--rg-blue); }
 .rg-time { gap: 8px 12px; }
 .rg-time .rg-control { width: min(100%, 204px); }
-.rg-duration { flex-wrap: nowrap; gap: 8px; white-space: nowrap; }
 .rg-field small, .rg-hint { grid-column: 2; color: #738198; font-size: 12px; }
 .rg-hint { margin: 8px 0 0; }
 .rg-picker { display: flex; gap: 8px; align-items: center; justify-content: space-between; text-align: left; }
@@ -88,7 +87,6 @@
 .rg-description .fr-editor-body { overflow-wrap: anywhere; white-space: pre-wrap; }
 .rg-description .fr-upload-button { max-width: 100%; }
 .rg-description .fr-hint { margin-top: 6px; }
-.rg-modal #rgOptions.rg-members { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @container (max-width: 980px) {
   .rg-scroll .rg-grid { grid-template-columns: minmax(0, 1fr); }
   .rg-scroll .rg-field:not(.rg-wide) { max-width: 640px; }

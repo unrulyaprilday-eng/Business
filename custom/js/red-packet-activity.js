@@ -231,6 +231,7 @@
       title: byId("rpTitle").value.trim(),
       enabled: radioValue("rpStatus", "enabled") === "enabled",
       userTagRestriction: { mode: tagMode, tags: selection.tags.slice() },
+      participation: window.ActivityVip.read('rp'),
       participationApps: all("[data-rp-app]:checked", form).map(function (input) { return input.getAttribute("data-rp-app"); }),
       kycRequired: byId("rpKycRequired").checked,
       sameIpLimit: byId("rpSameIpLimit").value.trim(),
@@ -274,6 +275,7 @@
     if (!record.longTerm && record.endTime <= record.startTime) { return fail("活动结束时间须晚于开始时间。", end); }
     if (!apps.length) { return fail("参与活动 APP 至少保留一个端。", form.querySelector("[data-rp-app]")); }
     if (record.userTagRestriction.mode !== "unlimited" && !record.userTagRestriction.tags.length) { return fail("选择用户标签限制模式后至少选择一个标签。", byId("rpTagsTrigger")); }
+    if (window.ActivityVip.invalid(record.participation)) { return fail(window.ActivityVip.message, byId('rpVip0')); }
     if (record.sameIpLimit && (!/^\d+$/.test(record.sameIpLimit) || !Number.isSafeInteger(Number(record.sameIpLimit)) || Number(record.sameIpLimit) < 1)) { return fail("同 IP 参与数量限制须为正整数，或留空表示不限制。", sameIp); }
     if (record.sameDeviceEnabled && (!/^\d+$/.test(record.sameDeviceLimit) || !Number.isSafeInteger(Number(record.sameDeviceLimit)) || Number(record.sameDeviceLimit) < 1)) {
       return fail("请填写同设备允许参与的人数，须为正整数。", byId("rpSameDeviceLimit"));
@@ -366,6 +368,7 @@
       title: record.title || record.name || "",
       enabled: record.enabled !== false,
       userTagRestriction: { mode: tags.mode || "unlimited", tags: Array.isArray(tags.tags) ? tags.tags.map(String) : [] },
+      participation: record.participation,
       participationApps: Array.isArray(record.participationApps) ? record.participationApps : ["ios", "android", "pc"],
       kycRequired: record.kycRequired === true,
       sameIpLimit: record.sameIpLimit == null ? "" : String(record.sameIpLimit),
@@ -403,6 +406,7 @@
     byId("rpName").value = record.name;
     byId("rpTitle").value = record.title;
     setRadio("rpStatus", record.enabled ? "enabled" : "disabled");
+    window.ActivityVip.restore('rp', record.participation);
     setRadio("rpTagMode", record.userTagRestriction.mode);
     setPickerValues("tags", record.userTagRestriction.tags);
     all("[data-rp-app]", form).forEach(function (input) { input.checked = record.participationApps.indexOf(input.getAttribute("data-rp-app")) >= 0; });

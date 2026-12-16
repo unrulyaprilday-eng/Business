@@ -133,6 +133,7 @@ function makeDom(htmlText, initialRecords = [], search = '') {
   }
   const exposed = '  window.testApi = { parseHundredths, computeTier, summarizeCycle, makeSampleCycles, normalizeCycles, collectRecord, firstIssue, saveActivity, updateCycleSummary };\n';
   vm.runInNewContext(fs.readFileSync('custom/js/activity-app-types.js', 'utf8'), { window, document });
+  vm.runInNewContext(fs.readFileSync('custom/js/activity-vip.js', 'utf8'), { window, document });
   vm.runInNewContext(source.replace("  if (document.readyState === 'loading')", exposed + "  if (document.readyState === 'loading')"), { window, document, URLSearchParams, FileReader: FileReaderStub, console });
   document.ready();
   function queryAttr(name, value) { return attributeNodes.find(node => node.getAttribute(name) === value); }

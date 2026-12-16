@@ -21,7 +21,7 @@ assert.equal(templates.length, 12);
 const states = [...html.matchAll(/id="u6_state(\d+)" class="panel_state"/g)];
 const basicStates = [];
 const order = ['活动模板', '活动名称', '活动标题', '活动 ID', '活动状态', '活动排序', '活动时间',
-  '用户标签限制', '参与活动 APP', '同设备参与限制', 'APP 类型限制'];
+  '用户标签限制', 'VIP 等级限制', '参与活动 APP', '同设备参与限制', 'APP 类型限制'];
 function verifyBlock(source, key) {
   const block = source.split('<div class="promo-fields">')[1].split(/\n\s*<\/div>/)[0];
   const rows = block.trim().split('\n');
@@ -56,6 +56,25 @@ const document = {
 const window = { location: { search: '?bargainId=old' }, localStorage: { getItem: () => JSON.stringify([
   { id: 'old', appTypes: ['native', 'pwa'], sameDeviceLimit: 3, enabled: false }
 ]) } };
+vm.runInNewContext(read('custom/js/activity-vip.js'), { window, document });
+for (const page of [html, join]) {
+  assert(page.includes('custom/js/activity-vip.js'));
+  const rows = page.split('\n').filter(line => line.includes('class="promo-vip-modes'));
+  assert.equal(rows.length, page === html ? 12 : 1);
+  for (const row of rows) {
+    const prefix = row.match(/id="(\w+)VipAll"/)[1];
+    assert.match(row, /value="all"[^>]* checked>不限/);
+    assert.equal((row.match(/type="checkbox"/g) || []).length, 11);
+    for (const match of row.matchAll(/id="([^"]+)"/g)) nodes[match[1]] = {};
+    const vip = window.ActivityVip;
+    vip.restore(prefix, { mode: 'vip', vipLevels: ['VIP0', 'VIP8', 'VIP10'] });
+    assert.deepEqual(Array.from(vip.read(prefix).vipLevels), ['VIP0', 'VIP8', 'VIP10']);
+    vip.restore(prefix, { mode: 'vip', vipLevels: [] });
+    assert(vip.invalid(vip.read(prefix)));
+    vip.restore(prefix);
+    assert.equal(vip.read(prefix).mode, 'all');
+  }
+}
 function load(file, expose) {
   const source = read('custom/js/' + file + '-activity.js');
   vm.runInNewContext(source.replace(/\}\)\(\);\s*$/, expose + '\n})();'), { window, document, URLSearchParams });

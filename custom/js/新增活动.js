@@ -290,6 +290,9 @@
       if (!document.getElementById("shareUserTagsField").hidden && !selected.tags.length) {
         target = document.getElementById("shareTagsTrigger");
         error.textContent = "请至少选择一个用户标签。";
+      } else if (window.ActivityVip.invalid(window.ActivityVip.read('share'))) {
+        target = document.getElementById('shareVip0');
+        error.textContent = window.ActivityVip.message;
       } else if (!section.querySelector('[name="shareParticipationApp"]:checked')) {
         target = section.querySelector('[name="shareParticipationApp"]');
         error.textContent = "请至少选择一个参与端。";
@@ -381,6 +384,7 @@
       else if (!longTerm.checked && !(activityStart.value < activityEnd.value)) { message = "\u6d3b\u52a8\u7ed3\u675f\u65f6\u95f4\u5fc5\u987b\u665a\u4e8e\u6d3b\u52a8\u5f00\u59cb\u65f6\u95f4\u3002"; }
       else if (!awardDays || Number(awardDays.value) < 1) { message = "\u8bf7\u8bbe\u7f6e\u6bcf\u671f\u7ed3\u675f\u540e\u7684\u6709\u6548\u9886\u5956\u5929\u6570\u3002"; }
       else if (tagMode && tagMode.value !== "unlimited" && !restrictionValues.tags.length) { message = "\u8bf7\u9009\u62e9\u7528\u6237\u6807\u7b7e\u3002"; }
+      else if (window.ActivityVip.invalid(window.ActivityVip.read('rank'))) { message = window.ActivityVip.message; }
       else if (!participationApps.length) { message = "\u8bf7\u81f3\u5c11\u9009\u62e9\u4e00\u4e2a\u53ef\u53c2\u4e0e\u6d3b\u52a8\u7684 APP\u7aef\u3002"; }
       else if (demoOccupiedKeys[rankKey]) { message = "\u540c\u4e00\u5468\u671f\u7684\u540c\u4e00\u699c\u5355\u5b50\u7c7b\u578b\u53ea\u80fd\u914d\u7f6e\u4e00\u4e2a\uff1b\u8be5\u7ec4\u5408\u5df2\u5728\u9759\u6001\u793a\u4f8b\u4e2d\u5360\u7528\u3002"; }
       else if (tiers.some(function (tier, index) { return tier.from < 1 || tier.to < tier.from || tier.reward < 0 || (index > 0 && tier.from <= tiers[index - 1].to); })) { message = "\u5956\u52b1\u6863\u4f4d\u540d\u6b21\u4e0d\u80fd\u91cd\u53e0\uff0c\u4e14\u7ed3\u675f\u540d\u6b21\u4e0d\u5f97\u5c0f\u4e8e\u8d77\u59cb\u540d\u6b21\u3002"; }
@@ -391,6 +395,7 @@
         var invalid = form.querySelector(":invalid");
         if (invalid) { invalid.focus(); }
         else if (tagMode && tagMode.value !== "unlimited" && !restrictionValues.tags.length) { document.getElementById("rankTagsTrigger").focus(); }
+        else if (message === window.ActivityVip.message) { document.getElementById('rankVip0').focus(); }
         else if (!participationApps.length) { form.querySelector('input[name="rankParticipationApp"]').focus(); }
       }
       return !message;

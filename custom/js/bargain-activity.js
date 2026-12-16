@@ -500,6 +500,7 @@
     if (!isInteger(record.sort, 0)) { return '活动排序须为不小于 0 的整数。'; }
     if (!isInteger(record.participationDurationMinutes, 1)) { return '活动参与时长须为正整数分钟。'; }
     if (record.userTagRestriction.mode !== 'unlimited' && !record.userTagRestriction.tags.length) { return '选择标签限制方式后，请至少选择一个标签。'; }
+    if (window.ActivityVip.invalid(record.participation)) { return window.ActivityVip.message; }
     if (!record.participationApps.length) { return '请至少选择一个参与端。'; }
     if (record.sameDeviceLimit !== 0 && !isInteger(record.sameDeviceLimit, 1)) { return '同设备参与人数上限须为正整数。'; }
     if (decimalHundredths(record.wagerMultiple, true) === null) { return '打码倍数须不小于 0，最多保留 2 位小数。'; }
@@ -747,6 +748,7 @@
       sort: byId('bargainSort').value,
       participationDurationMinutes: byId('bargainParticipationMinutes').value,
       userTagRestriction: { mode: radioValue('bargainTagMode'), tags: selectionValues.tags.slice() },
+      participation: window.ActivityVip.read('bargain'),
       participationApps: all('[data-ba-app]').filter(function (input) { return input.checked; }).map(function (input) { return input.getAttribute('data-ba-app'); }),
       sameDeviceLimit: byId('bargainDeviceEnabled').checked ? byId('bargainSameDeviceLimit').value : 0,
       appTypes: selectedAppTypes(),
@@ -840,6 +842,7 @@
     byId('bargainEnabled').checked = original.enabled !== false;
     byId('bargainEnabledText').textContent = byId('bargainEnabled').checked ? '开启' : '关闭';
     byId('bargainLongTerm').checked = original.longTerm === true;
+    window.ActivityVip.restore('bargain', original.participation);
     setRadioValue('bargainTagMode', original.userTagRestriction.mode || 'unlimited');
     setSelectionValues('tags', original.userTagRestriction.tags || []);
     all('[data-ba-app]').forEach(function (input) {

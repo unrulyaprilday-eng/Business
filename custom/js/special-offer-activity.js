@@ -279,6 +279,7 @@
     if (record.userTagRestriction.mode !== 'unlimited' && !record.userTagRestriction.tags.length) {
       return { message: '请选择用户标签限制对应的用户标签。', target: byId('specialPackTagsTrigger') };
     }
+    if (window.ActivityVip.invalid(record.participation)) { return { message: window.ActivityVip.message, target: byId('specialPackVip0') }; }
     if (!record.participationApps.length) {
       return { message: '请至少选择一个参与端。', target: all('[data-sp-app]')[0] };
     }
@@ -347,6 +348,7 @@
       enabled: Boolean(status && status.value === 'enabled'),
       userTagRestriction: { mode: tagMode, tags: selection.tags.slice() },
       audience: { mode: tagMode === 'unlimited' ? 'all' : tagMode, tagIds: selection.tags.slice() },
+      participation: window.ActivityVip.read('specialPack'),
       participationApps: selectedApps,
       sameDeviceLimit: byId('specialPackDeviceEnabled').checked ? byId('specialPackSameDeviceLimit').value.trim() : 0,
       appTypes: appType ? [appType] : [],
@@ -534,6 +536,7 @@
     setField('specialPackSort', original.sort == null ? '0' : original.sort);
     var status = original.status === 'disabled' || original.status === '关闭' || original.enabled === false ? 'disabled' : 'enabled';
     all('input[name="specialPackStatus"]').forEach(function (input) { input.checked = input.value === status; });
+    window.ActivityVip.restore('specialPack', original.participation);
     var tagRestriction = original.userTagRestriction || original.audience || { mode: 'unlimited', tags: [], tagIds: [] };
     restrictionModes.tags = tagRestriction.mode === 'all' || tagRestriction.mode === 'unlimited' || !tagRestriction.mode ? 'unlimited' : tagRestriction.mode;
     all('input[name="specialPackAudienceMode"]').forEach(function (input) { input.checked = input.value === (restrictionModes.tags === 'unlimited' ? 'all' : restrictionModes.tags); });

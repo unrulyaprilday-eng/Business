@@ -219,6 +219,7 @@
       longTerm: false,
       sort: "0",
       tagMode: checkedRadio("dcTagMode"),
+      participation: window.ActivityVip.read('dc'),
       kyc: checkedRadio("dcKyc"),
       ipLimit: byId("dcIpLimit").value,
       deviceLimit: byId("dcDeviceLimit").checked,
@@ -276,6 +277,7 @@
     if (source.enabled != null) { byId("dcEnabled").checked = source.enabled; }
     if (source.deviceLimit != null) { byId("dcDeviceLimit").checked = source.deviceLimit; }
     if (source.kyc) { setRadio("dcKyc", source.kyc); }
+    window.ActivityVip.restore('dc', source.participation);
     if (source.tagMode) { setRadio("dcTagMode", source.tagMode); }
     if (source.depositRequired) { setRadio("dcDepositRequired", source.depositRequired); }
     if (source.guidePopup) { setRadio("dcGuidePopup", source.guidePopup); }
@@ -318,6 +320,7 @@
     if (!record.startTime || !record.endTime) { errors.push("请设置活动开始和结束时间。"); }
     else if (record.startTime > record.endTime) { errors.push("活动结束时间不能早于开始时间。"); }
     if (record.tagMode !== "unlimited" && !record.selections.tags.length) { errors.push("选择用户标签限制后至少选择一个用户标签。"); }
+    if (window.ActivityVip.invalid(record.participation)) { errors.push(window.ActivityVip.message); }
     if (!record.apps.length) { errors.push("参与活动 APP 至少保留一个端。"); }
     if (window.ActivityAppTypes && !window.ActivityAppTypes.isValid(record.appType)) { errors.push("请选择有效的 APP 类型。"); }
     if (!numeric(record.ipLimit) || !Number.isInteger(Number(record.ipLimit))) { errors.push("同 IP 参与数量限制须为非负整数。"); }

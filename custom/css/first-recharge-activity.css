@@ -76,8 +76,6 @@ body.first-charge-template-active.activity-layout-unified #u6 > #u6_state0 > #u6
 .fr-form input[type="radio"]:focus-visible { outline: 3px solid #dcecff; outline-offset: 1px; }
 .fr-form input[type="checkbox"] { width: 16px; height: 16px; flex: 0 0 16px; margin: 0; }
 .fr-check-grid { display: grid; grid-template-columns: repeat(4, minmax(0, max-content)); align-items: center; gap: 6px 18px; }
-.fr-vip-grid { grid-template-columns: repeat(7, minmax(0, max-content)); margin-top: 8px; }
-.fr-participation-field > div > .fr-check { margin-bottom: 2px; }
 .fr-field > .fr-check { align-self: center; }
 .fr-field > input:not([type="checkbox"]):not([type="radio"]),
 .fr-field select,
@@ -220,6 +218,5 @@ body.first-charge-template-active.activity-layout-unified #u6 > #u6_state0 > #u6
   .fr-choice-field .fr-choice-set,
   .fr-restriction-mode .fr-choice-set { flex-wrap: wrap; white-space: normal; }
   .fr-check-grid,
-  .fr-vip-grid { grid-template-columns: repeat(3, minmax(0, max-content)); }
   .fr-duration-input { flex-wrap: wrap; }
 }

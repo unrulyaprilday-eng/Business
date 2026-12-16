@@ -332,6 +332,7 @@
   function validate() {
     if (!byId('weeklyCardName').value.trim()) { return fail('请输入活动名称。', byId('weeklyCardName')); }
     if (!pickers.tags.row.hidden && !selection.tags.length) { return fail('请至少选择一个用户标签。', pickers.tags.trigger); }
+    if (window.ActivityVip.invalid(window.ActivityVip.read('wc'))) { return fail(window.ActivityVip.message, byId('wcVip0')); }
     if (!form.querySelector('[name="wcApps"]:checked')) { return fail('请至少选择一个参与活动 APP。', form.querySelector('[name="wcApps"]')); }
     var limit = byId('wcDeviceLimit');
     if (!limit.disabled && (!/^\d+$/.test(limit.value) || !Number.isSafeInteger(+limit.value))) {
@@ -373,6 +374,7 @@
       template: '周卡', name: byId('weeklyCardName').value.trim(), title: byId('weeklyCardTitle').value.trim(),
       sort: byId('weeklyCardSort').value, enabled: mode('wcStatus') === 'enabled',
       userTagRestriction: { mode: tags, tags: tags === 'unlimited' ? [] : selection.tags },
+      participation: window.ActivityVip.read('wc'),
       participationApps: all(form, '[name="wcApps"]:checked').map(function (box) { return box.value; }),
       sameIpOnce: byId('weeklyCardSameIpOnce').checked,
       sameWithdrawalAccountOnce: byId('weeklyCardWithdrawalAccountOnce').checked,
@@ -432,6 +434,7 @@
       byId('wcDeviceEnabled').checked = !!original.sameDeviceEnabled;
       byId('wcDeviceLimit').value = original.sameDeviceLimit ?? 0;
       form.elements.wcStatus.value = original.enabled === false ? 'disabled' : 'enabled';
+      window.ActivityVip.restore('wc', original.participation);
       var tags = original.userTagRestriction || {};
       form.elements.wcTagMode.value = tags.mode || 'unlimited';
       selection.tags = (tags.tags || []).map(String);

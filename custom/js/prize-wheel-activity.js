@@ -524,17 +524,20 @@
   }
   function getAudience() {
     var apps = selectedValues("[data-pw-app]", "data-pw-app");
+    var participation = window.ActivityVip.read('pw');
     var tagMode = radioValue("pwTagMode", "unlimited");
     var sameIp = byId("pwSameIpLimit").value.trim();
     var appType = byId("pwAppType").value;
     var error = null;
     if (!apps.length) { error = { message: "参与活动 APP 至少保留一个。", control: editor.querySelector("[data-pw-app]") }; }
     if (!error && tagMode !== "unlimited" && !selection.tags.length) { error = { message: "选择用户标签限制模式后至少选择一个标签。", control: byId("pwTagsTrigger") }; }
+    if (!error && window.ActivityVip.invalid(participation)) { error = { message: window.ActivityVip.message, control: byId('pwVip0') }; }
     if (!error && sameIp && (!/^\d+$/.test(sameIp) || !Number.isSafeInteger(Number(sameIp)) || Number(sameIp) < 1)) { error = { message: "同 IP 参与数量限制须为正整数，或留空表示不限制。", control: byId("pwSameIpLimit") }; }
     if (!error && window.ActivityAppTypes && !window.ActivityAppTypes.isValid(appType)) { error = { message: "请选择有效的 APP 类型。", control: byId("pwAppType") }; }
     if (error) { showError(error.message, error.control); return null; }
     return {
       userTagRestriction: { mode: tagMode, tags: selection.tags.slice() },
+      participation: participation,
       participationApps: apps,
       kycRequired: byId("pwKycRequired").checked,
       sameIpLimit: sameIp,
@@ -545,6 +548,7 @@
   }
   function setAudience(record) {
     var tags = record.userTagRestriction || { mode: "unlimited", tags: [] };
+    window.ActivityVip.restore('pw', record.participation);
     setRadio("pwTagMode", tags.mode || "unlimited");
     setPickerSelection("tags", tags.tags || []);
     all("[data-pw-app]", editor).forEach(function (input) {
@@ -725,6 +729,7 @@
       durationHours: duration ? String(Number(duration)) : "",
       turnoverGameTypes: games,
       userTagRestriction: audience.userTagRestriction,
+      participation: audience.participation,
       participationApps: audience.participationApps,
       kycRequired: audience.kycRequired,
       sameIpLimit: audience.sameIpLimit,

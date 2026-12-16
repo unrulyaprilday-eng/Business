@@ -183,6 +183,7 @@
     next.apps = pageAll("[data-ju-app]:checked").map(function (input) { return input.getAttribute("data-ju-app"); });
     next.turnoverGames = pageAll("[data-ju-game]:checked").map(function (input) { return input.value; });
     next.tagMode = getRadioValue("juTagMode", "unlimited");
+    next.participation = window.ActivityVip.read('ju');
     next.tagIds = currentPickerValues("tags");
     next.groups = pageAll("[data-ju-group]").map(function (card, index) {
       function groupValue(name) {
@@ -355,6 +356,7 @@
     activitySwitch.classList.toggle("is-on", Boolean(state.activityEnabled));
     deviceSwitch.setAttribute("aria-checked", String(Boolean(state.sameDeviceEnabled)));
     deviceSwitch.classList.toggle("is-on", Boolean(state.sameDeviceEnabled));
+    window.ActivityVip.restore('ju', state.participation);
     pageAll('input[name="juTagMode"]').forEach(function (input) { input.checked = input.value === state.tagMode; });
     renderGroups();
     ["tags"].forEach(function (kind) { renderPickerOptions(kind); });
@@ -431,6 +433,7 @@
 
   function collectPickerState() {
     state.tagIds = currentPickerValues("tags");
+    state.participation = window.ActivityVip.read('ju');
     state.tagMode = getRadioValue("juTagMode", state.tagMode);
   }
 
@@ -470,6 +473,7 @@
     if (!CHANNELS.some(function (channel) { return next.channels[channel.id]; })) { addError(errors, '[data-ju-channel="whatsapp"]', "请至少启用一个分享渠道。"); }
     if (!next.apps.length) { addError(errors, '[data-ju-app="iOS"]', "请至少保留一个可参与活动的 APP 端。"); }
     if (next.tagMode !== "unlimited" && !next.tagIds.length) { addError(errors, '[data-ju-picker-trigger="tags"]', "用户标签限制模式下至少选择一个标签。"); }
+    if (window.ActivityVip.invalid(next.participation)) { addError(errors, '#juVip0', window.ActivityVip.message); }
     if (next.sameIpLimit && !validPositiveInteger(next.sameIpLimit)) { addError(errors, '[data-ju-field="sameIpLimit"]', "同 IP 参与数量请填写大于 0 的整数；0 值语义待确认。"); }
     if (next.sameDeviceEnabled && !validPositiveInteger(next.sameDeviceLimit)) { addError(errors, '[data-ju-field="sameDeviceLimit"]', "启用同设备限制后，请填写大于 0 的整数。"); }
     if (!validPositiveInteger(next.dailyClaimLimit)) { addError(errors, '[data-ju-field="dailyClaimLimit"]', "每日派奖次数请填写大于 0 的整数。"); }

@@ -84,7 +84,6 @@ function formHarness(search = '', initial = [], paymentRules) {
   nodes.rechargeGiftEnd.value = '2026-12-31T23:59';
   nodes.rechargeGiftEnd.previousElementSibling = control();
   nodes.rechargeGiftError.hidden = true;
-  nodes.rgDuration.value = '72';
   nodes.rgIntro.value = 'Short intro';
   nodes.rechargeGiftDescription.innerText = 'Detailed text';
   nodes.rechargeGiftDescription.innerHTML = '<b>Detailed text</b>';
@@ -92,6 +91,9 @@ function formHarness(search = '', initial = [], paymentRules) {
   if (paymentRules) {
     nodes.depositBonusName.value = 'Per payment';
     nodes.depositBonusTitle.value = 'Bonus';
+    nodes.dbIntro.value = 'Short intro';
+    nodes.depositBonusDescription.innerText = 'Detailed text';
+    nodes.depositBonusDescription.innerHTML = '<b>Detailed text</b>';
     nodes.depositBonusStart.value = nodes.rechargeGiftStart.value;
     nodes.depositBonusEnd.value = nodes.rechargeGiftEnd.value;
     nodes.depositBonusEnd.previousElementSibling = control();
@@ -107,6 +109,7 @@ function formHarness(search = '', initial = [], paymentRules) {
   const document = { readyState: 'loading', addEventListener() {}, getElementById(id) { return nodes[id]; },
     querySelector(selector) { return find(selector)[0]; }, querySelectorAll: find,
     createElement() { return { innerHTML: '', content: { textContent: '', querySelectorAll() { return []; } } }; } };
+  vm.runInNewContext(fs.readFileSync('custom/js/activity-vip.js', 'utf8'), { window, document });
   const marker = "  return ready;";
   const api = 'if (bonus) payments = {rules: () => window.rules, validate: () => ""}; window.testApi = {save, getRecords, syncForm, loadRecord, selection, setSelected, confirm() { onConfirm(); }};';
   vm.runInNewContext(shared + source.replace(marker, api + '\n' + marker).replace('  function init() {', '  createEditor(!!window.rules); function init() {'), { document, window, URLSearchParams });
@@ -117,6 +120,10 @@ function formHarness(search = '', initial = [], paymentRules) {
     load() { window.testApi.loadRecord(); window.testApi.syncForm(); } };
 }
 const create = formHarness();
+create.nodes.rgVipOnly.checked = true;
+create.nodes.rgVip3.checked = create.nodes.rgVip8.checked = true;
+create.api.setSelected('rechargeGiftTag', 'exclude');
+create.api.selection.Tags.push('risk');
 create.nodes.rgLongTerm.checked = true;
 create.api.syncForm();
 assert(create.nodes.rechargeGiftEnd.disabled);
@@ -124,8 +131,11 @@ create.save();
 assert(create.nodes.rgModal.open && !create.records().length, 'confirmation must precede writes');
 create.api.confirm();
 const record = create.records()[0];
+assert.deepEqual(record.participation, { mode: 'vip', vipLevels: ['VIP3', 'VIP8'] });
+assert.deepEqual(record.userTagRestriction, { mode: 'exclude', tags: ['risk'] });
+assert(!('members' in record));
 assert.equal(record.endTime, '');
-assert.equal(record.durationHours, '72');
+assert(!('durationHours' in record));
 assert.equal(record.descriptionHtml, '<b>Detailed text</b>');
 assert.equal(record.period, '日');
 assert.equal(record.resetCycle, 'daily');
@@ -137,9 +147,13 @@ assert.equal(record.amountTiers[0].wagerMultiple, '0.125');
 assert(!('wagerMultiple' in record || 'banner' in record));
 assert(create.window.location.href.startsWith(list + '.html'));
 const editQuery = '?rechargeGiftId=' + record.id;
-const edit = formHarness(editQuery, [record]);
+const edit = formHarness(editQuery, [{ ...record, durationHours: '72' }]);
 edit.nodes.rechargeGiftDescription.innerHTML = '';
 edit.load();
+assert(edit.nodes.rgVipOnly.checked && edit.nodes.rgVip3.checked && edit.nodes.rgVip8.checked);
+const legacyDaily = formHarness(editQuery, [{ ...record, participation: undefined, members: ['VIP1', '大R'] }]);
+legacyDaily.load();
+assert(legacyDaily.nodes.rgVip1.checked && !legacyDaily.nodes.rgVipLegacy.hidden);
 assert.equal(edit.nodes.rgIntro.value, 'Short intro');
 assert.equal(edit.nodes.rechargeGiftDescription.innerHTML, '<b>Detailed text</b>');
 assert.equal(edit.api.selection.Channels, undefined);
@@ -148,6 +162,7 @@ edit.api.setSelected('rechargeGiftStatus', 'disabled');
 edit.save();
 edit.api.confirm();
 assert.equal(edit.records().length, 1);
+assert(!('durationHours' in edit.records()[0]));
 assert.equal(edit.records()[0].enabled, false);
 assert.equal(edit.records()[0].rewardMode, 'amount');
 assert.deepEqual(edit.records()[0].amountTiers[1], { depositAmount: 250, giftAmount: 10, wagerMultiple: '1.125' });
@@ -158,13 +173,12 @@ assert.equal(legacy.nodes.rechargeGiftAmountTiers.rows[1].querySelector('.rg-mul
 const view = formHarness(editQuery + '&mode=view', [record]);
 view.load(); view.save();
 assert(view.nodes.rechargeGiftAmountSection.disabled && !view.nodes.rgModal.open);
-for (const invalid of ['time', 'duration', 'description', 'intro', 'members', 'tag', 'apps', 'duplicate', 'incomplete', 'quota']) {
+for (const invalid of ['time', 'description', 'intro', 'vip', 'tag', 'apps', 'duplicate', 'incomplete', 'quota']) {
   const state = formHarness();
-  if (invalid === 'duration') state.nodes.rgDuration.value = '0';
   if (invalid === 'description') state.nodes.rechargeGiftDescription.innerText = ' ';
   if (invalid === 'intro') state.nodes.rgIntro.value = ' ';
   if (invalid === 'time') state.nodes.rechargeGiftEnd.value = state.nodes.rechargeGiftStart.value;
-  if (invalid === 'members') state.api.selection.Members = [];
+  if (invalid === 'vip') state.nodes.rgVipOnly.checked = true;
   if (invalid === 'tag') state.api.setSelected('rechargeGiftTag', 'include');
   if (invalid === 'apps') state.groups.rgApp.forEach(input => { input.checked = false; });
   if (invalid === 'duplicate') state.nodes.rechargeGiftAmountTiers.rows[1] = amountTier(100, 10);

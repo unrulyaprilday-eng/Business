@@ -58,14 +58,10 @@
     function setSelected(name, value) {
       each(document.querySelectorAll('input[name="' + field(name) + '"]'), function (input) { input.checked = input.value === value; });
     }
-    var selection = { Members: ['全体用户'], Tags: [] };
-    var nouns = { Tags: '用户标签', Members: '适用人群' };
+    var selection = { Tags: [] };
+    var nouns = { Tags: '用户标签' };
     var currentPicker, draft, choices, onConfirm;
     function catalog(kind) {
-      if (kind === 'Members') {
-        var members = ['全体用户'].concat(Array.from({ length: 11 }, function (_, i) { return 'VIP' + i; }), ['代理', '大R', '首充用户', '新注册用户', '高价值用户']);
-        return members.map(function (name) { return { id: name, name: name }; });
-      }
       try {
         var items = window.MemberTagStore.getTags();
         return (items || []).filter(function (item) {
@@ -101,7 +97,6 @@
     function renderOptions() {
       var root = byId('rgOptions');
       var keyword = byId('rgSearch').value.trim().toLowerCase();
-      root.classList.toggle('rg-members', currentPicker === 'Members');
       root.replaceChildren();
       choices.forEach(function (item) {
         if (!(item.id + ' ' + item.name).toLowerCase().includes(keyword)) { return; }
@@ -122,7 +117,7 @@
       choices = catalog(kind);
       draft.forEach(function (id) {
         if (!choices.some(function (item) { return item.id === id; })) {
-          choices.push({ id: id, name: id + (kind === 'Members' ? '' : '（当前不可用）') });
+          choices.push({ id: id, name: id + '（当前不可用）' });
         }
       });
       byId('rgSearch').value = '';
@@ -159,15 +154,17 @@
       delete record.rewardTarget;
       record.turnoverGameType = byId('rechargeGiftGameType').value;
       delete record.agentRestriction;
+      delete record.members;
       record.userTagRestriction = { mode: selected('rechargeGiftTag'), tags: selection.Tags.slice() };
+      record.participation = window.ActivityVip.read(bonus ? 'db' : 'rg');
       record.participationApps = Array.from(document.querySelectorAll('input[name="' + field('rgApp') + '"]:checked'), function (input) { return input.value; });
       record.sameDeviceEnabled = byId('rgDevice').checked;
       record.appType = byId('rgAppType').value;
       record.claimMode = bonus ? 'immediate' : 'manual';
       record.firstRechargeOnly = byId('rechargeGiftFirst').checked;
       record.ipOnce = byId('rechargeGiftIp').checked;
+      delete record.durationHours;
       if (bonus) {
-        delete record.durationHours;
         record.rewardMode = 'ratio';
         record.rechargeRewardType = 0;
         record.depositMode = 'single';
@@ -177,16 +174,13 @@
         delete record.resetCycle;
         delete record.amountTiers;
         delete record.tiers;
-        delete record.members;
       } else {
-        record.durationHours = byId('rgDuration').value;
         record.rewardMode = 'amount';
         record.rechargeRewardType = 1;
         record.depositMode = 'cumulative';
         record.trigger = '当日累计充值达到配置档位';
         record.period = '日';
         record.resetCycle = 'daily';
-        record.members = selection.Members.slice();
         delete record.tiers;
         record.amountTiers = Array.from(byId('rechargeGiftAmountTiers').rows, function (row) {
           var deposit = row.querySelector('.rg-deposit-amount').value;
@@ -238,6 +232,7 @@
       if (!byId('rechargeGiftForm').reportValidity()) { return; }
       if (!record.longTerm && record.endTime <= record.startTime) { return fail('结束时间必须晚于开始时间。', byId('rechargeGiftEnd')); }
       if (record.userTagRestriction.mode !== 'unlimited' && !selection.Tags.length) { return fail('请至少选择一个用户标签。', byId('rgTagsSummary').parentNode); }
+      if (window.ActivityVip.invalid(record.participation)) { return fail(window.ActivityVip.message, byId('rgVip0')); }
       if (!record.participationApps.length) { return fail('请至少选择一个参与活动 APP。', document.querySelector('[name="' + field('rgApp') + '"]')); }
       if (!window.ActivityAppTypes.isValid(record.appType)) { return fail('请重新选择 APP 类型。', byId('rgAppType')); }
       var message;
@@ -246,8 +241,6 @@
         if (error) { return fail(error, byId('dbMethodRows').querySelector('button')); }
         message = '请核对各充值方式的适用 VIP、单笔金额、赠送比例、上限和打码倍数。';
       } else {
-        if (!(Number(record.durationHours) > 0)) { return fail('活动持续时间须大于 0 小时。', byId('rgDuration')); }
-        if (!record.members.length) { return fail('请至少选择一类适用人群。', byId('rgMembersSummary').parentNode); }
         if (!validateTiers(record.amountTiers)) { return; }
         message = '请核对当日累计充值门槛、固定奖励金额和各档奖励打码倍数。累计进度每日重置。';
       }
@@ -289,14 +282,11 @@
       var tag = original.userTagRestriction || {};
       setSelected('rechargeGiftTag', tag.mode || 'unlimited');
       selection.Tags = (tag.tags || []).map(String);
-      selection.Members = original.members || ['全体用户'];
+      if (bonus) { window.ActivityVip.restore('db', original.participation); } else { window.ActivityVip.restoreDaily(original); }
       if (original.participationApps) {
         each(document.querySelectorAll('input[name="' + field('rgApp') + '"]'), function (input) { input.checked = original.participationApps.includes(input.value); });
       }
-      if (!bonus) {
-        byId('rgDuration').value = original.durationHours || '';
-        loadDailyTiers();
-      }
+      if (!bonus) { loadDailyTiers(); }
       byId('rgIntro').value = original.intro || '';
       var description = original.description || '';
       if (original.descriptionFormat !== 'text' && /<[^>]+>/.test(description)) {
@@ -429,7 +419,6 @@
       window.ActivityAppTypes.populateSelect(byId('rgAppType'), original && original.appType);
       if (editId) { master.disabled = true; }
       if (bonus) {
-        delete selection.Members;
         payments = window.DepositBonusEditor(original, readOnly || storageFailed, clearError);
       }
       bindActivityContent(form, readOnly || storageFailed);

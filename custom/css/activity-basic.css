@@ -73,6 +73,19 @@ body .promo-basic .promo-heading h3 {
 }
 .promo-basic .promo-heading h3::before { content: none; }
 .promo-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.promo-vip .promo-vip-modes { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; min-height: 34px; }
+.promo-vip .promo-vip-levels { display: none; }
+.promo-vip:has(input[value="vip"]:checked) .promo-vip-levels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+  gap: 8px 6px;
+  max-width: 480px;
+  padding: 6px 0;
+}
+.promo-vip label { display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; cursor: pointer; }
+.promo-vip .promo-vip-levels small { grid-column: 1 / -1; color: #72839a; font-size: 12px; }
+.promo-vip [hidden] { display: none !important; }
+.promo-basic .promo-vip #rgVipLegacy { color: #a35b09; }
 .promo-basic .promo-fields > .promo-row {
   display: grid;
   grid-template-columns: var(--promo-label) minmax(0, var(--promo-control));
