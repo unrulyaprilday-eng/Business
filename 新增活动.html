@@ -26415,11 +26415,34 @@ Successful delayed payments are settled under the reward rules saved with the or
                   <p class="rg-hint" id="dbMatchHint" aria-live="polite">每笔按达到的最高档计算，赠金不超过该档上限。禁用的充值方式不参与赠送。</p>
                   <details id="dbLegacy" hidden><summary>查看原赠金配置</summary><p class="rg-hint" id="dbLegacyText"></p></details>
                 </section>
-                <section class="rw-section">
-                  <div class="rw-section-heading"><h3>活动说明</h3></div>
-                  <div class="rg-grid">
-                    <label class="rg-field rg-wide"><span>活动简介</span><input class="rg-control" id="dbIntro" placeholder="请输入活动简介"></label>
-                    <label class="rg-field rg-wide"><span>活动描述</span><textarea class="rg-control" id="depositBonusDescription" rows="5" placeholder="请输入活动说明"></textarea></label>
+                <section class="fr-section rg-description">
+                  <div class="fr-section-heading"><h3>活动说明</h3></div>
+                  <div class="fr-locale-field"><span>入口图语言</span><div class="fr-locale-tabs" role="tablist" aria-label="活动入口图语言">
+                    <button type="button" role="tab" data-rg-locale="en" aria-selected="true">English</button>
+                    <button type="button" role="tab" data-rg-locale="pt" aria-selected="false">Português</button>
+                    <button type="button" role="tab" data-rg-locale="es" aria-selected="false">Español</button>
+                  </div></div>
+                  <div class="fr-locale-grid">
+                    <div class="fr-upload fr-locale-upload"><span>活动入口图（当前语言）</span><div>
+                      <input id="dbImageFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+                      <button id="dbImageUpload" class="fr-upload-button" type="button"><span id="dbImageEmpty">＋ 选择活动入口图</span><img id="dbImagePreview" alt="当前语言活动入口图预览" hidden></button>
+                      <button id="dbImageRemove" class="rg-link" type="button" hidden>移除当前语言图片</button>
+                      <p class="fr-hint">各语言分别上传，建议尺寸 800 × 400，支持 JPG、PNG、WebP，最大 500 KB。</p>
+                    </div></div>
+                    <label class="fr-field fr-locale-intro"><span class="rg-required">活动简介</span><textarea id="dbIntro" rows="2" maxlength="200" placeholder="请输入活动简介，最多 200 字" required></textarea></label>
+                    <div class="fr-field fr-description-field"><span class="rg-required" id="dbDescriptionLabel">活动说明</span><div class="fr-editor">
+                      <div class="fr-editor-toolbar" role="toolbar" aria-label="活动说明格式">
+                        <button type="button" data-rg-command="bold" title="加粗"><b>B</b></button>
+                        <button type="button" data-rg-command="italic" title="斜体"><i>I</i></button>
+                        <button type="button" data-rg-command="underline" title="下划线"><u>U</u></button>
+                        <button type="button" data-rg-command="insertUnorderedList" title="项目符号列表">•</button>
+                        <button type="button" data-rg-command="insertOrderedList" title="编号列表">1.</button>
+                        <button type="button" data-rg-command="undo" title="撤销">↶</button>
+                        <button type="button" data-rg-command="redo" title="重做">↷</button>
+                      </div>
+                      <div id="depositBonusDescription" class="fr-editor-body" contenteditable="true" role="textbox" aria-labelledby="dbDescriptionLabel" aria-required="true" aria-multiline="true"></div>
+                      <div class="fr-editor-foot" id="dbCount">字数：0 / 4000</div>
+                    </div></div>
                   </div>
                 </section>
               </form>

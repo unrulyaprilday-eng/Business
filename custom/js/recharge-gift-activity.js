@@ -180,8 +180,6 @@
         delete record.members;
       } else {
         record.durationHours = byId('rgDuration').value;
-        record.localizedContent = images;
-        record.descriptionHtml = cleanDescription(byId('rechargeGiftDescription').innerHTML);
         record.rewardMode = 'amount';
         record.rechargeRewardType = 1;
         record.depositMode = 'cumulative';
@@ -199,7 +197,10 @@
       }
       record.sort = byId('rechargeGiftSort').value || '0';
       record.intro = byId('rgIntro').value.trim();
-      record.description = bonus ? byId('rechargeGiftDescription').value : byId('rechargeGiftDescription').innerText;
+      record.localizedContent = images;
+      var editor = byId('rechargeGiftDescription');
+      record.descriptionHtml = cleanDescription(editor.innerHTML);
+      record.description = editor.innerText;
       record.descriptionFormat = 'text';
       return record;
     }
@@ -248,11 +249,11 @@
         if (!(Number(record.durationHours) > 0)) { return fail('活动持续时间须大于 0 小时。', byId('rgDuration')); }
         if (!record.members.length) { return fail('请至少选择一类适用人群。', byId('rgMembersSummary').parentNode); }
         if (!validateTiers(record.amountTiers)) { return; }
-        if (pending.size) { return fail('活动入口图仍在读取，请完成后再保存。'); }
-        if (!record.intro || record.intro.length > 200) { return fail('请填写不超过 200 字的活动简介。', byId('rgIntro')); }
-        if (!record.description.trim() || record.description.length > 4000) { return fail('请填写不超过 4000 字的活动说明。', byId('rechargeGiftDescription')); }
         message = '请核对当日累计充值门槛、固定奖励金额和各档奖励打码倍数。累计进度每日重置。';
       }
+      if (pending.size) { return fail('活动入口图仍在读取，请完成后再保存。'); }
+      if (!record.intro || record.intro.length > 200) { return fail('请填写不超过 200 字的活动简介。', byId('rgIntro')); }
+      if (!record.description.trim() || record.description.length > 4000) { return fail('请填写不超过 4000 字的活动说明。', byId('rechargeGiftDescription')); }
       modal('保存配置', message, '确认保存', function () { persist(record); });
     }
     var listUrl = LIST_URL + '?activityType=' + encodeURIComponent(TEMPLATE);
@@ -304,11 +305,10 @@
         description = template.content.textContent.trim();
       }
       var editor = byId('rechargeGiftDescription');
-      if (bonus) { editor.value = description; }
-      else if (original.descriptionHtml) { editor.innerHTML = cleanDescription(original.descriptionHtml); }
+      if (original.descriptionHtml) { editor.innerHTML = cleanDescription(original.descriptionHtml); }
       else { editor.innerText = description; }
     }
-    function bindDailyContent(form, locked) {
+    function bindActivityContent(form, locked) {
       var tabs = Array.from(form.querySelectorAll('[data-rg-locale]'));
       var file = byId('rgImageFile');
       var preview = byId('rgImagePreview');
@@ -431,7 +431,8 @@
       if (bonus) {
         delete selection.Members;
         payments = window.DepositBonusEditor(original, readOnly || storageFailed, clearError);
-      } else { bindDailyContent(form, readOnly || storageFailed); }
+      }
+      bindActivityContent(form, readOnly || storageFailed);
       Object.keys(selection).forEach(summary);
       syncForm();
       if (readOnly || storageFailed) {
