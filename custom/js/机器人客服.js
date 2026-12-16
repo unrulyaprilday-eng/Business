@@ -2,6 +2,7 @@
   "use strict";
 
   const STORAGE_KEY = "business.robot-customer-service.v1";
+  const SHARED_KEY = "business.robot-customer-service.v2";
   const PAGE_SIZE = 6;
   const QA_STATUS = {
     published: ["已发布", "success"], draft: ["草稿", "muted"], disabled: ["已停用", "warning"]
@@ -156,23 +157,79 @@
     return language === "zh" ? STORAGE_KEY : STORAGE_KEY + "." + language;
   }
 
-  function loadState(language) {
-    const initial = seedState(language);
+  function readStored(key) {
     try {
-      const stored = JSON.parse(window.localStorage.getItem(storageKey(language)));
-      if (stored && Array.isArray(stored.knowledge) && Array.isArray(stored.unanswered) && stored.settings) {
-        const samples = new Map(initial.knowledge.map((item) => [item.id, item]));
-        const knowledge = stored.knowledge.map((item) => {
-          const sample = samples.get(item.id);
-          return !item.keywords && sample?.question === item.question && sample.category === item.category
-            ? { ...item, keywords: sample.keywords } : item;
-        });
-        return { ...stored, knowledge, settings: { ...initial.settings, ...stored.settings } };
-      }
-    } catch (error) {
-      // Opening directly from disk can restrict storage; the examples remain available.
+      const stored = JSON.parse(window.localStorage.getItem(key));
+      if (stored && Array.isArray(stored.knowledge) && Array.isArray(stored.unanswered) && stored.settings) return stored;
+    } catch {
+      // Storage may be unavailable when opening the prototype from disk.
     }
-    return initial;
+    return null;
+  }
+
+  function legacyState(language, stored) {
+    const initial = seedState(language);
+    if (!stored) return initial;
+    const samples = new Map(initial.knowledge.map(item => [item.id, item]));
+    const knowledge = stored.knowledge.map(item => {
+      const sample = samples.get(item.id);
+      return !item.keywords && sample?.question === item.question && sample.category === item.category
+        ? { ...item, keywords: sample.keywords } : item;
+    });
+    return { ...stored, knowledge, settings: { ...initial.settings, ...stored.settings } };
+  }
+
+  function loadShared() {
+    const saved = readStored(SHARED_KEY);
+    if (saved) return saved;
+    const records = new Map();
+    const unanswered = [];
+    const messages = {};
+    let rules;
+    for (const lang of Object.keys(window.rcLanguages)) {
+      const stored = readStored(storageKey(lang));
+      const old = legacyState(lang, stored);
+      const { enabled, threshold, welcome, fallback, handoff } = old.settings;
+      if (stored) {
+        rules ||= {};
+        if (enabled !== DEFAULT_SETTINGS.enabled) rules.enabled ??= enabled;
+        if (threshold !== DEFAULT_SETTINGS.threshold) rules.threshold ??= threshold;
+      }
+      messages[lang] = { welcome, fallback, handoff };
+      // Legacy demo questions shared IDs across languages. Keep actual player messages distinct.
+      const sourceKey = id => id && lang !== "zh" ? lang + "-" + id : id;
+      const samples = seedState(lang).unanswered;
+      for (const row of old.unanswered) {
+        const sample = samples.find(item => item.id === row.id);
+        if (lang !== "zh" && sample && row.count === sample.count && row.status === sample.status &&
+            !old.knowledge.some(item => item.sourceId === row.id)) continue;
+        unanswered.push({ ...row, id: sourceKey(row.id), language: lang });
+      }
+      for (const { id, category, status, updated, sourceId, question, aliases, keywords, answer } of old.knowledge) {
+        const record = records.get(id) || { id, translations: {} };
+        if (!record.updated || updated > record.updated) {
+          Object.assign(record, { category, status, updated, sourceId: sourceKey(sourceId) });
+        }
+        record.translations[lang] = { question, aliases, keywords, answer };
+        records.set(id, record);
+      }
+    }
+    const newest = (a, b) => b.updated.localeCompare(a.updated);
+    return {
+      knowledge: [...records.values()].sort(newest), unanswered: unanswered.sort(newest),
+      settings: { enabled: DEFAULT_SETTINGS.enabled, threshold: DEFAULT_SETTINGS.threshold, ...rules, messages }
+    };
+  }
+
+  function localized(shared, lang) {
+    const { enabled, threshold, messages } = shared.settings;
+    return {
+      settings: { enabled, threshold, ...messages[lang] },
+      unanswered: shared.unanswered,
+      knowledge: shared.knowledge.map(({ translations, ...record }) => ({
+        ...record, ...(translations[lang] || { question: "", answer: "", aliases: [], reference: Object.values(translations)[0].question })
+      }))
+    };
   }
 
   function el(tag, className, value) {
@@ -208,7 +265,8 @@
     if (!currentTab || !languagePanel || !window.rcLanguages) return;
     let language = currentTab.dataset.rcLang;
     let copy = window.rcLanguages[language];
-    let state = loadState(language);
+    let shared = loadShared();
+    let state = localized(shared, language);
     let filters = { ...defaults };
     let page = 1;
     let activeDialog = null;
@@ -229,15 +287,16 @@
     }
 
     function commit(mutator) {
-      const next = JSON.parse(JSON.stringify(state));
+      const next = JSON.parse(JSON.stringify(shared));
       mutator(next);
       try {
-        window.localStorage.setItem(storageKey(language), JSON.stringify(next));
+        window.localStorage.setItem(SHARED_KEY, JSON.stringify(next));
       } catch (error) {
         notify("浏览器无法保存，请检查本地存储权限后重试。");
         return false;
       }
-      state = next;
+      shared = next;
+      state = localized(shared, language);
       return true;
     }
 
@@ -276,9 +335,9 @@
       rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).forEach((item) => {
         const row = el("tr");
         const entry = el("td");
-        const detail = el("span", "rc-q-detail", item.answer.replace(/\s+/g, " "));
-        detail.title = item.answer;
-        entry.append(el("strong", "rc-q-title", item.question), detail);
+        const detail = el("span", "rc-q-detail", item.reference || item.answer.replace(/\s+/g, " "));
+        detail.title = item.reference || item.answer;
+        entry.append(el("strong", "rc-q-title", item.question || "待翻译"), detail);
         const keywords = el("td");
         if (item.keywords) {
           for (const [label, terms] of [["主题", item.keywords.topics], ["意图", item.keywords.intents]]) {
@@ -294,7 +353,7 @@
         stateCell.append(badge(QA_STATUS, item.status));
         const toolsCell = el("td");
         const tools = el("span", "cl-row-actions");
-        tools.append(action("编辑", "edit-qa", item.id), item.status === "published"
+        tools.append(action(item.reference ? "补译" : "编辑", "edit-qa", item.id), item.status === "published"
           ? action("停用", "disable-qa", item.id)
           : action("发布", "publish-qa", item.id));
         toolsCell.append(tools);
@@ -328,7 +387,9 @@
           tools.append(el("span", "rc-q-detail", "已处理"));
         }
         toolsCell.append(tools);
-        row.append(el("td", "", item.question), el("td", "rc-numeric", item.count), el("td", "rc-numeric", item.updated), stateCell, toolsCell);
+        const original = el("td", "", item.question);
+        original.append(el("div", "rc-muted", languageName(item.language)));
+        row.append(original, el("td", "rc-numeric", item.count), el("td", "rc-numeric", item.updated), stateCell, toolsCell);
         missBody.append(row);
       });
       if (!rows.length) emptyRow(missBody, 5, "暂无符合条件的待补问题。");
@@ -378,12 +439,17 @@
       returnFocus = null;
     }
 
+    function languageName(lang) {
+      return languageTabs.find(tab => tab.dataset.rcLang === lang).textContent;
+    }
+
     function openEditor(item, source, opener) {
-      editorContext = { qaId: item?.id || null, sourceId: source?.id || item?.sourceId || null };
+      const lang = source?.language || language;
+      editorContext = { qaId: item?.id || null, sourceId: source?.id || item?.sourceId || null, lang };
       editor.elements.question.value = item?.question || source?.question || "";
       editor.elements.category.value = item?.category || "";
-      const separator = language === "zh" ? "、" : ", ";
-      const sample = state.knowledge.find(row => row.keywords)?.keywords;
+      const separator = lang === "zh" ? "、" : ", ";
+      const sample = localized(shared, lang).knowledge.find(row => row.keywords)?.keywords;
       for (const key of ["topics", "intents"]) {
         editor.elements[key].value = item?.keywords?.[key].join(separator) || "";
         editor.elements[key].placeholder = sample?.[key].slice(0, 3).join(separator) || "";
@@ -391,8 +457,8 @@
       editor.elements.aliases.value = item?.aliases.join("\n") || "";
       editor.elements.answer.value = item?.answer || "";
       const title = item ? "编辑问答" : source ? "补充问答" : "新增问答";
-      find("#rc-editor-title").textContent = title + " · " + currentTab.textContent;
-      editor.elements.aliases.placeholder = copy.examples[0];
+      find("#rc-editor-title").textContent = title + " · " + languageName(lang);
+      editor.elements.aliases.placeholder = window.rcLanguages[lang].examples[0];
       find("#rc-editor-error").hidden = true;
       const draftButton = find("#rc-save-draft");
       draftButton.hidden = item?.status === "published";
@@ -417,7 +483,7 @@
     function setKnowledgeStatus(item, nextStatus, opener) {
       const publish = nextStatus === "published";
       const label = publish ? "发布" : "停用";
-      confirmChange(`${label}问答`, `确定${label}「${item.question}」？${publish ? "发布后机器人可用此问答回复。" : "停用后机器人将不再使用此问答。"}`, label, () => {
+      confirmChange(`${label}问答`, `确定${label}「${item.question || item.reference}」？此操作对所有语言生效。`, label, () => {
         if (!commit((next) => {
           const target = next.knowledge.find(({ id }) => id === item.id);
           target.status = nextStatus;
@@ -442,10 +508,10 @@
     function noteUnanswered(question) {
       const key = normalized(question);
       commit((next) => {
-        const index = key ? next.unanswered.findIndex((record) => normalized(record.question) === key) : -1;
+        const index = key ? next.unanswered.findIndex((record) => record.language === language && normalized(record.question) === key) : -1;
         const prior = index >= 0 ? next.unanswered.splice(index, 1)[0] : null;
         next.unanswered.unshift({
-          id: prior?.id || newId("miss"), question: prior?.question || question, count: (prior?.count || 0) + 1,
+          id: prior?.id || newId("miss"), language, question: prior?.question || question, count: (prior?.count || 0) + 1,
           updated: clockText(), status: prior?.status === "ignored" ? "ignored" : "pending"
         });
       });
@@ -528,7 +594,7 @@
         transfer("机器人接待已停用");
         return;
       }
-      const result = matchKnowledge(state.knowledge, question, chatContext);
+      const result = matchKnowledge(state.knowledge.filter(item => item.question), question, chatContext);
       chatContext = [];
       if (result.kind === "answer") {
         missStreak = 0;
@@ -573,10 +639,10 @@
       languagePanel.setAttribute("aria-labelledby", tab.id);
       language = tab.dataset.rcLang;
       copy = window.rcLanguages[language];
-      state = loadState(language);
-      filter.reset();
-      missFilter.value = "";
-      renderUnanswered();
+      state = localized(shared, language);
+      filters.keyword = "";
+      filter.elements.keyword.value = "";
+      renderKnowledge();
       renderSettings(false);
     }
 
@@ -605,14 +671,16 @@
         phrases.add(key);
         return true;
       });
-      const existing = state.knowledge.find(({ id }) => id === editorContext.qaId);
-      const conflict = state.knowledge.find((item) => item.id !== existing?.id && phraseList(item).some((phrase) => phrases.has(normalized(phrase))));
+      const lang = editorContext.lang;
+      const existing = shared.knowledge.find(({ id }) => id === editorContext.qaId);
+      const conflict = localized(shared, lang).knowledge.find((item) => item.id !== existing?.id && phraseList(item).some((phrase) => phrases.has(normalized(phrase))));
       if (conflict) return editorError(`问题或相似问法与「${conflict.question}」重复，请调整后再保存。`);
 
       const status = existing?.status === "published" || event.submitter?.value === "publish"
         ? "published" : existing?.status === "disabled" ? "disabled" : "draft";
       const updated = {
-        id: existing?.id || newId("qa"), question, category: fields.category.value, aliases, answer, keywords: { topics, intents },
+        id: existing?.id || newId("qa"), category: fields.category.value,
+        translations: { ...existing?.translations, [lang]: { question, aliases, answer, keywords: { topics, intents } } },
         status, updated: clockText(), sourceId: editorContext.sourceId
       };
       if (!commit((next) => {
@@ -643,7 +711,11 @@
         return;
       }
       if (![1, 2, 3].includes(patch.threshold)) return;
-      if (!commit((next) => { next.settings = patch; })) return;
+      if (!commit((next) => {
+        const { enabled, threshold, ...messages } = patch;
+        Object.assign(next.settings, { enabled, threshold });
+        next.settings.messages[language] = messages;
+      })) return;
       renderSettings(false);
       settingsEdit.focus();
       notify("接待设置已保存");
@@ -677,7 +749,7 @@
       } else if (key === "fill-qa" || key === "ignore-question" || key === "restore-question") {
         const record = state.unanswered.find((row) => row.id === id);
         if (!record) return;
-        if (key === "fill-qa") openEditor(state.knowledge.find((item) => item.sourceId === id), record, button);
+        if (key === "fill-qa") openEditor(localized(shared, record.language).knowledge.find((item) => item.sourceId === id), record, button);
         else changeQuestionStatus(record, key === "ignore-question" ? "ignored" : "pending");
       } else if (key === "close-dialog") {
         closeDialog();
