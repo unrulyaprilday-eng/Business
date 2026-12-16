@@ -64,7 +64,6 @@
       longTerm: false,
       enabled: true,
       participationDurationMinutes: 720,
-      agentRestriction: { mode: 'unlimited', targets: [] },
       userTagRestriction: { mode: 'unlimited', tags: [] },
       participationApps: [],
       sameDeviceLimit: 0,
@@ -465,7 +464,7 @@
         records = [{
           id: 'recharge-gift-demo', template: '每日累充', name: '每日累充', title: '每日累充送好礼',
           startTime: '2026-04-01T00:00', endTime: '', longTerm: true,
-          claimMode: 'immediate', firstRechargeOnly: false, ipOnce: false,
+          claimMode: 'manual', firstRechargeOnly: false, ipOnce: false,
           members: ['全体用户'], durationHours: '72', period: '日', resetCycle: 'daily', rewardMode: 'amount', depositMode: 'cumulative',
           amountTiers: [[100, 5, 1], [200, 12, 1], [500, 35, 2], [1000, 80, 2],
             [2000, 180, 3], [5000, 500, 3], [10000, 1200, 4]].map(function (tier) {

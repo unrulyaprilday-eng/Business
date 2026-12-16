@@ -18,7 +18,7 @@ assert(html.includes('id="specialPackLocaleImageFile"'), 'each language has an a
 assert(css.includes('[hidden]'));
 assert(css.includes('.sp-form input[readonly]') && css.includes('cursor: not-allowed'), 'read-only inputs have a non-editable appearance');
 
-function makeDom(htmlText, initialRecords = [], search = '', channelConfig = null) {
+function makeDom(htmlText, initialRecords = [], search = '') {
   const nodes = Object.create(null), attributeNodes = [], allNodes = [];
   const selectorListeners = [];
   const eventTargets = [];
@@ -117,7 +117,7 @@ function makeDom(htmlText, initialRecords = [], search = '', channelConfig = nul
     createElement(tag) { return element(tag); }
   };
   for (const id of ['u4', 'u5', 'u1']) nodes[id].id = id;
-  for (const [name, values] of Object.entries({ specialPackStatus: ['enabled', 'disabled'], specialPackAgentMode: ['unlimited', 'excludeChannel', 'includeChannel'], specialPackAudienceMode: ['all', 'exclude', 'include'], spOneClickDaily: ['yes', 'no'], spOneClickWeekly: ['yes', 'no'], spOneClickMonthly: ['yes', 'no'] })) {
+  for (const [name, values] of Object.entries({ specialPackStatus: ['enabled', 'disabled'], specialPackAudienceMode: ['all', 'exclude', 'include'], spOneClickDaily: ['yes', 'no'], spOneClickWeekly: ['yes', 'no'], spOneClickMonthly: ['yes', 'no'] })) {
     values.forEach((value, index) => { const radio = element('input'); radio.setAttribute('name', name); radio.value = value; radio.checked = index === 0; });
   }
   const form = nodes.specialPackForm; form.setAttribute('data-sp-bound', 'false');
@@ -127,7 +127,6 @@ function makeDom(htmlText, initialRecords = [], search = '', channelConfig = nul
     setItem(key, value) { if (failWrite) throw Error('quota'); storage.set(key, value); }
   };
   const storage = new Map([['promoSpecialPackActivities', JSON.stringify(initialRecords)]]); let failWrite = false;
-  if (channelConfig) storage.set('business.channel-management.v1', JSON.stringify(channelConfig));
   class FileReaderStub {
     readAsDataURL(file) { this.result = file.previewData || 'data:image/png;base64,dGVzdA=='; if (this.onload) this.onload(); }
     abort() { if (this.onabort) this.onabort(); }
@@ -141,11 +140,7 @@ function makeDom(htmlText, initialRecords = [], search = '', channelConfig = nul
   return { nodes, window, document, classNames, click, queryAttr, storage, setFailWrite(value) { failWrite = value; }, setSearch(value) { window.location.search = value; } };
 }
 
-const test = makeDom(html, [], '', { channels: [
-  { id: 'ch-1', name: 'Facebook 主渠道', code: 'FB01', status: 'enabled' },
-  { id: 'ch-2', name: 'TikTok 渠道', code: 'TT02', status: 'enabled' },
-  { id: 'ch-disabled', name: '已停用渠道', status: 'disabled' }
-] });
+const test = makeDom(html);
 const api = test.window.testApi;
 assert.equal(test.nodes.specialPackActivityId.readOnly, true, 'activity ID input cannot be edited');
 assert.match(test.nodes.specialPackActivityId.value, /^SO-\d+-[a-z0-9]+$/, 'new activity ID is visible on initialization');
@@ -173,16 +168,13 @@ assert.equal(legacyCycles.daily.tiers[0].wagerMultiple, '3');
 assert.equal(legacyCycles.daily.oneClickEnabled, false);
 assert.equal(legacyCycles.daily.duration, '24');
 assert.equal(test.nodes.specialPackTagsField.hidden, true, 'all-audience mode hides tags');
-assert.equal(test.nodes.specialPackChannelsField.hidden, true, 'unlimited agent mode hides channel picker');
+assert.equal(test.nodes.specialPackChannelsField, undefined);
 assert.equal(test.nodes.specialPackDeviceField.hidden, true);
 assert.equal(api.collectRecord().sameDeviceLimit, 0);
 assert.equal(test.nodes.specialPackAppType.value, '', 'app type defaults to unlimited');
 assert.equal(test.queryAttr('data-sp-locale-tab', 'en').getAttribute('aria-selected'), 'true');
 assert.equal(test.nodes.specialPackDescriptionHeading.value, 'Special Offer Gift Packs');
 assert.deepEqual(test.document.querySelectorAll('[data-sp-app]').map(input => [input.getAttribute('data-sp-app'), input.checked]), [['ios', true], ['android', true], ['pc', true]]);
-assert(test.nodes.specialPackChannelsOptions.textContent.includes('Facebook 主渠道（FB01）'));
-assert(test.nodes.specialPackChannelsOptions.textContent.includes('TikTok 渠道（TT02）'));
-assert(!test.nodes.specialPackChannelsOptions.textContent.includes('已停用渠道'), 'disabled channels are excluded from shared options');
 assert.equal(test.queryAttr('data-sp-summary', 'daily').hidden, false, 'one-click summary is initially visible');
 assert.equal(test.queryAttr('data-sp-output', 'daily:receipt').textContent, '480.00');
 
@@ -212,21 +204,6 @@ for (const key of ['daily', 'weekly', 'monthly']) {
   test.queryAttr('data-sp-combo-price', key).value = key === 'daily' ? '270' : key === 'weekly' ? '540' : '1080';
 }
 
-const agentMode = test.document.querySelectorAll('input[name="specialPackAgentMode"]').find(node => node.value === 'includeChannel');
-test.document.querySelectorAll('input[name="specialPackAgentMode"]').forEach(node => { node.checked = node === agentMode; });
-agentMode.dispatch('change', agentMode);
-assert.equal(test.nodes.specialPackChannelsField.hidden, false);
-assert.equal(api.firstIssue(api.collectRecord(), []).message, '请选择代理限制对应的渠道。');
-test.nodes.specialPackChannelsTrigger.dispatch('click');
-test.nodes.specialPackChannelsSearch.value = 'TikTok';
-test.nodes.specialPackChannelsSearch.dispatch('input');
-assert(test.nodes.specialPackChannelsOptions.textContent.includes('TikTok 渠道（TT02）'));
-assert(!test.nodes.specialPackChannelsOptions.textContent.includes('Facebook 主渠道'), 'channel picker search filters shared channel options');
-test.nodes.specialPackChannelsSearch.value = '';
-test.nodes.specialPackChannelsSearch.dispatch('input');
-const channel = test.document.createElement('input'); channel.setAttribute('data-sp-option-kind', 'channels'); channel.value = 'ch-1'; channel.checked = true;
-test.nodes.specialPackForm.dispatch('change', channel);
-assert.equal(test.nodes.specialPackChannelsSummary.textContent, 'Facebook 主渠道（FB01）');
 
 let mode = test.document.querySelector('input[name="specialPackAudienceMode"]:checked'); mode.checked = false;
 const include = test.document.querySelectorAll('input[name="specialPackAudienceMode"]').find(node => node.value === 'include'); include.checked = true;
@@ -294,7 +271,7 @@ const saved = JSON.parse(test.storage.get('promoSpecialPackActivities'))[0];
 assert.equal(saved.activityId, saved.id);
 assert.match(saved.activityId, /^SO-\d+-[a-z0-9]+$/);
 assert.equal(saved.audience.tagIds[0], 'tag-new');
-assert.deepEqual(JSON.parse(JSON.stringify(saved.agentRestriction)), { mode: 'includeChannel', targets: ['ch-1'] });
+assert.equal(saved.agentRestriction, undefined);
 assert.deepEqual(JSON.parse(JSON.stringify(saved.userTagRestriction)), { mode: 'include', tags: ['tag-new'] });
 assert.deepEqual(JSON.parse(JSON.stringify(saved.participationApps)), ['ios']);
 assert.equal(saved.sameDeviceLimit, 2);
@@ -314,7 +291,7 @@ edit.nodes.specialPackForm.dispatch('submit', edit.nodes.specialPackForm);
 const edited = JSON.parse(edit.storage.get('promoSpecialPackActivities'))[0];
 assert.equal(edited.id, saved.id, 'editing preserves the system activity ID');
 assert.equal(edited.activityId, saved.activityId, 'editing preserves the displayed activity ID');
-assert.deepEqual(JSON.parse(JSON.stringify(edited.agentRestriction)), JSON.parse(JSON.stringify(saved.agentRestriction)));
+assert.equal(edited.agentRestriction, undefined);
 assert.deepEqual(JSON.parse(JSON.stringify(edited.userTagRestriction)), JSON.parse(JSON.stringify(saved.userTagRestriction)));
 assert.deepEqual(JSON.parse(JSON.stringify(edited.participationApps)), ['ios']);
 assert.equal(edited.sameDeviceLimit, 2);

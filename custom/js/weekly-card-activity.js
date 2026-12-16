@@ -9,7 +9,7 @@
   var form, rows, tierTemplate, dayTemplate, addDialog, savedDialog;
   var currentLanguage = 'en';
   var locales = {};
-  var selection = { channels: [], tags: [], agents: [], gameTypes: [] };
+  var selection = { tags: [], gameTypes: [] };
   var games = ['小游戏', '彩票', '电子', '棋牌', '捕鱼', '视讯', '体育'];
   var pickers = {};
   var imageState = { Banner: { source: '', busy: false, version: 0 }, Detail: { source: '', busy: false, version: 0 } };
@@ -62,13 +62,11 @@
   function catalog(kind) {
     if (kind === 'gameTypes') { return games.map(function (name) { return { id: name, name: name }; }); }
     try {
-      var items = kind === 'channels'
-        ? (JSON.parse(localStorage.getItem('business.channel-management.v1') || '{}').channels || [])
-        : window.MemberTagStore.getTags();
+      var items = window.MemberTagStore.getTags();
       return items.filter(function (item) {
         return item && item.id != null && item.name && item.status !== 'disabled' && item.enabled !== false;
       }).map(function (item) {
-        return { id: String(item.id), name: item.name + (kind === 'channels' && item.code ? '（' + item.code + '）' : '') };
+        return { id: String(item.id), name: item.name };
       });
     } catch (error) { return []; }
   }
@@ -106,7 +104,7 @@
         options.appendChild(label);
       });
       if (!options.children.length) {
-        options.textContent = items.length ? '没有匹配的选项' : kind === 'channels' ? '渠道管理暂无可用渠道' : '用户标签管理暂无可用标签';
+        options.textContent = items.length ? '没有匹配的选项' : '用户标签管理暂无可用标签';
       }
     }
     function refresh() {
@@ -143,32 +141,7 @@
     pickers[kind] = { row: row, trigger: trigger, close: close };
     refresh();
   }
-  function renderAgents() {
-    var list = byId('wcAgentList');
-    list.replaceChildren();
-    selection.agents.forEach(function (id) {
-      var token = document.createElement('button');
-      token.type = 'button';
-      token.textContent = id + ' ×';
-      token.setAttribute('aria-label', '移除总代 ' + id);
-      token.onclick = function () {
-        selection.agents = selection.agents.filter(function (item) { return item !== id; });
-        renderAgents();
-      };
-      list.appendChild(token);
-    });
-  }
-  function addAgent() {
-    var input = byId('wcAgentInput');
-    var id = input.value.trim();
-    if (id && !selection.agents.includes(id)) { selection.agents.push(id); renderAgents(); }
-    input.value = '';
-    clearError();
-  }
   function syncLimits() {
-    var agent = mode('wcAgentMode');
-    pickers.channels.row.hidden = !agent.endsWith('Channel');
-    byId('wcAgents').hidden = !agent.endsWith('Agent');
     pickers.tags.row.hidden = mode('wcTagMode') === 'unlimited';
     byId('wcDeviceField').hidden = byId('wcDeviceHelp').hidden = byId('wcDeviceLimit').disabled = !byId('wcDeviceEnabled').checked;
     closePickers();
@@ -358,11 +331,6 @@
   }
   function validate() {
     if (!byId('weeklyCardName').value.trim()) { return fail('请输入活动名称。', byId('weeklyCardName')); }
-    if (!pickers.channels.row.hidden && !selection.channels.length) { return fail('请至少选择一个渠道。', pickers.channels.trigger); }
-    if (!byId('wcAgents').hidden) {
-      addAgent();
-      if (!selection.agents.length) { return fail('请至少添加一个总代 ID。', byId('wcAgentInput')); }
-    }
     if (!pickers.tags.row.hidden && !selection.tags.length) { return fail('请至少选择一个用户标签。', pickers.tags.trigger); }
     if (!form.querySelector('[name="wcApps"]:checked')) { return fail('请至少选择一个参与活动 APP。', form.querySelector('[name="wcApps"]')); }
     var limit = byId('wcDeviceLimit');
@@ -398,14 +366,12 @@
   }
   function collectRecord() {
     saveLocale();
-    var agent = mode('wcAgentMode');
     var tags = mode('wcTagMode');
     var record = Object.assign({}, original, {
       id: editId || 'weekly-card-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8),
       version: (Number(original && original.version) || 0) + 1,
       template: '周卡', name: byId('weeklyCardName').value.trim(), title: byId('weeklyCardTitle').value.trim(),
       sort: byId('weeklyCardSort').value, enabled: mode('wcStatus') === 'enabled',
-      agentRestriction: { mode: agent, targets: agent === 'unlimited' ? [] : selection[agent.endsWith('Agent') ? 'agents' : 'channels'] },
       userTagRestriction: { mode: tags, tags: tags === 'unlimited' ? [] : selection.tags },
       participationApps: all(form, '[name="wcApps"]:checked').map(function (box) { return box.value; }),
       sameIpOnce: byId('weeklyCardSameIpOnce').checked,
@@ -418,6 +384,7 @@
       longTerm: byId('weeklyCardLongTerm').checked,
       dayBoundary: 'site-local-calendar-day', tiers: Array.from(rows.children, readTier), locales: locales
     });
+    delete record.agentRestriction;
     // 旧版只有一份展示内容和统一倍数，新版以语言和奖励项为准。
     delete record.bannerImage;
     delete record.detailImage;
@@ -465,11 +432,8 @@
       byId('wcDeviceEnabled').checked = !!original.sameDeviceEnabled;
       byId('wcDeviceLimit').value = original.sameDeviceLimit ?? 0;
       form.elements.wcStatus.value = original.enabled === false ? 'disabled' : 'enabled';
-      var agent = original.agentRestriction || {};
       var tags = original.userTagRestriction || {};
-      form.elements.wcAgentMode.value = agent.mode || 'unlimited';
       form.elements.wcTagMode.value = tags.mode || 'unlimited';
-      selection[(agent.mode || '').endsWith('Agent') ? 'agents' : 'channels'] = (agent.targets || []).map(String);
       selection.tags = (tags.tags || []).map(String);
       selection.gameTypes = Array.isArray(original.gameTypes) ? original.gameTypes.slice() : games.slice();
       if (Array.isArray(original.participationApps)) {
@@ -514,17 +478,12 @@
     displayLocale(currentLanguage);
     window.ActivityAppTypes.populateSelect(byId('wcAppType'), original && original.appType);
     each(form.querySelectorAll('[data-wc-picker]'), bindPicker);
-    renderAgents();
     syncLimits();
     syncLongTerm();
     bindNav();
     byId('weeklyCardLongTerm').onchange = syncLongTerm;
     byId('wcDeviceEnabled').onchange = syncLimits;
-    each(form.querySelectorAll('[name="wcAgentMode"],[name="wcTagMode"]'), function (radio) { radio.onchange = syncLimits; });
-    byId('wcAddAgent').onclick = addAgent;
-    byId('wcAgentInput').onkeydown = function (event) {
-      if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); addAgent(); }
-    };
+    each(form.querySelectorAll('[name="wcTagMode"]'), function (radio) { radio.onchange = syncLimits; });
     byId('wcCopyId').onclick = async function () {
       try { await navigator.clipboard.writeText(editId); byId('wcCopyStatus').textContent = '已复制'; }
       catch (error) { byId('wcCopyStatus').textContent = '请手动复制活动 ID'; }

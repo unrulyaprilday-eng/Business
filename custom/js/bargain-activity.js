@@ -18,17 +18,9 @@
   var pendingImages = new Map();
   var descriptionImageBusy = false;
   var descriptionImageVersion = 0;
-  var CHANNEL_CONFIG_KEY = 'business.channel-management.v1';
   var GAME_TYPES = ['电子', '棋牌', '捕鱼', '视讯', '体育', '彩票', '小游戏'];
-  var DEMO_CHANNELS = [
-    ['CH1001', 'Facebook 印度主渠道（AAAA）'],
-    ['CH1002', 'TikTok 短视频渠道（CCCC）'],
-    ['CH1003', 'Google 品牌搜索（DDDD）'],
-    ['CH1004', 'PWA 自然推广（PWA01）'],
-    ['CH1005', 'Facebook 游戏试玩（APK01）']
-  ];
-  var selectionCatalog = { channels: [], tags: [], gameTypes: GAME_TYPES.map(function (type) { return [type, type]; }) };
-  var selectionValues = { channels: [], tags: [], gameTypes: ['电子', '棋牌', '捕鱼'] };
+  var selectionCatalog = { tags: [], gameTypes: GAME_TYPES.map(function (type) { return [type, type]; }) };
+  var selectionValues = { tags: [], gameTypes: ['电子', '棋牌', '捕鱼'] };
   var TYPES = {
     depositCount: { label: '完成充值', kind: 'count', prefix: '累计完成充值 ', suffix: ' 次' },
     wagerCount: { label: '完成打码', kind: 'count', prefix: '累计有效投注 ', suffix: ' 次' },
@@ -82,36 +74,19 @@
   function setRadioValue(name, value) {
     all('input[name="' + name + '"]').forEach(function (input) { input.checked = input.value === value; });
   }
-  function channelOptions() {
-    try {
-      var config = JSON.parse(window.localStorage.getItem(CHANNEL_CONFIG_KEY) || 'null');
-      if (config && Array.isArray(config.channels)) {
-        var channels = config.channels.filter(function (item) {
-          return item && typeof item.id === 'string' && item.name && item.status !== 'disabled';
-        }).map(function (item) {
-          return [item.id, item.name + (item.code ? '（' + item.code + '）' : '')];
-        });
-        if (channels.length) { return channels; }
-      }
-    } catch (error) { /* Use the local prototype sample list when channel storage is unavailable. */ }
-    return DEMO_CHANNELS;
-  }
   function prepareSelectionCatalog() {
     var store = window.MemberTagStore;
     var tags = store && typeof store.getTags === 'function' ? store.getTags() : [];
-    selectionCatalog.channels = channelOptions();
     selectionCatalog.tags = Array.isArray(tags) ? tags.filter(function (tag) {
       return tag && typeof tag.id === 'string' && typeof tag.name === 'string' && tag.enabled !== false;
     }).map(function (tag) { return [String(tag.id), tag.name]; }) : [];
-    ['channels', 'tags', 'gameTypes'].forEach(function (kind) {
+    ['tags', 'gameTypes'].forEach(function (kind) {
       selectionValues[kind] = selectionValues[kind].map(String);
     });
   }
   function selectionDefinition(kind) {
-    var prefix = kind === 'channels' ? 'bargainChannels' :
-      kind === 'tags' ? 'bargainTags' : 'bargainGameTypes';
-    var placeholder = kind === 'channels' ? '请选择渠道' :
-      kind === 'tags' ? '请选择限制标签' : '请选择打码适用游戏类型';
+    var prefix = kind === 'tags' ? 'bargainTags' : 'bargainGameTypes';
+    var placeholder = kind === 'tags' ? '请选择限制标签' : '请选择打码适用游戏类型';
     return {
       trigger: prefix + 'Trigger',
       summary: prefix + 'Summary',
@@ -202,13 +177,6 @@
     normalized.totalCutsMin = normalized.totalCutsMin == null ? oldTotal : String(normalized.totalCutsMin);
     normalized.totalCutsMax = normalized.totalCutsMax == null ? oldTotal : String(normalized.totalCutsMax);
     normalized.participationDurationMinutes = normalized.participationDurationMinutes || normalized.participationMinutes || 60;
-    normalized.agentRestriction = normalized.agentRestriction || { mode: 'unlimited', targets: [] };
-    if (['unlimited', 'excludeChannel', 'includeChannel'].indexOf(normalized.agentRestriction.mode) < 0) {
-      normalized.agentRestriction.mode = 'unlimited';
-    }
-    normalized.agentRestriction.targets = Array.isArray(normalized.agentRestriction.targets)
-      ? normalized.agentRestriction.targets.map(String)
-      : parseList(normalized.agentRestriction.targets);
     normalized.userTagRestriction = normalized.userTagRestriction || { mode: 'unlimited', tags: [] };
     normalized.userTagRestriction.tags = Array.isArray(normalized.userTagRestriction.tags) ? normalized.userTagRestriction.tags : parseList(normalized.userTagRestriction.tags);
     normalized.participationApps = Array.isArray(normalized.participationApps) ? normalized.participationApps : [];
@@ -531,7 +499,6 @@
     if (!Number.isFinite(start) || (!record.longTerm && (!Number.isFinite(end) || end <= start))) { return '请配置活动时间，结束时间须晚于开始时间。'; }
     if (!isInteger(record.sort, 0)) { return '活动排序须为不小于 0 的整数。'; }
     if (!isInteger(record.participationDurationMinutes, 1)) { return '活动参与时长须为正整数分钟。'; }
-    if (record.agentRestriction.mode !== 'unlimited' && !record.agentRestriction.targets.length) { return '选择代理限制方式后，请填写限制对象。'; }
     if (record.userTagRestriction.mode !== 'unlimited' && !record.userTagRestriction.tags.length) { return '选择标签限制方式后，请至少选择一个标签。'; }
     if (!record.participationApps.length) { return '请至少选择一个参与端。'; }
     if (record.sameDeviceLimit !== 0 && !isInteger(record.sameDeviceLimit, 1)) { return '同设备参与人数上限须为正整数。'; }
@@ -644,11 +611,8 @@
     end.required = !end.disabled;
   }
   function syncRestrictionFields() {
-    var agentMode = radioValue('bargainAgentMode');
     var tagMode = radioValue('bargainTagMode');
-    var agentRestricted = agentMode === 'excludeChannel' || agentMode === 'includeChannel';
     var tagRestricted = tagMode !== 'unlimited';
-    byId('bargainAgentObjectsField').hidden = !agentRestricted;
     byId('bargainUserTagsField').hidden = !tagRestricted;
   }
   function activateSection(name, form) {
@@ -782,7 +746,6 @@
       enabled: byId('bargainEnabled').checked,
       sort: byId('bargainSort').value,
       participationDurationMinutes: byId('bargainParticipationMinutes').value,
-      agentRestriction: { mode: radioValue('bargainAgentMode'), targets: selectionValues.channels.slice() },
       userTagRestriction: { mode: radioValue('bargainTagMode'), tags: selectionValues.tags.slice() },
       participationApps: all('[data-ba-app]').filter(function (input) { return input.checked; }).map(function (input) { return input.getAttribute('data-ba-app'); }),
       sameDeviceLimit: byId('bargainDeviceEnabled').checked ? byId('bargainSameDeviceLimit').value : 0,
@@ -877,8 +840,6 @@
     byId('bargainEnabled').checked = original.enabled !== false;
     byId('bargainEnabledText').textContent = byId('bargainEnabled').checked ? '开启' : '关闭';
     byId('bargainLongTerm').checked = original.longTerm === true;
-    setRadioValue('bargainAgentMode', original.agentRestriction.mode || 'unlimited');
-    setSelectionValues('channels', original.agentRestriction.targets || []);
     setRadioValue('bargainTagMode', original.userTagRestriction.mode || 'unlimited');
     setSelectionValues('tags', original.userTagRestriction.tags || []);
     all('[data-ba-app]').forEach(function (input) {
@@ -922,7 +883,7 @@
     function syncDevice() { byId('bargainDeviceField').hidden = !device.checked; }
     device.addEventListener('change', syncDevice);
     syncDevice();
-    ['channels', 'tags', 'gameTypes'].forEach(function (kind) {
+    ['tags', 'gameTypes'].forEach(function (kind) {
       syncSelectionSummary(kind);
       renderSelectionOptions(kind, '');
     });
@@ -962,7 +923,6 @@
       });
     });
     byId('bargainLongTerm').addEventListener('change', syncLongTerm);
-    all('input[name="bargainAgentMode"]').forEach(function (input) { input.addEventListener('change', syncRestrictionFields); });
     all('input[name="bargainTagMode"]').forEach(function (input) { input.addEventListener('change', syncRestrictionFields); });
     byId('bargainEnabled').addEventListener('change', function () {
       byId('bargainEnabledText').textContent = this.checked ? '开启' : '关闭';

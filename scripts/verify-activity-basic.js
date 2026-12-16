@@ -17,15 +17,16 @@ for (const page of [html, join]) {
   }
 }
 const templates = [...html.matchAll(/class="u3012_input_option"[^>]*>([^<]+（[a-z ]+）)<\/option>/gi)].map(m => m[1]);
-assert.equal(templates.length, 11);
+assert.equal(templates.length, 12);
 const states = [...html.matchAll(/id="u6_state(\d+)" class="panel_state"/g)];
 const basicStates = [];
 const order = ['活动模板', '活动名称', '活动标题', '活动 ID', '活动状态', '活动排序', '活动时间',
-  '代理限制', '用户标签限制', '参与活动 APP', '同设备参与限制', 'APP 类型限制'];
+  '用户标签限制', '参与活动 APP', '同设备参与限制', 'APP 类型限制'];
 function verifyBlock(source, key) {
   const block = source.split('<div class="promo-fields">')[1].split(/\n\s*<\/div>/)[0];
   const rows = block.trim().split('\n');
   const labels = rows.map(row => row.match(/<span[^>]*>([^<]+)<\/span>/)[1]);
+  assert.doesNotMatch(block, /代理限制|限制渠道|总代 ID/, key);
   assert.deepEqual(labels.filter(name => order.includes(name)), order.filter(name => labels.includes(name)), key);
   for (const name of ['活动模板', ...order.slice(7)]) { assert(labels.includes(name), key + name); }
   const row = name => rows[labels.indexOf(name)];
@@ -34,9 +35,7 @@ function verifyBlock(source, key) {
   assert.doesNotMatch(row('同设备参与限制'), /\schecked[ >]|aria-checked="true"/);
   assert.match(row('APP 类型限制'), /<select[^>]*><option value=""[^>]*>不限制/);
   assert.doesNotMatch(row('APP 类型限制'), /multiple/);
-  for (const name of ['代理限制', '用户标签限制']) {
-    assert.match(row(name), /type="radio"[^>]* checked>[^<]*?(?:<span>)?不限/);
-  }
+  assert.match(row('用户标签限制'), /type="radio"[^>]* checked>[^<]*?(?:<span>)?不限/);
 }
 states.forEach((state, index) => {
   const panel = html.slice(state.index, states[index + 1]?.index);
@@ -44,7 +43,7 @@ states.forEach((state, index) => {
   basicStates.push(Number(state[1]));
   verifyBlock(panel, state[1]);
 });
-assert.deepEqual(basicStates, [0, 3, 6, 8, 9, 10, 11, 12, 13, 14]);
+assert.deepEqual(basicStates, [0, 3, 6, 8, 9, 10, 11, 12, 13, 14, 15]);
 verifyBlock(join, 'Join us');
 const nodes = {};
 for (const match of html.matchAll(/\sid="([^"]+)"/g)) {
@@ -65,19 +64,17 @@ function load(file, expose) {
 const week = load('weekly-card', `
   form = { elements: { namedItem: name => byId(name) }, querySelector: () => null };
   addDialog = byId('wcAddDialog');
-  ['channels','tags'].forEach(kind => { pickers[kind] = { row: {}, close() {} }; });
+  ['tags'].forEach(kind => { pickers[kind] = { row: {}, close() {} }; });
   window.test = { syncLimits, syncLongTerm, validate, pickers };
 `);
-nodes.wcAgentMode = { value: 'includeChannel' };
 nodes.wcTagMode = { value: 'exclude' };
 nodes.weeklyCardName.value = 'Weekly Card';
 week.syncLimits();
-assert.equal(week.pickers.channels.row.hidden, false);
 assert.equal(week.pickers.tags.row.hidden, false);
 assert.equal(nodes.wcDeviceField.hidden, true);
 week.validate();
-assert.match(nodes.weeklyCardError.textContent, /渠道/);
-nodes.wcAgentMode.value = nodes.wcTagMode.value = 'unlimited';
+assert.match(nodes.weeklyCardError.textContent, /标签/);
+nodes.wcTagMode.value = 'unlimited';
 nodes.wcDeviceEnabled.checked = true;
 week.syncLimits();
 assert.equal(nodes.wcDeviceLimit.disabled, false);

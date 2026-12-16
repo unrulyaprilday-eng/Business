@@ -11,13 +11,12 @@
     ["sports", "体育 - Sports"]
   ];
   var pickerDefinitions = {
-    channels: { title: "选择渠道", summary: "dcChannelsSummary", placeholder: "请选择渠道" },
     tags: { title: "选择用户标签", summary: "dcTagsSummary", placeholder: "请选择用户标签" },
     wagerGames: { title: "选择打码适用游戏类型", summary: "dcWagerGamesSummary", placeholder: "请选择游戏类型" },
     additionalGames: { title: "选择附加打码游戏", summary: "dcAdditionalGamesSummary", placeholder: "请选择游戏" },
     excludedGames: { title: "选择排除打码游戏", summary: "dcExcludedGamesSummary", placeholder: "请选择游戏" }
   };
-  var selections = { channels: [], tags: [], wagerGames: [], additionalGames: [], excludedGames: [] };
+  var selections = { tags: [], wagerGames: [], additionalGames: [], excludedGames: [] };
   var imageData = { en: "", pt: "", es: "" };
   var pickerType = "";
   var pickerDraft = [];
@@ -46,18 +45,6 @@
     var selected = Array.prototype.find.call(document.querySelectorAll('input[name="' + name + '"]'), function (input) { return input.value === String(value); });
     if (selected) { selected.checked = true; }
   }
-  function getChannels() {
-    try {
-      var config = JSON.parse(window.localStorage.getItem("business.channel-management.v1") || "null");
-      if (config && Array.isArray(config.channels)) {
-        var stored = config.channels.filter(function (item) { return item && item.id != null && item.name && item.status !== "disabled"; }).map(function (item) {
-          return [String(item.id), String(item.name) + (item.code ? "（" + item.code + "）" : "")];
-        });
-        return stored;
-      }
-    } catch (error) { return []; }
-    return [];
-  }
   function getTags() {
     try {
       var store = window.MemberTagStore;
@@ -68,7 +55,6 @@
     } catch (error) { return []; }
   }
   function getOptions(type) {
-    if (type === "channels") { return getChannels(); }
     if (type === "tags") { return getTags(); }
     return gameOptions.slice();
   }
@@ -89,9 +75,7 @@
     if (trigger) { trigger.setAttribute("aria-label", labels.length ? "已选择 " + labels.length + " 项：" + labels.join("、") : definition.placeholder); }
   }
   function syncAudience() {
-    var agentMode = checkedRadio("dcAgentMode");
     var tagMode = checkedRadio("dcTagMode");
-    byId("dcChannelField").hidden = !agentMode || agentMode === "unlimited";
     byId("dcTagField").hidden = !tagMode || tagMode === "unlimited";
   }
   function setError(message) {
@@ -234,7 +218,6 @@
       enabled: byId("dcEnabled").checked,
       longTerm: false,
       sort: "0",
-      agentMode: checkedRadio("dcAgentMode"),
       tagMode: checkedRadio("dcTagMode"),
       kyc: checkedRadio("dcKyc"),
       ipLimit: byId("dcIpLimit").value,
@@ -293,7 +276,6 @@
     if (source.enabled != null) { byId("dcEnabled").checked = source.enabled; }
     if (source.deviceLimit != null) { byId("dcDeviceLimit").checked = source.deviceLimit; }
     if (source.kyc) { setRadio("dcKyc", source.kyc); }
-    if (source.agentMode) { setRadio("dcAgentMode", source.agentMode); }
     if (source.tagMode) { setRadio("dcTagMode", source.tagMode); }
     if (source.depositRequired) { setRadio("dcDepositRequired", source.depositRequired); }
     if (source.guidePopup) { setRadio("dcGuidePopup", source.guidePopup); }
@@ -303,7 +285,7 @@
     if (source.selections) {
       Object.keys(selections).forEach(function (type) { selections[type] = Array.isArray(source.selections[type]) ? source.selections[type].map(String) : []; });
     }
-    ["channels", "tags", "wagerGames", "additionalGames", "excludedGames"].forEach(syncSummary);
+    ["tags", "wagerGames", "additionalGames", "excludedGames"].forEach(syncSummary);
     var one = source.wheelOne || {};
     if (one.free != null) { byId("dcWheelOneFree").value = one.free; }
     var two = source.wheelTwo || {};
@@ -335,7 +317,6 @@
     if (!record.title.trim()) { errors.push("请填写活动标题。"); }
     if (!record.startTime || !record.endTime) { errors.push("请设置活动开始和结束时间。"); }
     else if (record.startTime > record.endTime) { errors.push("活动结束时间不能早于开始时间。"); }
-    if (record.agentMode !== "unlimited" && !record.selections.channels.length) { errors.push("选择代理限制后至少选择一个渠道。"); }
     if (record.tagMode !== "unlimited" && !record.selections.tags.length) { errors.push("选择用户标签限制后至少选择一个用户标签。"); }
     if (!record.apps.length) { errors.push("参与活动 APP 至少保留一个端。"); }
     if (window.ActivityAppTypes && !window.ActivityAppTypes.isValid(record.appType)) { errors.push("请选择有效的 APP 类型。"); }
@@ -441,7 +422,7 @@
       });
     });
     byId("dcForm").addEventListener("scroll", updateNav);
-    Array.prototype.forEach.call(document.querySelectorAll('input[name="dcAgentMode"], input[name="dcTagMode"]'), function (input) {
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="dcTagMode"]'), function (input) {
       input.addEventListener("change", function () { syncAudience(); setError(""); });
     });
     ["dcEnabled", "dcDeviceLimit"].forEach(function (id) {

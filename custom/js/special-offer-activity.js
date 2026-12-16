@@ -18,7 +18,6 @@
     { id: 'lottery-games', name: '彩票' },
     { id: 'blockchain-games', name: '区块链' }
   ];
-  var CHANNEL_CONFIG_KEY = 'business.channel-management.v1';
   var SUPPORTED_LOCALES = [
     { value: 'en', label: 'English' },
     { value: 'pt', label: 'Português' },
@@ -29,9 +28,9 @@
   var original = null;
   var draftActivityId = '';
   var invalidEdit = false;
-  var selection = { channels: [], tags: [], games: ['slot-games', 'live-games'] };
-  var selectionCatalog = { channels: [], tags: [], games: GAME_OPTIONS.slice() };
-  var restrictionModes = { agent: 'unlimited', tags: 'unlimited' };
+  var selection = { tags: [], games: ['slot-games', 'live-games'] };
+  var selectionCatalog = { tags: [], games: GAME_OPTIONS.slice() };
+  var restrictionModes = { tags: 'unlimited' };
   var activeLocale = 'en';
   var languageDrafts = Object.create(null);
   var pendingLocaleImages = Object.create(null);
@@ -277,9 +276,6 @@
     if (!/^\d+$/.test(String(record.sort)) || !Number.isSafeInteger(Number(record.sort)) || Number(record.sort) < 0) {
       return { message: '活动排序须为不小于 0 的整数。', target: byId('specialPackSort') };
     }
-    if (record.agentRestriction.mode !== 'unlimited' && !record.agentRestriction.targets.length) {
-      return { message: '请选择代理限制对应的渠道。', target: byId('specialPackChannelsTrigger') };
-    }
     if (record.userTagRestriction.mode !== 'unlimited' && !record.userTagRestriction.tags.length) {
       return { message: '请选择用户标签限制对应的用户标签。', target: byId('specialPackTagsTrigger') };
     }
@@ -349,7 +345,6 @@
       template: '特惠礼包',
       status: status ? status.value : 'enabled',
       enabled: Boolean(status && status.value === 'enabled'),
-      agentRestriction: { mode: restrictionModes.agent, targets: selection.channels.slice() },
       userTagRestriction: { mode: tagMode, tags: selection.tags.slice() },
       audience: { mode: tagMode === 'unlimited' ? 'all' : tagMode, tagIds: selection.tags.slice() },
       participationApps: selectedApps,
@@ -365,7 +360,7 @@
       title: englishContent.title.trim(),
       sort: byId('specialPackSort').value.trim()
     });
-    ['name', 'startTime', 'endTime', 'endTimeFallback', 'longTerm', 'wagerMultiple', 'rewardTarget', 'currency', 'appType',
+    ['agentRestriction', 'name', 'startTime', 'endTime', 'endTimeFallback', 'longTerm', 'wagerMultiple', 'rewardTarget', 'currency', 'appType',
       'sameIpOnce', 'sameWithdrawalAccountOnce', 'bannerImage', 'detailImage', 'descriptionHtml'].forEach(function (key) { delete record[key]; });
     return record;
   }
@@ -476,7 +471,7 @@
     return option ? option.name : String(id) + '（当前不可用）';
   }
   function selectionIds(kind) {
-    var prefix = kind === 'channels' ? 'specialPackChannels' : kind === 'tags' ? 'specialPackTags' : 'specialPackGames';
+    var prefix = kind === 'tags' ? 'specialPackTags' : 'specialPackGames';
     return { field: prefix + 'Field', trigger: prefix + 'Trigger', summary: prefix + 'Summary', dropdown: prefix + 'Dropdown', search: prefix + 'Search', options: prefix + 'Options' };
   }
   function renderSelection(kind) {
@@ -505,7 +500,7 @@
     var ids = selectionIds(kind);
     var names = selection[kind].map(function (id) { return selectionLabel(kind, id); });
     var summary = byId(ids.summary), trigger = byId(ids.trigger);
-    var placeholder = kind === 'channels' ? '请选择渠道' : kind === 'tags' ? '请选择用户标签' : '请选择游戏';
+    var placeholder = kind === 'tags' ? '请选择用户标签' : '请选择游戏';
     summary.textContent = !names.length ? placeholder : names.length <= 2 ? names.join('、') : names.slice(0, 2).join('、') + ' 等 ' + names.length + ' 项';
     trigger.setAttribute('aria-label', names.length ? '已选择 ' + names.length + ' 项：' + names.join('、') : summary.textContent);
   }
@@ -524,15 +519,10 @@
     }
   }
   function syncRestrictionFields() {
-    var agent = document.querySelector('input[name="specialPackAgentMode"]:checked');
     var tags = document.querySelector('input[name="specialPackAudienceMode"]:checked');
-    restrictionModes.agent = agent ? agent.value : 'unlimited';
     restrictionModes.tags = tags ? (tags.value === 'all' ? 'unlimited' : tags.value) : 'unlimited';
-    var needsChannels = restrictionModes.agent !== 'unlimited';
     var needsTags = restrictionModes.tags !== 'unlimited';
-    byId('specialPackChannelsField').hidden = !needsChannels;
     byId('specialPackTagsField').hidden = !needsTags;
-    if (!needsChannels) { closeSelection('channels'); }
     if (!needsTags) { closeSelection('tags'); }
   }
   function setField(id, value) { byId(id).value = value == null ? '' : String(value); }
@@ -544,10 +534,6 @@
     setField('specialPackSort', original.sort == null ? '0' : original.sort);
     var status = original.status === 'disabled' || original.status === '关闭' || original.enabled === false ? 'disabled' : 'enabled';
     all('input[name="specialPackStatus"]').forEach(function (input) { input.checked = input.value === status; });
-    var agentRestriction = original.agentRestriction || { mode: 'unlimited', targets: [] };
-    restrictionModes.agent = ['unlimited', 'excludeChannel', 'includeChannel'].indexOf(agentRestriction.mode) >= 0 ? agentRestriction.mode : 'unlimited';
-    all('input[name="specialPackAgentMode"]').forEach(function (input) { input.checked = input.value === restrictionModes.agent; });
-    selection.channels = Array.isArray(agentRestriction.targets) ? agentRestriction.targets.map(String) : [];
     var tagRestriction = original.userTagRestriction || original.audience || { mode: 'unlimited', tags: [], tagIds: [] };
     restrictionModes.tags = tagRestriction.mode === 'all' || tagRestriction.mode === 'unlimited' || !tagRestriction.mode ? 'unlimited' : tagRestriction.mode;
     all('input[name="specialPackAudienceMode"]').forEach(function (input) { input.checked = input.value === (restrictionModes.tags === 'unlimited' ? 'all' : restrictionModes.tags); });
@@ -566,18 +552,10 @@
     var store = window.MemberTagStore;
     var tags = [];
     try { tags = store && typeof store.getTags === 'function' ? store.getTags() : []; } catch (error) { tags = []; }
-    var channels = [];
-    try {
-      var config = JSON.parse(window.localStorage.getItem(CHANNEL_CONFIG_KEY) || 'null');
-      channels = config && Array.isArray(config.channels) ? config.channels.filter(function (channel) {
-        return channel && typeof channel.id === 'string' && typeof channel.name === 'string' && channel.status !== 'disabled';
-      }).map(function (channel) { return { id: String(channel.id), name: channel.name + (channel.code ? '（' + channel.code + '）' : '') }; }) : [];
-    } catch (error) { channels = []; }
-    selectionCatalog.channels = channels;
     selectionCatalog.tags = Array.isArray(tags) ? tags.filter(function (tag) {
       return tag && typeof tag.id === 'string' && typeof tag.name === 'string' && tag.enabled !== false;
     }).map(function (tag) { return { id: String(tag.id), name: tag.name }; }) : [];
-    ['channels', 'tags', 'games'].forEach(function (kind) { updateSelectionSummary(kind); renderSelection(kind); });
+    ['tags', 'games'].forEach(function (kind) { updateSelectionSummary(kind); renderSelection(kind); });
   }
   function resetTierDraft(key) {
     ['paid', 'bonus', 'wagerMultiple'].forEach(function (field) {
@@ -632,13 +610,12 @@
     device.addEventListener('change', syncDevice);
     syncDevice();
     bindLocaleContent();
-    ['channels', 'tags', 'games'].forEach(function (kind) {
+    ['tags', 'games'].forEach(function (kind) {
       var ids = selectionIds(kind), trigger = byId(ids.trigger);
       trigger.addEventListener('click', function () { openSelection(kind); });
       byId(ids.search).addEventListener('input', function () { renderSelection(kind); });
       document.querySelector('[data-sp-select-done="' + kind + '"]').addEventListener('click', function () { closeSelection(kind); trigger.focus(); });
     });
-    all('input[name="specialPackAgentMode"]').forEach(function (input) { input.addEventListener('change', syncRestrictionFields); });
     all('input[name="specialPackAudienceMode"]').forEach(function (input) { input.addEventListener('change', syncRestrictionFields); });
     form.addEventListener('input', function (event) {
       var field = event.target.getAttribute('data-sp-tier-field');
@@ -692,10 +669,10 @@
       }
     });
     document.addEventListener('click', function (event) {
-      if (!event.target.closest('.sp-multiselect')) { ['channels', 'tags', 'games'].forEach(closeSelection); }
+      if (!event.target.closest('.sp-multiselect')) { ['tags', 'games'].forEach(closeSelection); }
     });
     document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape') { ['channels', 'tags', 'games'].forEach(closeSelection); }
+      if (event.key === 'Escape') { ['tags', 'games'].forEach(closeSelection); }
     });
     ['u4', 'u5', 'u1'].forEach(function (id, index) {
       var control = byId(id); if (!control) { return; }

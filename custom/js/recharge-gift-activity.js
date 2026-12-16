@@ -58,8 +58,8 @@
     function setSelected(name, value) {
       each(document.querySelectorAll('input[name="' + field(name) + '"]'), function (input) { input.checked = input.value === value; });
     }
-    var selection = { Members: ['全体用户'], Channels: [], Tags: [] };
-    var nouns = { Channels: '渠道', Tags: '用户标签', Members: '适用人群' };
+    var selection = { Members: ['全体用户'], Tags: [] };
+    var nouns = { Tags: '用户标签', Members: '适用人群' };
     var currentPicker, draft, choices, onConfirm;
     function catalog(kind) {
       if (kind === 'Members') {
@@ -67,16 +67,11 @@
         return members.map(function (name) { return { id: name, name: name }; });
       }
       try {
-        var channels = kind === 'Channels';
-        var raw = channels && window.localStorage.getItem('business.channel-management.v1');
-        if (channels && raw === null) {
-          return window.activityChannelDefaults().map(function (pair) { return { id: pair[0], name: pair[1] }; });
-        }
-        var items = channels ? JSON.parse(raw).channels : window.MemberTagStore.getTags();
+        var items = window.MemberTagStore.getTags();
         return (items || []).filter(function (item) {
           return item && item.id != null && item.name && item.enabled !== false && item.status !== 'disabled';
         }).map(function (item) {
-          return { id: String(item.id), name: item.name + (channels && item.code ? '（' + item.code + '）' : '') };
+          return { id: String(item.id), name: item.name };
         });
       } catch (error) { return []; }
     }
@@ -131,7 +126,7 @@
         }
       });
       byId('rgSearch').value = '';
-      byId('rgSearch').placeholder = kind === 'Channels' ? '搜索渠道名称或编码' : '搜索' + nouns[kind];
+      byId('rgSearch').placeholder = '搜索' + nouns[kind];
       modal(nouns[kind], '', readOnly ? '' : '确定', function () {
         selection[kind] = Array.from(draft);
         summary(kind);
@@ -141,7 +136,6 @@
     }
     function syncForm() {
       if (!bonus) { byId('rechargeGiftAmountSection').disabled = readOnly || storageFailed; }
-      byId('rgChannelsField').hidden = selected('rechargeGiftAgent') === 'unlimited';
       byId('rgTagsField').hidden = selected('rechargeGiftTag') === 'unlimited';
       var longTerm = byId('rgLongTerm').checked;
       byId('rechargeGiftEnd').disabled = readOnly || longTerm;
@@ -164,12 +158,12 @@
       record.visible = !original || original.visible !== false;
       delete record.rewardTarget;
       record.turnoverGameType = byId('rechargeGiftGameType').value;
-      record.agentRestriction = { mode: selected('rechargeGiftAgent'), targets: selection.Channels.slice() };
+      delete record.agentRestriction;
       record.userTagRestriction = { mode: selected('rechargeGiftTag'), tags: selection.Tags.slice() };
       record.participationApps = Array.from(document.querySelectorAll('input[name="' + field('rgApp') + '"]:checked'), function (input) { return input.value; });
       record.sameDeviceEnabled = byId('rgDevice').checked;
       record.appType = byId('rgAppType').value;
-      record.claimMode = selected('rechargeGiftClaim');
+      record.claimMode = bonus ? 'immediate' : 'manual';
       record.firstRechargeOnly = byId('rechargeGiftFirst').checked;
       record.ipOnce = byId('rechargeGiftIp').checked;
       if (bonus) {
@@ -242,7 +236,6 @@
       if (!record.title) { return fail('请输入活动标题。', byId('rechargeGiftTitle')); }
       if (!byId('rechargeGiftForm').reportValidity()) { return; }
       if (!record.longTerm && record.endTime <= record.startTime) { return fail('结束时间必须晚于开始时间。', byId('rechargeGiftEnd')); }
-      if (record.agentRestriction.mode !== 'unlimited' && !selection.Channels.length) { return fail('请至少选择一个渠道。', byId('rgChannelsSummary').parentNode); }
       if (record.userTagRestriction.mode !== 'unlimited' && !selection.Tags.length) { return fail('请至少选择一个用户标签。', byId('rgTagsSummary').parentNode); }
       if (!record.participationApps.length) { return fail('请至少选择一个参与活动 APP。', document.querySelector('[name="' + field('rgApp') + '"]')); }
       if (!window.ActivityAppTypes.isValid(record.appType)) { return fail('请重新选择 APP 类型。', byId('rgAppType')); }
@@ -292,12 +285,8 @@
       byId('rechargeGiftIp').checked = Boolean(original.ipOnce);
       byId('rgDevice').checked = Boolean(original.sameDeviceEnabled);
       setSelected('rechargeGiftStatus', original.enabled === false ? 'disabled' : 'enabled');
-      setSelected('rechargeGiftClaim', original.claimMode || 'immediate');
-      var agent = original.agentRestriction || {};
       var tag = original.userTagRestriction || {};
-      setSelected('rechargeGiftAgent', agent.mode || 'unlimited');
       setSelected('rechargeGiftTag', tag.mode || 'unlimited');
-      selection.Channels = (agent.targets || []).map(String);
       selection.Tags = (tag.tags || []).map(String);
       selection.Members = original.members || ['全体用户'];
       if (original.participationApps) {

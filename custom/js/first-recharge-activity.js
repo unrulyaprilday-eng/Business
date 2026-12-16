@@ -3,7 +3,6 @@
 
   var FIRST_RECHARGE_STORAGE_KEY = "promoFirstRechargeActivities";
   var NEW_USER_GIFT_STORAGE_KEY = "promoNewUserGiftActivities";
-  var CHANNEL_CONFIG_KEY = "business.channel-management.v1";
   var ACTIVITY_TYPE = "首充奖励";
   var NEW_USER_GIFT_TYPE = "新客礼包";
   var DEFAULT_ID = "welcome-tiered-first-charge";
@@ -27,9 +26,9 @@
   var activeLocale = "en";
   var localizedDrafts = Object.create(null);
   var pendingLocaleImages = Object.create(null);
-  var selection = { channels: [], tags: [] };
-  var selectionCatalog = { channels: [], tags: [] };
-  var restrictionModes = { agent: "unlimited", tags: "unlimited" };
+  var selection = { tags: [] };
+  var selectionCatalog = { tags: [] };
+  var restrictionModes = { tags: "unlimited" };
 
   function currentActivityType() {
     if (query.has("newUserGiftId") || query.get("template") === NEW_USER_GIFT_TYPE ||
@@ -82,7 +81,6 @@
       enabled: true,
       gameTypes: GAME_TYPES.slice(),
       participation: { mode: "all", vipLevels: [] },
-      agentRestriction: { mode: "unlimited", targets: [] },
       userTagRestriction: { mode: "unlimited", tags: [] },
       participationApps: ["ios", "android", "pc"],
       sameDeviceEnabled: false,
@@ -320,14 +318,6 @@
       remove.setAttribute("aria-label", "删除" + label);
     });
   }
-  function savedChannelOptions() {
-    try {
-      var config = JSON.parse(window.localStorage.getItem(CHANNEL_CONFIG_KEY) || "null");
-      return config && Array.isArray(config.channels) ? config.channels.filter(function (channel) {
-        return channel && typeof channel.id === "string" && typeof channel.name === "string" && channel.status !== "disabled" && channel.enabled !== false;
-      }).map(function (channel) { return { id: String(channel.id), name: channel.name + (channel.code ? "（" + channel.code + "）" : "") }; }) : [];
-    } catch (error) { return []; }
-  }
   function savedTagOptions() {
     try {
       var store = window.MemberTagStore;
@@ -342,10 +332,10 @@
   }
   function updateSelectionSummary(kind) {
     var labels = selectionLabels(kind);
-    byId(kind === "channels" ? "firstRechargeChannelsSummary" : "firstRechargeTagsSummary").textContent = labels.length ? labels.join("、") : (kind === "channels" ? "请选择渠道" : "请选择用户标签");
+    byId("firstRechargeTagsSummary").textContent = labels.length ? labels.join("、") : ("请选择用户标签");
   }
   function renderSelectionOptions(kind, queryText) {
-    var container = byId(kind === "channels" ? "firstRechargeChannelsOptions" : "firstRechargeTagsOptions");
+    var container = byId("firstRechargeTagsOptions");
     var term = String(queryText || "").trim().toLowerCase();
     var options = selectionCatalog[kind].slice();
     selection[kind].forEach(function (id) {
@@ -355,7 +345,7 @@
     container.replaceChildren();
     if (!options.length) {
       var empty = document.createElement("p"); empty.className = "fr-empty-selection";
-      empty.textContent = selectionCatalog[kind].length ? "没有匹配的选项。" : (kind === "channels" ? "渠道管理暂无可用渠道。" : "用户标签管理暂无可用标签。");
+      empty.textContent = selectionCatalog[kind].length ? "没有匹配的选项。" : ("用户标签管理暂无可用标签。");
       container.appendChild(empty); return;
     }
     options.forEach(function (item) {
@@ -366,12 +356,12 @@
     });
   }
   function closeSelection(kind) {
-    var suffix = kind === "channels" ? "Channels" : "Tags";
+    var suffix = "Tags";
     byId("firstRecharge" + suffix + "Dropdown").hidden = true;
     byId("firstRecharge" + suffix + "Trigger").setAttribute("aria-expanded", "false");
   }
   function openSelection(kind) {
-    var suffix = kind === "channels" ? "Channels" : "Tags";
+    var suffix = "Tags";
     var dropdown = byId("firstRecharge" + suffix + "Dropdown");
     dropdown.hidden = !dropdown.hidden;
     byId("firstRecharge" + suffix + "Trigger").setAttribute("aria-expanded", String(!dropdown.hidden));
@@ -381,11 +371,8 @@
     }
   }
   function syncRestrictionFields() {
-    restrictionModes.agent = radioValue("firstRechargeAgentMode", "unlimited");
     restrictionModes.tags = radioValue("firstRechargeTagMode", "unlimited");
-    byId("firstRechargeChannelsField").hidden = restrictionModes.agent === "unlimited";
     byId("firstRechargeTagsField").hidden = restrictionModes.tags === "unlimited";
-    if (restrictionModes.agent === "unlimited") { closeSelection("channels"); }
     if (restrictionModes.tags === "unlimited") { closeSelection("tags"); }
   }
   function syncParticipants() {
@@ -433,9 +420,7 @@
     if (!record.participation || typeof record.participation !== "object") { record.participation = { mode: "all", vipLevels: [] }; }
     if (!Array.isArray(record.gameTypes)) { record.gameTypes = GAME_TYPES.slice(); }
     if (!Array.isArray(record.participationApps)) { record.participationApps = ["ios", "android", "pc"]; }
-    if (!record.agentRestriction || typeof record.agentRestriction !== "object") { record.agentRestriction = { mode: "unlimited", targets: [] }; }
     if (!record.userTagRestriction || typeof record.userTagRestriction !== "object") { record.userTagRestriction = { mode: "unlimited", tags: [] }; }
-    if (!Array.isArray(record.agentRestriction.targets)) { record.agentRestriction.targets = []; }
     if (!Array.isArray(record.userTagRestriction.tags)) { record.userTagRestriction.tags = Array.isArray(record.userTagRestriction.tagIds) ? record.userTagRestriction.tagIds : []; }
     var appType = record.appType || (Array.isArray(record.appTypes) ? record.appTypes[0] : "") || "";
     record.appTypes = appType ? [String(appType)] : [];
@@ -470,11 +455,8 @@
     all('[data-fr-game]').forEach(function (input) { input.checked = record.gameTypes.indexOf(input.getAttribute("data-fr-game")) >= 0; });
     byId("firstRechargeAllMembers").checked = record.participation.mode === "all" || !Array.isArray(record.participation.vipLevels) || !record.participation.vipLevels.length;
     all('[data-fr-vip]').forEach(function (input) { input.checked = (record.participation.vipLevels || []).indexOf(input.getAttribute("data-fr-vip")) >= 0; });
-    restrictionModes.agent = ["unlimited", "excludeChannel", "includeChannel"].indexOf(record.agentRestriction.mode) >= 0 ? record.agentRestriction.mode : "unlimited";
     restrictionModes.tags = ["unlimited", "exclude", "include"].indexOf(record.userTagRestriction.mode) >= 0 ? record.userTagRestriction.mode : "unlimited";
-    setRadioValue("firstRechargeAgentMode", restrictionModes.agent);
     setRadioValue("firstRechargeTagMode", restrictionModes.tags);
-    selection.channels = record.agentRestriction.targets.map(String);
     selection.tags = record.userTagRestriction.tags.map(String);
     all('[data-fr-app]').forEach(function (input) { input.checked = record.participationApps.indexOf(input.getAttribute("data-fr-app")) >= 0; });
     byId("firstRechargeSameDeviceEnabled").checked = record.sameDeviceEnabled === true;
@@ -484,7 +466,7 @@
     if (typeof record.descriptionHtml === "string") { byId("firstRechargeDescription").innerHTML = sanitizeDescription(record.descriptionHtml); }
     renderTiers(record.tiers);
     syncRestrictionFields(); syncParticipants(); syncLongTerm(); syncPackageMode(); syncCycleFields(); updateDescriptionCount();
-    ["channels", "tags"].forEach(function (kind) { updateSelectionSummary(kind); renderSelectionOptions(kind, ""); });
+    ["tags"].forEach(function (kind) { updateSelectionSummary(kind); renderSelectionOptions(kind, ""); });
   }
   function loadRecord() {
     try {
@@ -536,7 +518,7 @@
     record.gameTypes = gameTypes;
     record.wagerGames = gameTypes;
     record.participation = { mode: byId("firstRechargeAllMembers").checked ? "all" : "vip", vipLevels: vipLevels };
-    record.agentRestriction = { mode: restrictionModes.agent, targets: selection.channels.slice() };
+    delete record.agentRestriction;
     record.userTagRestriction = { mode: restrictionModes.tags, tags: selection.tags.slice() };
     record.participationApps = checkedValues('[data-fr-app]:checked', "data-fr-app");
     record.sameDeviceEnabled = byId("firstRechargeSameDeviceEnabled").checked;
@@ -588,7 +570,6 @@
     }
     if (!record.gameTypes.length) { return { message: "至少选择一种打码适用游戏类型。", control: document.querySelector('[data-fr-game]') }; }
     if (record.participation.mode !== "all" && !record.participation.vipLevels.length) { return { message: "请选择至少一个参与 VIP 等级。", control: document.querySelector('[data-fr-vip]') }; }
-    if (record.agentRestriction.mode !== "unlimited" && !record.agentRestriction.targets.length) { return { message: "选择代理限制后至少选择一个渠道。", control: byId("firstRechargeChannelsTrigger") }; }
     if (record.userTagRestriction.mode !== "unlimited" && !record.userTagRestriction.tags.length) { return { message: "选择标签限制后至少选择一个用户标签。", control: byId("firstRechargeTagsTrigger") }; }
     if (!record.participationApps.length) { return { message: "至少保留一个可参与活动的 APP 端。", control: document.querySelector('[data-fr-app]') }; }
     if (record.appTypes.length > 1 || !window.ActivityAppTypes.isValid(record.appType)) { return { message: "请选择有效的 APP 类型。", control: byId("firstRechargeAppType") }; }
@@ -655,9 +636,8 @@
     if (event.currentTarget.id === "u4") { save(); } else { goBack(); }
   }
   function prepareSelectionCatalog() {
-    selectionCatalog.channels = savedChannelOptions();
     selectionCatalog.tags = savedTagOptions();
-    ["channels", "tags"].forEach(function (kind) { updateSelectionSummary(kind); renderSelectionOptions(kind, ""); });
+    ["tags"].forEach(function (kind) { updateSelectionSummary(kind); renderSelectionOptions(kind, ""); });
   }
   function ready(callback) {
     if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", callback); return; }
@@ -676,11 +656,11 @@
     byId("firstRechargeLimitHours").addEventListener("input", function () { showError(""); });
     byId("firstRechargeResetCycle").addEventListener("change", function () { showError(""); });
     all('input[name="firstRechargePackageMode"]').forEach(function (input) { input.addEventListener("change", syncPackageMode); });
-    all('input[name="firstRechargeAgentMode"], input[name="firstRechargeTagMode"]').forEach(function (input) { input.addEventListener("change", syncRestrictionFields); });
+    all('input[name="firstRechargeTagMode"]').forEach(function (input) { input.addEventListener("change", syncRestrictionFields); });
     all('[data-fr-vip]').forEach(function (input) { input.addEventListener("change", function () { if (input.checked) { byId("firstRechargeAllMembers").checked = false; syncParticipants(); } }); });
     all('[data-fr-app], [data-fr-game]').forEach(function (input) { input.addEventListener("change", function () { showError(""); }); });
-    ["channels", "tags"].forEach(function (kind) {
-      var suffix = kind === "channels" ? "Channels" : "Tags";
+    ["tags"].forEach(function (kind) {
+      var suffix = "Tags";
       byId("firstRecharge" + suffix + "Trigger").addEventListener("click", function () { openSelection(kind); });
       byId("firstRecharge" + suffix + "Search").addEventListener("input", function () { renderSelectionOptions(kind, this.value); });
       byId("firstRecharge" + suffix + "Options").addEventListener("change", function (event) {
@@ -693,8 +673,8 @@
       });
     });
     document.addEventListener("click", function (event) {
-      ["channels", "tags"].forEach(function (kind) {
-        var suffix = kind === "channels" ? "Channels" : "Tags";
+      ["tags"].forEach(function (kind) {
+        var suffix = "Tags";
         var dropdown = byId("firstRecharge" + suffix + "Dropdown");
         if (!dropdown.hidden && !dropdown.parentNode.contains(event.target)) { closeSelection(kind); }
       });

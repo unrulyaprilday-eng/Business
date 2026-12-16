@@ -2,7 +2,6 @@
   "use strict";
 
   var STORAGE_KEY = "promoRewardWheelActivities";
-  var CHANNEL_CONFIG_KEY = "business.channel-management.v1";
   var COUPON_STORAGE_KEY = "business-ticket-coupons-v1";
   var query = new URLSearchParams(window.location.search);
   var editId = query.get("rewardWheelId");
@@ -16,8 +15,8 @@
   var taskTemplate;
   var giftTemplate;
   var prizeTemplate;
-  var selection = { channels: [], tags: [] };
-  var catalog = { channels: [], tags: [] };
+  var selection = { tags: [] };
+  var catalog = { tags: [] };
   var couponCatalog = [];
   var localeDrafts = { en: "", pt: "", es: "" };
   var activeLocale = "en";
@@ -163,14 +162,6 @@
     endTime.disabled = longTerm.checked;
     endTime.required = !longTerm.checked;
   }
-  function sharedChannels() {
-    try {
-      var config = JSON.parse(window.localStorage.getItem(CHANNEL_CONFIG_KEY) || "null");
-      return config && Array.isArray(config.channels) ? config.channels.filter(function (item) {
-        return item && typeof item.id === "string" && typeof item.name === "string" && item.status !== "disabled" && item.enabled !== false;
-      }).map(function (item) { return { id: String(item.id), name: item.name + (item.code ? "（" + item.code + "）" : "") }; }) : [];
-    } catch (error) { return []; }
-  }
   function sharedTags() {
     try {
       var store = window.MemberTagStore;
@@ -185,12 +176,12 @@
     return found ? found.name : id + "（当前不可用）";
   }
   function selectionSummary(kind) {
-    var suffix = kind === "channels" ? "Channels" : "Tags";
+    var suffix = "Tags";
     var labels = selection[kind].map(function (id) { return optionName(kind, id); });
-    byId("pw" + suffix + "Summary").textContent = labels.length ? labels.join("、") : (kind === "channels" ? "请选择渠道" : "请选择用户标签");
+    byId("pw" + suffix + "Summary").textContent = labels.length ? labels.join("、") : ("请选择用户标签");
   }
   function renderPicker(kind, queryText) {
-    var suffix = kind === "channels" ? "Channels" : "Tags";
+    var suffix = "Tags";
     var list = byId("pw" + suffix + "Options");
     var term = String(queryText || "").trim().toLowerCase();
     var options = catalog[kind].slice();
@@ -201,7 +192,7 @@
     list.replaceChildren();
     if (!options.length) {
       var empty = document.createElement("p");
-      empty.textContent = catalog[kind].length ? "没有匹配的选项。" : (kind === "channels" ? "渠道管理暂无可用渠道。" : "用户标签管理暂无可用标签。");
+      empty.textContent = catalog[kind].length ? "没有匹配的选项。" : ("用户标签管理暂无可用标签。");
       list.appendChild(empty);
       return;
     }
@@ -218,16 +209,13 @@
     });
   }
   function closePicker(kind) {
-    var suffix = kind === "channels" ? "Channels" : "Tags";
+    var suffix = "Tags";
     byId("pw" + suffix + "Dropdown").hidden = true;
     byId("pw" + suffix + "Trigger").setAttribute("aria-expanded", "false");
   }
   function syncRestrictionFields() {
-    var agentMode = radioValue("pwAgentMode", "unlimited");
     var tagMode = radioValue("pwTagMode", "unlimited");
-    byId("pwChannelsField").hidden = agentMode === "unlimited";
     byId("pwTagsField").hidden = tagMode === "unlimited";
-    if (agentMode === "unlimited") { closePicker("channels"); }
     if (tagMode === "unlimited") { closePicker("tags"); }
   }
   function setPickerSelection(kind, values) {
@@ -536,19 +524,16 @@
   }
   function getAudience() {
     var apps = selectedValues("[data-pw-app]", "data-pw-app");
-    var agentMode = radioValue("pwAgentMode", "unlimited");
     var tagMode = radioValue("pwTagMode", "unlimited");
     var sameIp = byId("pwSameIpLimit").value.trim();
     var appType = byId("pwAppType").value;
     var error = null;
     if (!apps.length) { error = { message: "参与活动 APP 至少保留一个。", control: editor.querySelector("[data-pw-app]") }; }
-    if (!error && agentMode !== "unlimited" && !selection.channels.length) { error = { message: "选择代理限制模式后至少选择一个渠道。", control: byId("pwChannelsTrigger") }; }
     if (!error && tagMode !== "unlimited" && !selection.tags.length) { error = { message: "选择用户标签限制模式后至少选择一个标签。", control: byId("pwTagsTrigger") }; }
     if (!error && sameIp && (!/^\d+$/.test(sameIp) || !Number.isSafeInteger(Number(sameIp)) || Number(sameIp) < 1)) { error = { message: "同 IP 参与数量限制须为正整数，或留空表示不限制。", control: byId("pwSameIpLimit") }; }
     if (!error && window.ActivityAppTypes && !window.ActivityAppTypes.isValid(appType)) { error = { message: "请选择有效的 APP 类型。", control: byId("pwAppType") }; }
     if (error) { showError(error.message, error.control); return null; }
     return {
-      agentRestriction: { mode: agentMode, targets: selection.channels.slice() },
       userTagRestriction: { mode: tagMode, tags: selection.tags.slice() },
       participationApps: apps,
       kycRequired: byId("pwKycRequired").checked,
@@ -559,11 +544,8 @@
     };
   }
   function setAudience(record) {
-    var agent = record.agentRestriction || { mode: "unlimited", targets: [] };
     var tags = record.userTagRestriction || { mode: "unlimited", tags: [] };
-    setRadio("pwAgentMode", agent.mode || "unlimited");
     setRadio("pwTagMode", tags.mode || "unlimited");
-    setPickerSelection("channels", agent.targets || agent.channels || []);
     setPickerSelection("tags", tags.tags || []);
     all("[data-pw-app]", editor).forEach(function (input) {
       var values = Array.isArray(record.participationApps) ? record.participationApps : ["ios", "android", "pc"];
@@ -742,7 +724,6 @@
       longTerm: longTerm,
       durationHours: duration ? String(Number(duration)) : "",
       turnoverGameTypes: games,
-      agentRestriction: audience.agentRestriction,
       userTagRestriction: audience.userTagRestriction,
       participationApps: audience.participationApps,
       kycRequired: audience.kycRequired,
@@ -771,11 +752,9 @@
     window.location.href = "优惠活动列表.html?rewardWheelSaved=1";
   }
   function loadOptions() {
-    catalog.channels = sharedChannels();
     catalog.tags = sharedTags();
     couponCatalog = readCoupons();
     if (window.ActivityAppTypes) { window.ActivityAppTypes.populateSelect(byId("pwAppType"), ""); }
-    selectionSummary("channels");
     selectionSummary("tags");
   }
   function bind() {
@@ -803,12 +782,12 @@
     var legacyTemplate = byId("luckyWheelTemplate");
     if (legacyTemplate) { legacyTemplate.addEventListener("change", syncMode); }
     byId("pwLongTerm").addEventListener("change", syncLongTerm);
-    all('input[name="pwAgentMode"], input[name="pwTagMode"]').forEach(function (input) { input.addEventListener("change", syncRestrictionFields); });
+    all('input[name="pwTagMode"]').forEach(function (input) { input.addEventListener("change", syncRestrictionFields); });
     all("[data-pw-picker-done]").forEach(function (button) {
       button.addEventListener("click", function () { closePicker(button.getAttribute("data-pw-picker-done")); });
     });
-    ["channels", "tags"].forEach(function (kind) {
-      var suffix = kind === "channels" ? "Channels" : "Tags";
+    ["tags"].forEach(function (kind) {
+      var suffix = "Tags";
       byId("pw" + suffix + "Trigger").addEventListener("click", function () {
         var dropdown = byId("pw" + suffix + "Dropdown");
         dropdown.hidden = !dropdown.hidden;
@@ -871,7 +850,7 @@
       syncPrizeRows();
     });
     document.addEventListener("click", function (event) {
-      if (!event.target.closest(".rw-picker")) { closePicker("channels"); closePicker("tags"); }
+      if (!event.target.closest(".rw-picker")) { closePicker("tags"); }
     });
     all("[data-pw-locale]", form).forEach(function (button) {
       button.addEventListener("click", function () { switchLocale(button.getAttribute("data-pw-locale")); });

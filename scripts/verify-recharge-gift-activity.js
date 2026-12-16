@@ -118,8 +118,6 @@ function formHarness(search = '', initial = [], paymentRules) {
 }
 const create = formHarness();
 create.nodes.rgLongTerm.checked = true;
-create.api.setSelected('rechargeGiftAgent', 'includeChannel');
-create.api.selection.Channels.push('CH1001');
 create.api.syncForm();
 assert(create.nodes.rechargeGiftEnd.disabled);
 create.save();
@@ -144,8 +142,7 @@ edit.nodes.rechargeGiftDescription.innerHTML = '';
 edit.load();
 assert.equal(edit.nodes.rgIntro.value, 'Short intro');
 assert.equal(edit.nodes.rechargeGiftDescription.innerHTML, '<b>Detailed text</b>');
-assert(!edit.nodes.rgChannelsField.hidden);
-assert.equal(edit.api.selection.Channels[0], 'CH1001');
+assert.equal(edit.api.selection.Channels, undefined);
 edit.nodes.rechargeGiftAmountTiers.rows[1].querySelector('.rg-deposit-amount').value = 250;
 edit.api.setSelected('rechargeGiftStatus', 'disabled');
 edit.save();
@@ -161,14 +158,13 @@ assert.equal(legacy.nodes.rechargeGiftAmountTiers.rows[1].querySelector('.rg-mul
 const view = formHarness(editQuery + '&mode=view', [record]);
 view.load(); view.save();
 assert(view.nodes.rechargeGiftAmountSection.disabled && !view.nodes.rgModal.open);
-for (const invalid of ['time', 'duration', 'description', 'intro', 'members', 'channel', 'tag', 'apps', 'duplicate', 'incomplete', 'quota']) {
+for (const invalid of ['time', 'duration', 'description', 'intro', 'members', 'tag', 'apps', 'duplicate', 'incomplete', 'quota']) {
   const state = formHarness();
   if (invalid === 'duration') state.nodes.rgDuration.value = '0';
   if (invalid === 'description') state.nodes.rechargeGiftDescription.innerText = ' ';
   if (invalid === 'intro') state.nodes.rgIntro.value = ' ';
   if (invalid === 'time') state.nodes.rechargeGiftEnd.value = state.nodes.rechargeGiftStart.value;
   if (invalid === 'members') state.api.selection.Members = [];
-  if (invalid === 'channel') state.api.setSelected('rechargeGiftAgent', 'excludeChannel');
   if (invalid === 'tag') state.api.setSelected('rechargeGiftTag', 'include');
   if (invalid === 'apps') state.groups.rgApp.forEach(input => { input.checked = false; });
   if (invalid === 'duplicate') state.nodes.rechargeGiftAmountTiers.rows[1] = amountTier(100, 10);

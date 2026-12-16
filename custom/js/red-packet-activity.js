@@ -8,8 +8,8 @@
   var form = document.getElementById("redPacketConfigForm");
   var sessionRoot = document.getElementById("rpSessions");
   var recordMissing = false;
-  var selection = { channels: [], tags: [], agents: [], activeAgentTarget: "channels" };
-  var catalog = { channels: [], tags: [] };
+  var selection = { tags: [] };
+  var catalog = { tags: [] };
   var pendingSessionId = "";
   var pendingDeleteTrigger = null;
 
@@ -53,14 +53,6 @@
     byId("rpSaveStatus").textContent = message;
     byId("rpSaveStatus").hidden = !message;
   }
-  function sharedChannels() {
-    try {
-      var config = JSON.parse(window.localStorage.getItem("business.channel-management.v1") || "null");
-      return config && Array.isArray(config.channels) ? config.channels.filter(function (item) {
-        return item && item.id != null && item.name && item.status !== "disabled" && item.enabled !== false;
-      }).map(function (item) { return { id: String(item.id), name: String(item.name) + (item.code ? "（" + item.code + "）" : "") }; }) : [];
-    } catch (error) { return []; }
-  }
   function sharedTags() {
     try {
       var store = window.MemberTagStore;
@@ -73,7 +65,7 @@
   function pickerIds(kind) { return selection[kind]; }
   function pickerCatalog(kind) { return catalog[kind]; }
   function pickerNodes(kind) {
-    var suffix = kind === "channels" ? "Channels" : "Tags";
+    var suffix = "Tags";
     return { suffix: suffix, trigger: byId("rp" + suffix + "Trigger"), dropdown: byId("rp" + suffix + "Dropdown"), search: byId("rp" + suffix + "Search"), options: byId("rp" + suffix + "Options"), summary: byId("rp" + suffix + "Summary") };
   }
   function labelFor(kind, id) {
@@ -91,7 +83,7 @@
     nodes.options.replaceChildren();
     if (!options.length) {
       var empty = document.createElement("p");
-      empty.textContent = pickerCatalog(kind).length ? "没有匹配的选项。" : (kind === "channels" ? "渠道管理暂无可用渠道。" : "用户标签管理暂无可用标签。");
+      empty.textContent = pickerCatalog(kind).length ? "没有匹配的选项。" : ("用户标签管理暂无可用标签。");
       nodes.options.appendChild(empty);
     }
     options.forEach(function (item) {
@@ -109,7 +101,7 @@
   function updatePickerSummary(kind) {
     var nodes = pickerNodes(kind);
     var labels = pickerIds(kind).map(function (id) { return labelFor(kind, id); });
-    nodes.summary.textContent = labels.length ? (labels.length <= 2 ? labels.join("、") : labels.slice(0, 2).join("、") + " 等 " + labels.length + " 项") : (kind === "channels" ? "请选择渠道" : "请选择用户标签");
+    nodes.summary.textContent = labels.length ? (labels.length <= 2 ? labels.join("、") : labels.slice(0, 2).join("、") + " 等 " + labels.length + " 项") : ("请选择用户标签");
   }
   function closePicker(kind) {
     var nodes = pickerNodes(kind);
@@ -121,39 +113,9 @@
     updatePickerSummary(kind);
   }
   function syncRestrictionFields() {
-    var agentMode = radioValue("rpAgentMode", "unlimited");
     var tagMode = radioValue("rpTagMode", "unlimited");
-    var channelMode = agentMode === "excludeChannel" || agentMode === "includeChannel";
-    var agentLimitMode = agentMode === "excludeAgent" || agentMode === "includeAgent";
-    byId("rpChannelsField").hidden = !channelMode;
-    byId("rpAgentsField").hidden = !agentLimitMode;
     byId("rpTagsField").hidden = tagMode === "unlimited";
-    if (!channelMode) { closePicker("channels"); }
     if (tagMode === "unlimited") { closePicker("tags"); }
-  }
-  function renderAgents() {
-    var container = byId("rpAgentTokens");
-    container.replaceChildren();
-    selection.agents.forEach(function (id) {
-      var token = document.createElement("span");
-      var remove = document.createElement("button");
-      token.className = "rp-token";
-      token.appendChild(document.createTextNode(id));
-      remove.type = "button";
-      remove.textContent = "×";
-      remove.setAttribute("data-rp-remove-agent", id);
-      remove.setAttribute("aria-label", "移除总代 " + id);
-      token.appendChild(remove);
-      container.appendChild(token);
-    });
-  }
-  function addAgentId() {
-    var input = byId("rpAgentInput");
-    var value = input.value.trim();
-    if (!value) { input.focus(); return; }
-    if (selection.agents.indexOf(value) < 0) { selection.agents.push(value); }
-    input.value = "";
-    renderAgents();
   }
   function syncDevice() {
     var limit = byId("rpSameDeviceLimit");
@@ -260,10 +222,7 @@
     return all("[data-rp-session]", sessionRoot).map(collectSession);
   }
   function readCurrentRecord() {
-    var agentMode = radioValue("rpAgentMode", "unlimited");
     var tagMode = radioValue("rpTagMode", "unlimited");
-    var targetKind = agentMode.indexOf("Agent") >= 0 ? "agents" : (agentMode.indexOf("Channel") >= 0 ? "channels" : selection.activeAgentTarget);
-    selection.activeAgentTarget = targetKind;
     return {
       id: campaignId,
       activityId: byId("rpActivityId").value,
@@ -271,7 +230,6 @@
       name: byId("rpName").value.trim(),
       title: byId("rpTitle").value.trim(),
       enabled: radioValue("rpStatus", "enabled") === "enabled",
-      agentRestriction: { mode: agentMode, targetType: targetKind, targets: selection[targetKind].slice(), channelTargets: selection.channels.slice(), agentTargets: selection.agents.slice() },
       userTagRestriction: { mode: tagMode, tags: selection.tags.slice() },
       participationApps: all("[data-rp-app]:checked", form).map(function (input) { return input.getAttribute("data-rp-app"); }),
       kycRequired: byId("rpKycRequired").checked,
@@ -315,7 +273,6 @@
     if (!record.longTerm && !record.endTime) { return fail("请选择活动结束时间，或勾选长期有效。", end); }
     if (!record.longTerm && record.endTime <= record.startTime) { return fail("活动结束时间须晚于开始时间。", end); }
     if (!apps.length) { return fail("参与活动 APP 至少保留一个端。", form.querySelector("[data-rp-app]")); }
-    if (record.agentRestriction.mode !== "unlimited" && !record.agentRestriction.targets.length) { return fail(record.agentRestriction.mode.indexOf("Channel") >= 0 ? "选择代理限制模式后至少选择一个渠道。" : "选择代理限制模式后至少填写一个总代 ID。", record.agentRestriction.mode.indexOf("Channel") >= 0 ? byId("rpChannelsTrigger") : byId("rpAgentInput")); }
     if (record.userTagRestriction.mode !== "unlimited" && !record.userTagRestriction.tags.length) { return fail("选择用户标签限制模式后至少选择一个标签。", byId("rpTagsTrigger")); }
     if (record.sameIpLimit && (!/^\d+$/.test(record.sameIpLimit) || !Number.isSafeInteger(Number(record.sameIpLimit)) || Number(record.sameIpLimit) < 1)) { return fail("同 IP 参与数量限制须为正整数，或留空表示不限制。", sameIp); }
     if (record.sameDeviceEnabled && (!/^\d+$/.test(record.sameDeviceLimit) || !Number.isSafeInteger(Number(record.sameDeviceLimit)) || Number(record.sameDeviceLimit) < 1)) {
@@ -399,7 +356,6 @@
   }
   function migrate(record) {
     var cycle = record.cycle || {};
-    var agent = record.agentRestriction || {};
     var tags = record.userTagRestriction || {};
     var monthDays = Array.isArray(cycle.monthDays) ? cycle.monthDays : (Array.isArray(record.monthDays) ? record.monthDays : []);
     var weekDays = Array.isArray(cycle.weekDays) ? cycle.weekDays : (Array.isArray(record.weekDays) ? record.weekDays : []);
@@ -409,7 +365,6 @@
       name: record.name || "",
       title: record.title || record.name || "",
       enabled: record.enabled !== false,
-      agentRestriction: { mode: agent.mode || "unlimited", targetType: agent.targetType || (String(agent.mode || "").indexOf("Agent") >= 0 ? "agents" : "channels"), targets: Array.isArray(agent.targets) ? agent.targets.map(String) : [], channelTargets: Array.isArray(agent.channelTargets) ? agent.channelTargets.map(String) : [], agentTargets: Array.isArray(agent.agentTargets) ? agent.agentTargets.map(String) : [] },
       userTagRestriction: { mode: tags.mode || "unlimited", tags: Array.isArray(tags.tags) ? tags.tags.map(String) : [] },
       participationApps: Array.isArray(record.participationApps) ? record.participationApps : ["ios", "android", "pc"],
       kycRequired: record.kycRequired === true,
@@ -448,11 +403,7 @@
     byId("rpName").value = record.name;
     byId("rpTitle").value = record.title;
     setRadio("rpStatus", record.enabled ? "enabled" : "disabled");
-    setRadio("rpAgentMode", record.agentRestriction.mode);
     setRadio("rpTagMode", record.userTagRestriction.mode);
-    selection.activeAgentTarget = record.agentRestriction.targetType || (record.agentRestriction.mode.indexOf("Agent") >= 0 ? "agents" : "channels");
-    selection.agents = record.agentRestriction.agentTargets.length ? record.agentRestriction.agentTargets.slice() : (selection.activeAgentTarget === "agents" ? record.agentRestriction.targets.slice() : []);
-    setPickerValues("channels", record.agentRestriction.channelTargets.length ? record.agentRestriction.channelTargets : (selection.activeAgentTarget === "channels" ? record.agentRestriction.targets : []));
     setPickerValues("tags", record.userTagRestriction.tags);
     all("[data-rp-app]", form).forEach(function (input) { input.checked = record.participationApps.indexOf(input.getAttribute("data-rp-app")) >= 0; });
     byId("rpKycRequired").checked = record.kycRequired;
@@ -470,7 +421,6 @@
     all("[data-rp-week]", form).forEach(function (input) { input.checked = record.cycle.weekDays.indexOf(input.getAttribute("data-rp-week")) >= 0; });
     byId("rpDescription").value = record.description;
     renderSessions(record.sessions);
-    renderAgents();
     syncRestrictionFields();
     syncLongTerm();
   }
@@ -528,10 +478,8 @@
       observer.observe(panel);
     }
     byId("rpActivityId").value = campaignId;
-    catalog.channels = sharedChannels();
     catalog.tags = sharedTags();
     if (window.ActivityAppTypes) { window.ActivityAppTypes.populateSelect(byId("rpAppType"), ""); }
-    setPickerValues("channels", []);
     setPickerValues("tags", []);
     renderMonthDays([]);
     renderSessions([{ id: "session-initial", tiers: [{}] }]);
@@ -555,14 +503,9 @@
       if (event.target.matches("[data-rp-month]")) { syncMonthSummary(); }
       if (event.target.matches("[data-rp-condition]")) { syncSessionCondition(event.target.closest("[data-rp-session]")); }
     });
-    all('input[name="rpAgentMode"]', form).forEach(function (input) { input.addEventListener("change", function () {
-      if (input.value.indexOf("Agent") >= 0) { selection.activeAgentTarget = "agents"; }
-      if (input.value.indexOf("Channel") >= 0) { selection.activeAgentTarget = "channels"; }
-      syncRestrictionFields();
-    }); });
     all('input[name="rpTagMode"]', form).forEach(function (input) { input.addEventListener("change", syncRestrictionFields); });
     byId("rpLongTerm").addEventListener("change", syncLongTerm);
-    ["channels", "tags"].forEach(function (kind) {
+    ["tags"].forEach(function (kind) {
       var nodes = pickerNodes(kind);
       nodes.trigger.addEventListener("click", function () {
         var open = nodes.dropdown.hidden;
@@ -588,14 +531,12 @@
       var target = event.target.closest("button");
       var card;
       if (!target) { return; }
-      if (target.matches("[data-rp-add-session],[data-rp-copy-session],[data-rp-add-tier],[data-rp-remove-tier],[data-rp-delete-confirm],[data-rp-month-tool],[data-rp-add-agent],[data-rp-remove-agent]")) {
+      if (target.matches("[data-rp-add-session],[data-rp-copy-session],[data-rp-add-tier],[data-rp-remove-tier],[data-rp-delete-confirm],[data-rp-month-tool]")) {
         showError("");
         byId("rpSaveStatus").hidden = true;
       }
       if (target.hasAttribute("data-rp-copy-id")) { copyId(); }
       else if (target.hasAttribute("data-rp-cancel")) { cancel(); }
-      else if (target.hasAttribute("data-rp-add-agent")) { addAgentId(); }
-      else if (target.hasAttribute("data-rp-remove-agent")) { selection.agents = selection.agents.filter(function (value) { return value !== target.getAttribute("data-rp-remove-agent"); }); renderAgents(); }
       else if (target.matches("[data-rp-add-session],[data-rp-copy-session]")) {
         var next = target.hasAttribute("data-rp-copy-session") ? collectSession(target.closest("[data-rp-session]")) : { tiers: [{}] };
         next.id = makeId("session");
@@ -632,11 +573,10 @@
         syncMonthSummary();
       }
     });
-    byId("rpAgentInput").addEventListener("keydown", function (event) { if (event.key === "Enter") { event.preventDefault(); addAgentId(); } });
     byId("rpDeleteModal").addEventListener("click", function (event) { if (event.target === byId("rpDeleteModal")) { closeDeleteModal(); } });
     document.addEventListener("keydown", function (event) { if (event.key === "Escape" && !byId("rpDeleteModal").hidden) { closeDeleteModal(); } });
     document.addEventListener("click", function (event) {
-      if (!event.target.closest(".rp-editor .rw-picker")) { closePicker("channels"); closePicker("tags"); }
+      if (!event.target.closest(".rp-editor .rw-picker")) { closePicker("tags"); }
     });
     [byId("u4"), byId("u5"), byId("u1")].forEach(function (button, index) {
       if (!button) { return; }

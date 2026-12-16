@@ -167,32 +167,10 @@
       (type.value === "recharge" ? "\u5145\u503c\u6392\u884c\u699c" : "\u9080\u8bf7\u6392\u884c\u699c");
   }
 
-  // First visit, before the channel management page has initialized its store.
-  window.activityChannelDefaults = function () {
-    return [
-      ["CH1001", "Facebook 印度主渠道（AAAA）"],
-      ["CH1002", "TikTok 短视频渠道（CCCC）"],
-      ["CH1003", "Google 品牌搜索（DDDD）"],
-      ["CH1004", "PWA 自然推广（PWA01）"],
-      ["CH1005", "Facebook 游戏试玩（APK01）"]
-    ];
-  };
-
   function bindAudiencePickers(form, prefix) {
-    var restrictionCatalog = { channels: [], tags: [] };
-    var restrictionValues = { channels: [], tags: [] };
+    var restrictionCatalog = { tags: [] };
+    var restrictionValues = { tags: [] };
     function prepareRestrictionCatalog() {
-      try {
-        var channelConfig = JSON.parse(window.localStorage.getItem("business.channel-management.v1") || "null");
-        if (channelConfig && Array.isArray(channelConfig.channels)) {
-          restrictionCatalog.channels = channelConfig.channels.filter(function (item) {
-            return item && typeof item.id === "string" && item.name && item.status !== "disabled";
-          }).map(function (item) {
-            return [item.id, item.name + (item.code ? "（" + item.code + "）" : "")];
-          });
-        }
-      } catch (channelError) { restrictionCatalog.channels = []; }
-      if (!restrictionCatalog.channels.length) { restrictionCatalog.channels = window.activityChannelDefaults(); }
       try {
         var tagStore = window.MemberTagStore;
         var tags = tagStore && typeof tagStore.getTags === "function" ? tagStore.getTags() : [];
@@ -202,11 +180,7 @@
       } catch (tagError) { restrictionCatalog.tags = []; }
     }
     function restrictionDefinition(kind) {
-      return kind === "channels" ? {
-        values: restrictionCatalog.channels, selected: restrictionValues.channels,
-        options: prefix + "ChannelsOptions", search: prefix + "ChannelsSearch", trigger: prefix + "ChannelsTrigger",
-        summary: prefix + "ChannelsSummary", dropdown: prefix + "ChannelsDropdown", emptyText: "暂无可选渠道。"
-      } : {
+      return {
         values: restrictionCatalog.tags, selected: restrictionValues.tags,
         options: prefix + "TagsOptions", search: prefix + "TagsSearch", trigger: prefix + "TagsTrigger",
         summary: prefix + "TagsSummary", dropdown: prefix + "TagsDropdown", emptyText: "暂无可用用户标签。"
@@ -242,8 +216,8 @@
       var names = definition.selected.map(function (id) { return restrictionLabel(kind, id); });
       var summary = document.getElementById(definition.summary);
       var trigger = document.getElementById(definition.trigger);
-      if (summary) { summary.textContent = !names.length ? (kind === "channels" ? "请选择渠道" : "请选择限制标签") : names.length <= 2 ? names.join("、") : names.slice(0, 2).join("、") + " 等 " + names.length + " 项"; }
-      if (trigger) { trigger.setAttribute("aria-label", names.length ? "已选择 " + names.length + " 项：" + names.join("、") : (kind === "channels" ? "请选择渠道" : "请选择限制标签")); }
+      if (summary) { summary.textContent = !names.length ? ("请选择限制标签") : names.length <= 2 ? names.join("、") : names.slice(0, 2).join("、") + " 等 " + names.length + " 项"; }
+      if (trigger) { trigger.setAttribute("aria-label", names.length ? "已选择 " + names.length + " 项：" + names.join("、") : ("请选择限制标签")); }
     }
     function setRestrictionOpen(kind, open) {
       var definition = restrictionDefinition(kind);
@@ -258,26 +232,22 @@
       }
     }
     function syncRestrictionFields() {
-      var agentMode = form.querySelector('input[name="' + prefix + 'AgentMode"]:checked');
       var tagMode = form.querySelector('input[name="' + prefix + 'TagMode"]:checked');
-      document.getElementById(prefix + "AgentChannelField").hidden = !agentMode || agentMode.value === "unlimited";
       document.getElementById(prefix + "UserTagsField").hidden = !tagMode || tagMode.value === "unlimited";
-      setRestrictionOpen("channels", false);
       setRestrictionOpen("tags", false);
     }
     prepareRestrictionCatalog();
-    ["channels", "tags"].forEach(function (kind) {
+    ["tags"].forEach(function (kind) {
       syncRestrictionSummary(kind);
       renderRestrictionOptions(kind);
       var definition = restrictionDefinition(kind);
       document.getElementById(definition.trigger).addEventListener("click", function () {
         var opening = document.getElementById(definition.dropdown).hidden;
-        setRestrictionOpen(kind === "channels" ? "tags" : "channels", false);
         setRestrictionOpen(kind, opening);
       });
       document.getElementById(definition.search).addEventListener("input", function () { renderRestrictionOptions(kind); });
     });
-    Array.prototype.forEach.call(form.querySelectorAll('input[name="' + prefix + 'AgentMode"],input[name="' + prefix + 'TagMode"]'), function (input) {
+    Array.prototype.forEach.call(form.querySelectorAll('input[name="' + prefix + 'TagMode"]'), function (input) {
       input.addEventListener("change", syncRestrictionFields);
     });
     syncRestrictionFields();
@@ -294,13 +264,11 @@
     });
     document.addEventListener("click", function (event) {
       if (!form.contains(event.target) || !event.target.closest(".ra-multiselect")) {
-        setRestrictionOpen("channels", false);
         setRestrictionOpen("tags", false);
       }
     });
     document.addEventListener("keydown", function (event) {
       if (event.key === "Escape") {
-        setRestrictionOpen("channels", false);
         setRestrictionOpen("tags", false);
       }
     });
@@ -319,10 +287,7 @@
     submit.addEventListener("click", function (event) {
       if (!document.body.classList.contains("share-template-active")) { return; }
       var target;
-      if (!document.getElementById("shareAgentChannelField").hidden && !selected.channels.length) {
-        target = document.getElementById("shareChannelsTrigger");
-        error.textContent = "请至少选择一个渠道。";
-      } else if (!document.getElementById("shareUserTagsField").hidden && !selected.tags.length) {
+      if (!document.getElementById("shareUserTagsField").hidden && !selected.tags.length) {
         target = document.getElementById("shareTagsTrigger");
         error.textContent = "请至少选择一个用户标签。";
       } else if (!section.querySelector('[name="shareParticipationApp"]:checked')) {
@@ -409,14 +374,12 @@
       var tiers = Array.prototype.map.call(body.rows, function (row) {
         return { from: Number(row.querySelector("[data-rank-from]").value), to: Number(row.querySelector("[data-rank-to]").value), reward: Number(row.querySelector("[data-rank-reward]").value) };
       }).sort(function (a, b) { return a.from - b.from; });
-      var agentMode = form.querySelector('input[name="rankAgentMode"]:checked');
       var tagMode = form.querySelector('input[name="rankTagMode"]:checked');
       var participationApps = form.querySelectorAll('input[name="rankParticipationApp"]:checked');
       var message = "";
       if (!form.checkValidity()) { message = "\u8bf7\u8865\u5168\u5fc5\u586b\u9879\u5e76\u68c0\u67e5\u6570\u503c\u8303\u56f4\u3002"; }
       else if (!longTerm.checked && !(activityStart.value < activityEnd.value)) { message = "\u6d3b\u52a8\u7ed3\u675f\u65f6\u95f4\u5fc5\u987b\u665a\u4e8e\u6d3b\u52a8\u5f00\u59cb\u65f6\u95f4\u3002"; }
       else if (!awardDays || Number(awardDays.value) < 1) { message = "\u8bf7\u8bbe\u7f6e\u6bcf\u671f\u7ed3\u675f\u540e\u7684\u6709\u6548\u9886\u5956\u5929\u6570\u3002"; }
-      else if (agentMode && agentMode.value !== "unlimited" && !restrictionValues.channels.length) { message = "\u8bf7\u9009\u62e9\u4ee3\u7406\u9650\u5236\u5bf9\u5e94\u7684\u6e20\u9053\u3002"; }
       else if (tagMode && tagMode.value !== "unlimited" && !restrictionValues.tags.length) { message = "\u8bf7\u9009\u62e9\u7528\u6237\u6807\u7b7e\u3002"; }
       else if (!participationApps.length) { message = "\u8bf7\u81f3\u5c11\u9009\u62e9\u4e00\u4e2a\u53ef\u53c2\u4e0e\u6d3b\u52a8\u7684 APP\u7aef\u3002"; }
       else if (demoOccupiedKeys[rankKey]) { message = "\u540c\u4e00\u5468\u671f\u7684\u540c\u4e00\u699c\u5355\u5b50\u7c7b\u578b\u53ea\u80fd\u914d\u7f6e\u4e00\u4e2a\uff1b\u8be5\u7ec4\u5408\u5df2\u5728\u9759\u6001\u793a\u4f8b\u4e2d\u5360\u7528\u3002"; }
@@ -427,7 +390,6 @@
       if (message) {
         var invalid = form.querySelector(":invalid");
         if (invalid) { invalid.focus(); }
-        else if (agentMode && agentMode.value !== "unlimited" && !restrictionValues.channels.length) { document.getElementById("rankChannelsTrigger").focus(); }
         else if (tagMode && tagMode.value !== "unlimited" && !restrictionValues.tags.length) { document.getElementById("rankTagsTrigger").focus(); }
         else if (!participationApps.length) { form.querySelector('input[name="rankParticipationApp"]').focus(); }
       }

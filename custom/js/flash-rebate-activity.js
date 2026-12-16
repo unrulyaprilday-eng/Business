@@ -4,7 +4,6 @@
   var STORAGE_KEY = 'business.promo.flash-rebate.v2';
   var LEGACY_STORAGE_KEY = 'promoFlashRebateActivities';
   var GAME_CONFIG_KEY = 'business.subgames.config.v1';
-  var CHANNEL_CONFIG_KEY = 'business.channel-management.v1';
   var LIST_URL = '优惠活动列表.html';
   var MAX_TIERS = 20;
   var MAX_GAMES = 100;
@@ -29,14 +28,6 @@
     { id: 'wg_3028', name: "Dragon's Treasure2", type: '电子', supplier: 'HG-USD', vendor: 'WG' }
   ];
   var GAME_TYPES = Array.from(new Set(GAME_CATALOG.map(function (game) { return game.type; })));
-  var DEMO_CHANNELS = [
-    ['CH1001', 'Facebook 印度主渠道（AAAA）'],
-    ['CH1002', 'TikTok 短视频渠道（CCCC）'],
-    ['CH1003', 'Google 品牌搜索（DDDD）'],
-    ['CH1004', 'PWA 自然推广（PWA01）'],
-    ['CH1005', 'Facebook 游戏试玩（APK01）']
-  ];
-
   function byId(id) { return document.getElementById(id); }
   function all(selector, root) { return Array.prototype.slice.call((root || document).querySelectorAll(selector)); }
   function escapeHtml(value) {
@@ -386,13 +377,6 @@
       select.appendChild(option);
     });
   }
-  function channelOptions() {
-    var config = readLocal(CHANNEL_CONFIG_KEY);
-    if (!config || !Array.isArray(config.channels)) { return DEMO_CHANNELS; }
-    return config.channels.filter(function (item) {
-      return item && typeof item.id === 'string' && item.name && item.status !== 'disabled';
-    }).map(function (item) { return [item.id, item.name + (item.code ? '（' + item.code + '）' : '')]; });
-  }
   function initAudiencePicker(id, label, options, selectedIds) {
     var select = byId(id);
     var picker = byId(id + 'Picker');
@@ -459,24 +443,12 @@
       .map(function (tag) { return [String(tag.id), tag.name]; });
   }
   function syncRestrictions() {
-    var agentMode = radioValue('fraAgentMode');
-    byId('fraAgentChannelField').hidden = agentMode.indexOf('-channel') === -1;
     byId('fraTagSelector').hidden = radioValue('fraTagMode') === 'all';
   }
   function populateRestrictions(restrictions) {
     var saved = restrictions || {};
-    var agent = saved.agent || {};
     var tags = saved.tags || {};
-    var channelIds = Array.isArray(agent.channelIds) ? agent.channelIds : (agent.channelId ? [agent.channelId] : []);
-    var agentMode = agent.mode;
-    if (['all', 'include-channel', 'exclude-channel'].indexOf(agentMode) === -1) {
-      if (agentMode === 'include' || agentMode === 'exclude') {
-        agentMode = channelIds.length ? agentMode + '-channel' : 'all';
-      } else { agentMode = 'all'; }
-    }
-    selectRadio('fraAgentMode', agentMode);
     selectRadio('fraTagMode', tags.mode === 'include' || tags.mode === 'exclude' ? tags.mode : 'all');
-    initAudiencePicker('fraAgentChannel', '渠道', channelOptions(), channelIds);
     initAudiencePicker('fraPlayerTag', '用户标签', tagOptions(), tags.tagIds);
     all('input[type="checkbox"]', byId('fraAppTargets')).forEach(function (control) {
       var targets = saved.appTargets;
@@ -490,14 +462,8 @@
     syncRestrictions();
   }
   function collectRestrictions() {
-    var agent = radioValue('fraAgentMode');
     var tags = radioValue('fraTagMode');
-    var channelMode = agent.indexOf('-channel') !== -1;
     return {
-      agent: {
-        mode: agent,
-        channelIds: channelMode ? selectedValues('fraAgentChannel') : []
-      },
       tags: { mode: tags, tagIds: tags !== 'all' ? selectedValues('fraPlayerTag') : [] },
       appTargets: checkedValues('fraAppTargets'),
       sameDeviceLimit: byId('fraDeviceLimit').checked,
@@ -747,7 +713,6 @@
   function configIssue(record) {
     var wagerMultiple = Number(record.wagerMultiple);
     var restrictions = record.restrictions || {};
-    var agent = restrictions.agent || {};
     var tags = restrictions.tags || {};
     if (!record.name) { return ['fraName', '请输入活动名称。']; }
     if (!record.title) { return ['fraTitle', '请输入活动标题。']; }
@@ -755,9 +720,6 @@
     if (!record.longTerm && !record.endTime) { return ['fraEnd', '请选择活动结束时间，或勾选长期有效。']; }
     if (!record.longTerm && record.endTime <= record.startTime) { return ['fraEnd', '活动结束时间必须晚于开始时间。']; }
     if (record.sort != null && (!Number.isSafeInteger(Number(record.sort)) || Number(record.sort) < 0)) { return ['fraSort', '排序请输入大于或等于 0 的整数。']; }
-    if ((agent.mode === 'include-channel' || agent.mode === 'exclude-channel') && !(agent.channelIds || []).length) {
-      return ['fraAgentChannelTrigger', '请选择要' + (agent.mode === 'exclude-channel' ? '排除' : '包含') + '的渠道。'];
-    }
     if (tags.mode && tags.mode !== 'all' && !(tags.tagIds || []).length) {
       return ['fraPlayerTagTrigger', '请选择要' + (tags.mode === 'exclude' ? '排除' : '包含') + '的用户标签。'];
     }
@@ -922,7 +884,7 @@
           input.disabled = !input.checked && selectedGames.length >= MAX_GAMES;
         });
       } else if (target.id === 'fraLongTerm') { syncLongTerm(); }
-      else if (target.name === 'fraAgentMode' || target.name === 'fraTagMode') { syncRestrictions(); }
+      else if (target.name === 'fraTagMode') { syncRestrictions(); }
       else if (target.name === 'fraBindingMode') { syncBinding(); }
       else if (target.id === 'fraGameType') { renderTypeSummary(); }
       clearError();

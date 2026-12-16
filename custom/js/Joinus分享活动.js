@@ -33,8 +33,6 @@
     sameDeviceEnabled: false,
     sameDeviceLimit: "",
     appType: "",
-    agentMode: "unlimited",
-    agentIds: [],
     tagMode: "unlimited",
     tagIds: [],
     groups: [{ id: "group-1", ogKey: "follow-default", imageKey: "sample-join", title: "Invite friends, get rewards", copy: "Join us and share the rewards with your friends.", link: "/activityDetail?id=join_us_india", saved: true }],
@@ -93,7 +91,7 @@
     if (!next.dailyClaimLimit) { next.dailyClaimLimit = DEFAULT_STATE.dailyClaimLimit; }
     if (!Array.isArray(next.apps)) { next.apps = copy(DEFAULT_STATE.apps); }
     if (!Array.isArray(next.turnoverGames)) { next.turnoverGames = []; }
-    if (!Array.isArray(next.agentIds)) { next.agentIds = []; }
+    delete next.agentMode; delete next.agentIds;
     if (!Array.isArray(next.tagIds)) { next.tagIds = []; }
     return next;
   }
@@ -184,8 +182,6 @@
     });
     next.apps = pageAll("[data-ju-app]:checked").map(function (input) { return input.getAttribute("data-ju-app"); });
     next.turnoverGames = pageAll("[data-ju-game]:checked").map(function (input) { return input.value; });
-    next.agentMode = getRadioValue("juAgentMode", "unlimited");
-    next.agentIds = currentPickerValues("channels");
     next.tagMode = getRadioValue("juTagMode", "unlimited");
     next.tagIds = currentPickerValues("tags");
     next.groups = pageAll("[data-ju-group]").map(function (card, index) {
@@ -208,17 +204,6 @@
   }
 
   function getCatalog(kind) {
-    if (kind === "channels") {
-      var fallbackChannels = [["CH1001", "Facebook 印度主渠道（AAAA）"], ["CH1002", "TikTok 短视频渠道（CCCC）"], ["CH1003", "Google 品牌搜索（DDDD）"], ["CH1004", "PWA 自然推广（PWA01）"]];
-      try {
-        var config = JSON.parse(getStorage("business.channel-management.v1") || "null");
-        if (config && Array.isArray(config.channels)) {
-          var channels = config.channels.filter(function (item) { return item && item.id != null && item.name && item.status !== "disabled"; }).map(function (item) { return [String(item.id), item.name + (item.code ? "（" + item.code + "）" : "")]; });
-          if (channels.length) { return channels; }
-        }
-      } catch (error) { /* use local preview options */ }
-      return fallbackChannels;
-    }
     var store = window.MemberTagStore;
     var tags = store && typeof store.getTags === "function" ? store.getTags() : [];
     if (Array.isArray(tags)) {
@@ -229,11 +214,11 @@
   }
 
   function modeValue(kind) {
-    return kind === "channels" ? state.agentMode : state.tagMode;
+    return state.tagMode;
   }
 
   function selectedFor(kind) {
-    return kind === "channels" ? state.agentIds : state.tagIds;
+    return state.tagIds;
   }
 
   function getCatalogLabel(kind, id) {
@@ -271,12 +256,12 @@
       return;
     }
     var labels = values.map(function (id) { return getCatalogLabel(kind, id); });
-    target.textContent = labels.length ? (labels.length <= 2 ? labels.join("、") : labels.slice(0, 2).join("、") + " 等 " + labels.length + " 项") : (kind === "channels" ? "请选择渠道" : "请选择限制标签");
+    target.textContent = labels.length ? (labels.length <= 2 ? labels.join("、") : labels.slice(0, 2).join("、") + " 等 " + labels.length + " 项") : ("请选择限制标签");
   }
 
   function syncRestrictionVisibility() {
-    ["channels", "tags"].forEach(function (kind) {
-      var mode = kind === "channels" ? getRadioValue("juAgentMode", "unlimited") : getRadioValue("juTagMode", "unlimited");
+    ["tags"].forEach(function (kind) {
+      var mode = getRadioValue("juTagMode", "unlimited");
       var field = pageQuery('[data-ju-picker-field="' + kind + '"]');
       var panel = pageQuery('[data-ju-picker-panel="' + kind + '"]');
       if (field) { field.hidden = mode === "unlimited"; }
@@ -370,10 +355,9 @@
     activitySwitch.classList.toggle("is-on", Boolean(state.activityEnabled));
     deviceSwitch.setAttribute("aria-checked", String(Boolean(state.sameDeviceEnabled)));
     deviceSwitch.classList.toggle("is-on", Boolean(state.sameDeviceEnabled));
-    pageAll('input[name="juAgentMode"]').forEach(function (input) { input.checked = input.value === state.agentMode; });
     pageAll('input[name="juTagMode"]').forEach(function (input) { input.checked = input.value === state.tagMode; });
     renderGroups();
-    ["channels", "tags"].forEach(function (kind) { renderPickerOptions(kind); });
+    ["tags"].forEach(function (kind) { renderPickerOptions(kind); });
     syncRestrictionVisibility();
     updateActivityStatus();
     updatePreview();
@@ -446,9 +430,7 @@
   }
 
   function collectPickerState() {
-    state.agentIds = currentPickerValues("channels");
     state.tagIds = currentPickerValues("tags");
-    state.agentMode = getRadioValue("juAgentMode", state.agentMode);
     state.tagMode = getRadioValue("juTagMode", state.tagMode);
   }
 
@@ -487,7 +469,6 @@
     if (!next.turnoverGames.length) { addError(errors, '[data-ju-picker-trigger="games"]', "请选择至少一种打码适用游戏类型。"); }
     if (!CHANNELS.some(function (channel) { return next.channels[channel.id]; })) { addError(errors, '[data-ju-channel="whatsapp"]', "请至少启用一个分享渠道。"); }
     if (!next.apps.length) { addError(errors, '[data-ju-app="iOS"]', "请至少保留一个可参与活动的 APP 端。"); }
-    if (next.agentMode !== "unlimited" && !next.agentIds.length) { addError(errors, '[data-ju-picker-trigger="channels"]', "代理限制模式下至少选择一个渠道。"); }
     if (next.tagMode !== "unlimited" && !next.tagIds.length) { addError(errors, '[data-ju-picker-trigger="tags"]', "用户标签限制模式下至少选择一个标签。"); }
     if (next.sameIpLimit && !validPositiveInteger(next.sameIpLimit)) { addError(errors, '[data-ju-field="sameIpLimit"]', "同 IP 参与数量请填写大于 0 的整数；0 值语义待确认。"); }
     if (next.sameDeviceEnabled && !validPositiveInteger(next.sameDeviceLimit)) { addError(errors, '[data-ju-field="sameDeviceLimit"]', "启用同设备限制后，请填写大于 0 的整数。"); }
@@ -591,13 +572,13 @@
     var trigger = pageQuery('[data-ju-picker-trigger="' + kind + '"]');
     if (!panel || !trigger || trigger.disabled) { return; }
     var opening = panel.hidden;
-    ["channels", "tags", "games"].forEach(function (other) {
+    ["tags", "games"].forEach(function (other) {
       var otherPanel = pageQuery('[data-ju-picker-panel="' + other + '"]');
       var otherTrigger = pageQuery('[data-ju-picker-trigger="' + other + '"]');
       if (otherPanel) { otherPanel.hidden = other !== kind || !opening; }
       if (otherTrigger) { otherTrigger.setAttribute("aria-expanded", String(other === kind && opening)); }
     });
-    if (kind === "channels" || kind === "tags") { renderPickerOptions(kind); }
+    if (kind === "tags") { renderPickerOptions(kind); }
     if (opening && kind !== "games") {
       var search = pageQuery('[data-ju-picker-search="' + kind + '"]');
       if (search) { search.focus(); }
@@ -698,7 +679,7 @@
         updatePickerSummary(target.getAttribute("data-ju-picker-option"));
       }
       if (target.matches && target.matches("[data-ju-game]")) { updatePickerSummary("games"); }
-      if (target.matches && target.matches('input[name="juAgentMode"], input[name="juTagMode"]')) { syncRestrictionVisibility(); }
+      if (target.matches && target.matches('input[name="juTagMode"]')) { syncRestrictionVisibility(); }
       if (target.matches && target.matches("[data-ju-field='longTerm']")) { state.longTerm = target.checked; syncConditionalFields(); }
       if (target.matches && (target.matches("[data-ju-app]") || target.matches("[data-ju-channel]"))) { updatePreview(); }
       updateGroupField(event);
@@ -723,7 +704,7 @@
 
     document.addEventListener("click", function (event) {
       if (!page.contains(event.target)) { return; }
-      ["channels", "tags", "games"].forEach(function (kind) {
+      ["tags", "games"].forEach(function (kind) {
         var panel = pageQuery('[data-ju-picker-panel="' + kind + '"]');
         var trigger = pageQuery('[data-ju-picker-trigger="' + kind + '"]');
         if (panel && !panel.hidden && !panel.contains(event.target) && trigger && !trigger.contains(event.target)) {
