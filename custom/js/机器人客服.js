@@ -28,7 +28,8 @@
     handoff: "已为您转接人工客服，请稍候。"
   };
 
-  function seedState() {
+  function seedState(language) {
+    const copy = window.rcLanguages[language];
     const knowledge = [
       ["充值后多久到账？", "deposit", ["充值没到账", "存款多久到账", "充值多久能到"], "充值到账时间以订单页显示为准。请先在「我的 → 充值记录」查看状态；若显示成功但余额未更新，可带上订单号转人工核查。", "published", "10:30"],
       ["提现审核需要多久？", "withdraw", ["提现要多久", "提现多久到账", "出款还在审核"], "提现审核时间以提现记录页面的提示为准。您可以在「我的 → 提现记录」查看当前进度；超过页面提示的时间可转人工查询。", "published", "10:16"],
@@ -47,11 +48,23 @@
       { id: "miss-2", question: "充值账户名填错了怎么办？", count: 3, updated: "2026-11-26 09:51", status: "pending" },
       { id: "miss-3", question: "在吗？", count: 2, updated: "2026-11-25 17:48", status: "ignored" }
     ];
-    return { knowledge, unanswered, settings: { ...DEFAULT_SETTINGS } };
+    const settings = { ...DEFAULT_SETTINGS };
+    if (language !== "zh") {
+      copy.rows.forEach(([question, aliases, answer, topics, intents], index) => {
+        Object.assign(knowledge[index], { question, aliases, answer, keywords: { topics, intents } });
+      });
+      copy.misses.forEach((question, index) => { unanswered[index].question = question; });
+      for (const key of ["welcome", "fallback", "handoff"]) settings[key] = copy[key];
+    }
+    return { knowledge, unanswered, settings };
+  }
+
+  function folded(value) {
+    return value.normalize("NFKD").toLowerCase().replace(/\p{M}/gu, "");
   }
 
   function normalized(value) {
-    return value.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+    return folded(value).replace(/[^\p{L}\p{N}]/gu, "");
   }
 
   function phraseList(item) {
@@ -120,7 +133,10 @@
     return { kind: "miss" };
   }
 
-  function isHandoff(message) {
+  function isHandoff(message, language) {
+    const query = normalized(message);
+    if (language === "en") return /^(?:please)?(?:iwantto|ineedto|cani|couldi)?(?:talkto|speakto|connectmeto|transfermeto)?(?:an?)?(?:liveagent|humanagent|human|agent|person)(?:please)?$/.test(query);
+    if (language === "pt") return /^(?:quero|preciso|gostariade)?(?:falarcom|meconectecom)?(?:um|uma)?(?:atendente|atendimentohumano|humano)(?:porfavor)?$/.test(query);
     return /^(?:human|agent|(?:请|麻烦)?(?:帮我|给我|我要|我想要|我需要|我想|能不能|可以)?(?:找|转接?|联系)?人工(?:客服|坐席)?(?:一下|可以吗|好吗|吧|谢谢)?)$/.test(normalized(message));
   }
 
@@ -136,22 +152,27 @@
     return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
   }
 
-  function loadState() {
+  function storageKey(language) {
+    return language === "zh" ? STORAGE_KEY : STORAGE_KEY + "." + language;
+  }
+
+  function loadState(language) {
+    const initial = seedState(language);
     try {
-      const stored = JSON.parse(window.localStorage.getItem(STORAGE_KEY));
+      const stored = JSON.parse(window.localStorage.getItem(storageKey(language)));
       if (stored && Array.isArray(stored.knowledge) && Array.isArray(stored.unanswered) && stored.settings) {
-        const samples = new Map(seedState().knowledge.map((item) => [item.id, item]));
+        const samples = new Map(initial.knowledge.map((item) => [item.id, item]));
         const knowledge = stored.knowledge.map((item) => {
           const sample = samples.get(item.id);
           return !item.keywords && sample?.question === item.question && sample.category === item.category
             ? { ...item, keywords: sample.keywords } : item;
         });
-        return { ...stored, knowledge, settings: { ...DEFAULT_SETTINGS, ...stored.settings } };
+        return { ...stored, knowledge, settings: { ...initial.settings, ...stored.settings } };
       }
     } catch (error) {
       // Opening directly from disk can restrict storage; the examples remain available.
     }
-    return seedState();
+    return initial;
   }
 
   function el(tag, className, value) {
@@ -181,7 +202,11 @@
 
     const tabs = all('[data-cl-tab-group="robot-service"][data-cl-tab]');
     const defaults = { keyword: "", category: "", status: "" };
-    let state = loadState();
+    const selector = find("#rc-language");
+    if (!selector || !window.rcLanguages) return;
+    let language = selector.value;
+    let copy = window.rcLanguages[language];
+    let state = loadState(language);
     let filters = { ...defaults };
     let page = 1;
     let activeDialog = null;
@@ -205,7 +230,7 @@
       const next = JSON.parse(JSON.stringify(state));
       mutator(next);
       try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+        window.localStorage.setItem(storageKey(language), JSON.stringify(next));
       } catch (error) {
         notify("浏览器无法保存，请检查本地存储权限后重试。");
         return false;
@@ -236,10 +261,10 @@
     }
 
     function renderKnowledge() {
-      const key = filters.keyword.trim().toLowerCase();
+      const key = folded(filters.keyword.trim());
       const rows = state.knowledge.filter((item) => (
         (!key || [...phraseList(item), ...(item.keywords?.topics || []), ...(item.keywords?.intents || [])]
-          .some((phrase) => phrase.toLowerCase().includes(key))) &&
+          .some((phrase) => folded(phrase).includes(key))) &&
         (!filters.category || filters.category === item.category) &&
         (!filters.status || filters.status === item.status)
       ));
@@ -316,6 +341,8 @@
         field.disabled = !editing;
       });
       settingsActions.hidden = !editing;
+      selector.disabled = editing;
+      selector.title = editing ? "请先保存或取消接待设置，再切换语言" : "";
       settingsEdit.hidden = editing;
       settings.classList.toggle("is-editing", editing);
     }
@@ -351,11 +378,17 @@
       editorContext = { qaId: item?.id || null, sourceId: source?.id || item?.sourceId || null };
       editor.elements.question.value = item?.question || source?.question || "";
       editor.elements.category.value = item?.category || "";
-      editor.elements.topics.value = item?.keywords?.topics.join("、") || "";
-      editor.elements.intents.value = item?.keywords?.intents.join("、") || "";
+      const separator = language === "zh" ? "、" : ", ";
+      const sample = state.knowledge.find(row => row.keywords)?.keywords;
+      for (const key of ["topics", "intents"]) {
+        editor.elements[key].value = item?.keywords?.[key].join(separator) || "";
+        editor.elements[key].placeholder = sample?.[key].slice(0, 3).join(separator) || "";
+      }
       editor.elements.aliases.value = item?.aliases.join("\n") || "";
       editor.elements.answer.value = item?.answer || "";
-      find("#rc-editor-title").textContent = item ? "编辑问答" : source ? "补充问答" : "新增问答";
+      const title = item ? "编辑问答" : source ? "补充问答" : "新增问答";
+      find("#rc-editor-title").textContent = title + " · " + selector.selectedOptions[0].text;
+      editor.elements.aliases.placeholder = copy.examples[0];
       find("#rc-editor-error").hidden = true;
       const draftButton = find("#rc-save-draft");
       draftButton.hidden = item?.status === "published";
@@ -434,9 +467,7 @@
       clearChoices();
       chatContext = result.context;
       choices = result.choices.slice(0, 4);
-      const item = bubble("bot", result.ambiguous
-        ? "我找到了几个可能相关的问题。您想先问哪一个？"
-        : "请问具体遇到了什么问题？您也可以选择下面的问题。");
+      const item = bubble("bot", result.ambiguous ? copy.ambiguous : copy.clarify);
       const options = el("div", "rc-chat-choices");
       choices.forEach(({ id, question }) => {
         const button = action(question, "choose-qa", id);
@@ -473,7 +504,11 @@
       messages.replaceChildren();
       chat.reset();
       setChatActive(true);
-      bubble("bot", state.settings.enabled ? state.settings.welcome : "机器人接待已停用，发送消息将模拟转人工。");
+      find("#rc-preview-language").textContent = "会话预览 · " + selector.selectedOptions[0].text;
+      all("[data-rc-example]").forEach((button, index) => {
+        button.dataset.rcExample = button.textContent = copy.examples[index];
+      });
+      bubble("bot", state.settings.enabled ? state.settings.welcome : copy.disabled);
     }
 
     function ask(message) {
@@ -481,7 +516,7 @@
       if (!question || handedOff) return;
       clearChoices();
       bubble("user", question);
-      if (isHandoff(question)) {
+      if (isHandoff(question, language)) {
         transfer("访客请求人工客服");
         return;
       }
@@ -528,6 +563,15 @@
     find("#rc-page-prev").addEventListener("click", () => { page -= 1; renderKnowledge(); });
     find("#rc-page-next").addEventListener("click", () => { page += 1; renderKnowledge(); });
     missFilter.addEventListener("change", renderUnanswered);
+    selector.addEventListener("change", () => {
+      language = selector.value;
+      copy = window.rcLanguages[language];
+      state = loadState(language);
+      filter.reset();
+      missFilter.value = "";
+      renderUnanswered();
+      renderSettings(false);
+    });
 
     editor.addEventListener("submit", (event) => {
       event.preventDefault();
@@ -651,7 +695,7 @@
         bubble("bot", selected.answer, `来源：${selected.question} · 访客已选择`);
         chat.elements.message.focus();
       } else if (key === "handoff" && !handedOff) {
-        bubble("user", "转人工");
+        bubble("user", copy.request);
         transfer("访客请求人工客服");
       }
     });

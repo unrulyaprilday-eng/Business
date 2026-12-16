@@ -54,8 +54,16 @@
     <main class="custom-page-shell rc-page">
       <nav class="rc-breadcrumb" aria-label="当前位置"><span>运营中心</span><span aria-hidden="true">/</span><strong>机器人客服</strong></nav>
       <header class="rc-page-header">
-        <div><h1>机器人客服</h1><p>维护常见问题与接待规则，让机器人先行解答，复杂问题转交人工。</p></div>
-        <button class="cl-btn cl-btn-primary" type="button" data-rc-action="preview"><span aria-hidden="true">◇</span>试问机器人</button>
+        <div><h1>机器人客服</h1><p>各语言独立维护知识库、待补问题和接待设置，试问使用当前语言。</p></div>
+        <div class="rc-language-tools">
+          <label for="rc-language">服务语言</label>
+          <select class="cl-select" id="rc-language" autocomplete="off">
+            <option value="zh">简体中文</option>
+            <option value="en">English</option>
+            <option value="pt">Português</option>
+          </select>
+          <button class="cl-btn cl-btn-primary" type="button" data-rc-action="preview"><span aria-hidden="true">◇</span>试问机器人</button>
+        </div>
       </header>
 
       <div class="rc-workspace">
@@ -172,7 +180,7 @@
             <button class="cl-close-btn" type="button" data-rc-action="close-dialog" aria-label="关闭试问机器人">×</button>
           </header>
           <div class="rc-chat-toolbar">
-            <span class="rc-muted">会话预览</span>
+            <span class="rc-muted" id="rc-preview-language">会话预览 · 简体中文</span>
             <div class="cl-action-group">
               <button class="cl-link" type="button" data-rc-action="reset-chat">重新开始</button>
               <button class="cl-link" type="button" data-rc-action="handoff">转人工</button>
@@ -203,6 +211,7 @@
   <script src="custom/js/axure-custom-page-ready.js"></script>
   <script src="resources/scripts/axure/ios.js"></script>
   <script src="custom/component-library/js/components.js"></script>
+  <script src="custom/js/机器人客服语言.js"></script>
   <script src="custom/js/机器人客服.js"></script>
 </body>
 </html>
