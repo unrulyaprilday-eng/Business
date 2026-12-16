@@ -86,7 +86,6 @@
         <div class="rc-function-bar">
         <div class="cl-tabs" role="tablist" aria-label="机器人客服功能">
           <button class="cl-tab is-active" type="button" id="rc-tab-knowledge" role="tab" aria-selected="true" aria-controls="rc-panel-knowledge" data-cl-tab-group="robot-service" data-cl-tab="knowledge">知识库</button>
-          <button class="cl-tab" type="button" id="rc-tab-unanswered" role="tab" aria-selected="false" aria-controls="rc-panel-unanswered" tabindex="-1" data-cl-tab-group="robot-service" data-cl-tab="unanswered">待补问题</button>
           <button class="cl-tab" type="button" id="rc-tab-settings" role="tab" aria-selected="false" aria-controls="rc-panel-settings" tabindex="-1" data-cl-tab-group="robot-service" data-cl-tab="settings">接待语言</button>
         </div>
         <button class="cl-btn cl-btn-primary" type="button" data-rc-action="preview"><span aria-hidden="true">◇</span>试问机器人</button>
@@ -106,11 +105,6 @@
             </table>
           </div>
           <div class="cl-pagination"><span id="rc-knowledge-count">共 1 条</span><button class="cl-btn cl-page-btn" id="rc-page-prev" type="button" aria-label="上一页" disabled>‹</button><span class="rc-page-number" id="rc-page-number">1 / 1</span><button class="cl-btn cl-page-btn" id="rc-page-next" type="button" aria-label="下一页" disabled>›</button></div>
-        </section>
-
-        <section class="cl-tab-panel" id="rc-panel-unanswered" role="tabpanel" aria-labelledby="rc-tab-unanswered" data-cl-tab-group="robot-service" data-cl-tab-panel="unanswered" hidden>
-          <div class="rc-section-toolbar rc-unanswered-toolbar"><div><h2>待补问题</h2><span class="rc-muted">收集未命中的问题，补充问答后发布；试问中的未命中问题也会记录在此。</span></div><div class="rc-inline-filter"><label for="rc-unanswered-filter">处理状态</label><select class="cl-select" id="rc-unanswered-filter"><option value="">全部状态</option><option value="pending">待处理</option><option value="added">已入库</option><option value="ignored">已忽略</option></select></div></div>
-          <div class="cl-table-wrap"><table class="cl-table rc-unanswered-table"><colgroup><col/><col style="width:100px"/><col style="width:156px"/><col style="width:100px"/><col style="width:180px"/></colgroup><thead><tr><th scope="col">用户原问</th><th scope="col" class="rc-numeric">提问次数</th><th scope="col">最近提问</th><th scope="col">处理状态</th><th scope="col">操作</th></tr></thead><tbody id="rc-unanswered-body"><tr><td>异地登录提示怎么处理？</td><td class="rc-numeric">5</td><td>2026-11-26 10:36</td><td><span class="cl-status cl-status-warning">待处理</span></td><td class="rc-muted">正在加载操作…</td></tr></tbody></table></div>
         </section>
 
         <section class="cl-tab-panel" id="rc-panel-settings" role="tabpanel" aria-labelledby="rc-tab-settings" data-cl-tab-group="robot-service" data-cl-tab-panel="settings" hidden>

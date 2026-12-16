@@ -15,7 +15,6 @@ window.rcLanguages = {
     disabled: "The bot is offline. Send a message to connect to a live agent.",
     request: "Talk to an agent",
     examples: ["My deposit is missing", "Deposit", "Change my phone number"],
-    misses: ["Why did I get a new location alert?", "I entered the wrong name for my deposit. What should I do?", "Hello?"],
     rows: [
       ["When will my deposit arrive?", ["Where is my deposit?"], "Check the estimated time and status under My Account → Deposit history. If the deposit is marked complete but your balance hasn't changed, give the order number to a live agent.", ["deposit", "top up"], ["arrive", "missing", "how long", "pending", "not received", "not credited", "hasn't arrived"]],
       ["How long does a withdrawal review take?", ["Where is my withdrawal?"], "Go to My Account → Withdrawal history for the status and estimated review time. If that time has passed, contact a live agent.", ["withdrawal", "cash out"], ["review", "pending", "how long", "arrive", "processing"]],
@@ -36,7 +35,6 @@ window.rcLanguages = {
     disabled: "O robô está desativado. Envie uma mensagem para falar com um atendente.",
     request: "Falar com atendente",
     examples: ["Meu depósito não caiu", "Depósito", "Como mudar meu celular?"],
-    misses: ["Recebi um alerta de acesso de outro local. O que faço?", "Informei o nome errado no depósito. E agora?", "Olá?"],
     rows: [
       ["Quanto tempo demora para o depósito cair?", ["Cadê meu depósito?"], "Confira o prazo e o status em Minha conta → Histórico de depósitos. Se o depósito foi concluído e o saldo não mudou, informe o número do pedido a um atendente.", ["depósito", "depositei", "recarga"], ["cair", "não caiu", "demora", "quanto tempo", "pendente", "não chegou", "não recebi"]],
       ["Quanto tempo demora a análise do saque?", ["Cadê meu saque?"], "Confira o andamento e o prazo em Minha conta → Histórico de saques. Se o prazo já passou, fale com um atendente.", ["saque", "retirada"], ["análise", "demora", "quanto tempo", "pendente", "processando", "não caiu"]],

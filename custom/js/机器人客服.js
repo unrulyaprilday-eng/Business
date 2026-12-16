@@ -7,9 +7,6 @@
   const QA_STATUS = {
     published: ["已发布", "success"], draft: ["草稿", "muted"], disabled: ["已停用", "warning"]
   };
-  const QUESTION_STATUS = {
-    pending: ["待处理", "warning"], added: ["已入库", "success"], ignored: ["已忽略", "muted"]
-  };
   const CATEGORIES = { account: "账号", deposit: "充值", withdraw: "提现", activity: "活动", other: "其他" };
   const SAMPLE_KEYWORDS = [
     [["充值", "存款", "充钱", "刚充", "充了", "充的钱"], ["到账", "还没到", "迟迟没到", "多久能到", "多久才到", "多久才能到", "什么时候到", "没收到", "余额没变", "没进余额"]],
@@ -41,23 +38,17 @@
       ["提现失败后资金会退回吗？", "withdraw", ["提现失败钱去哪了", "出款失败会退回吗"], "请在提现记录中查看失败原因和退款状态。若已超过页面提示时间或余额异常，请提供提现订单号转人工查询。", "published", "08:40"],
       ["如何联系人工客服？", "other", ["人工客服入口在哪", "怎么联系人工坐席"], "请在客服窗口点击「转人工」，接通后向客服说明您遇到的问题。", "published", "08:18"]
     ].map(([question, category, aliases, answer, status, time], index) => ({
-      id: `qa-${index + 1}`, question, category, aliases, answer, status, updated: `2026-11-26 ${time}`, sourceId: null,
+      id: `qa-${index + 1}`, question, category, aliases, answer, status, updated: `2026-11-26 ${time}`,
       keywords: { topics: SAMPLE_KEYWORDS[index][0], intents: SAMPLE_KEYWORDS[index][1] }
     }));
-    const unanswered = [
-      { id: "miss-1", question: "异地登录提示怎么处理？", count: 5, updated: "2026-11-26 10:36", status: "pending" },
-      { id: "miss-2", question: "充值账户名填错了怎么办？", count: 3, updated: "2026-11-26 09:51", status: "pending" },
-      { id: "miss-3", question: "在吗？", count: 2, updated: "2026-11-25 17:48", status: "ignored" }
-    ];
     const settings = { ...DEFAULT_SETTINGS };
     if (language !== "zh") {
       copy.rows.forEach(([question, aliases, answer, topics, intents], index) => {
         Object.assign(knowledge[index], { question, aliases, answer, keywords: { topics, intents } });
       });
-      copy.misses.forEach((question, index) => { unanswered[index].question = question; });
       for (const key of ["welcome", "fallback", "handoff"]) settings[key] = copy[key];
     }
-    return { knowledge, unanswered, settings };
+    return { knowledge, settings };
   }
 
   function folded(value) {
@@ -160,7 +151,7 @@
   function readStored(key) {
     try {
       const stored = JSON.parse(window.localStorage.getItem(key));
-      if (stored && Array.isArray(stored.knowledge) && Array.isArray(stored.unanswered) && stored.settings) return stored;
+      if (stored && Array.isArray(stored.knowledge) && stored.settings) return stored;
     } catch {
       // Storage may be unavailable when opening the prototype from disk.
     }
@@ -181,9 +172,11 @@
 
   function loadShared() {
     const saved = readStored(SHARED_KEY);
-    if (saved) return saved;
+    if (saved) return {
+      knowledge: saved.knowledge.map(({ id, category, status, updated, translations }) => ({ id, category, status, updated, translations })),
+      settings: saved.settings
+    };
     const records = new Map();
-    const unanswered = [];
     const messages = {};
     let rules;
     for (const lang of Object.keys(window.rcLanguages)) {
@@ -196,19 +189,10 @@
         if (threshold !== DEFAULT_SETTINGS.threshold) rules.threshold ??= threshold;
       }
       messages[lang] = { welcome, fallback, handoff };
-      // Legacy demo questions shared IDs across languages. Keep actual player messages distinct.
-      const sourceKey = id => id && lang !== "zh" ? lang + "-" + id : id;
-      const samples = seedState(lang).unanswered;
-      for (const row of old.unanswered) {
-        const sample = samples.find(item => item.id === row.id);
-        if (lang !== "zh" && sample && row.count === sample.count && row.status === sample.status &&
-            !old.knowledge.some(item => item.sourceId === row.id)) continue;
-        unanswered.push({ ...row, id: sourceKey(row.id), language: lang });
-      }
-      for (const { id, category, status, updated, sourceId, question, aliases, keywords, answer } of old.knowledge) {
+      for (const { id, category, status, updated, question, aliases, keywords, answer } of old.knowledge) {
         const record = records.get(id) || { id, translations: {} };
         if (!record.updated || updated > record.updated) {
-          Object.assign(record, { category, status, updated, sourceId: sourceKey(sourceId) });
+          Object.assign(record, { category, status, updated });
         }
         record.translations[lang] = { question, aliases, keywords, answer };
         records.set(id, record);
@@ -216,7 +200,7 @@
     }
     const newest = (a, b) => b.updated.localeCompare(a.updated);
     return {
-      knowledge: [...records.values()].sort(newest), unanswered: unanswered.sort(newest),
+      knowledge: [...records.values()].sort(newest),
       settings: { enabled: DEFAULT_SETTINGS.enabled, threshold: DEFAULT_SETTINGS.threshold, ...rules, messages }
     };
   }
@@ -225,7 +209,6 @@
     const { enabled, threshold, messages } = shared.settings;
     return {
       settings: { enabled, threshold, ...messages[lang] },
-      unanswered: shared.unanswered,
       knowledge: shared.knowledge.map(({ translations, ...record }) => ({
         ...record, ...(translations[lang] || { question: "", answer: "", aliases: [], reference: Object.values(translations)[0].question })
       }))
@@ -246,8 +229,6 @@
     const all = (selector) => Array.from(root.querySelectorAll(selector));
     const filter = find("#rc-filter");
     const qaBody = find("#rc-knowledge-body");
-    const missBody = find("#rc-unanswered-body");
-    const missFilter = find("#rc-unanswered-filter");
     const editor = find("#rc-editor");
     const settings = find("#rc-settings");
     const rules = find("#rc-rules");
@@ -262,7 +243,7 @@
     const chat = find("#rc-chat");
     const messages = find("#rc-messages");
     const toast = find("#rc-toast");
-    if (![filter, qaBody, missBody, missFilter, editor, settings, settingsActions, settingsEdit, chat, messages, toast].every(Boolean)) return;
+    if (![filter, qaBody, editor, settings, settingsActions, settingsEdit, chat, messages, toast].every(Boolean)) return;
 
     const tabs = all('[data-cl-tab-group="robot-service"][data-cl-tab]');
     const defaults = { keyword: "", category: "", status: "" };
@@ -374,34 +355,6 @@
       find("#rc-page-next").disabled = page >= maxPage;
     }
 
-    function renderUnanswered() {
-      missBody.replaceChildren();
-      const rows = state.unanswered.filter((item) => !missFilter.value || item.status === missFilter.value);
-      rows.forEach((item) => {
-        const row = el("tr");
-        const stateCell = el("td");
-        stateCell.append(badge(QUESTION_STATUS, item.status));
-        const toolsCell = el("td");
-        const tools = el("span", "cl-row-actions");
-        const linked = state.knowledge.some((qa) => qa.sourceId === item.id);
-        if (item.status === "pending") {
-          tools.append(action(linked ? "继续补录" : "补充问答", "fill-qa", item.id), action("忽略", "ignore-question", item.id));
-        } else if (item.status === "ignored") {
-          tools.append(action("恢复待处理", "restore-question", item.id));
-        } else if (linked) {
-          tools.append(action("查看问答", "fill-qa", item.id));
-        } else {
-          tools.append(el("span", "rc-q-detail", "已处理"));
-        }
-        toolsCell.append(tools);
-        const original = el("td", "", item.question);
-        original.append(el("div", "rc-muted", languageName(item.language)));
-        row.append(original, el("td", "rc-numeric", item.count), el("td", "rc-numeric", item.updated), stateCell, toolsCell);
-        missBody.append(row);
-      });
-      if (!rows.length) emptyRow(missBody, 5, "暂无符合条件的待补问题。");
-    }
-
     function showEnabled(enabled) {
       enabledSwitch.setAttribute("aria-checked", String(enabled));
       enabledSwitch.classList.toggle("is-on", enabled);
@@ -480,14 +433,10 @@
       returnFocus = null;
     }
 
-    function languageName(lang) {
-      return languageTabs.find(tab => tab.dataset.rcLang === lang).textContent;
-    }
-
-    function openEditor(item, source, opener) {
-      const lang = source?.language || language;
-      editorContext = { qaId: item?.id || null, sourceId: source?.id || item?.sourceId || null, lang };
-      editor.elements.question.value = item?.question || source?.question || "";
+    function openEditor(item, opener) {
+      const lang = language;
+      editorContext = { qaId: item?.id || null, lang };
+      editor.elements.question.value = item?.question || "";
       editor.elements.category.value = item?.category || "";
       const separator = lang === "zh" ? "、" : ", ";
       const sample = localized(shared, lang).knowledge.find(row => row.keywords)?.keywords;
@@ -497,8 +446,8 @@
       }
       editor.elements.aliases.value = item?.aliases.join("\n") || "";
       editor.elements.answer.value = item?.answer || "";
-      const title = item ? "编辑问答" : source ? "补充问答" : "新增问答";
-      find("#rc-editor-title").textContent = title + " · " + languageName(lang);
+      const title = item ? "编辑问答" : "新增问答";
+      find("#rc-editor-title").textContent = title + " · " + currentTab.textContent;
       editor.elements.aliases.placeholder = window.rcLanguages[lang].examples[0];
       find("#rc-editor-error").hidden = true;
       const draftButton = find("#rc-save-draft");
@@ -516,11 +465,6 @@
       openDialog("confirm", opener, '[data-rc-action="close-dialog"]');
     }
 
-    function markAdded(next, sourceId) {
-      const source = next.unanswered.find((item) => item.id === sourceId);
-      if (source) source.status = "added";
-    }
-
     function setKnowledgeStatus(item, nextStatus, opener) {
       const publish = nextStatus === "published";
       const label = publish ? "发布" : "停用";
@@ -529,34 +473,11 @@
           const target = next.knowledge.find(({ id }) => id === item.id);
           target.status = nextStatus;
           target.updated = clockText();
-          if (publish) markAdded(next, target.sourceId);
         })) return;
         renderKnowledge();
-        renderUnanswered();
         closeDialog();
         notify(`问答已${label}`);
       }, opener);
-    }
-
-    function changeQuestionStatus(record, status) {
-      if (commit((next) => { next.unanswered.find(({ id }) => id === record.id).status = status; })) {
-        renderUnanswered();
-        find("#rc-unanswered-filter").focus();
-        notify(status === "ignored" ? "已忽略该问题" : "已恢复为待处理");
-      }
-    }
-
-    function noteUnanswered(question) {
-      const key = normalized(question);
-      commit((next) => {
-        const index = key ? next.unanswered.findIndex((record) => record.language === language && normalized(record.question) === key) : -1;
-        const prior = index >= 0 ? next.unanswered.splice(index, 1)[0] : null;
-        next.unanswered.unshift({
-          id: prior?.id || newId("miss"), language, question: prior?.question || question, count: (prior?.count || 0) + 1,
-          updated: clockText(), status: prior?.status === "ignored" ? "ignored" : "pending"
-        });
-      });
-      renderUnanswered();
     }
 
     function bubble(who, message, source) {
@@ -647,7 +568,6 @@
         clarify(result);
       } else {
         missStreak += 1;
-        noteUnanswered(question);
         if (missStreak >= state.settings.threshold) transfer(`连续 ${missStreak} 次未匹配`);
         else bubble("bot", state.settings.fallback);
       }
@@ -673,7 +593,6 @@
     });
     find("#rc-page-prev").addEventListener("click", () => { page -= 1; renderKnowledge(); });
     find("#rc-page-next").addEventListener("click", () => { page += 1; renderKnowledge(); });
-    missFilter.addEventListener("change", renderUnanswered);
     function switchLanguage(tab) {
       if (tab === currentTab) return;
       currentTab = tab;
@@ -722,16 +641,14 @@
       const updated = {
         id: existing?.id || newId("qa"), category: fields.category.value,
         translations: { ...existing?.translations, [lang]: { question, aliases, answer, keywords: { topics, intents } } },
-        status, updated: clockText(), sourceId: editorContext.sourceId
+        status, updated: clockText()
       };
       if (!commit((next) => {
         const index = next.knowledge.findIndex(({ id }) => id === updated.id);
         if (index >= 0) next.knowledge.splice(index, 1);
         next.knowledge.unshift(updated);
-        if (status === "published") markAdded(next, updated.sourceId);
       })) return editorError("保存失败，请重试。");
       renderKnowledge();
-      renderUnanswered();
       closeDialog();
       notify(status === "published" ? "问答已保存并发布" : status === "disabled" ? "问答已保存，保持停用" : "草稿已保存");
     });
@@ -775,17 +692,12 @@
         resetChat();
         openDialog("preview", button, "[name=message]");
       } else if (key === "new") {
-        openEditor(null, null, button);
+        openEditor(null, button);
       } else if (key === "edit-qa" || key === "publish-qa" || key === "disable-qa") {
         const item = state.knowledge.find((row) => row.id === id);
         if (!item) return;
-        if (key === "edit-qa") openEditor(item, null, button);
+        if (key === "edit-qa") openEditor(item, button);
         else setKnowledgeStatus(item, key === "publish-qa" ? "published" : "disabled", button);
-      } else if (key === "fill-qa" || key === "ignore-question" || key === "restore-question") {
-        const record = state.unanswered.find((row) => row.id === id);
-        if (!record) return;
-        if (key === "fill-qa") openEditor(localized(shared, record.language).knowledge.find((item) => item.sourceId === id), record, button);
-        else changeQuestionStatus(record, key === "ignore-question" ? "ignored" : "pending");
       } else if (key === "close-dialog") {
         closeDialog();
       } else if (key === "confirm") {
@@ -857,7 +769,6 @@
     });
 
     renderKnowledge();
-    renderUnanswered();
     renderRules(false);
     renderSettings(false);
   }
