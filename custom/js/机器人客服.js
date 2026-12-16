@@ -202,9 +202,11 @@
 
     const tabs = all('[data-cl-tab-group="robot-service"][data-cl-tab]');
     const defaults = { keyword: "", category: "", status: "" };
-    const selector = find("#rc-language");
-    if (!selector || !window.rcLanguages) return;
-    let language = selector.value;
+    const languageTabs = all("[data-rc-lang]");
+    const languagePanel = find("#rc-language-panel");
+    let currentTab = languageTabs.find(tab => tab.getAttribute("aria-selected") === "true");
+    if (!currentTab || !languagePanel || !window.rcLanguages) return;
+    let language = currentTab.dataset.rcLang;
     let copy = window.rcLanguages[language];
     let state = loadState(language);
     let filters = { ...defaults };
@@ -341,8 +343,10 @@
         field.disabled = !editing;
       });
       settingsActions.hidden = !editing;
-      selector.disabled = editing;
-      selector.title = editing ? "请先保存或取消接待设置，再切换语言" : "";
+      languageTabs.forEach(tab => {
+        tab.disabled = editing && tab !== currentTab;
+        tab.title = tab.disabled ? "请先保存或取消接待设置，再切换语言" : "";
+      });
       settingsEdit.hidden = editing;
       settings.classList.toggle("is-editing", editing);
     }
@@ -387,7 +391,7 @@
       editor.elements.aliases.value = item?.aliases.join("\n") || "";
       editor.elements.answer.value = item?.answer || "";
       const title = item ? "编辑问答" : source ? "补充问答" : "新增问答";
-      find("#rc-editor-title").textContent = title + " · " + selector.selectedOptions[0].text;
+      find("#rc-editor-title").textContent = title + " · " + currentTab.textContent;
       editor.elements.aliases.placeholder = copy.examples[0];
       find("#rc-editor-error").hidden = true;
       const draftButton = find("#rc-save-draft");
@@ -504,7 +508,7 @@
       messages.replaceChildren();
       chat.reset();
       setChatActive(true);
-      find("#rc-preview-language").textContent = "会话预览 · " + selector.selectedOptions[0].text;
+      find("#rc-preview-language").textContent = "会话预览 · " + currentTab.textContent;
       all("[data-rc-example]").forEach((button, index) => {
         button.dataset.rcExample = button.textContent = copy.examples[index];
       });
@@ -563,15 +567,18 @@
     find("#rc-page-prev").addEventListener("click", () => { page -= 1; renderKnowledge(); });
     find("#rc-page-next").addEventListener("click", () => { page += 1; renderKnowledge(); });
     missFilter.addEventListener("change", renderUnanswered);
-    selector.addEventListener("change", () => {
-      language = selector.value;
+    function switchLanguage(tab) {
+      if (tab === currentTab) return;
+      currentTab = tab;
+      languagePanel.setAttribute("aria-labelledby", tab.id);
+      language = tab.dataset.rcLang;
       copy = window.rcLanguages[language];
       state = loadState(language);
       filter.reset();
       missFilter.value = "";
       renderUnanswered();
       renderSettings(false);
-    });
+    }
 
     editor.addEventListener("submit", (event) => {
       event.preventDefault();
@@ -700,22 +707,27 @@
       }
     });
 
-    tabs.forEach((tab, index) => {
+    function bindTabs(group, onSelect) {
+      group.forEach((tab, index) => {
       tab.addEventListener("click", () => {
-        tabs.forEach((item) => {
+        group.forEach((item) => {
           item.setAttribute("aria-selected", String(item === tab));
           item.tabIndex = item === tab ? 0 : -1;
         });
+        onSelect?.(tab);
       });
       tab.addEventListener("keydown", (event) => {
-        const next = { ArrowLeft: (index + tabs.length - 1) % tabs.length,
-          ArrowRight: (index + 1) % tabs.length, Home: 0, End: tabs.length - 1 }[event.key];
+        const next = { ArrowLeft: (index + group.length - 1) % group.length,
+          ArrowRight: (index + 1) % group.length, Home: 0, End: group.length - 1 }[event.key];
         if (next === undefined) return;
         event.preventDefault();
-        tabs[next].click();
-        tabs[next].focus();
+        group[next].click();
+        group[next].focus();
       });
-    });
+      });
+    }
+    bindTabs(tabs);
+    bindTabs(languageTabs, switchLanguage);
 
     document.addEventListener("keydown", (event) => {
       if (!activeDialog) return;
