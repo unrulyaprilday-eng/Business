@@ -56,39 +56,45 @@
       <main class="custom-page-shell aa" id="assignment">
         <header class="aa-heading"><span>优惠活动</span> / 活动分配</header>
         <div class="aa-panel">
-          <div class="cl-tabs">
-            <button type="button" class="cl-tab is-active" data-cl-tab-group="aa" data-cl-tab="sites">活动分配</button>
-            <button type="button" class="cl-tab" data-cl-tab-group="aa" data-cl-tab="log">操作记录</button>
-          </div>
           <p id="loadError" class="aa-error" role="alert" hidden></p>
-          <section class="cl-tab-panel" data-cl-tab-group="aa" data-cl-tab-panel="sites">
+          <section aria-label="活动分配">
             <form id="filters" class="aa-bar">
-              <label>站点 <input id="siteQuery" class="cl-input" type="search" list="siteOptions" placeholder="站点名称或编号"></label>
+              <label>站点 <input id="siteQuery" class="cl-input" type="search" list="siteOptions" placeholder="站点名称或编号" autocomplete="off"></label>
               <datalist id="siteOptions"></datalist>
+              <label>来源 <select id="sourceQuery" class="cl-select"><option value="">全部来源</option><option value="list">优惠活动列表</option><option value="config">独立配置</option></select></label>
               <label>活动类型 <select id="typeQuery" class="cl-select"><option value="">全部类型</option></select></label>
+              <label>活动名称 <input id="nameQuery" type="search" class="cl-input" placeholder="输入活动名称或编号" autocomplete="off"></label>
               <button class="cl-btn cl-btn-primary" type="submit">搜索</button>
               <button class="cl-btn" type="reset">重置</button>
             </form>
             <div class="aa-bar">
-              <button class="cl-btn cl-btn-primary" data-action="batch">批量分配</button>
-              <button class="cl-btn" data-action="copy">复制站点活动</button>
+              <span id="total"></span>
               <span id="selection" class="aa-muted"></span>
+              <button class="cl-link" data-action="showAll" id="showAll" hidden>显示全部活动</button>
               <button class="cl-btn aa-right" data-action="columns">显示列</button>
+              <button class="cl-btn" data-action="copy" id="copySites">复制站点活动</button>
+              <button class="cl-btn cl-btn-primary" data-action="begin" id="beginEdit">编辑分配</button>
             </div>
             <div class="cl-table-wrap" id="matrixWrap">
               <table class="cl-table aa-matrix" aria-label="各站点的活动分配" id="matrix">
-                <thead><tr><th>站点名称</th><th>首充奖励</th><th>充值送金</th><th>操作</th></tr></thead>
+                <thead><tr><th rowspan="2">站点名称</th><th>首充奖励</th><th>签到奖励</th><th rowspan="2">操作</th></tr>
+                  <tr><th>Welcome Bonus</th><th>签到送好礼</th></tr></thead>
                 <tbody><tr><td colspan="4" class="aa-empty">正在读取站点和活动配置…</td></tr></tbody>
               </table>
             </div>
-            <div class="aa-foot"><span>已关闭的活动保留分配关系，重新开启后按原分配生效。</span><span id="total"></span></div>
-          </section>
-          <section class="cl-tab-panel" data-cl-tab-group="aa" data-cl-tab-panel="log" hidden>
-            <div class="aa-bar">
-              <label>站点 <select id="logSite" class="cl-select"><option value="">全部站点</option></select></label>
-              <label>操作 <select id="logKind" class="cl-select"><option value="">全部操作</option><option>编辑分配</option><option>批量分配</option><option>复制站点活动</option></select></label>
+            <div id="empty" class="aa-empty" hidden><span id="emptyText"></span> <button class="cl-link" data-action="reset">重置筛选</button></div>
+            <div class="aa-foot">
+              <span>勾选表示已分配。活动关闭后保留勾选，重新开启后恢复生效。</span>
+              <div class="aa-flex aa-links">
+                <div id="independent" class="aa-flex"></div>
+                <a class="cl-link" href="优惠活动列表.html" target="_blank" rel="noopener" title="新增、编辑或启停活动">前往活动列表 ↗</a>
+              </div>
             </div>
-            <div id="logTable" class="cl-table-wrap"><div class="aa-empty">暂无操作记录</div></div>
+            <div class="aa-save" id="saveBar" hidden>
+              <span id="draftInfo" aria-live="polite"></span>
+              <button class="cl-btn aa-right" data-action="cancel">取消</button>
+              <button class="cl-btn cl-btn-primary" id="saveDraft" data-action="review">保存</button>
+            </div>
           </section>
         </div>
         <dialog class="cl-modal" id="assignmentDialog" aria-labelledby="dialogTitle">
@@ -108,7 +114,7 @@
         <div role="status" id="notice" hidden></div>
       </main>
     </div>
-    <script src="custom/component-library/js/components.js"></script>
+    <script src="custom/js/recharge-activity-data.js"></script>
     <script src="custom/js/activity-assignment-data.js"></script>
     <script src="custom/js/活动分配.js"></script>
   </body>

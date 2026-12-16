@@ -80,8 +80,8 @@ body {
   color: #a5adba;
 }
 
-#activityTypeFilter:has(option[value="累计充值送金"]:checked) {
-  width: 206px;
+#activityTypeFilter:has(option[value="每日累充"]:checked, option[value="笔笔送"]:checked) {
+  width: 220px;
   color: #303744;
 }
 

@@ -204,12 +204,12 @@ body.activity-layout-unified :is(.custom-share-form, .custom-custom-form, .custo
 }
 
 /* Wheel templates share the frame and scroll their configuration content. */
-body.activity-layout-unified #u6 > :is(#u6_state8, #u6_state10, #u6_state11, #u6_state14) {
+body.activity-layout-unified #u6 > :is(#u6_state8, #u6_state10, #u6_state11, #u6_state14, #u6_state15) {
   overflow: visible !important;
   border-radius: 0;
 }
 
-body.activity-layout-unified #u6 > :is(#u6_state8, #u6_state10, #u6_state11, #u6_state14) > .panel_state_content {
+body.activity-layout-unified #u6 > :is(#u6_state8, #u6_state10, #u6_state11, #u6_state14, #u6_state15) > .panel_state_content {
   height: 100% !important;
   min-height: 0;
 }

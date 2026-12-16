@@ -68,8 +68,6 @@
 .rg-table tbody tr:hover { background: #f8fbff; }
 .rg-table .rg-control { height: 32px; }
 .rg-link { border: none; background: none; color: var(--rg-blue); padding: 0; }
-#rgLegacyRewards { margin-top: 10px; font-size: 12px; }
-#rgLegacyRewards summary { cursor: pointer; color: var(--rg-blue); }
 .rg-btn { height: 34px; padding: 0 15px; border: 1px solid #d4deef; border-radius: 4px; background: #fff; color: #475972; }
 .rg-btn:hover { color: var(--rg-blue); border-color: var(--rg-blue); }
 .rg-primary { border-color: var(--rg-blue); background: var(--rg-blue); color: #fff; }
@@ -81,12 +79,15 @@
 .rg-modal::backdrop { background: rgba(24,39,64,.4); }
 .rg-modal header { padding: 12px 0; border-bottom: 1px solid #e7edf4; }
 .rg-modal footer { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 0; border-top: 1px solid #e7edf4; }
-.rg-modal #rgClear { margin-right: auto; }
-.rg-modal #rgMessage { margin: 20px 0; white-space: pre-line; }
-.rg-modal #rgChoices { padding: 14px 0; }
-.rg-modal #rgOptions { display: grid; max-height: min(36vh, 260px); overflow: auto; margin-top: 8px; }
-.rg-modal #rgOptions label { display: flex; align-items: center; gap: 8px; padding: 6px 8px; cursor: pointer; overflow-wrap: anywhere; }
-.rg-modal #rgOptions label:hover, .rg-modal #rgOptions label:has(:checked) { color: var(--rg-blue); background: #f0f6ff; }
+.rg-modal :is(#rgClear,#dbClear) { margin-right: auto; }
+.rg-modal :is(#rgMessage,#dbMessage) { margin: 20px 0; white-space: pre-line; }
+.rg-modal :is(#rgChoices,#dbChoices) { padding: 14px 0; }
+.rg-modal :is(#rgOptions,#dbOptions) { display: grid; max-height: min(36vh, 260px); overflow: auto; margin-top: 8px; }
+.rg-modal :is(#rgOptions,#dbOptions) label { display: flex; align-items: center; gap: 8px; padding: 6px 8px; cursor: pointer; overflow-wrap: anywhere; }
+.rg-modal :is(#rgOptions,#dbOptions) label:is(:hover,:has(:checked)) { color: var(--rg-blue); background: #f0f6ff; }
+.rg-description .fr-editor-body { overflow-wrap: anywhere; white-space: pre-wrap; }
+.rg-description .fr-upload-button { max-width: 100%; }
+.rg-description .fr-hint { margin-top: 6px; }
 .rg-modal #rgOptions.rg-members { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @container (max-width: 980px) {
   .rg-scroll .rg-grid { grid-template-columns: minmax(0, 1fr); }

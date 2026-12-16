@@ -8,7 +8,8 @@
     "\u8fde\u7eed\u6311\u6218": 5,
     "\u7ea2\u5305\u96e8": 6,
     "\u6708\u7b7e\u5230\u6d3b\u52a8": 7,
-    "累计充值送金": 8,
+    "每日累充": 8,
+    "笔笔送": 15,
     "\u5468\u5361": 9,
     "\u5956\u52b1\u8f6c\u76d8": 10,
     "\u5e78\u8fd0\u8f6c\u76d8": 14,
@@ -120,7 +121,7 @@
     var isChallenge = template === "\u8fde\u7eed\u6311\u6218";
     var isRedPacket = template === "\u7ea2\u5305\u96e8";
     var isMonthlyCheckin = template === "\u6708\u7b7e\u5230\u6d3b\u52a8";
-    var isRechargeGift = template === "累计充值送金";
+    var isRechargeGift = template === "每日累充" || template === "笔笔送";
     var isWeeklyCard = template === "\u5468\u5361";
     var isLuckyWheel = template === "\u5e78\u8fd0\u8f6c\u76d8";
     var isRewardWheel = template === "\u5956\u52b1\u8f6c\u76d8";
@@ -1736,8 +1737,10 @@
         select.value = "\u6708\u7b7e\u5230\u6d3b\u52a8";
       }
       var rechargeQuery = new URLSearchParams(window.location.search);
-      if (rechargeQuery.has("rechargeGiftId") || ["充值送金", "累计充值送金"].includes(rechargeQuery.get("template"))) {
-        select.value = "累计充值送金";
+      if (rechargeQuery.has("rechargeGiftId") || ["充值送金", "累计充值送金", "每日累充"].includes(rechargeQuery.get("template"))) {
+        select.value = window.RechargeActivityData.editTemplate(rechargeQuery);
+      } else if (rechargeQuery.has("depositBonusId") || rechargeQuery.get("template") === "笔笔送") {
+        select.value = "笔笔送";
       }
       if (new URLSearchParams(window.location.search).has("weeklyCardId")) {
         select.value = "\u5468\u5361";

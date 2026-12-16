@@ -463,17 +463,17 @@
       var records;
       if (raw === null) {
         records = [{
-          id: 'recharge-gift-demo', template: '累计充值送金', name: '累计充值送金', title: '累计充值送好礼',
-          startTime: '2026-04-01T00:00', endTime: '', longTerm: true, durationHours: '72',
+          id: 'recharge-gift-demo', template: '每日累充', name: '每日累充', title: '每日累充送好礼',
+          startTime: '2026-04-01T00:00', endTime: '', longTerm: true,
           claimMode: 'immediate', firstRechargeOnly: false, ipOnce: false,
-          members: ['全体用户'], period: '活动期间', rewardMode: 'amount', depositMode: 'cumulative',
+          members: ['全体用户'], durationHours: '72', period: '日', resetCycle: 'daily', rewardMode: 'amount', depositMode: 'cumulative',
           amountTiers: [[100, 5, 1], [200, 12, 1], [500, 35, 2], [1000, 80, 2],
             [2000, 180, 3], [5000, 500, 3], [10000, 1200, 4]].map(function (tier) {
               return { depositAmount: tier[0], giftAmount: tier[1], wagerMultiple: String(tier[2]) };
             }),
-          intro: '活动期间累计充值达标即可获得赠金。', description: '首次参与后 72 小时内累计充值，达到对应档位可获得该档赠金。',
+          intro: '每日累充达标可获得固定赠金。', description: '当日累计充值达到对应档位即可获得该档固定奖励，累计进度每日重置。',
           sort: '1', enabled: true, visible: true
-        }];
+        }, window.RechargeActivityData.demo()];
         if (!setRechargeGiftRecords(records)) { return null; }
         return records;
       }
@@ -481,9 +481,27 @@
       if (!Array.isArray(records) || records.some(function (record) {
         return !record || typeof record !== 'object' || typeof record.id !== 'string' || !record.id;
       })) { throw new Error('Invalid recharge gift records'); }
+      var demo = records.find(function (record) {
+        return record.id === 'recharge-gift-demo' && record.template === '累计充值送金' && !window.RechargeActivityData.isBonus(record);
+      });
+      if (demo) {
+        demo.template = '每日累充';
+        demo.period = '日';
+        demo.resetCycle = 'daily';
+        if (demo.name === '累计充值送金') { demo.name = '每日累充'; }
+        if (demo.title === '累计充值送好礼') { demo.title = '每日累充送好礼'; }
+        if (demo.intro === '活动期间累计充值达标即可获得赠金。') { demo.intro = '每日累充达标可获得固定赠金。'; }
+        if (demo.description === '首次参与后 72 小时内累计充值，达到对应档位可获得该档赠金。') {
+          demo.description = '当日累计充值达到对应档位即可获得该档固定奖励，累计进度每日重置。';
+        }
+        if (!records.some(function (item) { return item.id === 'deposit-bonus-demo' || window.RechargeActivityData.isBonus(item); })) {
+          records.push(window.RechargeActivityData.demo());
+        }
+        if (!setRechargeGiftRecords(records)) { return null; }
+      }
       return records;
     } catch (error) {
-      window.alert('累计充值送金活动数据读取失败，请检查浏览器本地存储后重试。');
+      window.alert('充值活动数据读取失败，请检查浏览器本地存储后重试。');
       return null;
     }
   }
@@ -493,7 +511,7 @@
       window.localStorage.setItem(RECHARGE_GIFT_STORAGE_KEY, JSON.stringify(records));
       return true;
     } catch (error) {
-      window.alert('累计充值送金活动保存失败，请检查浏览器存储权限或剩余空间后重试。');
+      window.alert('充值活动保存失败，请检查浏览器存储权限或剩余空间后重试。');
       return false;
     }
   }
@@ -516,18 +534,29 @@
       var enabled = record.enabled !== false;
       var visible = record.visible !== false;
       row.setAttribute('data-recharge-gift-id', record.id);
-      var legacyRatio = record.rewardMode !== 'amount' && Array.isArray(record.tiers) && record.tiers.length;
-      var tiers = legacyRatio ? record.tiers : record.amountTiers;
+      var bonus = window.RechargeActivityData.isBonus(record);
+      row.setAttribute('data-activity-type', bonus ? '笔笔送' : '每日累充');
+      var tiers = bonus && record.tiers ? record.tiers : record.amountTiers;
       var multiples = (Array.isArray(tiers) ? tiers : []).map(function (tier, i) {
         if (!tier || !(tier.depositAmount || tier.percent)) { return ''; }
         var value = tier.wagerMultiple == null ? record.wagerMultiple : tier.wagerMultiple;
         return '第' + (i + 1) + '档：' + (value == null || value === '' ? '未填写' : value + ' 倍');
       }).filter(Boolean).join('；');
+      if (bonus && record.paymentRules) {
+        multiples = record.paymentRules.filter(function (rule) { return rule.enabled; }).map(function (rule) {
+          var method = window.RechargeActivityData.methods.find(function (item) { return item.id === rule.id; });
+          return (method ? method.name : rule.id) + '：' + rule.groups.map(function (group) {
+            return 'VIP ' + group.levels.join('/') + '（' + group.tiers.map(function (tier) {
+              return '≥' + tier.amount + '：' + (tier.wagerMultiple === '' ? '未填写' : tier.wagerMultiple + ' 倍');
+            }).join('，') + '）';
+          }).join('、');
+        }).join('\n');
+      }
       row.innerHTML = [
         '<td>' + escapeHtml(record.name) + '</td>',
         '<td>待业务确认</td>',
         '<td title="' + escapeHtml(record.title) + '">' + escapeHtml(record.title) + '</td>',
-        '<td>累计充值送金</td>',
+        bonus ? '<td>笔笔送（Deposit Bonus）</td>' : '<td>每日累充（Daily Recharge）</td>',
         '<td>' + escapeHtml(formatRechargeGiftTime(record.startTime)) + '</td>',
         '<td>' + (record.longTerm ? '长期有效' : escapeHtml(formatRechargeGiftTime(record.endTime))) + '</td>',
         '<td title="' + escapeHtml(multiples) + '">按档位</td>',
@@ -547,7 +576,7 @@
     if (!records) { return; }
     var record = records.find(function (item) { return item.id === id; });
     if (!record) {
-      window.alert('该累计充值送金活动已不存在，请刷新列表。');
+      window.alert('该充值活动已不存在，请刷新列表。');
       renderRechargeGiftRows(records);
       return;
     }
@@ -935,11 +964,12 @@
     var requestedType = new URLSearchParams(window.location.search).get('activityType');
     var rechargeFeedback = document.getElementById('rechargeGiftSaveFeedback');
     if (rechargeFeedback && new URLSearchParams(window.location.search).get('rechargeGiftSaved') === '1') {
+      rechargeFeedback.textContent = (requestedType === '笔笔送' ? '笔笔送' : '每日累充') + '配置已保存';
       rechargeFeedback.hidden = false;
       window.setTimeout(function () { rechargeFeedback.hidden = true; }, 3000);
     }
-    if (requestedType === '充值送金') { requestedType = '累计充值送金'; }
-    if ((requestedType === '砍一刀' || requestedType === '累计充值送金') && typeFilter) {
+    if (requestedType === '充值送金' || requestedType === '累计充值送金') { requestedType = '每日累充'; }
+    if (['砍一刀', '每日累充', '笔笔送'].includes(requestedType) && typeFilter) {
       typeFilter.value = requestedType;
       activeActivityType = requestedType;
     }
@@ -989,7 +1019,7 @@
 
     if (createButton) {
       createButton.addEventListener('click', function () {
-        window.location.href = '新增活动.html';
+        window.location.href = '新增活动.html' + (['每日累充', '笔笔送'].includes(activeActivityType) ? '?template=' + encodeURIComponent(activeActivityType) : '');
       });
     }
 
@@ -1142,7 +1172,8 @@
         if (rechargeGiftRow) {
           id = rechargeGiftRow.getAttribute('data-recharge-gift-id');
           if (event.target.closest('[data-recharge-gift-view], [data-recharge-gift-edit]')) {
-            window.location.href = '新增活动.html?rechargeGiftId=' + encodeURIComponent(id) +
+            var idKey = rechargeGiftRow.getAttribute('data-activity-type') === '笔笔送' ? 'depositBonusId' : 'rechargeGiftId';
+            window.location.href = '新增活动.html?' + idKey + '=' + encodeURIComponent(id) +
               (event.target.closest('[data-recharge-gift-view]') ? '&mode=view' : '');
             return;
           }
@@ -1154,7 +1185,7 @@
             updateRechargeGiftRecord(id, 'enabled');
             return;
           }
-          if (event.target.closest('[data-recharge-gift-delete]') && window.confirm('确定删除该累计充值送金活动吗？删除后不可恢复。')) {
+          if (event.target.closest('[data-recharge-gift-delete]') && window.confirm('确定删除该充值活动吗？删除后不可恢复。')) {
             var rechargeGiftRecords = getRechargeGiftRecords();
             if (rechargeGiftRecords && setRechargeGiftRecords(rechargeGiftRecords.filter(function (record) { return record.id !== id; }))) {
               renderRechargeGiftRows();

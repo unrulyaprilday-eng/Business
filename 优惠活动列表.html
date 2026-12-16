@@ -43,6 +43,7 @@
     <script src="files/优惠活动列表/data.js"></script>
     <script src="custom/js/axure-custom-page-ready.js"></script>
     <script src="resources/scripts/axure/ios.js"></script>
+    <script src="custom/js/recharge-activity-data.js"></script>
     <script src="custom/js/优惠活动列表.js"></script>
     <script src="custom/js/flash-rebate-activity.js"></script>
     <script type="text/javascript">
@@ -66,7 +67,8 @@
               <option>拼多多</option>
               <option>打码返水</option>
               <option>打码赠金</option>
-              <option value="累计充值送金">累充送金（Deposit Bonus）</option>
+              <option value="每日累充">每日累充（Daily Recharge）</option>
+              <option value="笔笔送">笔笔送（Deposit Bonus）</option>
               <option value="首充奖励">首充奖励（Welcome Bonus）</option>
               <option value="新客礼包">新客礼包（New User Bonus）</option>
               <option>排行榜</option>
@@ -86,7 +88,7 @@
             <button class="btn primary" id="createActivityBtn" type="button">新增活动</button>
           </div>
           <p id="specialPackSaveFeedback" class="special-pack-save-feedback" role="status" hidden>保存完成 · 原型预览</p>
-          <p id="rechargeGiftSaveFeedback" role="status" hidden>累计充值送金配置已保存</p>
+          <p id="rechargeGiftSaveFeedback" role="status" hidden>每日累充配置已保存</p>
           <div class="table-wrap rank-table-scroll">
             <table>
               <thead>
@@ -114,7 +116,8 @@
                 <tr><td>拉新送金</td><td>全部游戏</td><td>送金哈哈哈</td><td>拉新返金</td><td>—</td><td>2026-04-10 00:00:00</td><td>2026-05-31 00:00:00</td><td>—</td><td>—</td><td>1</td><td><span class="switch on"></span></td><td><span class="switch on"></span></td><td>1</td><td>qitian</td><td class="actions"><a>查看</a><a>编辑</a><a class="danger">删除</a></td></tr>
                 <tr><td>救济金</td><td>全部游戏</td><td>东山再起，助赢转运</td><td>救济金</td><td>—</td><td>2026-03-31 00:00:00</td><td>2026-05-31 00:00:00</td><td>—</td><td>—</td><td>1</td><td><span class="switch on"></span></td><td><span class="switch on"></span></td><td>1</td><td>qitian</td><td class="actions"><a>查看</a><a>编辑</a><a class="danger">删除</a></td></tr>
                 <tr><td>红包发发发</td><td>全部游戏</td><td>大奖拿拿拿</td><td>优惠券赠送</td><td>—</td><td>2026-04-08 00:00:00</td><td>2026-05-31 00:00:00</td><td>—</td><td>—</td><td>1</td><td><span class="switch on"></span></td><td><span class="switch on"></span></td><td>1</td><td>qitian</td><td class="actions"><a>查看</a><a>编辑</a><a class="danger">删除</a></td></tr>
-                <tr data-recharge-gift-id="recharge-gift-demo"><td>累计充值送金</td><td>待业务确认</td><td>累计充值送好礼</td><td>累计充值送金</td><td>—</td><td>2026-04-01 00:00:00</td><td>长期有效</td><td>—</td><td>—</td><td>按档位</td><td><span class="switch on"></span></td><td><span class="switch on"></span></td><td>1</td><td>qitian</td><td class="actions"><a>查看</a><a>编辑</a><a class="danger">删除</a></td></tr>
+                <tr data-recharge-gift-id="recharge-gift-demo"><td>每日累充</td><td>待业务确认</td><td>每日累充送好礼</td><td>每日累充（Daily Recharge）</td><td>—</td><td>2026-04-01 00:00:00</td><td>长期有效</td><td>—</td><td>—</td><td>按档位</td><td><span class="switch on"></span></td><td><span class="switch on"></span></td><td>1</td><td>qitian</td><td class="actions"><a>查看</a><a>编辑</a><a class="danger">删除</a></td></tr>
+                <tr data-recharge-gift-id="deposit-bonus-demo" data-activity-type="笔笔送"><td>笔笔送</td><td>待业务确认</td><td>每笔充值享赠金</td><td>笔笔送（Deposit Bonus）</td><td>—</td><td>2026-04-01 00:00:00</td><td>长期有效</td><td>—</td><td>—</td><td>按档位</td><td><span class="switch on"></span></td><td><span class="switch on"></span></td><td>2</td><td>admin</td><td class="actions"><a>查看</a><a>编辑</a><a class="danger">删除</a></td></tr>
                 <tr><td>充值排行榜</td><td>全部游戏</td><td>充值排行榜</td><td>排行榜</td><td>充值</td><td>2026-04-01 00:00:00</td><td>2026-07-31 00:00:00</td><td>周</td><td>榜期结束后 3 天</td><td>1</td><td><span class="switch on"></span></td><td><span class="switch on"></span></td><td>0</td><td>qitian</td><td class="actions"><a>查看</a><a>编辑</a><a class="danger">删除</a></td></tr>
                 <tr><td>排行榜</td><td>全部游戏</td><td>争第一赚大钱</td><td>排行榜</td><td>打码</td><td>2026-04-01 00:00:00</td><td>2026-08-28 00:00:00</td><td>月</td><td>榜期结束后 3 天</td><td>1</td><td><span class="switch on"></span></td><td><span class="switch on"></span></td><td>0</td><td>qitian</td><td class="actions"><a>查看</a><a>编辑</a><a class="danger">删除</a></td></tr>
                 <tr><td>邀请排行榜</td><td>全部游戏</td><td>邀请排行榜</td><td>排行榜</td><td>邀请</td><td>2026-04-01 00:00:00</td><td>2026-07-31 00:00:00</td><td>日</td><td>榜期结束后 3 天</td><td>1</td><td><span class="switch on"></span></td><td><span class="switch on"></span></td><td>0</td><td>qitian</td><td class="actions"><a>查看</a><a>编辑</a><a class="danger">删除</a></td></tr>

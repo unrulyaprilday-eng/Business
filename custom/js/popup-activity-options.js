@@ -42,8 +42,9 @@
     { key: "promoChallengeActivities", id: "challenge", type: "连续挑战", jumpPosition: "activity.challenge" },
     { key: "promoRedPacketActivities", id: "red-packet", type: "红包雨", jumpPosition: "activity.redPacketRain" },
     { key: "promoMonthlyCheckinActivities", id: "monthly-checkin", type: "月签到" },
-    { key: "promoRechargeGiftActivities", id: "recharge-gift", type: "累计充值送金", defaults: [
-      { id: "recharge-gift-demo", name: "累计充值送金" }
+    { key: "promoRechargeGiftActivities", id: "recharge-gift", defaults: [
+      { id: "recharge-gift-demo", name: "每日累充", rewardMode: "amount" },
+      { id: "deposit-bonus-demo", name: "笔笔送", rewardMode: "ratio" }
     ] },
     { key: "promoCouponTaskActivities", id: "coupon-task", type: "优惠券任务", limit: 1 },
     { key: "promoWeeklyCardActivities", id: "weekly-card", type: "周卡", jumpPosition: "activity.weekCard" },
@@ -113,6 +114,9 @@
       readSource(source).forEach(function (record) {
         // Stored jumpPosition fields are not trusted as official mappings.
         var position = source.id === "monthly-checkin" && record ? monthlyPosition(record) : source.jumpPosition;
+        if (source.id === "recharge-gift" && record && (record.rechargeRewardType == null ? record.rewardMode === "amount" : String(record.rechargeRewardType) === "1")) {
+          position = "activity.dailyRecharge";
+        }
         if (record && typeof record === "object") {
           append(source.id, { id: record.id, name: record.name, enabled: record.enabled, visible: record.visible }, position);
         }

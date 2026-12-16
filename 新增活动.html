@@ -20,6 +20,7 @@
     <link href="custom/css/reward-wheel-activity.css" type="text/css" rel="stylesheet"/>
     <link href="custom/css/red-packet-activity.css" type="text/css" rel="stylesheet"/>
     <link href="custom/css/activity-basic.css" type="text/css" rel="stylesheet"/>
+    <link href="custom/css/deposit-bonus-activity.css" type="text/css" rel="stylesheet"/>
     <link href="https://demo.axureux.com/fontawesome/5.7.2/pro/css/all.min.css" type="text/css" rel="stylesheet" media="print" onload="this.media='all'"/>
     <script src="resources/scripts/jquery-3.7.1.min.js"></script>
     <script src="resources/scripts/axure/axQuery.js"></script>
@@ -25621,7 +25622,7 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
             </form>
           </div>
         </div>
-        <div id="u6_state8" class="panel_state" data-label="累计充值送金" style="visibility: hidden; display: none;" aria-hidden="true">
+        <div id="u6_state8" class="panel_state" data-label="每日累充" style="visibility: hidden; display: none;" aria-hidden="true">
           <div id="u6_state8_content" class="panel_state_content">
             <section class="rg-dialog" id="rechargeGiftDialog" aria-labelledby="rechargeGiftDialogTitle">
               <header class="rg-head">
@@ -25633,7 +25634,7 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
                 <section class="rw-section promo-basic">
                   <header class="promo-heading"><h3>基本配置</h3></header>
                   <div class="promo-fields">
-                    <label class="promo-template promo-row"><span>活动模板</span><input value="累充送金（Deposit Bonus）" readonly></label>
+                    <label class="promo-template promo-row"><span>活动模板</span><input value="每日累充（Daily Recharge）" readonly></label>
                     <label class="rg-field promo-row"><span class="rg-required">活动名称</span><input class="rg-control" id="rechargeGiftName" maxlength="60" placeholder="请输入活动名称" required></label>
                     <label class="rg-field rg-left promo-row"><span class="rg-required">活动标题</span><input class="rg-control" id="rechargeGiftTitle" maxlength="100" placeholder="请输入活动标题" required></label>
                     <div class="rg-field promo-row" id="rgIdField" hidden><span>活动 ID</span><div class="rg-options"><output id="rgActivityId"></output><button type="button" class="rg-link" id="rgCopy">复制 ID</button></div></div>
@@ -25653,48 +25654,67 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
                 <section class="rw-section">
                   <div class="rw-section-heading"><h3>活动配置</h3></div>
                   <div class="rg-grid">
-                    <label class="rg-field"><span class="rg-required">活动持续时间</span><span class="rg-duration"><input class="rg-control" id="rgDuration" type="number" step="any" placeholder="请输入时长" required>小时</span><small>从玩家首次参与时开始计时，与活动整体有效期分开计算。</small></label>
-                    <div class="rg-field"><span>赠金方式</span><div class="rg-options" role="group" aria-label="赠金方式"><label><input type="radio" name="rechargeGiftRewardMode" value="ratio">按比例送金</label><label><input type="radio" name="rechargeGiftRewardMode" value="amount" checked>累计充值达标固定奖励</label></div></div>
+                    <label class="rg-field"><span class="rg-required">活动持续时间</span><span class="rg-duration"><input class="rg-control" id="rgDuration" type="number" step="any" placeholder="请输入时长" required>小时</span><small>从玩家首次参与时开始计时，与每日累计进度分开计算。</small></label>
+                    <label class="rg-field"><span>赠金方式</span><input class="rg-control" value="累计充值达标固定奖励" readonly></label>
                     <div class="rg-field"><span>发放方式</span><div class="rg-options" role="group" aria-label="发放方式"><label><input type="radio" name="rechargeGiftClaim" value="immediate" checked>立即派发</label><label><input type="radio" name="rechargeGiftClaim" value="manual">玩家自领（待确认）</label></div></div>
                     <div class="rg-field"><span>参与条件</span><div class="rg-options" role="group" aria-label="参与条件"><label><input type="checkbox" id="rechargeGiftFirst">完成首充</label><label><input type="checkbox" id="rechargeGiftIp">同 IP 只能领取一次</label></div></div>
                     <div class="rg-field" id="rgMembersField"><span id="rgMembersLabel">适用人群</span><button type="button" class="rg-control rg-picker" aria-haspopup="dialog" aria-labelledby="rgMembersLabel rgMembersSummary" data-rg-picker="Members"><span id="rgMembersSummary">全体用户</span></button></div>
-                    <label class="rg-field"><span>统计周期</span><select class="rg-control" id="rgPeriod"><option>日</option><option>周</option><option selected>活动期间</option><option>月</option><option>历史</option></select></label>
+                    <div class="rg-field"><span>统计周期</span><span>每日重置</span></div>
                   </div>
-                  <p class="rg-hint">玩家累计充值金额达到对应档位时，自动触发活动。</p>
+                  <p class="rg-hint"><strong>活动触发方式</strong>　当日累计充值达到对应档位时，发放该档固定奖励。累计金额和达档进度每日重置。</p>
                 </section>
                 <section class="rw-section">
                   <div class="rw-section-heading"><h3>奖金配置</h3></div>
                   <fieldset id="rechargeGiftAmountSection">
                     <div class="rg-table-wrap">
                       <table class="rg-table">
-                        <thead><tr><th>序号</th><th>活动累计充值金额</th><th id="rgRewardHeading">固定奖励金额</th><th>奖励打码倍数</th></tr></thead>
+                        <thead><tr><th>序号</th><th>当日累计充值金额</th><th>固定奖励金额</th><th>奖励打码倍数</th></tr></thead>
                         <tbody id="rechargeGiftAmountTiers">
-                          <tr><th scope="row">1</th><td><input class="rg-control rg-deposit-amount" type="number" min="0.01" step="0.01" placeholder="请输入金额" aria-label="第1档累计充值金额"></td><td><input class="rg-control rg-gift-amount" type="number" min="0.01" step="0.01" placeholder="请输入金额" aria-label="第1档固定奖励金额"><input class="rg-control rg-percent" type="number" min="0.01" max="100" step="0.01" placeholder="请输入比例" aria-label="第1档赠金比例（%）" hidden disabled></td><td><input class="rg-control rg-multiple" type="number" step="any" placeholder="请输入倍数" aria-label="第1档奖励打码倍数"></td></tr>
-                          <tr><th scope="row">2</th><td><input class="rg-control rg-deposit-amount" type="number" min="0.01" step="0.01" placeholder="请输入金额" aria-label="第2档累计充值金额"></td><td><input class="rg-control rg-gift-amount" type="number" min="0.01" step="0.01" placeholder="请输入金额" aria-label="第2档固定奖励金额"><input class="rg-control rg-percent" type="number" min="0.01" max="100" step="0.01" placeholder="请输入比例" aria-label="第2档赠金比例（%）" hidden disabled></td><td><input class="rg-control rg-multiple" type="number" step="any" placeholder="请输入倍数" aria-label="第2档奖励打码倍数"></td></tr>
-                          <tr><th scope="row">3</th><td><input class="rg-control rg-deposit-amount" type="number" min="0.01" step="0.01" placeholder="请输入金额" aria-label="第3档累计充值金额"></td><td><input class="rg-control rg-gift-amount" type="number" min="0.01" step="0.01" placeholder="请输入金额" aria-label="第3档固定奖励金额"><input class="rg-control rg-percent" type="number" min="0.01" max="100" step="0.01" placeholder="请输入比例" aria-label="第3档赠金比例（%）" hidden disabled></td><td><input class="rg-control rg-multiple" type="number" step="any" placeholder="请输入倍数" aria-label="第3档奖励打码倍数"></td></tr>
-                          <tr><th scope="row">4</th><td><input class="rg-control rg-deposit-amount" type="number" min="0.01" step="0.01" placeholder="请输入金额" aria-label="第4档累计充值金额"></td><td><input class="rg-control rg-gift-amount" type="number" min="0.01" step="0.01" placeholder="请输入金额" aria-label="第4档固定奖励金额"><input class="rg-control rg-percent" type="number" min="0.01" max="100" step="0.01" placeholder="请输入比例" aria-label="第4档赠金比例（%）" hidden disabled></td><td><input class="rg-control rg-multiple" type="number" step="any" placeholder="请输入倍数" aria-label="第4档奖励打码倍数"></td></tr>
-                          <tr><th scope="row">5</th><td><input class="rg-control rg-deposit-amount" type="number" min="0.01" step="0.01" placeholder="请输入金额" aria-label="第5档累计充值金额"></td><td><input class="rg-control rg-gift-amount" type="number" min="0.01" step="0.01" placeholder="请输入金额" aria-label="第5档固定奖励金额"><input class="rg-control rg-percent" type="number" min="0.01" max="100" step="0.01" placeholder="请输入比例" aria-label="第5档赠金比例（%）" hidden disabled></td><td><input class="rg-control rg-multiple" type="number" step="any" placeholder="请输入倍数" aria-label="第5档奖励打码倍数"></td></tr>
-                          <tr><th scope="row">6</th><td><input class="rg-control rg-deposit-amount" type="number" min="0.01" step="0.01" placeholder="请输入金额" aria-label="第6档累计充值金额"></td><td><input class="rg-control rg-gift-amount" type="number" min="0.01" step="0.01" placeholder="请输入金额" aria-label="第6档固定奖励金额"><input class="rg-control rg-percent" type="number" min="0.01" max="100" step="0.01" placeholder="请输入比例" aria-label="第6档赠金比例（%）" hidden disabled></td><td><input class="rg-control rg-multiple" type="number" step="any" placeholder="请输入倍数" aria-label="第6档奖励打码倍数"></td></tr>
-                          <tr><th scope="row">7</th><td><input class="rg-control rg-deposit-amount" type="number" min="0.01" step="0.01" placeholder="请输入金额" aria-label="第7档累计充值金额"></td><td><input class="rg-control rg-gift-amount" type="number" min="0.01" step="0.01" placeholder="请输入金额" aria-label="第7档固定奖励金额"><input class="rg-control rg-percent" type="number" min="0.01" max="100" step="0.01" placeholder="请输入比例" aria-label="第7档赠金比例（%）" hidden disabled></td><td><input class="rg-control rg-multiple" type="number" step="any" placeholder="请输入倍数" aria-label="第7档奖励打码倍数"></td></tr>
+                          <tr><th scope="row">1</th><td><input class="rg-control rg-deposit-amount" type="number" min="0.01" step="0.01" placeholder="请输入金额" aria-label="第1档累计充值金额"></td><td><input class="rg-control rg-gift-amount" type="number" min="0.01" step="0.01" placeholder="请输入金额" aria-label="第1档固定奖励金额"></td><td><input class="rg-control rg-multiple" type="number" step="any" placeholder="请输入倍数" aria-label="第1档奖励打码倍数"></td></tr>
+                          <tr><th scope="row">2</th><td><input class="rg-control rg-deposit-amount" type="number" min="0.01" step="0.01" placeholder="请输入金额" aria-label="第2档累计充值金额"></td><td><input class="rg-control rg-gift-amount" type="number" min="0.01" step="0.01" placeholder="请输入金额" aria-label="第2档固定奖励金额"></td><td><input class="rg-control rg-multiple" type="number" step="any" placeholder="请输入倍数" aria-label="第2档奖励打码倍数"></td></tr>
+                          <tr><th scope="row">3</th><td><input class="rg-control rg-deposit-amount" type="number" min="0.01" step="0.01" placeholder="请输入金额" aria-label="第3档累计充值金额"></td><td><input class="rg-control rg-gift-amount" type="number" min="0.01" step="0.01" placeholder="请输入金额" aria-label="第3档固定奖励金额"></td><td><input class="rg-control rg-multiple" type="number" step="any" placeholder="请输入倍数" aria-label="第3档奖励打码倍数"></td></tr>
+                          <tr><th scope="row">4</th><td><input class="rg-control rg-deposit-amount" type="number" min="0.01" step="0.01" placeholder="请输入金额" aria-label="第4档累计充值金额"></td><td><input class="rg-control rg-gift-amount" type="number" min="0.01" step="0.01" placeholder="请输入金额" aria-label="第4档固定奖励金额"></td><td><input class="rg-control rg-multiple" type="number" step="any" placeholder="请输入倍数" aria-label="第4档奖励打码倍数"></td></tr>
+                          <tr><th scope="row">5</th><td><input class="rg-control rg-deposit-amount" type="number" min="0.01" step="0.01" placeholder="请输入金额" aria-label="第5档累计充值金额"></td><td><input class="rg-control rg-gift-amount" type="number" min="0.01" step="0.01" placeholder="请输入金额" aria-label="第5档固定奖励金额"></td><td><input class="rg-control rg-multiple" type="number" step="any" placeholder="请输入倍数" aria-label="第5档奖励打码倍数"></td></tr>
+                          <tr><th scope="row">6</th><td><input class="rg-control rg-deposit-amount" type="number" min="0.01" step="0.01" placeholder="请输入金额" aria-label="第6档累计充值金额"></td><td><input class="rg-control rg-gift-amount" type="number" min="0.01" step="0.01" placeholder="请输入金额" aria-label="第6档固定奖励金额"></td><td><input class="rg-control rg-multiple" type="number" step="any" placeholder="请输入倍数" aria-label="第6档奖励打码倍数"></td></tr>
+                          <tr><th scope="row">7</th><td><input class="rg-control rg-deposit-amount" type="number" min="0.01" step="0.01" placeholder="请输入金额" aria-label="第7档累计充值金额"></td><td><input class="rg-control rg-gift-amount" type="number" min="0.01" step="0.01" placeholder="请输入金额" aria-label="第7档固定奖励金额"></td><td><input class="rg-control rg-multiple" type="number" step="any" placeholder="请输入倍数" aria-label="第7档奖励打码倍数"></td></tr>
                         </tbody>
                       </table>
                     </div>
-                    <p class="rg-hint">累计充值金额按档位递增，每档独立设置奖励和打码倍数。</p>
+                    <ul class="fr-rules"><li>累计充值金额按档位递增，每档独立设置固定奖励和打码倍数。</li><li>当日累计金额和达档进度每日重置，玩家个人参与时长从首次参与开始计算。</li></ul>
                   </fieldset>
-                  <details id="rgLegacyRewards" hidden>
-                    <summary>原比例按会员等级配置，请按累计充值金额重新设置。查看原配置</summary>
-                    <p class="rg-hint" id="rgLegacyValues"></p>
-                  </details>
                 </section>
-                <section class="rw-section">
-                  <div class="rw-section-heading"><h3>活动说明</h3></div>
-                  <div class="rg-grid">
-                    <label class="rg-field rg-wide"><span>活动简介</span><input class="rg-control" id="rgIntro" placeholder="请输入活动简介"></label>
-                    <label class="rg-field rg-wide"><span>活动描述</span><textarea class="rg-control" id="rechargeGiftDescription" rows="5" placeholder="请输入活动说明"></textarea></label>
+                <section class="fr-section rg-description">
+                  <div class="fr-section-heading"><h3>活动说明</h3></div>
+                  <div class="fr-locale-field"><span>入口图语言</span><div class="fr-locale-tabs" role="tablist" aria-label="活动入口图语言">
+                    <button type="button" role="tab" data-rg-locale="en" aria-selected="true">English</button>
+                    <button type="button" role="tab" data-rg-locale="pt" aria-selected="false">Português</button>
+                    <button type="button" role="tab" data-rg-locale="es" aria-selected="false">Español</button>
+                  </div></div>
+                  <div class="fr-locale-grid">
+                    <div class="fr-upload fr-locale-upload"><span>活动入口图（当前语言）</span><div>
+                      <input id="rgImageFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+                      <button id="rgImageUpload" class="fr-upload-button" type="button"><span id="rgImageEmpty">＋ 选择活动入口图</span><img id="rgImagePreview" alt="当前语言活动入口图预览" hidden></button>
+                      <button id="rgImageRemove" class="rg-link" type="button" hidden>移除当前语言图片</button>
+                      <p class="fr-hint">各语言分别上传，建议尺寸 800 × 400，支持 JPG、PNG、WebP，最大 500 KB。</p>
+                    </div></div>
+                    <label class="fr-field fr-locale-intro"><span class="rg-required">活动简介</span><textarea id="rgIntro" rows="2" maxlength="200" placeholder="请输入活动简介，最多 200 字" required></textarea></label>
+                    <div class="fr-field fr-description-field"><span class="rg-required" id="rgDescriptionLabel">活动说明</span><div class="fr-editor">
+                      <div class="fr-editor-toolbar" role="toolbar" aria-label="活动说明格式">
+                        <button type="button" data-rg-command="bold" title="加粗"><b>B</b></button>
+                        <button type="button" data-rg-command="italic" title="斜体"><i>I</i></button>
+                        <button type="button" data-rg-command="underline" title="下划线"><u>U</u></button>
+                        <button type="button" data-rg-command="insertUnorderedList" title="项目符号列表">•</button>
+                        <button type="button" data-rg-command="insertOrderedList" title="编号列表">1.</button>
+                        <button type="button" data-rg-command="undo" title="撤销">↶</button>
+                        <button type="button" data-rg-command="redo" title="重做">↷</button>
+                      </div>
+                      <div id="rechargeGiftDescription" class="fr-editor-body" contenteditable="true" role="textbox" aria-labelledby="rgDescriptionLabel" aria-required="true" aria-multiline="true"></div>
+                      <div class="fr-editor-foot" id="rgCount">字数：0 / 4000</div>
+                    </div></div>
                   </div>
                 </section>
               </form>
-              <footer class="rg-foot"><button class="rg-btn" type="button" data-rg-close>取消</button><button class="rg-btn rg-primary" type="submit" form="rechargeGiftForm" id="rechargeGiftSave">保存</button></footer>
+              <footer class="rg-foot"><button class="rg-btn" type="button" data-rg-close>取消</button><button class="rg-btn rg-primary" type="submit" form="rechargeGiftForm" id="rechargeGiftSave">确定</button></footer>
               <dialog class="rg-modal" id="rgModal" aria-labelledby="rgModalTitle" hidden>
                 <header><h3 id="rgModalTitle">保存配置</h3><button class="rg-close" type="button" data-rg-dismiss aria-label="关闭">×</button></header>
                 <p id="rgMessage"></p>
@@ -26380,6 +26400,105 @@ Successful delayed payments are settled under the reward rules saved with the or
             </section>
           </div>
         </div>
+        <div id="u6_state15" class="panel_state" data-label="笔笔送" style="visibility: hidden; display: none;" aria-hidden="true">
+          <div id="u6_state15_content" class="panel_state_content">
+            <section class="rg-dialog" id="depositBonusDialog" aria-labelledby="depositBonusDialogTitle">
+              <header class="rg-head">
+                <h2 id="depositBonusDialogTitle">新增活动</h2>
+                <button class="rg-close" type="button" data-rg-close aria-label="关闭">×</button>
+              </header>
+              <form id="depositBonusForm" class="rg-scroll" novalidate>
+                <p class="rg-error" id="depositBonusError" role="alert" hidden></p>
+                <section class="rw-section promo-basic">
+                  <header class="promo-heading"><h3>基本配置</h3></header>
+                  <div class="promo-fields">
+                    <label class="promo-template promo-row"><span>活动模板</span><input value="笔笔送（Deposit Bonus）" readonly></label>
+                    <label class="rg-field promo-row"><span class="rg-required">活动名称</span><input class="rg-control" id="depositBonusName" maxlength="60" placeholder="请输入活动名称" required></label>
+                    <label class="rg-field rg-left promo-row"><span class="rg-required">活动标题</span><input class="rg-control" id="depositBonusTitle" maxlength="100" placeholder="请输入活动标题" required></label>
+                    <div class="rg-field promo-row" id="dbIdField" hidden><span>活动 ID</span><div class="rg-options"><output id="dbActivityId"></output><button type="button" class="rg-link" id="dbCopy">复制 ID</button></div></div>
+                    <div class="rg-field promo-row"><span>活动状态</span><div class="rg-options" role="group" aria-label="活动状态"><label><input type="radio" name="depositBonusStatus" value="enabled" checked>开启</label><label><input type="radio" name="depositBonusStatus" value="disabled">关闭</label></div></div>
+                    <label class="rg-field promo-row"><span>活动排序</span><input class="rg-control" id="depositBonusSort" type="number" min="0" step="1" value="0"></label>
+                    <div class="rg-field rg-wide promo-row"><span class="rg-required">活动时间</span><div class="rg-options rg-time" role="group" aria-label="活动时间"><input class="rg-control" id="depositBonusStart" type="datetime-local" aria-label="活动开始时间" required><span>至</span><input class="rg-control" id="depositBonusEnd" type="datetime-local" aria-label="活动结束时间" required><label><input type="checkbox" id="dbLongTerm">长期有效</label></div></div>
+                    <div class="rg-field promo-row promo-audience"><span>代理限制</span><div class="rg-options" role="group" aria-label="代理限制"><label><input type="radio" name="depositBonusAgent" value="unlimited" checked>不限</label><label><input type="radio" name="depositBonusAgent" value="excludeChannel">排除渠道</label><label><input type="radio" name="depositBonusAgent" value="includeChannel">包含渠道</label></div></div>
+                    <div class="rg-field promo-row" id="dbChannelsField" hidden><span id="dbChannelsLabel">限制渠道</span><button type="button" class="rg-control rg-picker" aria-haspopup="dialog" aria-labelledby="dbChannelsLabel dbChannelsSummary" data-rg-picker="Channels"><span id="dbChannelsSummary">请选择渠道</span></button><small>排除所选渠道，或仅允许所选渠道参与。</small></div>
+                    <div class="rg-field rg-left promo-row"><span>用户标签限制</span><div class="rg-options" role="group" aria-label="用户标签限制"><label><input type="radio" name="depositBonusTag" value="unlimited" checked>不限</label><label><input type="radio" name="depositBonusTag" value="exclude">排除标签</label><label><input type="radio" name="depositBonusTag" value="include">包含标签</label></div></div>
+                    <div class="rg-field promo-row" id="dbTagsField" hidden><span id="dbTagsLabel">限制用户标签</span><button type="button" class="rg-control rg-picker" aria-haspopup="dialog" aria-labelledby="dbTagsLabel dbTagsSummary" data-rg-picker="Tags"><span id="dbTagsSummary">请选择用户标签</span></button><small>包含时命中任一标签即可参与，排除时命中任一标签不可参与。</small></div>
+                    <div class="rg-field rg-left promo-row"><span>参与活动 APP</span><div class="rg-options" role="group" aria-label="参与活动 APP"><label><input type="checkbox" name="dbApp" value="ios" checked>iOS</label><label><input type="checkbox" name="dbApp" value="android" checked>Android</label><label><input type="checkbox" name="dbApp" value="pc" checked>PC</label></div></div>
+                    <label class="rg-field promo-row"><span>同设备参与限制</span><span class="rg-options"><input type="checkbox" role="switch" id="dbDevice">开启</span></label>
+                    <label class="rg-field promo-row"><span>APP 类型限制</span><select class="rg-control" id="dbAppType"><option value="">不限制</option></select></label>
+                    <label class="rg-field promo-row"><span>打码适用游戏类型</span><input class="rg-control" id="depositBonusGameType" placeholder="待业务确认" readonly></label>
+                  </div>
+                </section>
+                <section class="rw-section">
+                  <div class="rw-section-heading"><h3>活动配置</h3></div>
+                  <div class="rg-grid">
+                    <label class="rg-field"><span>赠金方式</span><input class="rg-control" value="按单笔充值金额比例送金" readonly></label>
+                    <div class="rg-field"><span>发放方式</span><div class="rg-options" role="group" aria-label="发放方式"><label><input type="radio" name="depositBonusClaim" value="immediate" checked>立即派发</label><label><input type="radio" name="depositBonusClaim" value="manual">玩家自领（待确认）</label></div></div>
+                    <div class="rg-field"><span>参与条件</span><div class="rg-options" role="group" aria-label="参与条件"><label><input type="checkbox" id="depositBonusFirst">完成首充</label><label><input type="checkbox" id="depositBonusIp">同 IP 只能领取一次</label></div></div>
+                  </div>
+                  <p class="rg-hint"><strong>活动触发方式</strong>　每笔充值独立计算，按充值方式、玩家 VIP 等级和本笔充值金额匹配赠金比例。</p>
+                </section>
+                <section class="rw-section">
+                  <div class="rw-section-heading db-heading">
+                    <h3>赠送比例配置</h3>
+                    <div class="db-lookup" role="search" aria-label="查找赠金档位">
+                      <label>VIP 等级<select id="dbVipFilter" class="rg-control" form="dbLookup"><option value="">全部 VIP</option></select></label>
+                      <label>单笔金额<input id="dbAmountFilter" class="rg-control" form="dbLookup" type="number" min="0" step="any" placeholder="全部金额"></label>
+                      <button type="button" class="rg-link" id="dbResetFilter">重置</button>
+                    </div>
+                  </div>
+                  <div class="rg-table-wrap db-scroll">
+                    <table class="rg-table db-methods">
+                      <thead><tr><th>充值方式</th><th>状态</th><th>适用 VIP</th><th>单笔充值金额</th><th>赠送比例</th><th>赠金上限</th><th>打码倍数</th><th>操作</th></tr></thead>
+                      <tbody id="dbMethodRows"><tr><td colspan="8">请选择充值方式配置赠送比例。</td></tr></tbody>
+                    </table>
+                  </div>
+                  <p class="rg-hint" id="dbMatchHint" aria-live="polite">每笔按达到的最高档计算，赠金不超过该档上限。禁用的充值方式不参与赠送。</p>
+                  <details id="dbLegacy" hidden><summary>查看原赠金配置</summary><p class="rg-hint" id="dbLegacyText"></p></details>
+                </section>
+                <section class="rw-section">
+                  <div class="rw-section-heading"><h3>活动说明</h3></div>
+                  <div class="rg-grid">
+                    <label class="rg-field rg-wide"><span>活动简介</span><input class="rg-control" id="dbIntro" placeholder="请输入活动简介"></label>
+                    <label class="rg-field rg-wide"><span>活动描述</span><textarea class="rg-control" id="depositBonusDescription" rows="5" placeholder="请输入活动说明"></textarea></label>
+                  </div>
+                </section>
+              </form>
+              <footer class="rg-foot"><button class="rg-btn" type="button" data-rg-close>取消</button><button class="rg-btn rg-primary" type="submit" form="depositBonusForm" id="depositBonusSave">保存</button></footer>
+              <form id="dbLookup" hidden></form>
+              <dialog class="rg-modal db-editor" id="dbEditor" aria-labelledby="dbEditTitle" hidden>
+                <form id="dbEditForm" novalidate>
+                  <header><h3 id="dbEditTitle">编辑赠送比例</h3><button type="button" class="rg-close" data-db-close aria-label="关闭">×</button></header>
+                  <div class="db-body">
+                    <p class="rg-error" id="dbError" role="alert" hidden></p>
+                    <div class="db-method-bar">
+                      <div class="rg-options" role="group" aria-label="充值方式状态"><strong>活动状态</strong><label><input type="radio" name="dbMethodStatus" value="on" checked>开启</label><label><input type="radio" name="dbMethodStatus" value="off">禁用</label></div>
+                      <button class="rg-btn" type="button" id="dbAddGroup">＋ 添加 VIP 档位</button>
+                    </div>
+                    <div class="rg-table-wrap db-tier-wrap">
+                      <table class="rg-table db-tiers" id="dbGroups">
+                        <thead><tr><th>VIP 范围</th><th>VIP 等级上限</th><th>单笔充值门槛</th><th>赠送比例</th><th>赠金上限</th><th>打码倍数</th><th>操作</th></tr></thead>
+                        <tbody><tr><td colspan="7">暂无充值档位</td></tr></tbody>
+                      </table>
+                    </div>
+                    <p class="rg-hint" id="dbRangeHint">设置 VIP 等级上限后，下一档自动衔接。每个 VIP 范围可添加多个充值档位。</p>
+                  </div>
+                  <footer><span class="rg-hint" id="dbDraftHint">确定后回到活动表单，保存活动后生效。</span><button type="button" class="rg-btn" data-db-close id="dbCancelEdit">取消</button><button type="submit" class="rg-btn rg-primary" id="dbApply">确定</button></footer>
+                </form>
+              </dialog>
+              <dialog class="rg-modal" id="dbModal" aria-labelledby="dbModalTitle" hidden>
+                <header><h3 id="dbModalTitle">保存配置</h3><button class="rg-close" type="button" data-rg-dismiss aria-label="关闭">×</button></header>
+                <p id="dbMessage"></p>
+                <div id="dbChoices" hidden>
+                  <input class="rg-control" id="dbSearch" type="search" aria-label="搜索选项">
+                  <div id="dbOptions"></div>
+                  <p class="rg-hint" id="dbSelection" aria-live="polite"></p>
+                </div>
+                <footer><button class="rg-link" type="button" id="dbClear" hidden>清空</button><button class="rg-btn" type="button" id="dbBack" data-rg-dismiss>返回表单</button><button class="rg-btn rg-primary" type="button" id="dbConfirm">确认保存</button></footer>
+              </dialog>
+            </section>
+          </div>
+        </div>
       </div>
 
       <!-- Unnamed (矩形) -->
@@ -26397,7 +26516,8 @@ Successful delayed payments are settled under the reward rules saved with the or
           <option class="u3012_input_option" value="">请选择活动模板</option>
           <option class="u3012_input_option" value="首充奖励">首充礼包（Welcome Bonus）</option>
           <option class="u3012_input_option" value="新客礼包">新客礼包（New User Bonus）</option>
-          <option class="u3012_input_option" value="累计充值送金">累充送金（Deposit Bonus）</option>
+          <option class="u3012_input_option" value="每日累充">每日累充（Daily Recharge）</option>
+          <option class="u3012_input_option" value="笔笔送">笔笔送（Deposit Bonus）</option>
           <option class="u3012_input_option" value="拉新返金">拉新返金</option>
           <option class="u3012_input_option" value="签到奖励">签到奖励</option>
           <option class="u3012_input_option" value="月签到活动">月签到</option>
@@ -26442,9 +26562,11 @@ Successful delayed payments are settled under the reward rules saved with the or
     </dialog>
     <script src="custom/js/og-shared-data.js"></script>
     <script src="custom/js/activity-app-types.js"></script>
+    <script src="custom/js/recharge-activity-data.js"></script>
     <script src="custom/js/新增活动.js"></script>
     <script src="custom/js/red-packet-activity.js"></script>
     <script src="custom/js/first-recharge-activity.js"></script>
+    <script src="custom/js/deposit-bonus-activity.js"></script>
     <script src="custom/js/recharge-gift-activity.js"></script>
     <script src="custom/js/weekly-card-activity.js"></script>
     <script src="custom/js/lucky-wheel-activity.js"></script>

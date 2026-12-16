@@ -7,30 +7,40 @@
     { id: '102', name: '测试站点2' }, { id: '101', name: '测试站点' }
   ];
   const types = [
-    ['P01', '首充奖励'], ['P02-0', '比例送金'], ['P02-1', '累计充值送固定赠金', true],
+    ['P01', '首充奖励'], ['P02-0', '笔笔送（Deposit Bonus）'], ['P02-1', '每日累充（Daily Recharge）', true],
     ['P04', '救济金'], ['P05', '签到奖励', true], ['P06', '打码返水'], ['P07', '优惠券赠送', true],
     ['P09', '游戏排行榜'], ['P10', '充值排行榜'], ['P11', '老虎机'], ['P12', '连续挑战', true],
     ['P13', '月签到'], ['P14', '红包雨'], ['P15', '周卡'], ['P16', 'VIP 打码反水', false, '返水配置.html'],
     ['P17', '打码赠金', true], ['P18', '特惠礼包'], ['P19', '昨日亏损救济金', false, '救济金.html'],
     ['P20', '幸运转盘', true], ['P21', '奖励转盘'], ['P22', '七日福利', false, '七日福利.html'],
     ['P23', '砍一刀'], ['P24', '首充礼包'], ['P25', '新客礼包'], ['P30', '拼多多'],
-    ['P40', '分享活动', true], ['P99', '自定义活动', true]
+    ['P40', '分享活动', true], ['P99', '自定义活动', true],
+    // 没有业务编码的配置沿用页面标识，不占用 P 系列编码。
+    ['recruit-reward', '拉新返金', true], ['invite-ranking', '邀请排行榜', true],
+    ['coupon-task', '优惠券任务'], ['activity_global_config', '全局配置', true],
+    ['redeem_code_manage', '兑换码管理'], ['piggy_bank_config', 'PIGGY BANK'],
+    ['deposit_bank', '存款银行'], ['operation_task_center', '任务中心']
   ].map(([code, name, multiple = false, url]) => ({code, name, multiple, url}));
-  const assignable = types.filter(type => !type.url);
+  // 独立页维护规则，分配页只记录站点和活动的关联。
+  const assignable = types;
   const key = 'business.activity-assignment.v1';
   const sources = {
     P01: 'promoFirstRechargeActivities', P12: 'promoChallengeActivities', P13: 'promoMonthlyCheckinActivities',
     P14: 'promoRedPacketActivities', P15: 'promoWeeklyCardActivities', P17: 'business.promo.flash-rebate.v2',
     P18: 'promoSpecialPackActivities', P20: 'promoLuckyWheelActivities', P21: 'promoRewardWheelActivities',
-    P23: 'promoBargainActivities', P25: 'promoNewUserGiftActivities'
+    P23: 'promoBargainActivities', P25: 'promoNewUserGiftActivities',
+    'coupon-task': 'promoCouponTaskActivities'
   };
   // 无动态来源的活动与优惠活动列表首屏保持一致。仅在未初始化时使用默认记录。
   const defaults = {
     P01: [['welcome-tiered-first-charge', 'Welcome Bonus']],
-    'P02-1': [['recharge-gift-demo', '累计充值送金']],
+    'P02-0': [['deposit-bonus-demo', '笔笔送']],
+    'P02-1': [['recharge-gift-demo', '每日累充']],
     P04: [['relief', '救济金']], P05: [['checkin', '签到送好礼']], P06: [['rebate', '打码返水']],
     P07: [['packets', '红包发发发'], ['eggs', '快乐砸金蛋']],
-    P10: [['ranking', '充值排行榜']], P23: [['free-cash-prototype', 'Free Cash']],
+    P09: [['game-ranking', '排行榜']], P10: [['ranking', '充值排行榜']],
+    'recruit-reward': [['recruit-reward', '拉新送金']], 'invite-ranking': [['invite-ranking', '邀请排行榜']],
+    P23: [['free-cash-prototype', 'Free Cash']],
     P25: [['new-user-gift-cycle-reset', '新客礼包']], P30: [['referral', '拉新抽豪礼']]
   };
 
@@ -56,6 +66,7 @@
     }
     for (const [code, source] of Object.entries(sources)) {
       let rows = read(source);
+      if (code === 'coupon-task' && Array.isArray(rows)) rows = rows.slice(0,1);
       if (code === 'P17' && rows === null) rows = read('promoFlashRebateActivities');
       // 与活动列表一致，排除旧版连续挑战里已移至新客礼包的记录。
       if (code === 'P12' && Array.isArray(rows)) {
@@ -72,14 +83,41 @@
       }
       load(code, rows);
     }
-    const gifts = read('promoRechargeGiftActivities');
+    const gifts = read(window.RechargeActivityData.key);
     if (gifts !== null) {
-      const ratio = row => row.rechargeRewardType == null ? row.rewardMode === 'ratio' : String(row.rechargeRewardType) === '0';
+      const ratio = window.RechargeActivityData.isBonus;
+      // 匹配列表首次打开时的旧示例迁移，不改写活动源数据。
+      const demo = gifts.find(row => row.id === 'recharge-gift-demo' && row.template === '累计充值送金' && !ratio(row));
+      if (demo) {
+        if (demo.name === '累计充值送金') demo.name = '每日累充';
+        if (!gifts.some(row => row.id === 'deposit-bonus-demo' || ratio(row))) gifts.push(window.RechargeActivityData.demo());
+      }
       load('P02-0', gifts.filter(ratio));
       load('P02-1', gifts.filter(row => !ratio(row)));
     }
-    const share = read('business.join-us-share.v1') || {};
-    result.P40 = [{id:'join-us', name: String(share.campaignName || 'Join us（India）'), enabled: share.activityEnabled !== false}];
+
+    function standalone(code, id, name, url, enabled = true) {
+      result[code].push({id, name, url, enabled});
+    }
+    const seven = read('business.seven-day-benefits.inline.v1');
+    const globalConfig = read('business.activity-global-config.v1');
+    const binding = globalConfig?.bindingEnabled ?? seven?.modules?.bindAccount?.enabled;
+    const share = read('business.join-us-share.v1');
+    standalone('activity_global_config','binding','绑定奖励','活动全局配置.html',binding);
+    standalone('activity_global_config','update','更新奖励','活动全局配置.html',globalConfig?.updateEnabled ?? false);
+    standalone('P22','seven-day','七日福利','七日福利.html',seven?.masterOn);
+    standalone('P16','vip-rebate','VIP 打码反水','返水配置.html',read('business.rebate.settings.v1')?.enabled);
+    standalone('P19','rescue','昨日亏损救济金','救济金.html');
+    standalone('P20','vip-draw','VIP抽奖','幸运转盘配置.html');
+    standalone('P40','join-us',String(share?.campaignName || 'Join us（India）'),'Joinus分享活动.html',share?.activityEnabled);
+    standalone('redeem_code_manage','redeem','兑换码','兑换码管理.html');
+    standalone('piggy_bank_config','piggy-bank','PiggyBank','PIGGY BANK配置.html');
+    standalone('deposit_bank','deposit-bank','存款银行','存款银行.html',read('business-deposit-bank-config-v4')?.config?.enabled);
+    standalone('operation_task_center','task-center','任务中心','任务中心.html');
+    // 票券中心初始化后，同一条任务在优惠活动列表中展示，沿用它的 ID。
+    if (storage.getItem(sources['coupon-task']) === null) {
+      standalone('coupon-task','coupon-activity-demo-2026','多类别优惠券任务','票券中心.html?tab=tasks');
+    }
     return result;
   }
 
