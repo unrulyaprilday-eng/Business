@@ -54,8 +54,28 @@
     <main class="custom-page-shell rc-page">
       <nav class="rc-breadcrumb" aria-label="当前位置"><span>运营中心</span><span aria-hidden="true">/</span><strong>机器人客服</strong></nav>
       <header class="rc-page-header">
-        <div><h1>机器人客服</h1><p>各语言共用问答记录、待补问题和接待规则。切换语言可维护对应的问答内容和接待话术。</p></div>
+        <h1>机器人客服</h1>
       </header>
+
+      <form id="rc-rules" class="rc-rules" aria-labelledby="rc-rules-title">
+        <div><h2 id="rc-rules-title">接待设置</h2><span class="rc-muted">所有语言共用</span></div>
+        <div class="rc-rule-field">
+          <label for="rc-enabled">机器人接待</label>
+          <button type="button" id="rc-enabled" class="cl-switch-button is-on" role="switch" aria-checked="true" disabled></button>
+          <span id="rc-enabled-label">已启用</span>
+        </div>
+        <div class="rc-rule-field">
+          <label for="rc-threshold">连续未命中转人工</label>
+          <select class="cl-select" id="rc-threshold" name="threshold" disabled required>
+            <option value="1">1 次</option><option value="2" selected>2 次</option><option value="3">3 次</option>
+          </select>
+        </div>
+        <button type="button" class="cl-btn" id="rc-rules-edit">编辑</button>
+        <div class="cl-action-group" id="rc-rules-actions" hidden>
+          <button type="button" class="cl-btn" id="rc-rules-cancel">取消</button>
+          <button type="submit" class="cl-btn cl-btn-primary">保存</button>
+        </div>
+      </form>
 
       <div class="rc-language-tabs" role="tablist" aria-label="服务语言">
         <button type="button" role="tab" id="rc-lang-zh" data-rc-lang="zh" aria-controls="rc-language-panel" aria-selected="true">简体中文</button>
@@ -67,7 +87,7 @@
         <div class="cl-tabs" role="tablist" aria-label="机器人客服功能">
           <button class="cl-tab is-active" type="button" id="rc-tab-knowledge" role="tab" aria-selected="true" aria-controls="rc-panel-knowledge" data-cl-tab-group="robot-service" data-cl-tab="knowledge">知识库</button>
           <button class="cl-tab" type="button" id="rc-tab-unanswered" role="tab" aria-selected="false" aria-controls="rc-panel-unanswered" tabindex="-1" data-cl-tab-group="robot-service" data-cl-tab="unanswered">待补问题</button>
-          <button class="cl-tab" type="button" id="rc-tab-settings" role="tab" aria-selected="false" aria-controls="rc-panel-settings" tabindex="-1" data-cl-tab-group="robot-service" data-cl-tab="settings">接待设置</button>
+          <button class="cl-tab" type="button" id="rc-tab-settings" role="tab" aria-selected="false" aria-controls="rc-panel-settings" tabindex="-1" data-cl-tab-group="robot-service" data-cl-tab="settings">接待语言</button>
         </div>
         <button class="cl-btn cl-btn-primary" type="button" data-rc-action="preview"><span aria-hidden="true">◇</span>试问机器人</button>
         </div>
@@ -95,9 +115,12 @@
 
         <section class="cl-tab-panel" id="rc-panel-settings" role="tabpanel" aria-labelledby="rc-tab-settings" data-cl-tab-group="robot-service" data-cl-tab-panel="settings" hidden>
           <form id="rc-settings" class="rc-settings">
-            <div class="rc-section-toolbar"><div><h2>接待设置</h2><span class="rc-muted">接待开关和转人工次数对所有语言生效，话术仅用于当前语言。</span></div><button class="cl-btn" type="button" data-rc-action="edit-settings">编辑</button></div>
-            <section class="rc-config-group" aria-labelledby="rc-basic-title"><div class="rc-config-intro"><h3 id="rc-basic-title">基础接待</h3><p>设置机器人的启用状态与首次问候。</p></div><div class="rc-config-fields"><div class="cl-form-field"><label for="rc-enabled">机器人接待</label><select class="cl-select rc-short-control" id="rc-enabled" name="enabled" disabled required><option value="true">已启用</option><option value="false">已停用</option></select><small>启用后，机器人优先解答知识库中的常见问题。</small></div><div class="cl-form-field"><label for="rc-welcome">欢迎语 <span class="cl-required">*</span></label><textarea class="cl-textarea" id="rc-welcome" name="welcome" rows="3" maxlength="300" required disabled>您好，我是智能客服，请问有什么可以帮您？</textarea><small>进入会话时发送，最多 300 字。</small></div></div></section>
-            <section class="rc-config-group" aria-labelledby="rc-handoff-title"><div class="rc-config-intro"><h3 id="rc-handoff-title">未命中与转人工</h3><p>无法解答时给予提示，并引导人工接待。</p></div><div class="rc-config-fields"><div class="cl-form-field"><label for="rc-fallback">未命中回复 <span class="cl-required">*</span></label><textarea class="cl-textarea" id="rc-fallback" name="fallback" rows="3" maxlength="300" required disabled>抱歉，暂时没有找到相关答案，您可以换个问法，或转人工客服。</textarea><small>未匹配到已发布问答时发送，最多 300 字。</small></div><div class="cl-form-field"><label for="rc-threshold">连续未命中转人工</label><select class="cl-select rc-short-control" id="rc-threshold" name="threshold" disabled required><option value="1">连续 1 次</option><option value="2" selected>连续 2 次</option><option value="3">连续 3 次</option></select><small>达到次数后模拟转交人工客服；用户也可以主动转人工。</small></div><div class="cl-form-field"><label for="rc-handoff">转人工提示 <span class="cl-required">*</span></label><textarea class="cl-textarea" id="rc-handoff" name="handoff" rows="3" maxlength="300" required disabled>正在为您转接人工客服，请稍候。</textarea><small>转交人工时发送，最多 300 字。</small></div></div></section>
+            <div class="rc-section-toolbar"><div><h2>接待语言</h2><span class="rc-muted">仅用于当前语言的会话。</span></div><button class="cl-btn" type="button" data-rc-action="edit-settings">编辑</button></div>
+            <div class="rc-config-fields">
+              <div class="cl-form-field"><label for="rc-welcome">欢迎语 <span class="cl-required">*</span></label><textarea class="cl-textarea" id="rc-welcome" name="welcome" rows="3" maxlength="300" required disabled>您好，我是智能客服，请问有什么可以帮您？</textarea><small>进入会话时发送，最多 300 字。</small></div>
+              <div class="cl-form-field"><label for="rc-fallback">未命中回复 <span class="cl-required">*</span></label><textarea class="cl-textarea" id="rc-fallback" name="fallback" rows="3" maxlength="300" required disabled>抱歉，暂时没有找到相关答案，您可以换个问法，或转人工客服。</textarea><small>未匹配到已发布问答时发送，最多 300 字。</small></div>
+              <div class="cl-form-field"><label for="rc-handoff">转人工提示 <span class="cl-required">*</span></label><textarea class="cl-textarea" id="rc-handoff" name="handoff" rows="3" maxlength="300" required disabled>正在为您转接人工客服，请稍候。</textarea><small>转交人工时发送，最多 300 字。</small></div>
+            </div>
             <div class="rc-config-footnote">需要处理人工会话？<a class="cl-link" href="index.html?id=operation_customer_service_center" target="_top">前往客服中心</a></div>
             <footer class="rc-settings-actions" id="rc-settings-actions" hidden><span>编辑中的配置将在保存后生效</span><div class="cl-action-group"><button class="cl-btn" type="button" data-rc-action="cancel-settings">取消</button><button class="cl-btn cl-btn-primary" type="submit">保存</button></div></footer>
           </form>

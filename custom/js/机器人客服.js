@@ -250,6 +250,13 @@
     const missFilter = find("#rc-unanswered-filter");
     const editor = find("#rc-editor");
     const settings = find("#rc-settings");
+    const rules = find("#rc-rules");
+    const rulesEdit = find("#rc-rules-edit");
+    const rulesCancel = find("#rc-rules-cancel");
+    const rulesActions = find("#rc-rules-actions");
+    const enabledSwitch = find("#rc-enabled");
+    const enabledLabel = find("#rc-enabled-label");
+    if (![rules, rulesEdit, rulesCancel, rulesActions, enabledSwitch, enabledLabel].every(Boolean)) return;
     const settingsActions = find("#rc-settings-actions");
     const settingsEdit = find('[data-rc-action="edit-settings"]');
     const chat = find("#rc-chat");
@@ -395,18 +402,52 @@
       if (!rows.length) emptyRow(missBody, 5, "暂无符合条件的待补问题。");
     }
 
+    function showEnabled(enabled) {
+      enabledSwitch.setAttribute("aria-checked", String(enabled));
+      enabledSwitch.classList.toggle("is-on", enabled);
+      enabledLabel.textContent = enabled ? "已启用" : "已停用";
+    }
+
+    function renderRules(editing) {
+      showEnabled(shared.settings.enabled);
+      rules.elements.threshold.value = String(shared.settings.threshold);
+      enabledSwitch.disabled = rules.elements.threshold.disabled = !editing;
+      rulesEdit.hidden = editing;
+      rulesActions.hidden = !editing;
+    }
+
+    enabledSwitch.addEventListener("click", () => showEnabled(enabledSwitch.getAttribute("aria-checked") !== "true"));
+    rulesEdit.addEventListener("click", () => {
+      renderRules(true);
+      enabledSwitch.focus();
+    });
+    rulesCancel.addEventListener("click", () => {
+      renderRules(false);
+      rulesEdit.focus();
+    });
+    rules.addEventListener("submit", event => {
+      event.preventDefault();
+      if (rulesActions.hidden) return;
+      const enabled = enabledSwitch.getAttribute("aria-checked") === "true";
+      const threshold = Number(rules.elements.threshold.value);
+      if (![1, 2, 3].includes(threshold)) return;
+      if (!commit(next => Object.assign(next.settings, { enabled, threshold }))) return;
+      renderRules(false);
+      rulesEdit.focus();
+      notify("接待设置已保存，对所有语言生效");
+    });
+
     function renderSettings(editing) {
-      Object.entries(state.settings).forEach(([key, value]) => {
+      Object.entries(shared.settings.messages[language]).forEach(([key, value]) => {
         const field = settings.elements.namedItem(key);
         if (!field) return;
-        if (field.type === "checkbox") field.checked = Boolean(value);
-        else field.value = String(value);
+        field.value = value;
         field.disabled = !editing;
       });
       settingsActions.hidden = !editing;
       languageTabs.forEach(tab => {
         tab.disabled = editing && tab !== currentTab;
-        tab.title = tab.disabled ? "请先保存或取消接待设置，再切换语言" : "";
+        tab.title = tab.disabled ? "请先保存或取消接待话术，再切换语言" : "";
       });
       settingsEdit.hidden = editing;
       settings.classList.toggle("is-editing", editing);
@@ -700,9 +741,8 @@
       if (settingsActions.hidden) return;
       const fields = settings.elements;
       const patch = {
-        enabled: fields.enabled.type === "checkbox" ? fields.enabled.checked : fields.enabled.value === "true",
         welcome: fields.welcome.value.trim(), fallback: fields.fallback.value.trim(),
-        threshold: Number(fields.threshold.value), handoff: fields.handoff.value.trim()
+        handoff: fields.handoff.value.trim()
       };
       const missing = ["welcome", "fallback", "handoff"].find((field) => !patch[field]);
       if (missing) {
@@ -710,15 +750,10 @@
         notify("请填写完整的接待话术。");
         return;
       }
-      if (![1, 2, 3].includes(patch.threshold)) return;
-      if (!commit((next) => {
-        const { enabled, threshold, ...messages } = patch;
-        Object.assign(next.settings, { enabled, threshold });
-        next.settings.messages[language] = messages;
-      })) return;
+      if (!commit(next => { next.settings.messages[language] = patch; })) return;
       renderSettings(false);
       settingsEdit.focus();
-      notify("接待设置已保存");
+      notify("当前语言的接待话术已保存");
     });
 
     chat.addEventListener("submit", (event) => {
@@ -757,7 +792,7 @@
         if (confirmAction) confirmAction();
       } else if (key === "edit-settings") {
         renderSettings(true);
-        settings.elements.enabled.focus();
+        settings.elements.welcome.focus();
       } else if (key === "cancel-settings") {
         renderSettings(false);
         settingsEdit.focus();
@@ -823,6 +858,7 @@
 
     renderKnowledge();
     renderUnanswered();
+    renderRules(false);
     renderSettings(false);
   }
 
