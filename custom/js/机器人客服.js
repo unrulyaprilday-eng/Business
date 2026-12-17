@@ -23,8 +23,13 @@
     welcome: "您好，我是智能客服。您可以问我充值、提现、账号或活动相关问题，也可以随时转人工。",
     fallback: "抱歉，我暂时没找到匹配的答案。您可以换个说法，或选择转人工。",
     threshold: 2,
-    handoff: "已为您转接人工客服，请稍候。"
+    handoff: "正在为您联系人工客服，请稍候。您可以继续留言。"
   };
+  const PREVIOUS_DEFAULT_HANDOFFS = ["已为您转接人工客服，请稍候。", "正在为您转接人工客服，请稍候。"];
+
+  function migrateDefaultHandoff(language, value) {
+    return language === "zh" && PREVIOUS_DEFAULT_HANDOFFS.includes(value) ? DEFAULT_SETTINGS.handoff : value;
+  }
 
   function seedState(language) {
     const copy = window.rcLanguages[language];
@@ -172,10 +177,16 @@
 
   function loadShared() {
     const saved = readStored(SHARED_KEY);
-    if (saved) return {
-      knowledge: saved.knowledge.map(({ id, category, status, updated, translations }) => ({ id, category, status, updated, translations })),
-      settings: saved.settings
-    };
+    if (saved) {
+      const settings = JSON.parse(JSON.stringify(saved.settings));
+      if (settings.messages?.zh) {
+        settings.messages.zh.handoff = migrateDefaultHandoff("zh", settings.messages.zh.handoff);
+      }
+      return {
+        knowledge: saved.knowledge.map(({ id, category, status, updated, translations }) => ({ id, category, status, updated, translations })),
+        settings
+      };
+    }
     const records = new Map();
     const messages = {};
     let rules;
@@ -188,7 +199,7 @@
         if (enabled !== DEFAULT_SETTINGS.enabled) rules.enabled ??= enabled;
         if (threshold !== DEFAULT_SETTINGS.threshold) rules.threshold ??= threshold;
       }
-      messages[lang] = { welcome, fallback, handoff };
+      messages[lang] = { welcome, fallback, handoff: migrateDefaultHandoff(lang, handoff) };
       for (const { id, category, status, updated, question, aliases, keywords, answer } of old.knowledge) {
         const record = records.get(id) || { id, translations: {} };
         if (!record.updated || updated > record.updated) {
@@ -242,8 +253,9 @@
     const settingsEdit = find('[data-rc-action="edit-settings"]');
     const chat = find("#rc-chat");
     const messages = find("#rc-messages");
+    const agentStatus = find("#rc-agent-status");
     const toast = find("#rc-toast");
-    if (![filter, qaBody, editor, settings, settingsActions, settingsEdit, chat, messages, toast].every(Boolean)) return;
+    if (![filter, qaBody, editor, settings, settingsActions, settingsEdit, chat, messages, agentStatus, toast].every(Boolean)) return;
 
     const tabs = all('[data-cl-tab-group="robot-service"][data-cl-tab]');
     const defaults = { keyword: "", category: "", status: "" };
@@ -513,18 +525,21 @@
     function setChatActive(active) {
       chat.elements.message.disabled = !active;
       find("#rc-chat-send").disabled = !active;
-      all('[data-rc-example], [data-rc-action="handoff"]').forEach((item) => { item.disabled = !active; });
+      all('[data-rc-example], [data-rc-action="handoff"]').forEach((item) => { item.disabled = !active || handedOff; });
     }
 
-    function transfer(reason) {
+    function transfer() {
       if (handedOff) return;
       clearChoices();
       chatContext = [];
       handedOff = true;
-      bubble("bot", state.settings.handoff);
-      messages.append(el("p", "rc-chat-note", `${reason} · 已模拟转人工`));
+      if (agentStatus.value === "offline") {
+        bubble("bot", "当前没有人工客服在线。你可以先留言，我们会在客服上线后回复。");
+      } else {
+        bubble("bot", state.settings.handoff);
+      }
       messages.scrollTop = messages.scrollHeight;
-      setChatActive(false);
+      setChatActive(true);
       activeDialog?.querySelector('[data-rc-action="reset-chat"]')?.focus();
     }
 
@@ -540,20 +555,27 @@
       all("[data-rc-example]").forEach((button, index) => {
         button.dataset.rcExample = button.textContent = copy.examples[index];
       });
-      bubble("bot", state.settings.enabled ? state.settings.welcome : copy.disabled);
+      if (state.settings.enabled) bubble("bot", state.settings.welcome);
+      else transfer();
     }
 
     function ask(message) {
       const question = message.trim();
-      if (!question || handedOff) return;
+      if (!question) return;
+      if (handedOff) {
+        bubble("user", question);
+        messages.append(el("p", "rc-chat-note", "留言已记录。"));
+        messages.scrollTop = messages.scrollHeight;
+        return;
+      }
       clearChoices();
       bubble("user", question);
       if (isHandoff(question, language)) {
-        transfer("访客请求人工客服");
+        transfer();
         return;
       }
       if (!state.settings.enabled) {
-        transfer("机器人接待已停用");
+        transfer();
         return;
       }
       const result = matchKnowledge(state.knowledge.filter(item => item.question), question, chatContext);
@@ -568,7 +590,7 @@
         clarify(result);
       } else {
         missStreak += 1;
-        if (missStreak >= state.settings.threshold) transfer(`连续 ${missStreak} 次未匹配`);
+        if (missStreak >= state.settings.threshold) transfer();
         else bubble("bot", state.settings.fallback);
       }
     }
@@ -722,7 +744,7 @@
         chat.elements.message.focus();
       } else if (key === "handoff" && !handedOff) {
         bubble("user", copy.request);
-        transfer("访客请求人工客服");
+        transfer();
       }
     });
 
