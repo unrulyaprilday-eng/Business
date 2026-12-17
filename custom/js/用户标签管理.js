@@ -58,21 +58,19 @@
     ["bet", "单笔平均投注金额", "number", "n_days"],
     ["bet", "单笔最高投注", "number", "n_days", "", "max_single_bet", ["单笔最大投注金额"]],
     ["bet", "单笔投注金额众数", "number", "n_days"],
-    ["bet", "完成打码量", "number", "n_days"],
-    ["bet", "打码倍数", "number", "n_days"],
-    ["bet", "打码完成率", "number", "n_days"],
+    ["bet", "完成打码量", "number", "n_days", "", "wager_completed", ["已完成打码量"], "统计范围内实际计入打码要求的有效投注金额，不等同于全部投注金额。"],
+    ["bet", "打码完成率", "number", "n_days", "", "wager_completion_rate", ["完成流水率"], "完成打码量 ÷ 需求打码量 × 100%；需求打码量为 0 时按后端约定处理。"],
     ["bet", "投注天数", "number", "n_days"],
     ["bet", "投注次数", "number", "n_days", "", "bet_count"],
     ["bet", "投注金额", "number", "n_days", "", "bet_amount"],
     ["bet", "盈利金额", "number", "n_days"],
     ["bet", "连续亏损天数", "number", "n_days"],
     ["bet", "连续盈利天数", "number", "n_days"],
-    ["bet", "本金余额", "number", ""],
     ["bet", "最后投注时间", "datetime", ""],
     ["bet", "有效投注", "number", "n_days", "", "valid_bet"],
     ["bet", "游戏类型", "enum", "n_days", "", "game_type"],
     ["bet", "游戏名称", "text", "n_days", "", "game_name"],
-    ["deposit", "打码倍数", "number", "n_days"],
+    ["deposit", "充值适用打码倍数", "number", "n_days", "", "deposit_wager_multiple", ["充值打码倍数", "打码倍数"], "充值或充值奖励产生的打码规则倍数；标签读取账变/打码任务中的配置，不从投注金额倒推。"],
     ["deposit", "充值次数", "number", "n_days", "", "deposit_count"],
     ["deposit", "充值金额", "number", "n_days", "", "deposit_amount"],
     ["deposit", "单笔最大充值金额", "number", "n_days", "", "max_single_deposit"],
@@ -91,12 +89,12 @@
     ["campaign", "活动名称", "text", "n_days", "", "campaign_name"],
     ["campaign", "活动参与状态", "enum", "n_days", "", "campaign_status"],
     ["ledger", "亏损金额", "number", "n_days"],
-    ["ledger", "打码完成率", "number", "n_days"],
     ["ledger", "盈利金额", "number", "n_days"],
     ["ledger", "连续亏损天数", "number", "n_days"],
     ["ledger", "连续盈利天数", "number", "n_days"],
     ["ledger", "需求打码量", "number", "n_days"],
-    ["ledger", "本金余额", "number", ""],
+    ["ledger", "当前适用打码倍数", "number", "", "", "current_wager_multiple", ["适用打码倍数", "打码倍数"], "当前仍未完成的打码任务所对应的配置倍数；不是投注金额与余额的计算结果。"],
+    ["ledger", "当前本金余额", "number", "", "", "principal_balance", ["本金余额"], "会员当前本金账户余额；不含统计范围，是否包含冻结或奖金余额需由账户口径定义。"],
     ["ledger", "账变次数", "number", "n_days", "", "ledger_count"],
     ["ledger", "变动金额", "number", "n_days", "", "ledger_amount"],
     ["ledger", "最近账变时间", "datetime", "", "", "latest_ledger_time"],
@@ -134,22 +132,23 @@
       operatorGroup: row[4] || "",
       code: row[5] || "",
       aliases: [row[1]].concat(row[6] || []),
-      choices: enumOptions[row[1]] || []
+      choices: enumOptions[row[1]] || [],
+      help: row[7] || ""
     };
   });
   var legacyFieldNames = {
     register_time: "注册时间", days_since_register: "距注册天数", channel_code: "渠道编码",
     register_method: "注册方式", device_type: "设备类型", invite_code: "邀请码",
     login_count: "登录次数", last_login_time: "最近登录时间", last_login_ip: "最近登录IP", device_count: "登录设备数",
-    bet_count: "投注次数", bet_amount: "投注金额", valid_bet: "有效投注", max_single_bet: "单笔最高投注", game_type: "游戏类型", game_name: "游戏名称",
-    deposit_count: "充值次数", deposit_amount: "充值金额", max_single_deposit: "单笔最高充值",
+    bet_count: "投注次数", bet_amount: "投注金额", valid_bet: "有效投注", wager_completed: "完成打码量", wager_completion_rate: "打码完成率", max_single_bet: "单笔最高投注", game_type: "游戏类型", game_name: "游戏名称",
+    deposit_count: "充值次数", deposit_amount: "充值金额", deposit_wager_multiple: "充值适用打码倍数", max_single_deposit: "单笔最高充值",
     first_deposit_time: "首次充值时间", latest_deposit_time: "最近充值时间", deposit_channel: "充值渠道",
     withdraw_count: "提现次数", withdraw_amount: "提现金额", withdraw_success_rate: "提现成功率",
     latest_withdraw_time: "最近提现时间", withdraw_status: "最近提现状态",
     participation_count: "参与次数", reward_amount: "领取奖励金额", campaign_name: "活动名称",
     latest_participation_time: "最近参与时间", campaign_status: "活动参与状态",
     ledger_count: "账变次数", ledger_amount: "变动金额", ledger_type: "账变类型",
-    latest_ledger_time: "最近账变时间", ledger_direction: "变动方向",
+    latest_ledger_time: "最近账变时间", current_wager_multiple: "当前适用打码倍数", principal_balance: "当前本金余额", wager_required: "需求打码量", ledger_direction: "变动方向",
     vip_level: "VIP等级", vip_experience: "VIP经验值", vip_upgrade_count: "VIP升级次数", vip_upgrade_time: "最近升级时间"
   };
   var eventNameById = {};
@@ -1265,10 +1264,12 @@
         addCell(row, eventLabel(field.eventType));
         var fieldCell = addCell(row, field.label);
         if (field.label === "单笔投注金额众数") fieldCell.title = "在近 N 天内出现次数最多的单笔投注金额";
+        if (field.help) fieldCell.title = field.help;
         addCell(row, field.range === "n_days" ? "近 N 天" : scopeLabel(field.range));
         addCell(row, typeLabel(field.type));
         addCell(row, mappingInput(field));
         addCell(row, operatorText(field));
+        addCell(row, field.help || "—");
         body.appendChild(row);
       });
       root.querySelector("[data-map-empty]").hidden = fields.length > 0;
