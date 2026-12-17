@@ -60,7 +60,10 @@
           <div class="bar top">
             <h2>经营概览</h2><button id="back" hidden>← 返回总览</button>
             <details id="scope"><summary id="caption">全部站点</summary>
-              <div class="picker"><label><input type="checkbox" id="all"> 全部站点</label><div id="options"></div>
+              <div class="picker">
+                <label class="scope-all"><input type="checkbox" id="all"> 全部站点</label>
+                <input id="siteSearch" type="search" placeholder="搜索站点名称 / ID" aria-label="搜索站点范围">
+                <div id="options"></div>
               <div class="bar"><button id="cancel">取消</button><button class="primary" id="apply">确定</button></div></div>
             </details>
             <div class="bar group" id="period"><button class="on">今日</button><button>昨日</button><button>最近7日</button><button>最近30日</button><button>自定义</button></div>
@@ -150,19 +153,21 @@
 
 
         <section class="board-card" id="comparison">
-          <div class="bar"><h2>站点经营对比</h2>
+          <div class="bar"><h2>经营明细</h2><span id="siteCount" class="trend-scope"></span>
             <label class="search-box push"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="search" type="search" placeholder="搜索站点名称 / ID" aria-label="搜索站点"></label>
-            <label><input id="only" type="checkbox"> 仅异常站点</label>
-            <button class="primary" id="compare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v16h18M6 15l5-6 4 3 6-8"/></svg>对比趋势</button>
           </div>
           <div id="tabs" class="cl-tabs"></div>
           <div class="cl-table-wrap" id="grid">暂无站点数据</div>
-          <div class="bar foot"><small id="hint"></small><button class="link" id="clear">清空勾选</button></div>
+          <div class="bar foot"><small id="hint">点击站点名称查看单站明细；顶部站点范围决定本页汇总和表格数据</small></div>
         </section>
-        <section class="board-card" id="detail" hidden><div class="bar"><h2 id="siteTitle"></h2></div><div id="facts"></div></section>
         <section class="board-card" id="trend">
           <div class="bar"><h2>经营趋势</h2>
-            <div class="bar group push"><button id="totalMode">汇总趋势</button><button id="siteMode">站点对比</button></div>
+            <div class="bar group" id="trendPeriod" role="group" aria-label="趋势时间范围">
+              <button type="button" aria-pressed="true" class="on">近7日</button>
+              <button type="button" aria-pressed="false">昨日</button>
+              <button type="button" aria-pressed="false">今日</button>
+            </div>
+            <span id="trendScope" class="trend-scope push"></span>
           </div>
           <div id="metric" role="group" aria-label="趋势指标">
             <button type="button" aria-pressed="true">客损</button>
@@ -174,14 +179,18 @@
             <button type="button" aria-pressed="false">活跃会员</button>
             <button type="button" aria-pressed="false">实际RTP</button>
           </div>
+          <div class="trend-pick" id="trendPick">
+            <div class="bar trend-pick-head">
+              <div><strong>对比站点</strong><small>从顶部统计范围中选择 2–5 个站点进行趋势对比</small></div>
+              <span id="trendCount" class="trend-scope push"></span><button class="link" id="clear">清空</button>
+            </div>
+            <div id="trendSites" class="trend-sites"></div>
+          </div>
           <div class="bar" id="legend"></div><div id="plot"></div>
         </section>
-        <div class="bottom">
-          <section class="board-card"><div class="bar"><h2>站点异常</h2><span id="alertCount"></span><small class="push">按所选周期统计</small></div><div class="cl-table-wrap" id="alerts"></div></section>
-          <section class="board-card"><div class="bar"><h2>经营排行</h2>
+        <section class="board-card"><div class="bar"><h2 id="rankTitle">经营排行 · 站点</h2>
             <div class="bar group push" id="rank" role="group" aria-label="排行维度"><button class="on" aria-pressed="true">会员投注</button><button aria-pressed="false">游戏投注</button><button aria-pressed="false">渠道注册</button></div>
           </div><div class="cl-table-wrap" id="ranking"></div></section>
-        </div>
       </div>
     </div>
     <script src="custom/js/多站点看板.js"></script>

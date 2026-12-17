@@ -23,11 +23,12 @@
         };
       });
     }
-    const sites = [386,268,186,146,92,74,242,183,116].map((base,i)=>({
+    const bases=[386,268,186,146,92,74,242,183,116,205,174,138];
+    const sites = bases.map((base,i)=>({
       id:String(10409+i), name:'巴西'+String(i+1).padStart(2,'0'),base,i
     }));
-    let scope=sites, saved=null, selected=[], rows=[], tab='综合经营', sort='', direction=-1;
-    let period=0, days=1, first, last, comparing=false;
+    let scope=sites, draftScope=sites.map(s=>s.id), saved=null, selected=[], rows=[], tab='综合经营', sort='', direction=-1;
+    let period=0, days=1, first, last;
     const day=86400000, iso=t=>new Date(t).toISOString().slice(0,10);
     const zone=-3;
     const now=()=>new Date(Date.now()+zone*3600000);
@@ -87,11 +88,7 @@
       Object.assign(a,{当前在线:round(base*1.2),累计注册:base*574,会员余额:base*3550,
         大额盈利:i%2,刷子预警:i%3,提现复核:i===4?32:i+1,会员投诉:i%4,前期客损:aggregate(past).客损});
       a.待处理风险=a.大额盈利+a.刷子预警+a.提现复核+a.会员投诉;
-      const warnings=[];
-      if(a.充值成功率<80) warnings.push(['充值成功率偏低',fmt('充值成功率',a.充值成功率),'低于 80%']);
-      if(a.客损<0) warnings.push(['客损为负',fmt('客损',a.客损),'实际 RTP '+fmt('实际RTP',a.实际RTP)]);
-      if(a.提现复核>20) warnings.push(['提现复核积压',a.提现复核+' 笔','当前超过 20 笔']);
-      return {site,current,past,a:aggregate([a]),warnings};
+      return {site,current,past,a:aggregate([a])};
     }
     function cards(a) {
       document.querySelectorAll('.ms .domain-card').forEach((el,i)=>{
@@ -113,55 +110,77 @@
     const link=s=>'<button class="link" data-site="'+s.id+'">'+s.name+'</button>';
     function grid() {
       const q=$('search').value.trim(), keys=tabs[tab].split(' ');
-      const list=rows.filter(r=>(r.site.name+r.site.id).includes(q)&&(!$('only').checked||r.warnings.length));
+      const list=rows.filter(r=>(r.site.name+r.site.id).includes(q));
       if(sort) list.sort((x,y)=>direction*(x.a[sort]-y.a[sort]));
-      const heads=['勾选','站点 / ID',...keys.map(k=>'<button data-sort="'+k+'">'+k+'<span class="'+(sort===k?'sorted':'')+'">'+(sort===k?(direction===1?' ↑':' ↓'):' ↕')+'</span></button>'),'操作'];
+      const heads=['站点 / ID',...keys.map(k=>'<button data-sort="'+k+'">'+k+'<span class="'+(sort===k?'sorted':'')+'">'+(sort===k?(direction===1?' ↑':' ↓'):' ↕')+'</span></button>')];
       const cells=a=>keys.map(k=>{
-        const val=a[k], change=k==='客损环比';
-        return '<span class="'+(val<0?'bad':change&&val>0?'good':'')+'">'+(change&&val>0?'+':'')+fmt(k,val)+'</span>';
+        const val=a[k];
+        const type=pctKeys.includes(k)?'metric-rate':money.includes(k)?'metric-money':'metric-count';
+        const sign=Number.isFinite(val)&&val<0?' is-negative':'';
+        const change=k==='客损环比'&&val>0?'+':'';
+        return '<span class="'+type+sign+'">'+change+fmt(k,val)+'</span>';
       });
-      const sum=list.length?line(['','合计（'+list.length+'）',...cells(aggregate(list.map(r=>r.a))),''],'sum'):'';
-      $('grid').innerHTML=table(heads,sum+list.map(({site:s,a,warnings})=>line([
-        '<input type="checkbox" aria-label="对比'+s.name+'" value="'+s.id+'" '+(selected.includes(s.id)?'checked':'')+'>',
-        link(s)+' <small>'+s.id+'</small>'+(warnings.length?' <span class="flag" title="'+warnings[0][0]+'">异常</span>':''),
-        ...cells(a),'<button class="link" data-site="'+s.id+'">查看</button>'
-      ],selected.includes(s.id)?'picked':'')).join(''));
-      $('hint').textContent='已勾选 '+selected.length+'/5 站'+(selected.length?' · '+rows.filter(r=>selected.includes(r.site.id)).map(r=>r.site.name).join('、'):'')+'　合计按表内站点统计，客损环比对比上一等长周期';
+      const sum=rows.length>1?line(['所选站点合计（'+rows.length+'站）',...cells(aggregate(rows.map(r=>r.a)))],'sum'):'';
+      $('grid').innerHTML=table(heads,sum+list.map(({site:s,a})=>line([
+        (scope.length===1?s.name:link(s))+' <small>'+s.id+'</small>',
+        ...cells(a)
+      ])).join(''));
+      $('siteCount').textContent='当前展示 '+list.length+' 个站点';
+      $('hint').textContent='点击站点名称查看单站明细；顶部站点范围决定本页汇总和表格数据';
       $('clear').hidden=!selected.length;
+      $('trendCount').textContent=selected.length+' / 5';
+      const visible=rows.filter(r=>(r.site.name+r.site.id).includes(q));
+      $('trendSites').innerHTML=rows.map(({site:s})=>'<label class="trend-site '+(selected.includes(s.id)?'is-selected':'')+'"><input type="checkbox" aria-label="将'+s.name+'加入趋势对比" value="'+s.id+'" '+(selected.includes(s.id)?'checked':'')+'><span>'+s.name+'</span><small>'+s.id+'</small></label>').join('');
       $('tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('is-active',b.textContent===tab));
     }
 
     function chart() {
       const key=active('metric');
       const chosen=rows.filter(r=>selected.includes(r.site.id));
-      const split=comparing&&chosen.length>1;
-      $('totalMode').classList.toggle('on',!split);
-      $('siteMode').classList.toggle('on',split);
-      $('siteMode').hidden=rows.length===1;
-      const count=days===1?(last===today()?now().getUTCHours()+1:24):days;
-      const labels=Array.from({length:count},(_,i)=>days===1?String(i).padStart(2,'0')+':00':iso(first+i*day).slice(5));
-      const series=(list,field,name)=>{
-        const points=labels.map((_,i)=>aggregate(list.map(r=>{
-          const item=r[field][days===1?0:i];
-          if(days!==1) return item;
-          const phase=r.site.i+(field==='past'?2:0);
+      const split=chosen.length>1;
+      const trendMode=active('trendPeriod');
+      const hourly=trendMode!=='近7日';
+      const count=trendMode==='近7日'?7:24;
+      const trendDate=trendMode==='昨日'?today()-day:today();
+      const trendFirst=trendMode==='近7日'?today()-6*day:trendDate;
+      const currentHour=now().getUTCHours();
+      const elapsedHours=currentHour+1;
+      const labels=Array.from({length:count},(_,i)=>hourly?String(i).padStart(2,'0')+':00':iso(trendFirst+i*day).slice(5));
+      const trendRows=split?chosen:rows;
+      $('trendScope').textContent=split?'站点对比 · '+chosen.length+' 个已选站点':'汇总 · '+scope.length+' 个站点';
+      const series=(list,name)=>{
+        const points=labels.map((_,i)=>{
+          const values=list.map(r=>{
+          const date=trendMode==='近7日'?trendFirst+i*day:trendDate;
+          const isToday=trendMode==='今日'||trendMode==='近7日'&&date===today();
+          const fraction=isToday?elapsedHours/24:1;
+          const item=sample(r.site,date,fraction);
+          if(!hourly) return item;
+          if(trendMode==='今日'&&i>=elapsedHours) return null;
+          const phase=r.site.i+(trendMode==='昨日'?2:0);
           const weight=h=>1+.45*Math.sin(h+phase);
           const lossWeight=h=>weight(h)*(1+.25*Math.sin(h*2+phase));
-          const share=fn=>fn(i)/labels.reduce((sum,_,h)=>sum+fn(h),0);
-          const volume=share(weight);
+          const hourLimit=isToday?elapsedHours:24;
+          const share=fn=>fn(i)/Array.from({length:hourLimit},(_,h)=>fn(h)).reduce((sum,v)=>sum+v,0);
           const v={};
-          for(const k in item) v[k]=item[k]*volume;
+          for(const k in item) v[k]=item[k]*share(weight);
           v.客损=item.客损*share(lossWeight);
           return v;
-        }))[key]);
+          });
+          const observed=values.filter(Boolean);
+          return observed.length?aggregate(observed)[key]:null;
+        });
         return {name,points};
       };
-      const lines=split?chosen.map(r=>series([r],'current',r.site.name)):
-        [series(rows,'current',iso(first)+(days>1?' 起':'')),series(rows,'past',iso(first-days*day)+(days>1?' 起':'')+' · 上期同期')];
+      const lines=split?trendRows.map(r=>series([r],r.site.name)):
+        [series(rows,'全部所选站点')];
       const colors=['#2674e5','#e29321','#0aa18a','#9062d7','#e05b7b'];
+      const timeLabel=trendMode==='近7日'?iso(trendFirst)+' 至 '+iso(today())+' · 按日':
+        iso(trendDate)+' · 按小时';
       $('legend').innerHTML=lines.map((l,i)=>'<span><i style="background:'+colors[i]+'"></i>'+l.name+'</span>').join('')+
-        '<small class="push">'+key+' · '+(days===1?'按小时':'按日')+'</small>';
-      const nums=lines.flatMap(l=>l.points), low=Math.min(...nums), high=Math.max(...nums);
+        '<small class="push">'+key+' · '+timeLabel+' · UTC'+zone+'</small>';
+      const nums=lines.flatMap(l=>l.points).filter(Number.isFinite);
+      const low=Math.min(...nums), high=Math.max(...nums);
       const margin=(high-low)*.12||Math.abs(high)*.1||1;
       const x=i=>count===1?610:94+i*1040/(count-1), y=v=>210-(v-low+margin)*190/(high-low+2*margin);
       let svg='<svg viewBox="0 0 1170 248" role="img" aria-label="'+key+'趋势">';
@@ -170,36 +189,78 @@
         svg+='<path stroke="#e6edf6" d="M94 '+y(v)+'h1040"/><text x="84" y="'+(y(v)+4)+'" text-anchor="end">'+v.toLocaleString('en-US',{maximumFractionDigits:1})+(key==='实际RTP'?'%':'')+'</text>';
       }
       lines.forEach(({points},j)=>{
-        const coords=points.map((v,i)=>x(i)+','+y(v)).join(' ');
-        if(!split&&!j) svg+='<defs><linearGradient id="msFill" x2="0" y2="1"><stop stop-color="#2674e5" stop-opacity=".13"/><stop offset="1" stop-color="#2674e5" stop-opacity="0"/></linearGradient></defs><polygon fill="url(#msFill)" points="'+x(0)+',210 '+coords+' '+x(count-1)+',210"/>';
-        svg+='<polyline fill="none" stroke-linejoin="round" stroke="'+colors[j]+'" stroke-width="2.5" '+(!split&&j?'stroke-dasharray="6 4"':'')+' points="'+coords+'"/>';
+        let segment=[];
+        const flush=()=>{
+          if(!segment.length) return;
+          const coords=segment.map(({v,i})=>x(i)+','+y(v)).join(' ');
+          if(!split&&!j&&segment.length>1) {
+            if(!svg.includes('id="msFill"')) svg+='<defs><linearGradient id="msFill" x2="0" y2="1"><stop stop-color="#2674e5" stop-opacity=".13"/><stop offset="1" stop-color="#2674e5" stop-opacity="0"/></linearGradient></defs>';
+            svg+='<polygon fill="url(#msFill)" points="'+x(segment[0].i)+',210 '+coords+' '+x(segment[segment.length-1].i)+',210"/>';
+          }
+          svg+='<polyline fill="none" stroke-linejoin="round" stroke="'+colors[j]+'" stroke-width="2.5" '+(!split&&j?'stroke-dasharray="6 4"':'')+' points="'+coords+'"/>';
+          segment=[];
+        };
         points.forEach((v,i)=>{
+          if(!Number.isFinite(v)) { flush(); return; }
+          segment.push({v,i});
           if(count<=24||i===count-1) svg+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="3" fill="white" stroke-width="2" stroke="'+colors[j]+'"/>';
         });
+        flush();
       });
       const w=Math.min(85,1040/count);
       labels.forEach((label,i)=>{
         if(i===count-1||i%Math.ceil(count/12)===0&&count-i>Math.ceil(count/18))
           svg+='<text x="'+x(i)+'" y="235" text-anchor="middle">'+label+'</text>';
-        svg+='<rect x="'+(x(i)-w/2)+'" width="'+w+'" height="220" fill="transparent"><title>'+label+'\n'+lines.map(l=>l.name+'　'+fmt(key,l.points[i])).join('\n')+'</title></rect>';
+        const values=lines.map(l=>l.name+'　'+(Number.isFinite(l.points[i])?fmt(key,l.points[i]):'尚未产生')).join('\n');
+        svg+='<rect x="'+(x(i)-w/2)+'" width="'+w+'" height="220" fill="transparent"><title>'+label+'\n'+values+'</title></rect>';
       });
       $('plot').innerHTML=svg+'</svg>';
     }
     function rank() {
-      const label=active('rank'), mode=['会员投注','游戏投注','渠道注册'].indexOf(label), key=mode===2?'新增注册':'投注额';
-      const items=[];
-      rows.forEach(({site,a})=>{
-        const names=[['会员 '+site.id+'21','会员 '+site.id+'56','会员 '+site.id+'32'],['水果派对','幸运转盘','经典纸牌'],['自然流量','渠道 A','渠道 B']][mode];
-        names.forEach((name,i)=>{
-          const value=round(a[key]*[[.023,.017,.011],[.39,.32,.16],[.47,.28,.25]][mode][i]);
-          if(mode===1&&items[i]) items[i].value+=value;
-          else items.push({name,value,site:mode===1&&rows.length>1?'所选站点':site.name});
-        });
+      const bySite=scope.length>1;
+      const labels=bySite?['投注额','客损','新增注册']:['会员投注','游戏投注','渠道注册'];
+      let label=active('rank');
+      if(!labels.includes(label)) label=labels[0];
+      const buttons=$('rank').querySelectorAll('button');
+      buttons.forEach((button,i)=>{
+        button.textContent=labels[i];
+        button.setAttribute('aria-pressed',String(labels[i]===label));
+        button.classList.toggle('on',labels[i]===label);
       });
+      $('rankTitle').textContent=bySite?'经营排行 · 按站点':'经营排行 · 站点内部';
+      const mode=labels.indexOf(label);
+      let key,items=[];
+      if(bySite) {
+        key=['投注额','客损','新增注册'][mode];
+        items=rows.map(({site,a})=>({name:site.name,value:a[key],site:site.id}));
+      } else {
+        const categories=[
+          {
+            key:'投注额',
+            names:['会员 1021','会员 2056','会员 1832','会员 1048','会员 3175','会员 2260','会员 1984','会员 3106','会员 2751','会员 1438'],
+            shares:[.023,.017,.011,.009,.008,.007,.006,.005,.004,.003]
+          },
+          {
+            key:'投注额',
+            names:['水果派对','幸运转盘','经典纸牌','捕鱼大作战','街机竞技','宝石消除','红黑大战','极速赛车','欢乐麻将','森林舞会'],
+            shares:[.21,.16,.12,.10,.09,.08,.07,.06,.05,.04]
+          },
+          {
+            key:'新增注册',
+            names:['自然流量','渠道 A','渠道 B','渠道 C','代理渠道','社群推广','搜索投放','联盟渠道','活动落地页','其他来源'],
+            shares:[.47,.28,.25,.19,.16,.13,.11,.09,.07,.05]
+          }
+        ];
+        const group=categories[mode];
+        key=group.key;
+        const a=rows[0].a;
+        items=group.names.map((name,i)=>({name,value:round(a[key]*group.shares[i]),site:scope[0].name}));
+      }
       items.sort((a,b)=>b.value-a.value);
-      $('ranking').innerHTML=table(['排名',label.slice(0,2),'站点',key],items.slice(0,10).map((v,i)=>line([
+      const max=Math.max(1,...items.map(item=>item.value));
+      $('ranking').innerHTML=table(['排名',bySite?'站点':'排行对象',bySite?'站点编号':'所属站点',key],items.slice(0,10).map((v,i)=>line([
         '<span class="place">'+(i+1)+'</span>',v.name,v.site,
-        '<span class="rank-value" style="--share:'+100*v.value/items[0].value+'%">'+fmt(key,v.value)+'</span>'
+        '<span class="rank-value" style="--share:'+100*v.value/max+'%">'+fmt(key,v.value)+'</span>'
       ])).join(''));
     }
     function render() {
@@ -209,19 +270,13 @@
       $('caption').textContent=single?scope[0].name:scope.length===sites.length?'全部站点（'+scope.length+'）':'已选 '+scope.length+' 站';
       $('context').textContent=iso(first)+(days>1?' 至 '+iso(last):'')+'　·　UTC'+zone+'　·　'+(scope.length===sites.length?'全部 '+scope.length+' 个站点':scope.map(s=>s.name).join('、'))+'　｜　在线、余额与风险待办为当前值';
       $('clock').textContent='每 5 分钟刷新 · '+now().toISOString().slice(11,19);
-      $('comparison').hidden=single;
-      $('detail').hidden=!single;
-      $('back').hidden=!single;
+      $('comparison').hidden=false;
+      $('back').hidden=!saved;
+      $('trendPick').hidden=single;
+      $('siteCount').textContent='当前展示 '+rows.length+' 个站点';
       cards(a);
-      if(single) {
-        $('siteTitle').textContent=scope[0].name+' · '+scope[0].id+'　经营明细';
-        $('facts').innerHTML=(tabs.投放数据+' 复充人数 会员余额 有效投注 实际RTP').split(' ').map(k=>'<div><small>'+k+'</small><b>'+fmt(k,a[k])+'</b></div>').join('');
-      } else grid();
+      grid();
       chart();
-      const alerts=rows.flatMap(r=>r.warnings.map(w=>line([single?r.site.name:link(r.site),...w])));
-      $('alertCount').textContent=alerts.length+' 项';
-      $('alertCount').hidden=!alerts.length;
-      $('alerts').innerHTML=table(['站点','异常内容','当前值','参考'],alerts.join(''));
       rank();
     }
     function refresh() {
@@ -239,42 +294,53 @@
     function changeScope(list) {
       scope=list;
       selected=[];
-      comparing=false;
       $('scope').open=false;
       refresh();
     }
     function enter(site) {
-      saved={scope,selected,comparing};
+      saved={scope,selected};
       changeScope([site]);
       window.scrollTo(0,0);
     }
     $('back').onclick=()=>{
       scope=saved?saved.scope:sites;
       selected=saved?saved.selected:[];
-      comparing=saved?saved.comparing:false;
       saved=null;
       refresh();
     };
     $('scope').ontoggle=()=>{
       if(!$('scope').open) return;
-      $('options').innerHTML=sites.map(s=>'<label><input type="checkbox" value="'+s.id+'" '+(scope.includes(s)?'checked':'')+'> '+s.name+'　<small>'+s.id+'</small></label>').join('');
-      updatePicker();
+      draftScope=scope.map(s=>s.id);
+      $('siteSearch').value='';
+      paintPicker();
     };
-    const picks=()=>[...$('options').querySelectorAll(':checked')].map(el=>el.value);
-    function updatePicker(){
-      const n=picks().length;
-      $('all').checked=n===sites.length;
-      $('all').indeterminate=n>0&&!$('all').checked;
-      $('apply').disabled=!n;
+    const visiblePickerSites=()=>sites.filter(s=>(s.name+s.id).toLowerCase().includes($('siteSearch').value.trim().toLowerCase()));
+    function paintPicker(){
+      const visible=visiblePickerSites(), visibleIds=visible.map(s=>s.id);
+      $('options').innerHTML=visible.map(s=>'<label><input type="checkbox" value="'+s.id+'" '+(draftScope.includes(s.id)?'checked':'')+'> <span>'+s.name+'</span><small>'+s.id+'</small></label>').join('');
+      const chosen=visible.filter(s=>draftScope.includes(s.id)).length;
+      $('all').checked=visible.length>0&&chosen===visible.length;
+      $('all').indeterminate=chosen>0&&chosen<visible.length;
+      $('all').disabled=!visible.length;
+      $('apply').disabled=!draftScope.length;
     }
+    $('siteSearch').oninput=paintPicker;
     $('all').onchange=()=>{
-      $('options').querySelectorAll('input').forEach(el=>el.checked=$('all').checked);
-      updatePicker();
+      const visibleIds=visiblePickerSites().map(s=>s.id);
+      const next=new Set(draftScope);
+      visibleIds.forEach(id=>$('all').checked?next.add(id):next.delete(id));
+      draftScope=[...next];
+      paintPicker();
     };
-    $('options').onchange=updatePicker;
+    $('options').onchange=()=>{
+      const visibleIds=visiblePickerSites().map(s=>s.id);
+      const chosen=[...$('options').querySelectorAll(':checked')].map(el=>el.value);
+      draftScope=[...draftScope.filter(id=>!visibleIds.includes(id)),...chosen];
+      paintPicker();
+    };
     $('cancel').onclick=()=>$('scope').open=false;
     $('apply').onclick=()=>{
-      const list=sites.filter(s=>picks().includes(s.id));
+      const list=sites.filter(s=>draftScope.includes(s.id));
       if(!list.length) return;
       if(list.length===1&&scope.length>1) return enter(list[0]);
       if(list.length!==1) saved=null;
@@ -318,37 +384,21 @@
       sort=k;
       grid();
     };
-    $('grid').onchange=e=>{
+    $('trendSites').onchange=e=>{
       const el=e.target;
       if(el.checked&&selected.length>=5) {
         el.checked=false;
         return alert('最多同时对比 5 个站点。');
       }
       selected=el.checked?selected.concat(el.value):selected.filter(id=>id!==el.value);
-      comparing=selected.length>=2;
       grid();
       chart();
     };
-    $('clear').onclick=()=>{selected=[];comparing=false;grid();chart();};
+    $('clear').onclick=()=>{selected=[];grid();chart();};
     $('search').oninput=grid;
-    $('only').onchange=grid;
     bindGroup('metric',chart);
     bindGroup('rank',rank);
-    $('totalMode').onclick=()=>{comparing=false;chart();};
-    $('siteMode').onclick=()=>{
-      if(selected.length<2) {
-        $('comparison').scrollIntoView();
-        $('hint').textContent='请先在表格中勾选 2 至 5 个站点。';
-        $('grid').querySelector('input')?.focus();
-        return;
-      }
-      comparing=true;
-      chart();
-    };
-    $('compare').onclick=()=>{
-      $('siteMode').click();
-      if(comparing) $('trend').scrollIntoView({block:'center'});
-    };
+    bindGroup('trendPeriod',chart);
     $('refresh').onclick=refresh;
     refresh();
     setInterval(refresh,300000);
