@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "savedAt": "2026-12-15T08:42:55.146Z",
+  "savedAt": "2026-12-16T10:37:33.191Z",
   "source": "data/document.js sitemap.rootNodes",
   "rootNodes": [
     {
@@ -8,6 +8,13 @@
       "pageName": "首页",
       "type": "Wireframe",
       "url": "默认看板.html",
+      "children": []
+    },
+    {
+      "id": "multi_site_dashboard",
+      "pageName": "多站点看板",
+      "type": "Wireframe",
+      "url": "多站点看板.html",
       "children": []
     },
     {

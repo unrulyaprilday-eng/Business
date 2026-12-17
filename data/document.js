@@ -22,6 +22,13 @@ $axure.loadDocument({
         "children": []
       },
       {
+        "id": "multi_site_dashboard",
+        "pageName": "多站点看板",
+        "type": "Wireframe",
+        "url": "多站点看板.html",
+        "children": []
+      },
+      {
         "id": "home_dashboard_old",
         "pageName": "首页（旧版）",
         "type": "Wireframe",
