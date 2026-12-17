@@ -383,9 +383,8 @@
   }
   function syncPackageMode() {
     var mode = radioValue("firstRechargePackageMode", "registration");
-    byId("firstRechargeTimeLimitHint").textContent = mode === "registration"
-      ? "注册后开始计时，默认 24 小时。"
-      : "每日限时沿用后台现有礼包模板规则。";
+    byId("firstRechargeLimitHoursField").hidden = mode !== "registration";
+    byId("firstRechargeTimeLimitHint").textContent = "注册后开始计时，默认 24 小时。";
   }
   function syncCycleFields() {
     var isNewUserGift = currentActivityType() === NEW_USER_GIFT_TYPE;
@@ -504,9 +503,9 @@
     record.endTimeFallback = byId("firstRechargeEndTime").dataset.longTermFallback || "";
     record.longTerm = byId("firstRechargeLongTerm").checked;
     record.packageMode = isNewUserGift ? "cycle" : mode;
-    record.resetCycle = isNewUserGift ? byId("firstRechargeResetCycle").value : record.resetCycle || "daily";
-    record.timeLimitHours = timeLimitHours;
-    record.registrationCountdown = { enabled: !isNewUserGift && mode === "registration", days: Math.floor(hours / 24), hours: hours % 24 };
+    record.resetCycle = isNewUserGift ? byId("firstRechargeResetCycle").value : (mode === "daily" ? "daily" : record.resetCycle || "daily");
+    record.timeLimitHours = mode === "registration" ? timeLimitHours : (record.timeLimitHours || 24);
+    record.registrationCountdown = { enabled: !isNewUserGift && mode === "registration", days: mode === "registration" ? Math.floor(hours / 24) : 0, hours: mode === "registration" ? hours % 24 : 0 };
     record.sort = byId("firstRechargeSort").value;
     record.enabled = radioValue("firstRechargeStatus", "enabled") === "enabled";
     record.gameTypes = gameTypes;
@@ -559,7 +558,7 @@
     if (!/^\d+$/.test(String(record.sort)) || !Number.isSafeInteger(Number(record.sort)) || Number(record.sort) < 0) { return { message: "活动排序须为不小于 0 的整数。", control: byId("firstRechargeSort") }; }
     if (isNewUserGift) {
       if (["daily", "weekly", "monthly"].indexOf(record.resetCycle) < 0) { return { message: "请选择有效的礼包重置周期。", control: byId("firstRechargeResetCycle") }; }
-    } else if (["registration", "daily"].indexOf(record.packageMode) < 0 || !/^\d+$/.test(String(record.timeLimitHours)) || !Number.isSafeInteger(Number(record.timeLimitHours)) || Number(record.timeLimitHours) < 1) {
+    } else if (["registration", "daily"].indexOf(record.packageMode) < 0 || (record.packageMode === "registration" && (!/^\d+$/.test(String(record.timeLimitHours)) || !Number.isSafeInteger(Number(record.timeLimitHours)) || Number(record.timeLimitHours) < 1))) {
       return { message: "礼包限时时长须为大于 0 的整数小时。", control: byId("firstRechargeLimitHours") };
     }
     if (!record.gameTypes.length) { return { message: "至少选择一种打码适用游戏类型。", control: document.querySelector('[data-fr-game]') }; }
