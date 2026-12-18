@@ -66,7 +66,8 @@
                 <div id="options"></div>
               <div class="bar"><button id="cancel">取消</button><button class="primary" id="apply">确定</button></div></div>
             </details>
-            <div class="bar group" id="period"><button class="on">今日</button><button>昨日</button><button>最近7日</button><button>最近30日</button><button>自定义</button></div>
+            <span class="control-label">总览周期</span>
+            <div class="bar group" id="period" aria-label="总览统计周期"><button class="on">今日</button><button>昨日</button><button>最近7日</button><button>最近30日</button><button>自定义</button></div>
             <div id="dates" hidden><input type="date" id="start" aria-label="开始日期"> 至 <input type="date" id="end" aria-label="结束日期"> <button id="query">查询</button></div>
             <div class="bar push"><small id="clock"></small><button id="refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg>刷新</button></div>
           </div>
@@ -144,7 +145,6 @@
                 <div><dt>大额盈利</dt><dd>—</dd></div>
                 <div><dt>刷子预警</dt><dd>—</dd></div>
                 <div><dt>提现复核</dt><dd>—</dd></div>
-                <div><dt>会员投诉</dt><dd>—</dd></div>
               </dl>
             </div>
           </article>
@@ -162,35 +162,32 @@
         </section>
         <section class="board-card" id="trend">
           <div class="bar"><h2>经营趋势</h2>
-            <div class="bar group" id="trendPeriod" role="group" aria-label="趋势时间范围">
+            <span id="trendScope" class="trend-scope"></span>
+            <div id="metric" role="group" aria-label="趋势指标">
+              <button type="button" aria-pressed="true">客损</button>
+              <button type="button" aria-pressed="false">投注额</button>
+              <button type="button" aria-pressed="false">充值金额</button>
+              <button type="button" aria-pressed="false">充提差</button>
+              <button type="button" aria-pressed="false">新增注册</button>
+              <button type="button" aria-pressed="false">首充人数</button>
+              <button type="button" aria-pressed="false">活跃会员</button>
+              <button type="button" aria-pressed="false">实际RTP</button>
+            </div>
+            <div class="bar group push" id="trendPeriod" role="group" aria-label="趋势时间范围">
               <button type="button" aria-pressed="true" class="on">近7日</button>
               <button type="button" aria-pressed="false">昨日</button>
               <button type="button" aria-pressed="false">今日</button>
             </div>
-            <span id="trendScope" class="trend-scope push"></span>
-          </div>
-          <div id="metric" role="group" aria-label="趋势指标">
-            <button type="button" aria-pressed="true">客损</button>
-            <button type="button" aria-pressed="false">投注额</button>
-            <button type="button" aria-pressed="false">充值金额</button>
-            <button type="button" aria-pressed="false">充提差</button>
-            <button type="button" aria-pressed="false">新增注册</button>
-            <button type="button" aria-pressed="false">首充人数</button>
-            <button type="button" aria-pressed="false">活跃会员</button>
-            <button type="button" aria-pressed="false">实际RTP</button>
           </div>
           <div class="trend-pick" id="trendPick">
             <div class="bar trend-pick-head">
-              <div><strong>对比站点</strong><small>从顶部统计范围中选择 2–5 个站点进行趋势对比</small></div>
+              <div><strong>趋势站点</strong><small>不选显示范围汇总；选 1 个看单站趋势；选 2–5 个横向对比</small></div>
               <span id="trendCount" class="trend-scope push"></span><button class="link" id="clear">清空</button>
             </div>
             <div id="trendSites" class="trend-sites"></div>
           </div>
           <div class="bar" id="legend"></div><div id="plot"></div>
         </section>
-        <section class="board-card"><div class="bar"><h2 id="rankTitle">经营排行 · 站点</h2>
-            <div class="bar group push" id="rank" role="group" aria-label="排行维度"><button class="on" aria-pressed="true">会员投注</button><button aria-pressed="false">游戏投注</button><button aria-pressed="false">渠道注册</button></div>
-          </div><div class="cl-table-wrap" id="ranking"></div></section>
       </div>
     </div>
     <script src="custom/js/多站点看板.js"></script>

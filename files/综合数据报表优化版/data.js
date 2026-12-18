@@ -1,5 +1,5 @@
 $axure.loadCurrentPage({
-  "url": "会员投诉列表.html",
+  "url": "综合数据报表优化版.html",
   "generationDate": new Date(1779120000000),
   "defaultAdaptiveView": {
     "name": "",
@@ -24,9 +24,9 @@ $axure.loadCurrentPage({
     "HoverNum"
   ],
   "page": {
-    "packageId": "operation_member_complaint_list",
+    "packageId": "summary_data_report_optimized",
     "type": "Axure:Page",
-    "name": "会员投诉列表",
+    "name": "综合数据报表优化版",
     "notes": {},
     "annotations": [],
     "style": {

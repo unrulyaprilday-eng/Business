@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <title>综合数据报表优化版</title>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta http-equiv="content-type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="resources/css/axure_rp_page.css" type="text/css" rel="stylesheet" />
+    <link href="data/styles.css" type="text/css" rel="stylesheet" />
+    <link href="files/综合数据报表优化版/styles.css" type="text/css" rel="stylesheet" />
+    <link href="custom/css/综合数据报表优化版.css" type="text/css" rel="stylesheet" />
+    <script src="resources/scripts/jquery-3.7.1.min.js"></script>
+    <script src="resources/scripts/axure/axQuery.js"></script>
+    <script src="resources/scripts/axure/globals.js"></script>
+    <script src="resources/scripts/axutils.js"></script>
+    <script src="resources/scripts/axure/annotation.js"></script>
+    <script src="resources/scripts/axure/axQuery.std.js"></script>
+    <script src="resources/scripts/axure/doc.js"></script>
+    <script src="resources/scripts/messagecenter.js"></script>
+    <script src="resources/scripts/axure/events.js"></script>
+    <script src="resources/scripts/axure/recording.js"></script>
+    <script src="resources/scripts/axure/action.js"></script>
+    <script src="resources/scripts/axure/expr.js"></script>
+    <script src="resources/scripts/axure/geometry.js"></script>
+    <script src="resources/scripts/axure/flyout.js"></script>
+    <script src="resources/scripts/axure/model.js"></script>
+    <script src="resources/scripts/axure/repeater.js"></script>
+    <script src="resources/scripts/axure/sto.js"></script>
+    <script src="resources/scripts/axure/utils.temp.js"></script>
+    <script src="resources/scripts/axure/variables.js"></script>
+    <script src="resources/scripts/axure/drag.js"></script>
+    <script src="resources/scripts/axure/move.js"></script>
+    <script src="resources/scripts/axure/visibility.js"></script>
+    <script src="resources/scripts/axure/style.js"></script>
+    <script src="resources/scripts/axure/adaptive.js"></script>
+    <script src="resources/scripts/axure/tree.js"></script>
+    <script src="resources/scripts/axure/init.temp.js"></script>
+    <script src="resources/scripts/axure/legacy.js"></script>
+    <script src="resources/scripts/axure/viewer.js"></script>
+    <script src="resources/scripts/axure/math.js"></script>
+    <script src="resources/scripts/axure/jquery.nicescroll.min.js"></script>
+    <script src="data/document.js"></script>
+    <script src="files/综合数据报表优化版/data.js"></script>
+    <script src="custom/js/axure-custom-page-ready.js"></script>
+    <script> $axure.utils.getTransparentGifPath = function() { return 'resources/images/transparent.gif'; }; $axure.utils.getOtherPath = function() { return 'resources/Other.html'; }; $axure.utils.getReloadPath = function() { return 'resources/reload.html'; }; </script>
+  </head>
+  <body>
+    <div id="base" class="">
+      <main class="custom-page-shell report-v2" id="reportApp">
+        <section class="sheet filters">
+          <header class="bar">
+            <h1>综合数据报表</h1>
+            <span class="muted" id="updated">统计时区 UTC+8</span>
+            <button type="button" class="link push" id="definitionToggle">指标口径</button>
+          </header>
+          <form class="bar" id="filterForm">
+            <div class="field">
+              <div id="period" class="switches" role="group" aria-label="快捷日期">
+                <button type="button" data-days="0">今日</button>
+                <button type="button" data-days="1">昨日</button>
+                <button type="button" data-days="7" aria-pressed="true">近7日</button>
+                <button type="button" data-days="30">近30日</button>
+              </div>
+              <div class="dates">
+                <input type="date" id="startDate" aria-label="开始日期" required>
+                <span>至</span>
+                <input type="date" id="endDate" aria-label="结束日期" required>
+              </div>
+            </div>
+            <div class="actions">
+              <button type="submit" class="primary">查询</button>
+              <button type="reset">重置</button>
+            </div>
+          </form>
+          <div class="bar site-line">
+            <span>统计站点</span>
+            <div class="bar" id="siteOptions" role="group" aria-label="统计站点，可多选">
+              <button type="button" data-id="all" aria-pressed="true">全部站点</button>
+            </div>
+            <span class="muted" id="siteStatus" aria-live="polite">可多选</span>
+          </div>
+          <p id="filterError" role="alert" hidden></p>
+        </section>
+
+        <section class="sheet results" aria-label="综合数据报表结果">
+          <div class="bar report-top">
+            <div class="switches" id="groups" role="group" aria-label="报表字段"></div>
+            <div class="actions push">
+              <button type="button" class="link" id="exportDetail">导出分站明细</button>
+              <button type="button" id="exportBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>导出日报</button>
+            </div>
+          </div>
+          <div class="bar scope">
+            <span id="activeContext" aria-live="polite">近 7 日 · 全部站点</span>
+            <button type="button" class="link push" id="expandAll">展开分站明细</button>
+          </div>
+          <div class="table-scroll" id="tableScroll">
+            <table id="reportTable" aria-label="综合数据日报">
+              <thead id="reportHead"><tr><th>统计日期 / 站点</th><th>新增注册</th><th>首充会员</th><th>充值金额</th><th>提现金额</th><th>充提差</th><th>投注金额</th><th>优惠</th><th>毛利营收</th></tr></thead>
+              <tbody id="reportRows"><tr><td class="empty" colspan="9">正在加载日报数据…</td></tr></tbody>
+              <tfoot id="totals"></tfoot>
+            </table>
+          </div>
+          <footer class="bar">
+            <span id="recordCount"></span>
+            <div class="actions push" id="pager" hidden>
+              <select id="pageSize" aria-label="每页条数"><option value="10">10 天/页</option><option value="20">20 天/页</option><option value="50">50 天/页</option></select>
+              <button type="button" id="prevPage" aria-label="上一页">‹</button>
+              <span id="pageNumber"></span>
+              <button type="button" id="nextPage" aria-label="下一页">›</button>
+            </div>
+          </footer>
+        </section>
+        <dialog id="detailDialog" aria-labelledby="dialogTitle">
+          <header class="bar"><h2 id="dialogTitle">指标口径</h2><button class="push link" type="button" aria-label="关闭" id="closeDialog">×</button></header>
+          <div id="dialogBody"></div>
+          <form method="dialog"><button class="primary">确定</button></form>
+        </dialog>
+      </main>
+    </div>
+    <script src="custom/js/综合数据报表优化版-data.js"></script>
+    <script src="custom/js/综合数据报表优化版.js"></script>
+    <script src="resources/scripts/axure/ios.js"></script>
+  </body>
+</html>

@@ -169,13 +169,6 @@ $axure.loadDocument({
             "children": []
           },
           {
-            "id": "operation_member_complaint_list",
-            "pageName": "会员投诉列表",
-            "type": "Wireframe",
-            "url": "会员投诉列表.html",
-            "children": []
-          },
-          {
             "id": "operation_message_push",
             "pageName": "消息公告",
             "type": "Wireframe",
@@ -464,6 +457,13 @@ $axure.loadDocument({
             "pageName": "综合数据报表",
             "type": "Wireframe",
             "url": "综合数据报表.html",
+            "children": []
+          },
+          {
+            "id": "summary_data_report_optimized",
+            "pageName": "综合数据报表优化版",
+            "type": "Wireframe",
+            "url": "综合数据报表优化版.html",
             "children": []
           },
           {
