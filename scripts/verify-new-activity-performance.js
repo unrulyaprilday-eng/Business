@@ -19,7 +19,7 @@ function node(id) {
   Object.defineProperty(result, 'textContent', { get() { return text; }, set(value) { writes++; text = value; } });
   return result;
 }
-const states = Array.from({ length: 15 }, (_, index) => node('u6_state' + index));
+const states = Array.from(html.matchAll(/id="(u6_state\d+)" class="panel_state"/g), match => node(match[1]));
 const panel = Object.assign(node('u6'), { children: states });
 const footer = { '#u4_text span': node('u4'), '#u5_text span': node('u5') };
 let classWrites = 0;
@@ -47,6 +47,7 @@ for (const name of names.concat(names.slice().reverse())) {
 window.switchTest.setTemplateState('奖励转盘');
 assert(bodyClass.includes('reward-wheel-template-active') && !bodyClass.includes('daily-coins-template-active'));
 window.switchTest.setTemplateState('幸运转盘');
+assert.equal(states.find(state => state.id === 'u6_state14').style.display, 'block');
 assert(bodyClass.includes('daily-coins-template-active') && !bodyClass.includes('reward-wheel-template-active'));
 window.switchTest.setTemplateState('特惠礼包');
 assert.equal(states[12].style.display, 'block');

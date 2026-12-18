@@ -26274,7 +26274,9 @@ Successful delayed payments are settled under the reward rules saved with the or
                     <label class="dc-field promo-row"><span>活动 ID</span><span class="dc-inline"><input id="dcActivityId" type="text" readonly><button class="dc-button dc-light" type="button" data-dc-copy>复制</button></span></label>
                     <label class="dc-field promo-row"><span>活动状态</span><span class="dc-switch-wrap"><input id="dcEnabled" type="checkbox" role="switch" checked><b>开启</b></span></label>
                     <div class="dc-field dc-required promo-row"><span>活动时间</span><div class="promo-time"><input aria-label="活动开始时间" id="dcStartTime" type="datetime-local" value="2026-12-10T00:00" required><span>至</span><input aria-label="活动结束时间" id="dcEndTime" type="datetime-local" value="2027-12-31T23:59" required></div></div>
-                    <div class="dc-field promo-row promo-audience"><span>用户标签限制</span><fieldset class="dc-choice-set"><legend class="dc-sr-only">用户标签限制</legend><label><input type="radio" name="dcTagMode" value="unlimited" checked>不限</label><label><input type="radio" name="dcTagMode" value="exclude">排除标签</label><label><input type="radio" name="dcTagMode" value="include">包含标签</label></fieldset></div>
+                    <div class="dc-field promo-row promo-audience"><span>代理限制</span><fieldset class="dc-choice-set"><legend class="dc-sr-only">代理限制</legend><label><input type="radio" name="dcAgentMode" value="unlimited" checked>不限</label><label><input type="radio" name="dcAgentMode" value="exclude">排除渠道</label><label><input type="radio" name="dcAgentMode" value="include">包含渠道</label></fieldset></div>
+                    <div id="dcChannelField" class="dc-field dc-dependent promo-row" hidden><span>限制渠道</span><button class="dc-picker-trigger" type="button" data-dc-open-picker="channels"><span id="dcChannelsSummary">请选择渠道</span><span aria-hidden="true">⌄</span></button></div>
+                    <div class="dc-field promo-row"><span>用户标签限制</span><fieldset class="dc-choice-set"><legend class="dc-sr-only">用户标签限制</legend><label><input type="radio" name="dcTagMode" value="unlimited" checked>不限</label><label><input type="radio" name="dcTagMode" value="exclude">排除标签</label><label><input type="radio" name="dcTagMode" value="include">包含标签</label></fieldset></div>
                     <div id="dcTagField" class="dc-field dc-dependent promo-row" hidden><span>限制用户标签</span><button class="dc-picker-trigger" type="button" data-dc-open-picker="tags"><span id="dcTagsSummary">请选择用户标签</span><span aria-hidden="true">⌄</span></button></div>
                     <div class="promo-row promo-vip"><span>VIP 等级限制</span><div><div class="promo-vip-modes" role="radiogroup" aria-label="VIP 等级限制"><label><input type="radio" id="dcVipAll" name="dcVipMode" value="all" checked>不限</label><label><input type="radio" id="dcVipOnly" name="dcVipMode" value="vip">指定 VIP 等级</label></div><div class="promo-vip-levels" role="group" aria-label="可参与的 VIP 等级"><label><input type="checkbox" id="dcVip0" value="VIP0">VIP0</label><label><input type="checkbox" id="dcVip1" value="VIP1">VIP1</label><label><input type="checkbox" id="dcVip2" value="VIP2">VIP2</label><label><input type="checkbox" id="dcVip3" value="VIP3">VIP3</label><label><input type="checkbox" id="dcVip4" value="VIP4">VIP4</label><label><input type="checkbox" id="dcVip5" value="VIP5">VIP5</label><label><input type="checkbox" id="dcVip6" value="VIP6">VIP6</label><label><input type="checkbox" id="dcVip7" value="VIP7">VIP7</label><label><input type="checkbox" id="dcVip8" value="VIP8">VIP8</label><label><input type="checkbox" id="dcVip9" value="VIP9">VIP9</label><label><input type="checkbox" id="dcVip10" value="VIP10">VIP10</label><small>可多选，至少选择一个等级。设置用户标签限制时，用户须同时满足两项条件。</small></div></div></div>
                     <div class="dc-field dc-app-field promo-row"><span>参与活动 APP</span><fieldset class="dc-choice-set"><legend class="dc-sr-only">参与活动 APP</legend><label><input type="checkbox" data-dc-app="iOS" checked>iOS</label><label><input type="checkbox" data-dc-app="Android" checked>Android</label><label><input type="checkbox" data-dc-app="PC" checked>PC</label></fieldset></div>
@@ -26282,26 +26284,43 @@ Successful delayed payments are settled under the reward rules saved with the or
                     <label class="dc-field promo-row"><span>APP 类型限制</span><select id="dcAppType"><option value="" selected>不限制</option></select></label>
                     <div class="dc-field promo-row"><span>KYC 认证领取奖励</span><fieldset class="dc-choice-set"><legend class="dc-sr-only">KYC 认证领取奖励</legend><label><input type="radio" name="dcKyc" value="off" checked>关闭</label><label><input type="radio" name="dcKyc" value="on">开启</label></fieldset></div>
                     <label class="dc-field promo-row"><span>同 IP 参与数量限制</span><span class="dc-inline"><input id="dcIpLimit" type="number" min="0" step="1" value="0"><small>0 表示不限制</small></span></label>
-                    <div class="dc-field dc-wide promo-row"><span>打码适用游戏类型</span><button class="dc-picker-trigger" type="button" data-dc-open-picker="wagerGames"><span id="dcWagerGamesSummary">请选择游戏类型</span><span aria-hidden="true">⌄</span></button></div>
+                    <div class="dc-field dc-wide promo-row"><span>打码适用游戏类型</span><button class="dc-picker-trigger" type="button" data-dc-open-picker="wagerGames"><span id="dcWagerGamesSummary">请选择游戏类型</span><span aria-hidden="true">⌄</span></button><small>所选类型的有效投注计入奖励打码量。可在「活动配置」中单独附加或排除游戏。</small></div>
                   </div>
                 </section>
                 <section id="dcActivitySection" class="dc-section" data-dc-section="activity">
-                  <div class="dc-section-heading"><div><h3>活动配置</h3><p>设置每日次数更新、参与条件与打码游戏范围</p></div></div>
+                  <div class="dc-section-heading"><h3>活动配置</h3></div>
                   <div class="dc-grid dc-activity-grid">
                     <label class="dc-field"><span>抽奖周期</span><select id="dcCycle"><option value="daily" selected>每日</option></select></label>
                     <div class="dc-field"><span>是否需要充值</span><fieldset class="dc-choice-set"><legend class="dc-sr-only">是否需要充值</legend><label><input type="radio" name="dcDepositRequired" value="no" checked>否</label><label><input type="radio" name="dcDepositRequired" value="yes">是</label></fieldset></div>
                     <label class="dc-field"><span>充值统计自然日数</span><span class="dc-inline"><input id="dcLookbackDays" type="number" min="1" step="1" value="7" required><small>天</small></span></label>
                     <label class="dc-field"><span>达标增加次数</span><span class="dc-inline"><input id="dcDailyExtraSpins" type="number" min="0" step="1" value="1"><small>次</small></span></label>
                     <div class="dc-field"><span>转盘完成后展示引导弹窗</span><fieldset class="dc-choice-set"><legend class="dc-sr-only">转盘完成后展示引导弹窗</legend><label><input type="radio" name="dcGuidePopup" value="no" checked>否</label><label><input type="radio" name="dcGuidePopup" value="yes">是</label></fieldset></div>
-                    <div class="dc-field"><span>附加打码游戏</span><button class="dc-picker-trigger" type="button" data-dc-open-picker="additionalGames"><span id="dcAdditionalGamesSummary">请选择游戏</span><span aria-hidden="true">⌄</span></button></div>
-                    <div class="dc-field"><span>排除打码游戏</span><button class="dc-picker-trigger" type="button" data-dc-open-picker="excludedGames"><span id="dcExcludedGamesSummary">请选择游戏</span><span aria-hidden="true">⌄</span></button></div>
-                    <p class="dc-note dc-wide">每日更新时，以当天为基准向前统计配置的自然日窗口；窗口随每日次数更新滚动。转盘 2 的奖励门槛独立配置。</p>
+                    <p class="dc-note dc-wide" id="dcDailyRule">每日更新时，按含当天在内的最近 7 个自然日统计本盘口充值。累计充值大于 100 时触发转盘 2，否则仅触发转盘 1。</p>
+                  </div>
+                  <div class="dc-scope">
+                    <h4>奖励打码范围</h4>
+                    <div class="dc-scope-base"><span>适用游戏类型</span><strong id="dcScopeTypes">未选择</strong><button class="dc-link" type="button" data-dc-open-picker="wagerGames">修改类型</button></div>
+                    <div class="dc-grid">
+                      <div class="dc-game-field">
+                        <label for="dcAddGames">附加打码游戏</label>
+                        <p>即使不属于所选类型，这些游戏的有效投注也计入打码量。</p>
+                        <button id="dcAddGames" class="dc-picker-trigger" type="button" data-dc-open-picker="additionalGames"><span id="dcAdditionalGamesSummary">请选择游戏</span><span aria-hidden="true">⌄</span></button>
+                        <div class="dc-chips" id="dcAddedList"></div>
+                      </div>
+                      <div class="dc-game-field">
+                        <label for="dcExcludeGames">排除打码游戏</label>
+                        <p>即使属于所选类型，这些游戏的有效投注也不计入打码量。</p>
+                        <button id="dcExcludeGames" class="dc-picker-trigger" type="button" data-dc-open-picker="excludedGames"><span id="dcExcludedGamesSummary">请选择游戏</span><span aria-hidden="true">⌄</span></button>
+                        <div class="dc-chips" id="dcExcludedList"></div>
+                      </div>
+                    </div>
+                    <p id="dcScopeWarning" class="dc-error" role="alert" hidden></p>
                   </div>
                 </section>
                 <section id="dcBonusSection" class="dc-section" data-dc-section="bonus">
                   <div class="dc-section-heading"><div><h3>奖金配置</h3><p>转盘 1 维护内圈奖励金额，转盘 2 在内圈结果上计算外圈奖励</p></div></div>
                   <section class="dc-wheel-section" aria-labelledby="dcWheelOneTitle">
-                    <div class="dc-wheel-heading"><div><h4 id="dcWheelOneTitle">转盘 1 配置</h4><p>固定 12 格 · 内圈奖励金额</p></div></div>
+                    <div class="dc-wheel-heading"><div><h4 id="dcWheelOneTitle">转盘 1 配置 · 内圈金额</h4><p>固定 12 格。仅触发内圈时，奖励打码量 = 中奖金额 × 本格打码倍数。</p></div><button class="dc-link" type="button" data-dc-jump="dcWheelTwoTitle">转到转盘 2 ↓</button></div>
                     <div class="dc-inline-settings"><label class="dc-field"><span>免费次数</span><span class="dc-inline"><input id="dcWheelOneFree" type="number" min="0" step="1" value="1"><small>次</small></span></label></div>
                     <div class="dc-table-wrap"><table class="dc-table dc-wheel-one-table"><thead><tr><th>格位</th><th>奖项名称</th><th>奖项标识</th><th>内圈奖励金额</th><th>权重</th><th>奖励打码倍数</th></tr></thead><tbody id="dcWheelOneRows">
                       <tr data-dc-prize-row><th scope="row" class="dc-slot-index">1</th><td><input data-dc-name value="金额奖励" aria-label="转盘1第1格奖项名称"></td><td><input data-dc-key value="inner-amount-1" aria-label="转盘1第1格奖项标识"></td><td><input data-dc-value type="number" min="0" step="0.01" value="10" aria-label="转盘1第1格内圈奖励金额"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="70" aria-label="转盘1第1格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘1第1格奖励打码倍数"></td></tr>
@@ -26319,7 +26338,7 @@ Successful delayed payments are settled under the reward rules saved with the or
                     </tbody></table></div>
                   </section>
                   <section class="dc-wheel-section" aria-labelledby="dcWheelTwoTitle">
-                    <div class="dc-wheel-heading"><div><h4 id="dcWheelTwoTitle">转盘 2 配置</h4><p>固定 12 格 · 外圈奖励</p></div></div>
+                    <div class="dc-wheel-heading"><div><h4 id="dcWheelTwoTitle">转盘 2 配置 · 外圈奖励</h4><p>固定 12 格。触发外圈时，奖励打码量 = 最终奖励 × 外圈中奖格的打码倍数。</p></div><button class="dc-link" type="button" data-dc-jump="dcWheelOneTitle">返回转盘 1 ↑</button></div>
                     <div class="dc-inline-settings dc-wheel-two-settings">
                       <label class="dc-field"><span>免费次数</span><span class="dc-inline"><input id="dcWheelTwoFree" type="number" min="0" step="1" value="0"><small>次</small></span></label>
                       <label class="dc-field"><span>累计充值金额门槛</span><span class="dc-inline"><input id="dcDepositThreshold" type="number" min="0" step="0.01" value="100" required><small>严格大于</small></span></label>
@@ -26362,7 +26381,18 @@ Successful delayed payments are settled under the reward rules saved with the or
                 </section>
               </form>
               <footer class="dc-foot"><button class="dc-button" type="button" data-dc-cancel>取消</button><button class="dc-button dc-primary" type="button" data-dc-save>保存</button></footer>
-              <div id="dcPickerModal" class="dc-modal-layer" hidden><section class="dc-modal" role="dialog" aria-modal="true" aria-labelledby="dcPickerTitle"><header><h3 id="dcPickerTitle">选择</h3><button class="dc-modal-close" type="button" data-dc-picker-close aria-label="关闭">×</button></header><div class="dc-modal-body"><input id="dcPickerSearch" type="search" placeholder="搜索名称或 ID"><div id="dcPickerOptions" class="dc-picker-options" role="listbox" aria-multiselectable="true"></div><p id="dcPickerEmpty" class="dc-empty" hidden>没有匹配选项</p></div><footer><button class="dc-button" type="button" data-dc-picker-close>取消</button><button class="dc-button dc-primary" type="button" data-dc-picker-confirm>确定</button></footer></section></div>
+              <div id="dcPickerModal" class="dc-modal-layer" hidden>
+                <section class="dc-modal" role="dialog" aria-modal="true" aria-labelledby="dcPickerTitle">
+                  <header><h3 id="dcPickerTitle">选择</h3><button class="dc-modal-close" type="button" data-dc-picker-close aria-label="关闭">×</button></header>
+                  <div class="dc-modal-body">
+                    <p id="dcPickerHint" hidden></p>
+                    <input id="dcPickerSearch" type="search" aria-label="搜索选项" placeholder="搜索名称或 ID">
+                    <div id="dcPickerOptions" class="dc-picker-options" role="listbox" aria-multiselectable="true"></div>
+                    <p id="dcPickerEmpty" class="dc-empty" hidden>没有匹配选项</p>
+                  </div>
+                  <footer><span id="dcPickerCount" aria-live="polite">已选 0 项</span><button class="dc-link" id="dcPickerClear" type="button">清空选择</button><button class="dc-button" type="button" data-dc-picker-close>取消</button><button class="dc-button dc-primary" type="button" data-dc-picker-confirm>确定</button></footer>
+                </section>
+              </div>
               <div id="dcSaveModal" class="dc-modal-layer" hidden><section class="dc-modal dc-save-modal" role="dialog" aria-modal="true" aria-labelledby="dcSaveTitle"><header><h3 id="dcSaveTitle">确认保存</h3><button class="dc-modal-close" type="button" data-dc-save-close aria-label="关闭">×</button></header><div class="dc-modal-body"><p id="dcSaveMessage">请检查两套转盘的奖项和打码倍数。</p><p id="dcSaveError" class="dc-error" role="alert" hidden></p></div><footer><button class="dc-button" type="button" data-dc-save-close>返回编辑</button><button class="dc-button dc-primary" type="button" data-dc-confirm-save>确认保存</button></footer></section></div>
             </section>
           </div>

@@ -5,18 +5,30 @@
   var LIST_URL = "优惠活动列表.html";
   var WHEEL_SLOT_COUNT = 12;
   var editId = new URLSearchParams(window.location.search).get("luckyWheelId");
-  var gameOptions = [
-    ["casual", "休闲 - Casual Games"],
-    ["slots", "老虎机 - Slots Games"],
-    ["sports", "体育 - Sports"]
+  var gameTypes = [
+    ["slots", "电子（老虎机）"], ["casual", "休闲（小游戏）"], ["sports", "体育"],
+    ["blockchain", "区块链"], ["poker", "棋牌"], ["fish", "捕鱼"], ["live", "视讯"], ["lottery", "彩票"]
+  ];
+  // 与子游戏列表使用相同的 ID、厂商和供应商，启停状态读取其本地配置。
+  var games = [
+    { id: "slot-yellowbat::tigerboom", name: "Tiger Boom", type: "slots", supplier: "GX-INR", vendor: "GXgame" },
+    { id: "60096", name: "Crash Touchdown", type: "blockchain", supplier: "GB-USD", vendor: "JL" },
+    { id: "wg_3025", name: "Black Myth: Wukong", type: "slots", supplier: "HG-USD", vendor: "WG" },
+    { id: "wg_3032", name: "Mahjong Ways 2", type: "slots", supplier: "HG-USD", vendor: "WG" },
+    { id: "wg_3031", name: "Fortune Tiger", type: "slots", supplier: "HG-USD", vendor: "WG" },
+    { id: "wg_3029", name: "Mahjong Ways", type: "slots", supplier: "HG-USD", vendor: "WG" },
+    { id: "wg_3028", name: "Dragon's Treasure2", type: "slots", supplier: "HG-USD", vendor: "WG" }
   ];
   var pickerDefinitions = {
+    channels: { title: "选择渠道", summary: "dcChannelsSummary", placeholder: "请选择渠道" },
     tags: { title: "选择用户标签", summary: "dcTagsSummary", placeholder: "请选择用户标签" },
     wagerGames: { title: "选择打码适用游戏类型", summary: "dcWagerGamesSummary", placeholder: "请选择游戏类型" },
-    additionalGames: { title: "选择附加打码游戏", summary: "dcAdditionalGamesSummary", placeholder: "请选择游戏" },
-    excludedGames: { title: "选择排除打码游戏", summary: "dcExcludedGamesSummary", placeholder: "请选择游戏" }
+    additionalGames: { title: "选择附加打码游戏", summary: "dcAdditionalGamesSummary", placeholder: "请选择游戏", list: "dcAddedList", opposite: "excludedGames", conflict: "已排除" },
+    excludedGames: { title: "选择排除打码游戏", summary: "dcExcludedGamesSummary", placeholder: "请选择游戏", list: "dcExcludedList", opposite: "additionalGames", conflict: "已附加" }
   };
-  var selections = { tags: [], wagerGames: [], additionalGames: [], excludedGames: [] };
+  var selections = { channels: [], tags: [], wagerGames: [], additionalGames: [], excludedGames: [] };
+  var pickerTrigger;
+  var loadError = "";
   var imageData = { en: "", pt: "", es: "" };
   var pickerType = "";
   var pickerDraft = [];
@@ -24,7 +36,8 @@
 
   function readRecords() {
     var records = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || "[]");
-    return Array.isArray(records) ? records : [];
+    if (!Array.isArray(records)) { throw new Error("活动数据格式异常"); }
+    return records;
   }
 
   function makeId() {
@@ -45,6 +58,19 @@
     var selected = Array.prototype.find.call(document.querySelectorAll('input[name="' + name + '"]'), function (input) { return input.value === String(value); });
     if (selected) { selected.checked = true; }
   }
+  function getChannels() {
+    try {
+      var config = JSON.parse(window.localStorage.getItem("business.channel-management.v1") || "null");
+      if (!config) {
+        // 渠道管理首次打开前，沿用该页默认启用的渠道。
+        return [["CH1001", "Facebook 印度主渠道（AAAA）"], ["CH1002", "TikTok 短视频渠道（CCCC）"],
+          ["CH1003", "Google 品牌搜索（DDDD）"], ["CH1004", "PWA 自然推广（PWA01）"], ["CH1005", "Facebook 游戏试玩（APK01）"]];
+      }
+      return config.channels.filter(function (item) {
+        return item && item.id != null && item.name && item.status !== "disabled";
+      }).map(function (item) { return [String(item.id), item.name + (item.code ? "（" + item.code + "）" : "")]; });
+    } catch (error) { return []; }
+  }
   function getTags() {
     try {
       var store = window.MemberTagStore;
@@ -55,14 +81,35 @@
     } catch (error) { return []; }
   }
   function getOptions(type) {
+    if (type === "channels") { return getChannels(); }
     if (type === "tags") { return getTags(); }
-    return gameOptions.slice();
+    if (type === "wagerGames") { return gameTypes.slice(); }
+    var saved;
+    try { saved = JSON.parse(window.localStorage.getItem("business.subgames.config.v1") || "[]"); }
+    catch (error) { return []; }
+    return games.filter(function (game) {
+      return Array.isArray(saved) && !saved.some(function (item) {
+        return item && item.id === game.id && item.vendor === game.vendor && item.supplier === game.supplier && item.enabled === false;
+      });
+    }).map(function (game) {
+      var label = gameTypes.find(function (entry) { return entry[0] === game.type; })[1];
+      return [game.id, game.name, label + " · " + game.vendor, game.type];
+    });
+  }
+  function unavailableLabel(type, id) {
+    if (pickerDefinitions[type].list) {
+      var legacy = gameTypes.find(function (entry) { return entry[0] === id; });
+      if (legacy) { return legacy[1] + "（旧类型，请重选游戏）"; }
+      var game = games.find(function (entry) { return entry.id === id; });
+      if (game) { return game.name + "（当前不可用）"; }
+    }
+    return id + "（当前不可用）";
   }
   function labelsFor(type, ids) {
     var options = getOptions(type);
     return (ids || []).map(function (id) {
       var item = options.find(function (option) { return String(option[0]) === String(id); });
-      return item ? item[1] : String(id) + "（当前不可用）";
+      return item ? item[1] : unavailableLabel(type, id);
     });
   }
   function syncSummary(type) {
@@ -72,16 +119,54 @@
     var labels = labelsFor(type, selections[type]);
     summary.textContent = !labels.length ? definition.placeholder : labels.length <= 2 ? labels.join("、") : labels.slice(0, 2).join("、") + " 等 " + labels.length + " 项";
     var trigger = document.querySelector('[data-dc-open-picker="' + type + '"]');
-    if (trigger) { trigger.setAttribute("aria-label", labels.length ? "已选择 " + labels.length + " 项：" + labels.join("、") : definition.placeholder); }
+    if (trigger) {
+      trigger.title = labels.join("、");
+      trigger.setAttribute("aria-label", definition.title + (labels.length ? "，已选：" + trigger.title : ""));
+    }
+    if (type === "wagerGames") { byId("dcScopeTypes").textContent = labels.join("、") || "未选择"; }
+    if (definition.list) {
+      if (labels.length) { summary.textContent = "已选 " + labels.length + " 款游戏，点击修改"; }
+      byId(definition.list).innerHTML = labels.map(function (label, index) {
+        return '<button type="button" data-dc-remove="' + type + '" data-index="' + index + '" title="' +
+          escapeHtml(selections[type][index]) + '" aria-label="移除 ' + escapeHtml(label) + '">' + escapeHtml(label) + ' <span aria-hidden="true">×</span></button>';
+      }).join("");
+    }
+  }
+  function hasUnavailable(type) {
+    var available = new Set(getOptions(type).map(function (item) { return item[0]; }));
+    return selections[type].some(function (id) { return !available.has(id); });
+  }
+  function syncScope() {
+    ["wagerGames", "additionalGames", "excludedGames"].forEach(syncSummary);
+    var warning = byId("dcScopeWarning");
+    var message = "";
+    if (hasUnavailable("wagerGames")) {
+      message = "打码适用游戏类型中有不可用的选项，请重新选择。";
+    } else if (hasUnavailable("additionalGames") || hasUnavailable("excludedGames")) {
+      message = "附加或排除列表含旧游戏类型或不可用游戏，请移除标记项并重新选择具体游戏。";
+    } else if (selections.additionalGames.some(function (id) { return selections.excludedGames.includes(id); })) {
+      message = "同一款游戏不能同时附加和排除，请从其中一项移除。";
+    }
+    warning.textContent = message;
+    warning.hidden = !message;
+    return message;
+  }
+  function syncDailyRule() {
+    var days = byId("dcLookbackDays").value;
+    var threshold = byId("dcDepositThreshold").value;
+    var extra = byId("dcDailyExtraSpins").value;
+    byId("dcDailyRule").textContent = "每日更新时，按含当天在内的最近 " + (days || "—") + " 个自然日统计本盘口充值。累计充值大于 " +
+      (threshold || "—") + " 时触发转盘 2，增加 " + (extra || "0") + " 次抽奖机会；小于或等于门槛时仅触发转盘 1。";
   }
   function syncAudience() {
+    byId("dcChannelField").hidden = checkedRadio("dcAgentMode") === "unlimited";
     var tagMode = checkedRadio("dcTagMode");
     byId("dcTagField").hidden = !tagMode || tagMode === "unlimited";
   }
   function setError(message) {
     var error = byId("dcError");
-    error.textContent = message || "";
-    error.hidden = !message;
+    error.textContent = loadError || message || "";
+    error.hidden = !error.textContent;
     byId("dcSaveStatus").hidden = true;
   }
   function setStatus(message) {
@@ -94,31 +179,49 @@
     byId("dcPickerModal").hidden = true;
     pickerType = "";
     pickerDraft = [];
+    if (pickerTrigger) { pickerTrigger.focus({ preventScroll: true }); pickerTrigger = null; }
+  }
+  function updatePickerCount() {
+    byId("dcPickerCount").textContent = "已选 " + pickerDraft.length + " 项";
+    byId("dcPickerClear").disabled = !pickerDraft.length;
   }
   function renderPickerOptions() {
     var container = byId("dcPickerOptions");
+    var definition = pickerDefinitions[pickerType];
     var needle = String(byId("dcPickerSearch").value || "").trim().toLowerCase();
     var options = getOptions(pickerType);
     pickerDraft.forEach(function (id) {
-      if (!options.some(function (item) { return String(item[0]) === String(id); })) { options.push([id, String(id) + "（当前不可用）"]); }
+      if (!options.some(function (item) { return item[0] === id; })) { options.push([id, unavailableLabel(pickerType, id)]); }
     });
-    options = options.filter(function (item) { return !needle || (String(item[0]) + " " + String(item[1])).toLowerCase().indexOf(needle) >= 0; });
+    options = options.filter(function (item) { return !needle || item.join(" ").toLowerCase().includes(needle); });
     container.innerHTML = options.map(function (item) {
       var id = String(item[0]);
       var selected = pickerDraft.indexOf(id) >= 0;
-      return '<label class="dc-picker-option" role="option" aria-selected="' + selected + '"><input type="checkbox" value="' + escapeHtml(id) + '"' + (selected ? " checked" : "") + '><span>' + escapeHtml(item[1]) + '</span><small>' + escapeHtml(id) + "</small></label>";
+      var conflict = definition.opposite && selections[definition.opposite].includes(id);
+      var status = conflict ? definition.conflict : item[3] && selections.wagerGames.includes(item[3]) ? "类型已覆盖" : "";
+      var detail = item[2] ? '<small>' + escapeHtml(item[2]) + ' · ID: ' + escapeHtml(id) + '</small>' : "";
+      return '<label class="dc-picker-option" role="option" aria-selected="' + selected + '"><input type="checkbox" value="' + escapeHtml(id) + '"' +
+        (selected ? " checked" : conflict ? " disabled" : "") + '><span>' + escapeHtml(item[1]) + detail + '</span><small>' +
+        escapeHtml(definition.list ? status : id) + "</small></label>";
     }).join("");
     byId("dcPickerEmpty").hidden = options.length > 0;
+    updatePickerCount();
   }
-  function openPicker(type) {
+  function openPicker(trigger) {
+    var type = trigger.getAttribute("data-dc-open-picker");
     var definition = pickerDefinitions[type];
     if (!definition) { return; }
     pickerType = type;
+    pickerTrigger = trigger;
     pickerDraft = selections[type].slice();
     byId("dcPickerTitle").textContent = definition.title;
     byId("dcPickerSearch").value = "";
+    byId("dcPickerSearch").placeholder = definition.list ? "搜索游戏名称、游戏 ID、类型或厂商" : "搜索名称或 ID";
+    byId("dcPickerHint").hidden = !definition.list;
+    byId("dcPickerHint").textContent = definition.list ? definition.conflict + "的游戏不可重复选择，请先从另一列表移除。" : "";
     renderPickerOptions();
     byId("dcPickerModal").hidden = false;
+    byId("dcPickerOptions").scrollTop = 0;
     byId("dcPickerSearch").focus();
   }
   function createPrizeRow(kind, value) {
@@ -218,6 +321,7 @@
       enabled: byId("dcEnabled").checked,
       longTerm: false,
       sort: "0",
+      agentMode: checkedRadio("dcAgentMode"),
       tagMode: checkedRadio("dcTagMode"),
       participation: window.ActivityVip.read('dc'),
       kyc: checkedRadio("dcKyc"),
@@ -278,16 +382,20 @@
     if (source.deviceLimit != null) { byId("dcDeviceLimit").checked = source.deviceLimit; }
     if (source.kyc) { setRadio("dcKyc", source.kyc); }
     window.ActivityVip.restore('dc', source.participation);
+    setRadio("dcAgentMode", source.agentMode || "unlimited");
     if (source.tagMode) { setRadio("dcTagMode", source.tagMode); }
     if (source.depositRequired) { setRadio("dcDepositRequired", source.depositRequired); }
     if (source.guidePopup) { setRadio("dcGuidePopup", source.guidePopup); }
     if (source.apps) {
       Array.prototype.forEach.call(document.querySelectorAll("[data-dc-app]"), function (input) { input.checked = source.apps.indexOf(input.getAttribute("data-dc-app")) >= 0; });
     }
-    if (source.selections) {
-      Object.keys(selections).forEach(function (type) { selections[type] = Array.isArray(source.selections[type]) ? source.selections[type].map(String) : []; });
-    }
-    ["tags", "wagerGames", "additionalGames", "excludedGames"].forEach(syncSummary);
+    Object.keys(selections).forEach(function (type) {
+      var ids = source.selections && source.selections[type];
+      selections[type] = Array.isArray(ids) ? Array.from(new Set(ids.map(String))) : [];
+    });
+    syncSummary("channels");
+    syncSummary("tags");
+    syncScope();
     var one = source.wheelOne || {};
     if (one.free != null) { byId("dcWheelOneFree").value = one.free; }
     var two = source.wheelTwo || {};
@@ -306,6 +414,7 @@
       setLocaleImage(locale, data.image || "");
     });
     syncAudience();
+    syncDailyRule();
     syncModeLabels();
     byId("dcHeaderActivityId").textContent = byId("dcActivityId").value;
     byId("dcEnabled").nextElementSibling.textContent = byId("dcEnabled").checked ? "开启" : "关闭";
@@ -319,13 +428,16 @@
     if (!record.title.trim()) { errors.push("请填写活动标题。"); }
     if (!record.startTime || !record.endTime) { errors.push("请设置活动开始和结束时间。"); }
     else if (record.startTime > record.endTime) { errors.push("活动结束时间不能早于开始时间。"); }
-    if (record.tagMode !== "unlimited" && !record.selections.tags.length) { errors.push("选择用户标签限制后至少选择一个用户标签。"); }
+    if (record.agentMode !== "unlimited" && (!record.selections.channels.length || hasUnavailable("channels"))) { errors.push("请至少选择一个有效渠道，并移除不可用的渠道。"); }
+    if (record.tagMode !== "unlimited" && (!record.selections.tags.length || hasUnavailable("tags"))) { errors.push("请至少选择一个有效用户标签，并移除不可用的标签。"); }
     if (window.ActivityVip.invalid(record.participation)) { errors.push(window.ActivityVip.message); }
     if (!record.apps.length) { errors.push("参与活动 APP 至少保留一个端。"); }
     if (window.ActivityAppTypes && !window.ActivityAppTypes.isValid(record.appType)) { errors.push("请选择有效的 APP 类型。"); }
     if (!numeric(record.ipLimit) || !Number.isInteger(Number(record.ipLimit))) { errors.push("同 IP 参与数量限制须为非负整数。"); }
     if (!numeric(record.lookbackDays) || Number(record.lookbackDays) < 1 || !Number.isInteger(Number(record.lookbackDays))) { errors.push("充值统计自然日数须为正整数。"); }
     if (!numeric(record.dailyExtraSpins) || !Number.isInteger(Number(record.dailyExtraSpins))) { errors.push("达标增加次数须为非负整数。"); }
+    var scopeError = syncScope();
+    if (scopeError) { errors.push(scopeError); }
     function validateWheel(wheel, label, kind) {
       if (!numeric(wheel.free) || !Number.isInteger(Number(wheel.free))) { errors.push(label + "免费次数须为非负整数。"); }
       if (!wheel.awards.length) { errors.push(label + "至少配置一个奖项。"); return; }
@@ -358,18 +470,33 @@
     form.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
   }
   function openSaveModal() {
+    if (loadError) { setError(loadError); return; }
     var errors = validate();
     if (errors.length) {
       setError(errors[0]);
+      if (errors[0] === byId("dcScopeWarning").textContent) {
+        setError("");
+        scrollToSection(document.querySelector("#dcActivitySection .dc-scope"));
+        return;
+      }
       var section = errors[0].indexOf("转盘") >= 0 ? "bonus" : errors[0].indexOf("充值统计") >= 0 || errors[0].indexOf("增加次数") >= 0 ? "activity" : "basic";
       scrollToSection(document.querySelector('[data-dc-section="' + section + '"]'));
       return;
     }
     setError("");
+    byId("dcSaveMessage").textContent = "确认保存「" + byId("dcName").value.trim() + "」？\n打码适用游戏类型：" + byId("dcScopeTypes").textContent +
+      "\n附加打码游戏：" + (labelsFor("additionalGames", selections.additionalGames).join("、") || "无") +
+      "\n排除打码游戏：" + (labelsFor("excludedGames", selections.excludedGames).join("、") || "无");
     byId("dcSaveError").hidden = true;
     byId("dcSaveModal").hidden = false;
   }
   function saveRecord() {
+    var errors = validate();
+    if (loadError || errors.length) {
+      byId("dcSaveError").textContent = loadError || errors[0];
+      byId("dcSaveError").hidden = false;
+      return;
+    }
     var record = collectRecord();
     var records;
     var index;
@@ -379,7 +506,12 @@
     try {
       records = readRecords();
       index = records.findIndex(function (item) { return item && item.id === record.id; });
-      if (index < 0) { records.push(record); } else { records[index] = record; }
+      if (editId && index < 0) {
+        byId("dcSaveError").textContent = "该活动已不存在，请返回活动列表。";
+        byId("dcSaveError").hidden = false;
+        return;
+      }
+      if (index < 0) { records.push(record); } else { records[index] = Object.assign({}, records[index], record); }
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
       lastSaved = clone(record);
       window.location.href = LIST_URL + "?luckyWheelSaved=1";
@@ -413,10 +545,17 @@
     if (!byId("dcForm")) { return; }
     if (window.ActivityAppTypes) { window.ActivityAppTypes.populateSelect(byId("dcAppType"), ""); }
     ["dcPickerModal", "dcSaveModal"].forEach(function (id) { document.body.appendChild(byId(id)); });
-    var stored = editId ? readRecords().find(function (item) { return item && item.id === editId; }) : null;
+    var stored;
+    if (editId) {
+      try {
+        stored = readRecords().find(function (item) { return item && item.id === editId; });
+        if (!stored) { loadError = "该活动已不存在，请返回活动列表。"; }
+      } catch (error) { loadError = "无法读取幸运转盘配置，请返回活动列表后重试。"; }
+    }
     if (!byId("dcActivityId").value) { byId("dcActivityId").value = stored && stored.id ? stored.id : makeId(); }
     byId("dcHeaderActivityId").textContent = byId("dcActivityId").value;
     applyRecord(stored || {});
+    if (loadError) { setError(loadError); }
     lastSaved = clone(collectRecord());
     document.querySelectorAll("[data-dc-nav]").forEach(function (tab) {
       tab.addEventListener("click", function () {
@@ -425,7 +564,7 @@
       });
     });
     byId("dcForm").addEventListener("scroll", updateNav);
-    Array.prototype.forEach.call(document.querySelectorAll('input[name="dcTagMode"]'), function (input) {
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="dcTagMode"], input[name="dcAgentMode"]'), function (input) {
       input.addEventListener("change", function () { syncAudience(); setError(""); });
     });
     ["dcEnabled", "dcDeviceLimit"].forEach(function (id) {
@@ -434,12 +573,20 @@
     document.addEventListener("click", function (event) {
       var open = event.target.closest("[data-dc-open-picker]");
       var imageRemove = event.target.closest("[data-dc-remove-image]");
-      if (open) { openPicker(open.getAttribute("data-dc-open-picker")); }
+      if (open) { openPicker(open); }
+      var remove = event.target.closest("[data-dc-remove]");
+      if (remove) {
+        selections[remove.dataset.dcRemove].splice(Number(remove.dataset.index), 1);
+        syncScope();
+        setError("");
+      }
+      if (event.target.matches("[data-dc-jump]")) { scrollToSection(byId(event.target.dataset.dcJump)); }
       if (imageRemove) { setLocaleImage(imageRemove.getAttribute("data-dc-remove-image"), ""); }
       if (event.target.matches("[data-dc-picker-close]")) { closePicker(); }
       if (event.target.matches("[data-dc-picker-confirm]")) {
         selections[pickerType] = pickerDraft.slice();
-        syncSummary(pickerType);
+        if (pickerType === "channels" || pickerType === "tags") { syncSummary(pickerType); }
+        else { syncScope(); }
         closePicker();
         setError("");
       }
@@ -462,14 +609,21 @@
       if (!input.matches('input[type="checkbox"]')) { return; }
       if (input.checked && pickerDraft.indexOf(input.value) === -1) { pickerDraft.push(input.value); }
       else if (!input.checked) { pickerDraft = pickerDraft.filter(function (id) { return id !== input.value; }); }
+      updatePickerCount();
+      var opposite = pickerDefinitions[pickerType].opposite;
+      if (!input.checked && opposite && selections[opposite].includes(input.value)) { input.disabled = true; }
       input.closest(".dc-picker-option").setAttribute("aria-selected", String(input.checked));
     });
+    byId("dcPickerClear").addEventListener("click", function () { pickerDraft = []; renderPickerOptions(); });
     byId("dcPickerSearch").addEventListener("input", renderPickerOptions);
     ["dcSaveModal", "dcPickerModal"].forEach(function (id) {
       byId(id).addEventListener("click", function (event) { if (event.target === byId(id)) { byId(id).hidden = true; } });
     });
     byId("dcForm").addEventListener("submit", function (event) { event.preventDefault(); openSaveModal(); });
-    byId("dcForm").addEventListener("input", function () { setError(""); byId("dcSaveStatus").hidden = true; });
+    byId("dcForm").addEventListener("input", function (event) {
+      setError("");
+      if (event.target.matches("#dcLookbackDays, #dcDepositThreshold, #dcDailyExtraSpins")) { syncDailyRule(); }
+    });
     byId("dcForm").addEventListener("change", function (event) {
       setError("");
       if (event.target.matches("[data-dc-mode]")) { syncModeLabels(); }

@@ -332,6 +332,7 @@
 
   function renderLuckyWheelRows(records) {
     var tbody = document.getElementById('promoActivityRows');
+    var typeLabels = { slots: '电子', casual: '休闲', sports: '体育', blockchain: '区块链', poker: '棋牌', fish: '捕鱼', live: '视讯', lottery: '彩票' };
     if (!tbody) { return; }
     if (!records) { records = getLuckyWheelRecords(); }
     if (!records) { return; }
@@ -342,14 +343,16 @@
       var endTime = record.longTerm ? '长期有效' : formatTime(record.endTime);
       row.setAttribute('data-lucky-wheel-id', record.id);
       row.setAttribute('data-activity-type', '幸运转盘');
+      var types = record.selections && record.selections.wagerGames;
+      var typeNames = Array.isArray(types) ? types.map(function (id) { return typeLabels[id] || id; }).join('、') : '';
       row.innerHTML = [
         '<td>' + escapeHtml(record.name) + '</td>',
-        '<td>-</td>',
+        '<td title="' + escapeHtml(typeNames) + '">' + escapeHtml(typeNames || '—') + '</td>',
         '<td title="' + escapeHtml(record.title) + '">' + escapeHtml(record.title) + '</td>',
         '<td>幸运转盘（Daily Coins）</td>',
         '<td>' + escapeHtml(formatTime(record.startTime)) + '</td>',
         '<td>' + escapeHtml(endTime) + '</td>',
-        '<td>' + escapeHtml(record.wagerMultiple == null ? '1' : record.wagerMultiple) + '</td>',
+        '<td>' + escapeHtml(record.wheelOne ? '按奖项配置' : (record.wagerMultiple == null ? '1' : record.wagerMultiple)) + '</td>',
         '<td>-</td>',
         '<td><button class="switch' + (enabled ? ' on' : '') + '" type="button" data-lucky-wheel-toggle role="switch" aria-checked="' + enabled + '" aria-label="' + (enabled ? '关闭活动' : '启用活动') + '"></button></td>',
         '<td>' + escapeHtml(record.sort == null ? '0' : record.sort) + '</td>',

@@ -26,7 +26,15 @@ function verifyBlock(source, key) {
   const block = source.split('<div class="promo-fields">')[1].split(/\n\s*<\/div>/)[0];
   const rows = block.trim().split('\n');
   const labels = rows.map(row => row.match(/<span[^>]*>([^<]+)<\/span>/)[1]);
-  assert.doesNotMatch(block, /代理限制|限制渠道|总代 ID/, key);
+  if (key === '14') {
+    const modes = rows[labels.indexOf('代理限制')];
+    assert.match(modes, /value="unlimited" checked>不限.*value="exclude">排除渠道.*value="include">包含渠道/);
+    assert.match(rows[labels.indexOf('限制渠道')], /hidden.*data-dc-open-picker="channels"/);
+    assert(labels.indexOf('限制渠道') < labels.indexOf('用户标签限制'));
+    assert.doesNotMatch(block, /总代 ID/);
+  } else {
+    assert.doesNotMatch(block, /代理限制|限制渠道|总代 ID/, key);
+  }
   assert.deepEqual(labels.filter(name => order.includes(name)), order.filter(name => labels.includes(name)), key);
   for (const name of ['活动模板', ...order.slice(7)]) { assert(labels.includes(name), key + name); }
   const row = name => rows[labels.indexOf(name)];
@@ -80,6 +88,36 @@ function load(file, expose) {
   vm.runInNewContext(source.replace(/\}\)\(\);\s*$/, expose + '\n})();'), { window, document, URLSearchParams });
   return window.test;
 }
+const daily = load('daily-coins', `
+  window.test = { selections, syncScope, getOptions, openPicker, renderPickerOptions, closePicker };
+`);
+const originalStorage = window.localStorage;
+const local = {};
+window.localStorage = { getItem: key => local[key] || null };
+daily.selections.wagerGames = ['slots'];
+daily.selections.additionalGames = ['60096'];
+daily.selections.excludedGames = ['wg_3029'];
+assert.equal(daily.syncScope(), '');
+assert.match(nodes.dcScopeTypes.textContent, /电子/);
+assert.match(nodes.dcAddedList.innerHTML, /Crash Touchdown/);
+assert.match(nodes.dcExcludedList.innerHTML, /Mahjong Ways/);
+daily.openPicker({ getAttribute: () => 'additionalGames', focus() {} });
+nodes.dcPickerSearch.value = 'WG_3029';
+daily.renderPickerOptions();
+assert.match(nodes.dcPickerOptions.innerHTML, /value="wg_3029" disabled.*已排除/);
+assert.doesNotMatch(nodes.dcPickerOptions.innerHTML, /Crash Touchdown/);
+daily.closePicker();
+assert.deepEqual(daily.selections.additionalGames, ['60096']);
+daily.selections.additionalGames = ['slots'];
+assert.match(daily.syncScope(), /旧游戏类型/);
+daily.selections.additionalGames = ['wg_3029'];
+assert.match(daily.syncScope(), /不能同时/);
+daily.selections.additionalGames = [];
+local['business.subgames.config.v1'] = JSON.stringify([{ id: 'wg_3029', vendor: 'WG', supplier: 'HG-USD', enabled: false }]);
+assert.match(daily.syncScope(), /不可用/);
+local['business.channel-management.v1'] = JSON.stringify({ channels: [{ id: 'CH9', name: '渠道九' }, { id: 'CH8', name: '渠道八', status: 'disabled' }] });
+assert.deepEqual(Array.from(daily.getOptions('channels'), item => item[0]), ['CH9']);
+window.localStorage = originalStorage;
 const week = load('weekly-card', `
   form = { elements: { namedItem: name => byId(name) }, querySelector: () => null };
   addDialog = byId('wcAddDialog');
