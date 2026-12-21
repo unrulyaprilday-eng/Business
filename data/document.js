@@ -218,6 +218,13 @@ $axure.loadDocument({
             "children": []
           },
           {
+            "id": "operation_customer_service_access_log",
+            "pageName": "接入日志",
+            "type": "Wireframe",
+            "url": "接入日志.html",
+            "children": []
+          },
+          {
             "id": "operation_robot_customer_service",
             "pageName": "机器人客服",
             "type": "Wireframe",

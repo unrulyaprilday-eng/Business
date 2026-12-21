@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>客服接入日志</title>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+    <meta http-equiv="content-type" content="text/html; charset=utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link href="resources/css/axure_rp_page.css" type="text/css" rel="stylesheet"/>
+    <link href="data/styles.css" type="text/css" rel="stylesheet"/>
+    <link href="files/接入日志/styles.css" type="text/css" rel="stylesheet"/>
+    <link href="custom/css/接入日志.css" type="text/css" rel="stylesheet"/>
+    <script src="resources/scripts/jquery-3.7.1.min.js"></script>
+    <script src="resources/scripts/axure/axQuery.js"></script>
+    <script src="resources/scripts/axure/globals.js"></script>
+    <script src="resources/scripts/axure/axutils.js"></script>
+    <script src="resources/scripts/axure/annotation.js"></script>
+    <script src="resources/scripts/axure/axQuery.std.js"></script>
+    <script src="resources/scripts/axure/doc.js"></script>
+    <script src="resources/scripts/messagecenter.js"></script>
+    <script src="resources/scripts/axure/events.js"></script>
+    <script src="resources/scripts/axure/recording.js"></script>
+    <script src="resources/scripts/axure/action.js"></script>
+    <script src="resources/scripts/axure/expr.js"></script>
+    <script src="resources/scripts/axure/geometry.js"></script>
+    <script src="resources/scripts/axure/flyout.js"></script>
+    <script src="resources/scripts/axure/model.js"></script>
+    <script src="resources/scripts/axure/repeater.js"></script>
+    <script src="resources/scripts/axure/sto.js"></script>
+    <script src="resources/scripts/axure/utils.temp.js"></script>
+    <script src="resources/scripts/axure/variables.js"></script>
+    <script src="resources/scripts/axure/drag.js"></script>
+    <script src="resources/scripts/axure/move.js"></script>
+    <script src="resources/scripts/axure/visibility.js"></script>
+    <script src="resources/scripts/axure/style.js"></script>
+    <script src="resources/scripts/axure/adaptive.js"></script>
+    <script src="resources/scripts/axure/tree.js"></script>
+    <script src="resources/scripts/axure/init.temp.js"></script>
+    <script src="resources/scripts/axure/legacy.js"></script>
+    <script src="resources/scripts/axure/viewer.js"></script>
+    <script src="resources/scripts/axure/math.js"></script>
+    <script src="resources/scripts/axure/jquery.nicescroll.min.js"></script>
+    <script src="data/document.js"></script>
+    <script src="files/接入日志/data.js"></script>
+    <script type="text/javascript">
+      $axure.utils.getTransparentGifPath = function() { return 'resources/images/transparent.gif'; };
+      $axure.utils.getOtherPath = function() { return 'resources/Other.html'; };
+      $axure.utils.getReloadPath = function() { return 'resources/reload.html'; };
+    </script>
+  </head>
+  <body>
+    <div id="base" class="">
+      <main class="custom-page-shell access-log-page">
+        <header class="access-log-titlebar">
+          <button class="icon-btn" type="button" aria-label="返回">‹</button>
+          <button class="icon-btn" type="button" aria-label="刷新">↻</button>
+          <span>运营中心</span><b>/</b><strong>客服接入日志</strong>
+        </header>
+        <section class="access-log-content" aria-label="客服接入日志">
+          <div class="page-heading">
+            <div><h1>客服接入日志</h1><p>每次登录单独记录，在线时长从登录算至下线，仍在线的账号计算至当前时间。</p></div>
+          </div>
+          <section class="filter-panel" aria-label="日志筛选">
+            <label>站点<select id="siteFilter"><option value="all">全部站点</option><option value="main">主站｜main</option><option value="sport">体育站｜sport</option><option value="live">娱乐城｜live</option></select></label>
+            <label>客服<select id="agentFilter"><option value="all">全部客服</option><option value="cs_1008">Aiden｜cs_1008</option><option value="cs_1021">Mia｜cs_1021</option><option value="cs_1036">Noah｜cs_1036</option></select></label>
+            <label>日期<input id="dateFilter" type="date"/></label>
+            <label>记录类型<select id="recordFilter"><option value="all">全部记录</option><option value="online">在线时段</option><option value="session">会话记录</option></select></label>
+            <label class="keyword-field">关键词<input id="keywordFilter" type="search" placeholder="客服、会员或会话ID"/></label>
+            <div class="filter-actions"><button class="btn" id="resetFilters" type="button">重置</button><button class="btn primary" id="applyFilters" type="button">查询</button></div>
+          </section>
+          <div class="log-toolbar"><div class="log-tabs" role="tablist"><button class="is-active" data-tab="online" type="button">在线时段</button><button data-tab="session" type="button">会话记录</button></div><span id="resultCount">共 1 条记录</span></div>
+          <section class="table-panel" data-panel="online">
+            <table>
+              <thead><tr><th>客服账号</th><th>站点</th><th>登录时间</th><th>下线时间</th><th>在线时长</th><th>接入会话</th><th>状态</th></tr></thead>
+              <tbody id="onlineRows">
+                <tr><td><strong>cs_1008</strong><small>Aiden</small></td><td>主站<small>main</small></td><td>2026-05-22 08:57</td><td>2026-05-22 18:03</td><td>09:06:00</td><td>26</td><td><span class="status done">已下线</span></td></tr>
+              </tbody>
+            </table>
+          </section>
+          <section class="table-panel" data-panel="session" hidden>
+            <table><thead><tr><th>会话ID</th><th>会员</th><th>站点</th><th>接待客服</th><th>接入时间</th><th>结束时间</th><th>处理结果</th><th>操作</th></tr></thead><tbody id="sessionRows"><tr><td>CS20260522001</td><td><strong>Aiden_8831</strong><small>VIP 4</small></td><td>主站<small>main</small></td><td>Aiden<small>cs_1008</small></td><td>14:26</td><td>14:41</td><td><span class="status success">已解决</span></td><td><button class="action-link" data-view="0" type="button">查看记录</button></td></tr></tbody></table>
+          </section>
+          <footer class="table-footer"><span>数据保留 180 天，聊天内容仅用于服务复盘和考核。</span><div><button class="page-btn" type="button">‹</button><b>1</b><button class="page-btn" type="button">›</button></div></footer>
+        </section>
+      </main>
+      <section class="log-modal" id="conversationModal" hidden aria-hidden="true">
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+          <header><div><h2 id="modalTitle">会话记录</h2><p id="modalMeta">CS20260522001 · 主站｜main · Aiden</p></div><button class="icon-btn" id="closeModal" type="button" aria-label="关闭">×</button></header>
+          <div class="conversation-meta"><span>接入 14:26</span><span>结束 14:41</span><span>结果：已解决</span></div>
+          <div class="transcript" id="transcript"><div class="bubble customer"><small>Aiden_8831 · 14:26</small>我充值已经扣款了，但是账户余额还没增加。</div><div class="bubble agent"><small>Aiden · 14:27</small>您好，我先帮您核对订单和到账记录，请稍等。</div><div class="bubble agent"><small>Aiden · 14:40</small>订单已补记到账，您可以刷新余额查看。</div></div>
+          <footer><span>记录包含机器人转人工前的上下文及人工处理过程。</span><button class="btn primary" id="closeModalFooter" type="button">关闭</button></footer>
+        </div>
+      </section>
+    </div>
+    <script src="custom/js/axure-custom-page-ready.js"></script>
+    <script src="resources/scripts/axure/ios.js"></script>
+    <script src="custom/js/接入日志.js"></script>
+  </body>
+</html>
