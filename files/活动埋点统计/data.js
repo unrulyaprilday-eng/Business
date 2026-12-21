@@ -1,10 +1,14 @@
 $axure.loadCurrentPage({
-  "url": "活动采集统计.html",
-  "generationDate": "2026-05-07T08:12:04.301Z",
-  "defaultAdaptiveView": "",
+  "url": "活动埋点统计.html",
+  "generationDate": new Date("2026-05-07T08:12:04.301Z"),
+  "defaultAdaptiveView": {
+    "name": "",
+    "cursor": 1,
+    "size": { "width": 1600, "height": 0 }
+  },
   "adaptiveViews": [],
   "sketchKeys": {
-    "s0": "Basic"
+    "": "s0"
   },
   "variables": [
     "Login",
@@ -19,8 +23,9 @@ $axure.loadCurrentPage({
   "page": {
     "packageId": "activity_exposure_clicks",
     "type": "Axure:Page",
-    "name": "活动采集统计",
+    "name": "活动埋点统计",
     "notes": {},
+    "annotations": [],
     "style": {
       "baseStyle": "627587b6038d43cca051c114ac41ad32",
       "pageAlignment": "center",
@@ -28,7 +33,8 @@ $axure.loadCurrentPage({
         "fillType": "solid",
         "color": 4294967295
       },
-      "imageAlignment": "nearNear",
+      "image": null,
+      "imageAlignment": { "horizontal": "near", "vertical": "near" },
       "imageRepeat": "auto",
       "favicon": null,
       "sketchFactor": "0",
@@ -54,9 +60,9 @@ $axure.loadCurrentPage({
           "b": 0,
           "a": 0.34901960784313724
         }
-      }
+      },
+      "pageCursor": "touch"
     },
-    "pageCursor": "touch",
     "adaptiveStyles": {},
     "interactionMap": {},
     "diagram": {

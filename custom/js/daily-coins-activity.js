@@ -16,6 +16,12 @@
   var pickerType = "";
   var pickerDraft = [];
   var lastSaved = null;
+  var activationErrors = {
+    dcLookbackDays: "充值统计周期须为正整数天。",
+    dcDepositThreshold: "转盘 2 累计充值金额门槛须为非负数。",
+    dcActivationDays: "转盘 2 激活有效期须为正整数天。",
+    dcDailyExtraSpins: "转盘 2 有效期内的每日抽奖次数须为非负整数。"
+  };
 
   function readRecords() {
     var records = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || "[]");
@@ -100,12 +106,27 @@
       return input.value !== "" && Number(input.value) === 0;
     }));
   }
-  function syncDailyRule() {
+  function unlockError(record) {
+    var wheel = record.wheelTwo;
+    if (!Number.isSafeInteger(Number(record.lookbackDays)) || Number(record.lookbackDays) < 1) { return activationErrors.dcLookbackDays; }
+    if (wheel.threshold === "" || !Number.isFinite(Number(wheel.threshold)) || Number(wheel.threshold) < 0) { return activationErrors.dcDepositThreshold; }
+    if (!Number.isSafeInteger(Number(wheel.activationDays)) || Number(wheel.activationDays) < 1) { return activationErrors.dcActivationDays; }
+    if (record.dailyExtraSpins === "" || !Number.isSafeInteger(Number(record.dailyExtraSpins)) || Number(record.dailyExtraSpins) < 0) { return activationErrors.dcDailyExtraSpins; }
+    return "";
+  }
+  function unlockSummary() {
     var days = byId("dcLookbackDays").value;
     var threshold = byId("dcDepositThreshold").value;
-    var extra = byId("dcDailyExtraSpins").value;
-    byId("dcDailyRule").textContent = "每日更新时，按含当天在内的最近 " + (days || "—") + " 个自然日统计本盘口充值。累计充值大于 " +
-      (threshold || "—") + " 时触发转盘 2，增加 " + (extra || "0") + " 次抽奖机会；小于或等于门槛时仅触发转盘 1。";
+    var spins = byId("dcDailyExtraSpins").value;
+    var duration = byId("dcActivationDays").value;
+    return "近 " + days + " 个自然日累计充值大于 " + threshold + " 时激活，自激活当天起连续 " +
+      duration + " 天，每天可抽 " + spins + " 次。";
+  }
+  function syncDailyRule() {
+    var duration = byId("dcActivationDays").valueAsNumber;
+    var period = Number.isSafeInteger(duration) && duration > 0 ? "激活后 " + duration + " 天内" : "激活期间";
+    byId("dcDailyRule").textContent = "未激活时，转盘 2 为 0 次，每日滚动统计本盘口充值。" +
+      period + "暂停累计充值进度，无需每天重新达标。";
   }
   function syncAudience() {
     byId("dcChannelField").hidden = checkedRadio("dcAgentMode") === "unlimited";
@@ -273,13 +294,17 @@
       apps: Array.prototype.map.call(document.querySelectorAll("[data-dc-app]:checked"), function (input) { return input.getAttribute("data-dc-app"); }),
       selections: clone(selections),
       wagerScope: window.ActivityWager.read("dc"),
-      cycle: byId("dcCycle").value,
+      cycle: "daily",
       depositRequired: checkedRadio("dcDepositRequired"),
       lookbackDays: byId("dcLookbackDays").value,
       dailyExtraSpins: byId("dcDailyExtraSpins").value,
       guidePopup: checkedRadio("dcGuidePopup"),
       wheelOne: { enabled: true, free: byId("dcWheelOneFree").value, awards: collectRows("one") },
-      wheelTwo: { enabled: true, free: byId("dcWheelTwoFree").value, threshold: byId("dcDepositThreshold").value, awards: collectRows("two") },
+      // 保留原存储格式。转盘 2 仅使用达标解锁次数 dailyExtraSpins，不发放基础次数。
+      wheelTwo: {
+        enabled: true, free: "0", threshold: byId("dcDepositThreshold").value,
+        activationDays: byId("dcActivationDays").value, awards: collectRows("two")
+      },
       locales: locales
     };
   }
@@ -313,13 +338,14 @@
   }
   function applyRecord(record) {
     var source = record || {};
-    ["activityId", "name", "title", "startTime", "endTime", "ipLimit", "appType", "cycle", "lookbackDays", "dailyExtraSpins"].forEach(function (key) {
-      var map = { activityId: "dcActivityId", name: "dcName", title: "dcTitleInput", startTime: "dcStartTime", endTime: "dcEndTime", ipLimit: "dcIpLimit", appType: "dcAppType", cycle: "dcCycle", lookbackDays: "dcLookbackDays", dailyExtraSpins: "dcDailyExtraSpins" };
+    ["activityId", "name", "title", "startTime", "endTime", "ipLimit", "appType", "lookbackDays", "dailyExtraSpins"].forEach(function (key) {
+      var map = { activityId: "dcActivityId", name: "dcName", title: "dcTitleInput", startTime: "dcStartTime", endTime: "dcEndTime", ipLimit: "dcIpLimit", appType: "dcAppType", lookbackDays: "dcLookbackDays", dailyExtraSpins: "dcDailyExtraSpins" };
       if (source[key] != null && byId(map[key])) {
         if (key === "appType" && window.ActivityAppTypes) { window.ActivityAppTypes.populateSelect(byId(map[key]), source[key]); }
         else { byId(map[key]).value = source[key]; }
       }
     });
+    if (source.id && source.dailyExtraSpins == null) { byId("dcDailyExtraSpins").value = "0"; }
     if (source.activityId == null && source.id != null) { byId("dcActivityId").value = source.id; }
     if (source.enabled != null) { byId("dcEnabled").checked = source.enabled; }
     if (source.deviceLimit != null) { byId("dcDeviceLimit").checked = source.deviceLimit; }
@@ -342,8 +368,9 @@
     var one = source.wheelOne || {};
     if (one.free != null) { byId("dcWheelOneFree").value = one.free; }
     var two = source.wheelTwo || {};
-    if (two.free != null) { byId("dcWheelTwoFree").value = two.free; }
     if (two.threshold != null) { byId("dcDepositThreshold").value = two.threshold; }
+    var duration = byId("dcActivationDays");
+    duration.value = two.activationDays == null ? duration.defaultValue : two.activationDays;
     byId("dcWheelOneRows").innerHTML = "";
     normalizeAwards("one", one.awards).forEach(function (item) { byId("dcWheelOneRows").appendChild(createPrizeRow("one", item)); });
     byId("dcWheelTwoRows").innerHTML = "";
@@ -378,13 +405,13 @@
     if (!record.apps.length) { errors.push("参与活动 APP 至少保留一个端。"); }
     if (window.ActivityAppTypes && !window.ActivityAppTypes.isValid(record.appType)) { errors.push("请选择有效的 APP 类型。"); }
     if (!numeric(record.ipLimit) || !Number.isInteger(Number(record.ipLimit))) { errors.push("同 IP 参与数量限制须为非负整数。"); }
-    if (!numeric(record.lookbackDays) || Number(record.lookbackDays) < 1 || !Number.isInteger(Number(record.lookbackDays))) { errors.push("充值统计自然日数须为正整数。"); }
-    if (!numeric(record.dailyExtraSpins) || !Number.isInteger(Number(record.dailyExtraSpins))) { errors.push("达标增加次数须为非负整数。"); }
+    var ruleError = unlockError(record);
+    if (ruleError) { errors.push(ruleError); }
     syncWagerExempt();
     var scopeError = window.ActivityWager.error("dc");
     if (scopeError) { errors.push(scopeError); }
+    if (!numeric(record.wheelOne.free) || !Number.isInteger(Number(record.wheelOne.free))) { errors.push("转盘 1 每日免费次数须为非负整数。"); }
     function validateWheel(wheel, label, kind) {
-      if (!numeric(wheel.free) || !Number.isInteger(Number(wheel.free))) { errors.push(label + "免费次数须为非负整数。"); }
       if (!wheel.awards.length) { errors.push(label + "至少配置一个奖项。"); return; }
       var totalWeight = 0;
       wheel.awards.forEach(function (award, index) {
@@ -404,7 +431,6 @@
       if (totalWeight <= 0) { errors.push(label + "奖项权重总和必须大于 0。"); }
     }
     validateWheel(record.wheelOne, "转盘 1", "one");
-    if (!numeric(record.wheelTwo.threshold)) { errors.push("转盘 2 累计充值金额门槛须为非负数。"); }
     validateWheel(record.wheelTwo, "转盘 2", "two");
     return errors;
   }
@@ -425,13 +451,20 @@
         if (control) { control.focus({ preventScroll: true }); }
         return;
       }
-      var section = errors[0].indexOf("转盘") >= 0 ? "bonus" : errors[0].indexOf("充值统计") >= 0 || errors[0].indexOf("增加次数") >= 0 ? "activity" : "basic";
+      var field = Object.keys(activationErrors).find(function (id) { return errors[0] === activationErrors[id]; });
+      if (field) {
+        scrollToSection(byId("dcWheelTwoTitle"));
+        byId(field).focus({ preventScroll: true });
+        return;
+      }
+      var section = errors[0].indexOf("转盘") >= 0 ? "bonus" : "basic";
       scrollToSection(document.querySelector('[data-dc-section="' + section + '"]'));
       return;
     }
     setError("");
-    byId("dcSaveMessage").textContent = "确认保存「" + byId("dcName").value.trim() + "」？\n奖励打码范围：" +
-      window.ActivityWager.describe(window.ActivityWager.read("dc"));
+    byId("dcSaveMessage").textContent = "确认保存「" + byId("dcName").value.trim() + "」？\n转盘 1：每日免费 " +
+      byId("dcWheelOneFree").value + " 次。\n转盘 2：" + unlockSummary() +
+      "\n奖励打码范围：" + window.ActivityWager.describe(window.ActivityWager.read("dc"));
     byId("dcSaveError").hidden = true;
     byId("dcSaveModal").hidden = false;
   }
@@ -559,10 +592,11 @@
     byId("dcForm").addEventListener("input", function (event) {
       setError("");
       if (event.target.matches("[data-dc-wager]")) { syncWagerExempt(); }
-      if (event.target.matches("#dcLookbackDays, #dcDepositThreshold, #dcDailyExtraSpins")) { syncDailyRule(); }
+      if (event.target.id === "dcActivationDays") { syncDailyRule(); }
     });
     byId("dcForm").addEventListener("change", function (event) {
       setError("");
+      if (event.target.id === "dcActivationDays") { syncDailyRule(); }
       if (event.target.matches("[data-dc-mode]")) { syncModeLabels(); }
       if (event.target.matches('[data-dc-image]')) {
         var file = event.target.files && event.target.files[0];

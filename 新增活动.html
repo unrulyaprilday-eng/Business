@@ -26278,19 +26278,15 @@ Successful delayed payments are settled under the reward rules saved with the or
                 <section id="dcActivitySection" class="dc-section" data-dc-section="activity">
                   <div class="dc-section-heading"><h3>活动配置</h3></div>
                   <div class="dc-grid dc-activity-grid">
-                    <label class="dc-field"><span>抽奖周期</span><select id="dcCycle"><option value="daily" selected>每日</option></select></label>
-                    <div class="dc-field"><span>是否需要充值</span><fieldset class="dc-choice-set"><legend class="dc-sr-only">是否需要充值</legend><label><input type="radio" name="dcDepositRequired" value="no" checked>否</label><label><input type="radio" name="dcDepositRequired" value="yes">是</label></fieldset></div>
-                    <label class="dc-field"><span>充值统计自然日数</span><span class="dc-inline"><input id="dcLookbackDays" type="number" min="1" step="1" value="7" required><small>天</small></span></label>
-                    <label class="dc-field"><span>达标增加次数</span><span class="dc-inline"><input id="dcDailyExtraSpins" type="number" min="0" step="1" value="1"><small>次</small></span></label>
+                    <div class="dc-field"><span id="dcDepositLabel">参与活动是否需要充值</span><fieldset class="dc-choice-set" aria-labelledby="dcDepositLabel"><label><input type="radio" name="dcDepositRequired" value="no" checked>否</label><label><input type="radio" name="dcDepositRequired" value="yes">是</label></fieldset></div>
                     <div class="dc-field"><span>转盘完成后展示引导弹窗</span><fieldset class="dc-choice-set"><legend class="dc-sr-only">转盘完成后展示引导弹窗</legend><label><input type="radio" name="dcGuidePopup" value="no" checked>否</label><label><input type="radio" name="dcGuidePopup" value="yes">是</label></fieldset></div>
-                    <p class="dc-note dc-wide" id="dcDailyRule">每日更新时，按含当天在内的最近 7 个自然日统计本盘口充值。累计充值大于 100 时触发转盘 2，否则仅触发转盘 1。</p>
                   </div>
                 </section>
                 <section id="dcBonusSection" class="dc-section" data-dc-section="bonus">
                   <div class="dc-section-heading"><div><h3>奖金配置</h3><p>转盘 1 维护内圈奖励金额，转盘 2 在内圈结果上计算外圈奖励</p></div></div>
                   <section class="dc-wheel-section" aria-labelledby="dcWheelOneTitle">
                     <div class="dc-wheel-heading"><div><h4 id="dcWheelOneTitle">转盘 1 配置 · 内圈金额</h4><p>固定 12 格。仅触发内圈时，奖励打码量 = 中奖金额 × 本格打码倍数。</p></div><button class="dc-link" type="button" data-dc-jump="dcWheelTwoTitle">转到转盘 2 ↓</button></div>
-                    <div class="dc-inline-settings"><label class="dc-field"><span>免费次数</span><span class="dc-inline"><input id="dcWheelOneFree" type="number" min="0" step="1" value="1"><small>次</small></span></label></div>
+                    <div class="dc-inline-settings"><label class="dc-field"><span>每日免费次数</span><span class="dc-inline"><input id="dcWheelOneFree" type="number" min="0" step="1" value="1"><small>次</small></span></label></div>
                     <div class="dc-table-wrap"><table class="dc-table dc-wheel-one-table"><thead><tr><th>格位</th><th>奖项名称</th><th>奖项标识</th><th>内圈奖励金额</th><th>权重</th><th>奖励打码倍数</th></tr></thead><tbody id="dcWheelOneRows">
                       <tr data-dc-prize-row><th scope="row" class="dc-slot-index">1</th><td><input data-dc-name value="金额奖励" aria-label="转盘1第1格奖项名称"></td><td><input data-dc-key value="inner-amount-1" aria-label="转盘1第1格奖项标识"></td><td><input data-dc-value type="number" min="0" step="0.01" value="10" aria-label="转盘1第1格内圈奖励金额"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="70" aria-label="转盘1第1格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘1第1格奖励打码倍数"></td></tr>
                       <tr data-dc-prize-row><th scope="row" class="dc-slot-index">2</th><td><input data-dc-name value="金额奖励" aria-label="转盘1第2格奖项名称"></td><td><input data-dc-key value="inner-amount-2" aria-label="转盘1第2格奖项标识"></td><td><input data-dc-value type="number" min="0" step="0.01" value="20" aria-label="转盘1第2格内圈奖励金额"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="30" aria-label="转盘1第2格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘1第2格奖励打码倍数"></td></tr>
@@ -26307,10 +26303,15 @@ Successful delayed payments are settled under the reward rules saved with the or
                     </tbody></table></div>
                   </section>
                   <section class="dc-wheel-section" aria-labelledby="dcWheelTwoTitle">
-                    <div class="dc-wheel-heading"><div><h4 id="dcWheelTwoTitle">转盘 2 配置 · 外圈奖励</h4><p>固定 12 格。触发外圈时，奖励打码量 = 最终奖励 × 外圈中奖格的打码倍数。</p></div><button class="dc-link" type="button" data-dc-jump="dcWheelOneTitle">返回转盘 1 ↑</button></div>
-                    <div class="dc-inline-settings dc-wheel-two-settings">
-                      <label class="dc-field"><span>免费次数</span><span class="dc-inline"><input id="dcWheelTwoFree" type="number" min="0" step="1" value="0"><small>次</small></span></label>
-                      <label class="dc-field"><span>累计充值金额门槛</span><span class="dc-inline"><input id="dcDepositThreshold" type="number" min="0" step="0.01" value="100" required><small>严格大于</small></span></label>
+                    <div class="dc-wheel-heading"><div><h4 id="dcWheelTwoTitle">转盘 2 配置 · 外圈奖励</h4><p>固定 12 格。触发外圈时，奖励打码量 = 最终奖励 × 外圈中奖格的打码倍数。</p></div></div>
+                    <div class="dc-activation" role="group" aria-label="转盘 2 解锁规则" aria-describedby="dcDailyRule">
+                      <div class="dc-activation-rule">
+                        <label class="dc-field"><span>充值统计周期</span><span class="dc-inline">最近<input id="dcLookbackDays" type="number" min="1" step="1" value="7" required aria-label="充值统计周期（自然日）">个自然日（含当天）</span></label>
+                        <label class="dc-field"><span>累计充值门槛</span><span class="dc-inline">大于<input id="dcDepositThreshold" type="number" min="0" step="0.01" value="100" required aria-label="转盘 2 累计充值金额门槛（严格大于）">时激活</span></label>
+                        <label class="dc-field"><span>激活有效期</span><span class="dc-inline"><input id="dcActivationDays" type="number" min="1" step="1" value="7" required aria-label="转盘 2 激活有效期（天）">天（含激活当天）</span></label>
+                        <label class="dc-field"><span>有效期内每日可抽</span><span class="dc-inline"><input id="dcDailyExtraSpins" type="number" min="0" step="1" value="1" required aria-label="转盘 2 有效期内每日抽奖次数">次</span></label>
+                      </div>
+                      <p class="dc-note" id="dcDailyRule">未激活时，转盘 2 为 0 次，每日滚动统计本盘口充值。激活后 7 天内暂停累计充值进度，无需每天重新达标。</p>
                     </div>
                     <div class="dc-table-wrap"><table class="dc-table dc-wheel-two-table"><thead><tr><th>格位</th><th>奖项名称</th><th>奖项标识</th><th>奖励模式</th><th>最小值</th><th>最大值</th><th>权重</th><th>奖励打码倍数</th></tr></thead><tbody id="dcWheelTwoRows">
                       <tr data-dc-prize-row><th scope="row" class="dc-slot-index">1</th><td><input data-dc-name value="额外奖励金额" aria-label="转盘2第1格奖项名称"></td><td><input data-dc-key value="outer-coin-1" aria-label="转盘2第1格奖项标识"></td><td><select data-dc-mode aria-label="转盘2第1格奖励模式"><option value="amount" selected>金额</option><option value="multiplier">倍率</option></select></td><td><input data-dc-min type="number" min="0" step="0.01" value="5" aria-label="转盘2第1格最小值"></td><td><input data-dc-max type="number" min="0" step="0.01" value="15" aria-label="转盘2第1格最大值"></td><td><input data-dc-weight type="number" min="0" step="0.01" value="100" aria-label="转盘2第1格权重"></td><td><input data-dc-wager type="number" min="0" step="0.1" value="1" aria-label="转盘2第1格奖励打码倍数"></td></tr>

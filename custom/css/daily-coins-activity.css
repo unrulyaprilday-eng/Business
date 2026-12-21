@@ -78,9 +78,20 @@
 .dc-section-heading p, .dc-wheel-heading p { margin: 2px 0 0; color: #8491a3; font-size: 11px; }
 .dc-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 24px; align-items: start; }
 .dc-basic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.dc-activity-grid { grid-template-columns: repeat(2, minmax(0, 370px)); align-items: center; gap: 10px 28px; }
-.dc-activity-grid .dc-field { grid-template-columns: 146px minmax(0, 1fr); }
-.dc-activity-grid .dc-field :is(select,input[type="number"]) { max-width: 140px; }
+.dc-activity-grid { grid-template-columns: repeat(2, minmax(0, 430px)); align-items: center; gap: 10px 28px; }
+.dc-activity-grid .dc-field { grid-template-columns: 158px minmax(0, 1fr); gap: 12px; }
+.dc-activity-grid .dc-field > span:first-child { font-size: 13px; }
+.dc-activity-grid .dc-choice-set { margin: 0; min-height: 32px; }
+.dc-wheel-section .dc-activation { margin-bottom: 12px; }
+.dc-activation-rule {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(390px, 100%), 1fr));
+  max-width: 816px;
+  gap: 10px 24px;
+}
+.dc-activation-rule .dc-inline { white-space: nowrap; }
+#dcBonusSection .dc-activation-rule input[type="number"] { width: 76px; }
+#dcBonusSection #dcDepositThreshold { width: 112px; }
 .dc-field { display: grid; grid-template-columns: 132px minmax(0, 1fr); align-items: center; gap: 10px; min-width: 0; }
 .dc-field > span:first-child, .dc-field > legend { color: #46566d; font-size: 12px; }
 .dc-field input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
@@ -119,7 +130,7 @@
 .dc-picker-trigger span:first-child { overflow: hidden; color: #64748b; text-overflow: ellipsis; white-space: nowrap; }
 .dc-picker-trigger span:last-child { color: #8996a8; }
 .dc-note { margin: 10px 0 0; color: #667891; font-size: 12px; line-height: 1.65; }
-#dcDailyRule { margin-top: 0; }
+#dcDailyRule { margin-top: 5px; }
 #dcError { position: sticky; top: 0; z-index: 3; }
 .dc-error { margin: 0 0 14px; padding: 8px 11px; border: 1px solid #f0c4c0; border-radius: 4px; background: #fff7f6; color: #ba3e36; font-size: 12px; }
 .dc-save-status { margin: 0 0 14px; padding: 8px 11px; border: 1px solid #c9dfd2; border-radius: 4px; background: #f3faf6; color: #287447; font-size: 12px; }

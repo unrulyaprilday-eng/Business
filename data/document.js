@@ -544,9 +544,9 @@ $axure.loadDocument({
               },
               {
                 "id": "activity_exposure_clicks",
-                "pageName": "活动采集统计",
+                "pageName": "活动埋点统计",
                 "type": "Wireframe",
-                "url": "活动采集统计.html",
+                "url": "活动埋点统计.html",
                 "children": []
               }
             ]

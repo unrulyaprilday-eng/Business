@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "savedAt": "2026-12-16T10:37:33.191Z",
+  "savedAt": "2026-12-21T07:43:51.315Z",
   "source": "data/document.js sitemap.rootNodes",
   "rootNodes": [
     {
@@ -456,6 +456,13 @@
           "children": []
         },
         {
+          "id": "summary_data_report_optimized",
+          "pageName": "综合数据报表优化版",
+          "type": "Wireframe",
+          "url": "综合数据报表优化版.html",
+          "children": []
+        },
+        {
           "id": "game_player_count_report",
           "pageName": "游戏人数据表",
           "type": "Wireframe",
@@ -526,9 +533,9 @@
             },
             {
               "id": "activity_exposure_clicks",
-              "pageName": "活动采集统计",
+              "pageName": "活动埋点统计",
               "type": "Wireframe",
-              "url": "活动采集统计.html",
+              "url": "活动埋点统计.html",
               "children": []
             }
           ]
