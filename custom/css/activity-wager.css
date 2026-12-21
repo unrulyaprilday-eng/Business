@@ -1,0 +1,282 @@
+/* Activity-level reward rules, scoped so task and tier tables retain their own controls. */
+.promo-basic .aw-scope {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+  padding: 14px 0 0;
+  margin: 4px 0 0;
+  border-top: 1px solid #e7edf5;
+  text-align: left;
+  color: #30415b;
+}
+.promo-basic .aw-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.promo-basic .aw-heading span { font: 600 14px/22px "Microsoft YaHei",Arial,sans-serif; color: #26374f; }
+.promo-basic .aw-heading small {
+  color: #75849a;
+  font: 400 12px/20px "Microsoft YaHei",Arial,sans-serif;
+}
+.promo-basic .aw-scope .aw-fields { min-width: 0; gap: 10px; }
+.promo-basic .aw-scope .aw-fields > .aw-types {
+  grid-template-columns: var(--promo-label) minmax(0, 760px);
+}
+.promo-basic .aw-scope .aw-types .promo-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  align-items: center;
+  justify-content: flex-start;
+}
+.promo-basic .aw-scope .aw-types label {
+  display: inline-flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+  cursor: pointer;
+}
+.promo-basic .aw-scope .aw-types label:has(:disabled) { cursor: default; }
+.promo-basic .aw-scope .aw-fields .aw-types input[type=checkbox]:indeterminate {
+  border-color: var(--promo-blue);
+  background: var(--promo-blue);
+}
+.promo-basic .aw-scope .aw-fields .aw-types input[type=checkbox]:indeterminate::after {
+  content: "";
+  position: absolute;
+  inset: 6px auto auto 3px;
+  width: 8px;
+  height: 2px;
+  border: 0;
+  border-radius: 0;
+  background: #fff;
+  transform: none;
+}
+.promo-basic .aw-scope .promo-row:has(#shareWagerMultiple, #bargainWagerMultiple, #fraWagerMultiple) input { max-width: 132px; }
+.promo-basic .aw-scope .ba-inline { display: flex; align-items: center; gap: 8px; }
+
+/* Keep both game selectors on one row; let the controls shrink with their container. */
+.promo-basic .aw-scope .aw-games {
+  display: grid;
+  grid-template-columns: minmax(0, calc(var(--promo-label) + 242px)) minmax(0, 336px);
+  gap: 12px 24px;
+  align-items: start;
+  min-width: 0;
+}
+.promo-basic .aw-scope .aw-games > .aw-game {
+  display: grid;
+  grid-template-columns: var(--promo-label) minmax(0, 230px);
+  gap: 4px 12px;
+  align-items: start;
+  min-width: 0;
+  min-height: 34px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: #30415b;
+  font: inherit;
+}
+.promo-basic .aw-scope .aw-games > .aw-game[data-aw-row=excluded] {
+  grid-template-columns: 94px minmax(0, 230px);
+}
+.promo-basic .aw-scope .aw-control { min-width: 0; }
+.promo-basic .aw-scope .aw-pick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  min-height: 34px;
+  height: auto;
+  margin: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--promo-border);
+  border-radius: 4px;
+  background: #fff;
+  font: inherit;
+  color: #53647c;
+  text-align: left;
+  cursor: pointer;
+}
+.promo-basic .aw-scope .aw-pick::after {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-bottom: 1px solid;
+  border-right: 1px solid;
+  transform: rotate(45deg);
+  color: #8091a8;
+}
+.promo-basic .aw-scope .aw-pick:hover:not(:disabled),
+.promo-basic .aw-scope .aw-pick[aria-expanded=true] { border-color: var(--promo-blue); }
+.promo-basic .aw-scope .aw-pick:disabled { background: #f6f8fb; color: #8797ac; cursor: default; }
+.promo-basic .aw-scope .aw-pick[aria-invalid=true] { border-color: #d95353; }
+.promo-basic .aw-scope .aw-chips:not(:empty) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.promo-basic .aw-scope .aw-chip {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  max-width: 100%;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: #edf4ff;
+  color: #295dbc;
+  font: 12px/18px "Microsoft YaHei",Arial,sans-serif;
+  overflow-wrap: anywhere;
+}
+.promo-basic .aw-scope .aw-chip > span { min-width: 0; }
+.promo-basic .aw-scope .aw-chip.aw-bad { color: #ad4338; background: #fff0ee; }
+.promo-basic .aw-scope button.aw-remove {
+  flex: none;
+  min-width: 0;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0 -3px 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: 16px/18px Arial;
+  cursor: pointer;
+}
+.promo-basic .aw-scope :is(.aw-exempt, .aw-error) {
+  margin: 0 0 0 calc(var(--promo-label) + 12px);
+  color: #61758b;
+  font-size: 13px;
+}
+.promo-basic .aw-scope .aw-error { color: #c53a3a; }
+.promo-basic .aw-scope [hidden], .aw-dropdown[hidden], .aw-dropdown [hidden] { display: none !important; }
+
+/* The picker is attached to body so Axure scrolling containers cannot clip it. */
+.aw-dropdown {
+  position: fixed;
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-width: calc(100vw - 16px);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #d5dfed;
+  border-radius: 6px;
+  box-shadow: 0 8px 24px #132b5324;
+  color: #30415b;
+  background: #fff;
+  font: 13px/1.5 "Microsoft YaHei",Arial,sans-serif;
+  text-align: left;
+}
+.aw-dropdown, .aw-dropdown * { box-sizing: border-box; }
+.aw-dropdown .aw-search {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border-bottom: 1px solid #edf1f6;
+}
+.aw-dropdown input[type=search] {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: 32px;
+  margin: 0;
+  padding: 0 9px;
+  border: 1px solid #d5dfed;
+  border-radius: 4px;
+  background: #fff;
+  font: inherit;
+  color: inherit;
+}
+.aw-dropdown input[type=search]::placeholder { color: #92a1b7; }
+.aw-dropdown button.aw-clear {
+  flex: none;
+  min-height: 32px;
+  margin: 0;
+  padding: 0 5px;
+  border: 0;
+  background: transparent;
+  color: #2f6fed;
+  font: inherit;
+  cursor: pointer;
+}
+.aw-dropdown button.aw-clear:disabled { color: #9aa8bb; cursor: default; }
+.aw-dropdown :focus-visible { outline: 2px solid #c5dcff; outline-offset: 1px; }
+.aw-dropdown .aw-results {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 340px;
+  padding: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.aw-dropdown .aw-results > p { margin: 18px 8px; text-align: center; color: #75849a; }
+.aw-dropdown .aw-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 8px;
+  margin: 0;
+  border-radius: 3px;
+  color: #30415b;
+  font: inherit;
+  cursor: pointer;
+}
+.aw-dropdown .aw-option > span { min-width: 0; overflow-wrap: anywhere; }
+.aw-dropdown .aw-option:hover, .aw-dropdown .aw-option:has(:checked) { background: #f3f7ff; }
+.aw-dropdown .aw-option:has(:disabled) { color: #8797ac; background: #fafbfc; cursor: default; }
+.aw-dropdown .aw-option input[type=checkbox] {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #bfccdd;
+  border-radius: 3px;
+  background: #fff;
+  box-shadow: none;
+  cursor: inherit;
+}
+.aw-dropdown .aw-option input[type=checkbox]::before,
+.aw-dropdown .aw-option input[type=checkbox]::after { content: none; }
+.aw-dropdown .aw-option input[type=checkbox]:checked { border-color: #2f6fed; background: #2f6fed; }
+.aw-dropdown .aw-option input[type=checkbox]:checked::after {
+  content: "";
+  position: absolute;
+  inset: 2px auto auto 5px;
+  width: 4px;
+  height: 8px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.aw-dropdown .aw-option small { display: block; color: #73839b; font-size: 12px; overflow-wrap: anywhere; }
+
+@media (max-width: 860px) {
+  .promo-basic .aw-scope .aw-games { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 18px; }
+  .promo-basic .aw-scope .aw-games > .aw-game,
+  .promo-basic .aw-scope .aw-games > .aw-game[data-aw-row=excluded] { grid-template-columns: minmax(0, 1fr); }
+  .promo-basic .aw-scope .aw-games > .aw-game > * { grid-column: 1; }
+  .promo-basic .aw-scope .aw-games > .aw-game > :first-child { padding-top: 0; }
+}
+@media (max-width: 680px) {
+  body #base .promo-basic .aw-scope .aw-fields > .aw-types { grid-template-columns: minmax(0, 1fr); }
+  .promo-basic .aw-scope .aw-types .promo-options { gap: 6px 14px; }
+  .promo-basic .aw-scope :is(.aw-exempt, .aw-error) { margin-left: 0; }
+  .promo-basic .aw-scope .aw-games { gap: 12px; }
+}

@@ -7,7 +7,6 @@
   var NEW_USER_GIFT_TYPE = "新客礼包";
   var DEFAULT_ID = "welcome-tiered-first-charge";
   var NEW_USER_GIFT_DEFAULT_ID = "new-user-gift-cycle-reset";
-  var GAME_TYPES = ["小游戏", "彩票", "电子", "棋牌", "捕鱼", "视讯", "体育"];
   var SUPPORTED_LOCALES = [
     { value: "en", label: "English" },
     { value: "pt", label: "Português" },
@@ -79,7 +78,6 @@
       registrationCountdown: { enabled: true, days: 1, hours: 0 },
       sort: "0",
       enabled: true,
-      gameTypes: GAME_TYPES.slice(),
       participation: { mode: "all", vipLevels: [] },
       userTagRestriction: { mode: "unlimited", tags: [] },
       participationApps: ["ios", "android", "pc"],
@@ -413,7 +411,6 @@
     if (["registration", "daily", "cycle"].indexOf(record.packageMode) < 0) { record.packageMode = activityType === NEW_USER_GIFT_TYPE ? "cycle" : "registration"; }
     if (["daily", "weekly", "monthly"].indexOf(record.resetCycle) < 0) { record.resetCycle = "weekly"; }
     if (!record.participation || typeof record.participation !== "object") { record.participation = { mode: "all", vipLevels: [] }; }
-    if (!Array.isArray(record.gameTypes)) { record.gameTypes = GAME_TYPES.slice(); }
     if (!Array.isArray(record.participationApps)) { record.participationApps = ["ios", "android", "pc"]; }
     if (!record.userTagRestriction || typeof record.userTagRestriction !== "object") { record.userTagRestriction = { mode: "unlimited", tags: [] }; }
     if (!Array.isArray(record.userTagRestriction.tags)) { record.userTagRestriction.tags = Array.isArray(record.userTagRestriction.tagIds) ? record.userTagRestriction.tagIds : []; }
@@ -447,7 +444,7 @@
     setRadioValue("firstRechargePackageMode", record.packageMode === "cycle" ? "registration" : record.packageMode);
     byId("firstRechargeLimitHours").value = String(record.timeLimitHours || 24);
     byId("firstRechargeResetCycle").value = record.resetCycle || "weekly";
-    all('[data-fr-game]').forEach(function (input) { input.checked = record.gameTypes.indexOf(input.getAttribute("data-fr-game")) >= 0; });
+    window.ActivityWager.restore("fr", record, record.gameTypes == null ? record.wagerGames : record.gameTypes, readOnly);
     window.ActivityVip.restore('firstRecharge', record.participation);
     restrictionModes.tags = ["unlimited", "exclude", "include"].indexOf(record.userTagRestriction.mode) >= 0 ? record.userTagRestriction.mode : "unlimited";
     setRadioValue("firstRechargeTagMode", restrictionModes.tags);
@@ -492,7 +489,6 @@
     var mode = radioValue("firstRechargePackageMode", "registration");
     var timeLimitHours = byId("firstRechargeLimitHours").value;
     var appType = byId("firstRechargeAppType").value;
-    var gameTypes = checkedValues('[data-fr-game]:checked', "data-fr-game");
     var hours = Number(timeLimitHours);
     record.id = editId || (isNewUserGift ? "new-user-gift-" + Date.now() : DEFAULT_ID);
     record.template = activityType;
@@ -508,8 +504,9 @@
     record.registrationCountdown = { enabled: !isNewUserGift && mode === "registration", days: mode === "registration" ? Math.floor(hours / 24) : 0, hours: mode === "registration" ? hours % 24 : 0 };
     record.sort = byId("firstRechargeSort").value;
     record.enabled = radioValue("firstRechargeStatus", "enabled") === "enabled";
-    record.gameTypes = gameTypes;
-    record.wagerGames = gameTypes;
+    record.wagerScope = window.ActivityWager.read("fr");
+    delete record.gameTypes;
+    delete record.wagerGames;
     record.participation = window.ActivityVip.read('firstRecharge');
     delete record.agentRestriction;
     record.userTagRestriction = { mode: restrictionModes.tags, tags: selection.tags.slice() };
@@ -561,7 +558,8 @@
     } else if (["registration", "daily"].indexOf(record.packageMode) < 0 || (record.packageMode === "registration" && (!/^\d+$/.test(String(record.timeLimitHours)) || !Number.isSafeInteger(Number(record.timeLimitHours)) || Number(record.timeLimitHours) < 1))) {
       return { message: "礼包限时时长须为大于 0 的整数小时。", control: byId("firstRechargeLimitHours") };
     }
-    if (!record.gameTypes.length) { return { message: "至少选择一种打码适用游戏类型。", control: document.querySelector('[data-fr-game]') }; }
+    var wagerError = window.ActivityWager.error("fr");
+    if (wagerError) { return { message: wagerError, control: window.ActivityWager.control("fr") }; }
     if (window.ActivityVip.invalid(record.participation)) { return { message: window.ActivityVip.message, control: byId('firstRechargeVip0') }; }
     if (record.userTagRestriction.mode !== "unlimited" && !record.userTagRestriction.tags.length) { return { message: "选择标签限制后至少选择一个用户标签。", control: byId("firstRechargeTagsTrigger") }; }
     if (!record.participationApps.length) { return { message: "至少保留一个可参与活动的 APP 端。", control: document.querySelector('[data-fr-app]') }; }
@@ -605,11 +603,18 @@
     window.location.href = "优惠活动列表.html";
   }
   function goBack() { window.location.href = "优惠活动列表.html"; }
+  var wagerDrafts = {};
+  var wagerTemplate = '';
   function syncTemplate() {
     var selectedType = templateSelect && templateSelect.value;
     var active = selectedType === ACTIVITY_TYPE || selectedType === NEW_USER_GIFT_TYPE;
     var isNewUserGift = selectedType === NEW_USER_GIFT_TYPE;
     if (active && !editId) {
+      if (wagerTemplate && wagerTemplate !== selectedType) {
+        wagerDrafts[wagerTemplate] = { wagerScope: window.ActivityWager.read('fr') };
+        window.ActivityWager.restore('fr', wagerDrafts[selectedType], null, readOnly);
+      }
+      wagerTemplate = selectedType;
       if (byId("firstRechargeName").value === "首充礼包" || byId("firstRechargeName").value === "新客礼包") { byId("firstRechargeName").value = isNewUserGift ? NEW_USER_GIFT_TYPE : "首充礼包"; }
       if (byId("firstRechargeTitle").value === "首充礼包" || byId("firstRechargeTitle").value === "新客礼包") { byId("firstRechargeTitle").value = isNewUserGift ? NEW_USER_GIFT_TYPE : "首充礼包"; }
     }
@@ -649,7 +654,7 @@
     byId("firstRechargeResetCycle").addEventListener("change", function () { showError(""); });
     all('input[name="firstRechargePackageMode"]').forEach(function (input) { input.addEventListener("change", syncPackageMode); });
     all('input[name="firstRechargeTagMode"]').forEach(function (input) { input.addEventListener("change", syncRestrictionFields); });
-    all('[data-fr-app], [data-fr-game]').forEach(function (input) { input.addEventListener("change", function () { showError(""); }); });
+    all('[data-fr-app]').forEach(function (input) { input.addEventListener("change", function () { showError(""); }); });
     ["tags"].forEach(function (kind) {
       var suffix = "Tags";
       byId("firstRecharge" + suffix + "Trigger").addEventListener("click", function () { openSelection(kind); });

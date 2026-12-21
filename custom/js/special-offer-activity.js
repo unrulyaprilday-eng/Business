@@ -9,15 +9,6 @@
     weekly: { label: '周礼包', duration: '7', unit: 'days', comboPrice: '540', paid: ['120', '200', '280'], bonus: ['80', '120', '160'], wager: ['3', '3', '3'] },
     monthly: { label: '月礼包', duration: '30', unit: 'days', comboPrice: '1080', paid: ['240', '400', '560'], bonus: ['160', '240', '320'], wager: ['3', '3', '3'] }
   };
-  var GAME_OPTIONS = [
-    { id: 'slot-games', name: '老虎机' },
-    { id: 'live-games', name: '真人游戏' },
-    { id: 'chess-games', name: '棋牌' },
-    { id: 'fishing-games', name: '捕鱼' },
-    { id: 'sports-games', name: '体育' },
-    { id: 'lottery-games', name: '彩票' },
-    { id: 'blockchain-games', name: '区块链' }
-  ];
   var SUPPORTED_LOCALES = [
     { value: 'en', label: 'English' },
     { value: 'pt', label: 'Português' },
@@ -28,8 +19,8 @@
   var original = null;
   var draftActivityId = '';
   var invalidEdit = false;
-  var selection = { tags: [], games: ['slot-games', 'live-games'] };
-  var selectionCatalog = { tags: [], games: GAME_OPTIONS.slice() };
+  var selection = { tags: [] };
+  var selectionCatalog = { tags: [] };
   var restrictionModes = { tags: 'unlimited' };
   var activeLocale = 'en';
   var languageDrafts = Object.create(null);
@@ -300,7 +291,8 @@
     }
     if (!record.localizedContent.en.title.trim()) { return { message: '请填写 English 活动说明标题。', target: byId('specialPackDescriptionHeading') }; }
     if (!record.localizedContent.en.body.trim()) { return { message: '请填写 English 活动说明正文。', target: byId('specialPackDescriptionBody') }; }
-    if (!record.wagerGames.length) { return { message: '至少选择一个打码适用游戏。', target: byId('specialPackGamesTrigger') }; }
+    var wagerError = window.ActivityWager.error('sp');
+    if (wagerError) { return { message: wagerError, target: window.ActivityWager.control('sp') }; }
     for (var i = 0; i < CYCLES.length; i++) {
       var key = CYCLES[i], cycle = record.cycles[key], meta = CYCLE_META[key];
       var duration = String(cycle.duration).trim();
@@ -340,6 +332,7 @@
     var status = document.querySelector('input[name="specialPackStatus"]:checked');
     var selectedApps = all('[data-sp-app]').filter(function (input) { return input.checked; }).map(function (input) { return input.getAttribute('data-sp-app'); });
     var appType = byId('specialPackAppType').value;
+    var wagerScope = window.ActivityWager.read('sp');
     var record = Object.assign({}, original || {}, {
       id: original ? original.id : activityId,
       activityId: activityId,
@@ -353,7 +346,7 @@
       sameDeviceLimit: byId('specialPackDeviceEnabled').checked ? byId('specialPackSameDeviceLimit').value.trim() : 0,
       appTypes: appType ? [appType] : [],
       localizedContent: localizedContent,
-      wagerGames: selection.games.slice(),
+      wagerScope: wagerScope,
       cycles: JSON.parse(JSON.stringify(cycles)),
       description: {
         title: englishContent.title.trim(),
@@ -362,7 +355,7 @@
       title: englishContent.title.trim(),
       sort: byId('specialPackSort').value.trim()
     });
-    ['agentRestriction', 'name', 'startTime', 'endTime', 'endTimeFallback', 'longTerm', 'wagerMultiple', 'rewardTarget', 'currency', 'appType',
+    ['wagerGames', 'agentRestriction', 'name', 'startTime', 'endTime', 'endTimeFallback', 'longTerm', 'wagerMultiple', 'rewardTarget', 'currency', 'appType',
       'sameIpOnce', 'sameWithdrawalAccountOnce', 'bannerImage', 'detailImage', 'descriptionHtml'].forEach(function (key) { delete record[key]; });
     return record;
   }
@@ -473,7 +466,7 @@
     return option ? option.name : String(id) + '（当前不可用）';
   }
   function selectionIds(kind) {
-    var prefix = kind === 'tags' ? 'specialPackTags' : 'specialPackGames';
+    var prefix = 'specialPackTags';
     return { field: prefix + 'Field', trigger: prefix + 'Trigger', summary: prefix + 'Summary', dropdown: prefix + 'Dropdown', search: prefix + 'Search', options: prefix + 'Options' };
   }
   function renderSelection(kind) {
@@ -502,7 +495,7 @@
     var ids = selectionIds(kind);
     var names = selection[kind].map(function (id) { return selectionLabel(kind, id); });
     var summary = byId(ids.summary), trigger = byId(ids.trigger);
-    var placeholder = kind === 'tags' ? '请选择用户标签' : '请选择游戏';
+    var placeholder = '请选择用户标签';
     summary.textContent = !names.length ? placeholder : names.length <= 2 ? names.join('、') : names.slice(0, 2).join('、') + ' 等 ' + names.length + ' 项';
     trigger.setAttribute('aria-label', names.length ? '已选择 ' + names.length + ' 项：' + names.join('、') : summary.textContent);
   }
@@ -529,7 +522,7 @@
   }
   function setField(id, value) { byId(id).value = value == null ? '' : String(value); }
   function loadActivity() {
-    if (!editId) { return; }
+    if (!editId) { window.ActivityWager.restore('sp', null, null, false); return; }
     try { original = getRecords().find(function (record) { return record.id === editId; }); }
     catch (error) { invalidEdit = true; fail('活动配置读取失败，请返回活动列表后重试。'); return; }
     if (!original) { invalidEdit = true; fail('该活动不存在，请返回活动列表后重新打开。'); return; }
@@ -548,7 +541,7 @@
     if (byId('specialPackDeviceEnabled').checked) { setField('specialPackSameDeviceLimit', original.sameDeviceLimit); }
     var appType = original.appType || (Array.isArray(original.appTypes) ? original.appTypes[0] : '') || '';
     window.ActivityAppTypes.populateSelect(byId('specialPackAppType'), appType);
-    selection.games = Array.isArray(original.wagerGames) ? original.wagerGames.map(String) : ['slot-games', 'live-games'];
+    window.ActivityWager.restore('sp', original, original.wagerGames, false);
     cycles = normalizeCycles(original);
   }
   function prepareSelectionCatalog() {
@@ -558,7 +551,7 @@
     selectionCatalog.tags = Array.isArray(tags) ? tags.filter(function (tag) {
       return tag && typeof tag.id === 'string' && typeof tag.name === 'string' && tag.enabled !== false;
     }).map(function (tag) { return { id: String(tag.id), name: tag.name }; }) : [];
-    ['tags', 'games'].forEach(function (kind) { updateSelectionSummary(kind); renderSelection(kind); });
+    ['tags'].forEach(function (kind) { updateSelectionSummary(kind); renderSelection(kind); });
   }
   function resetTierDraft(key) {
     ['paid', 'bonus', 'wagerMultiple'].forEach(function (field) {
@@ -613,7 +606,7 @@
     device.addEventListener('change', syncDevice);
     syncDevice();
     bindLocaleContent();
-    ['tags', 'games'].forEach(function (kind) {
+    ['tags'].forEach(function (kind) {
       var ids = selectionIds(kind), trigger = byId(ids.trigger);
       trigger.addEventListener('click', function () { openSelection(kind); });
       byId(ids.search).addEventListener('input', function () { renderSelection(kind); });
@@ -672,10 +665,10 @@
       }
     });
     document.addEventListener('click', function (event) {
-      if (!event.target.closest('.sp-multiselect')) { ['tags', 'games'].forEach(closeSelection); }
+      if (!event.target.closest('.sp-multiselect')) { ['tags'].forEach(closeSelection); }
     });
     document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape') { ['tags', 'games'].forEach(closeSelection); }
+      if (event.key === 'Escape') { ['tags'].forEach(closeSelection); }
     });
     ['u4', 'u5', 'u1'].forEach(function (id, index) {
       var control = byId(id); if (!control) { return; }

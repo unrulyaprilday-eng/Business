@@ -10,7 +10,6 @@
     { id: "x", label: "X / Twitter" },
     { id: "line", label: "LINE" }
   ];
-  var GAME_LABELS = { casual: "休闲", slots: "老虎机", sports: "体育" };
   var IMAGE_OPTIONS = [
     { key: "sample-join", label: "Join us 分享卡片", title: "JOIN & WIN", copy: "Invite friends · Get rewards", action: "SHARE NOW" },
     { key: "sample-rewards", label: "好友奖励卡片", title: "SHARE & EARN", copy: "Invite friends and earn rewards", action: "INVITE NOW" },
@@ -21,6 +20,7 @@
     campaignName: "Join us（India）",
     title: "Join us",
     turnoverGames: [],
+    wagerScope: null,
     activityEnabled: true,
     startAt: "",
     endAt: "",
@@ -181,7 +181,8 @@
       next.channels[channel.id] = Boolean(input && input.checked);
     });
     next.apps = pageAll("[data-ju-app]:checked").map(function (input) { return input.getAttribute("data-ju-app"); });
-    next.turnoverGames = pageAll("[data-ju-game]:checked").map(function (input) { return input.value; });
+    next.wagerScope = window.ActivityWager.read('ju');
+    delete next.turnoverGames;
     next.tagMode = getRadioValue("juTagMode", "unlimited");
     next.participation = window.ActivityVip.read('ju');
     next.tagIds = currentPickerValues("tags");
@@ -250,12 +251,8 @@
 
   function updatePickerSummary(kind) {
     var target = pageQuery('[data-ju-picker-summary="' + kind + '"]');
-    var values = kind === "games" ? pageAll("[data-ju-game]:checked").map(function (input) { return input.value; }) : currentPickerValues(kind);
+    var values = currentPickerValues(kind);
     if (!target) { return; }
-    if (kind === "games") {
-      target.textContent = values.length ? values.map(function (value) { return GAME_LABELS[value] || value; }).join("、") : "请选择游戏类型";
-      return;
-    }
     var labels = values.map(function (id) { return getCatalogLabel(kind, id); });
     target.textContent = labels.length ? (labels.length <= 2 ? labels.join("、") : labels.slice(0, 2).join("、") + " 等 " + labels.length + " 项") : ("请选择限制标签");
   }
@@ -301,6 +298,7 @@
   }
 
   function setEditableControls(enabled) {
+    window.ActivityWager.setReadOnly('ju', !enabled);
     pageAll("[data-ju-editable]").forEach(function (control) {
       if (control.getAttribute("data-ju-field") === "sameDeviceLimit") { control.disabled = !enabled || !state.sameDeviceEnabled; return; }
       if (control.getAttribute("data-ju-field") === "startAt" || control.getAttribute("data-ju-field") === "endAt") { control.disabled = !enabled || Boolean(state.longTerm); return; }
@@ -335,7 +333,6 @@
       var status = input.parentNode.querySelector("em");
       if (status) { status.textContent = input.checked ? "已启用" : "已停用"; }
     });
-    updatePickerSummary("games");
   }
 
   function applyState(next) {
@@ -349,7 +346,7 @@
     });
     pageAll("[data-ju-channel]").forEach(function (input) { input.checked = Boolean(state.channels[input.getAttribute("data-ju-channel")]); });
     pageAll("[data-ju-app]").forEach(function (input) { input.checked = state.apps.indexOf(input.getAttribute("data-ju-app")) >= 0; });
-    pageAll("[data-ju-game]").forEach(function (input) { input.checked = state.turnoverGames.indexOf(input.value) >= 0; });
+    window.ActivityWager.restore('ju', state, state.turnoverGames, true);
     var activitySwitch = pageQuery('[data-ju-switch="activityEnabled"]');
     var deviceSwitch = pageQuery('[data-ju-switch="sameDeviceEnabled"]');
     activitySwitch.setAttribute("aria-checked", String(Boolean(state.activityEnabled)));
@@ -469,7 +466,8 @@
     if (!next.longTerm && !next.startAt) { addError(errors, '[data-ju-field="startAt"]', "请设置活动开始时间，或选择长期有效。"); }
     if (!next.longTerm && !next.endAt) { addError(errors, '[data-ju-field="endAt"]', "请设置活动结束时间，或选择长期有效。"); }
     if (!next.longTerm && next.startAt && next.endAt && new Date(next.startAt).getTime() > new Date(next.endAt).getTime()) { addError(errors, '[data-ju-field="endAt"]', "活动结束时间不能早于开始时间。"); }
-    if (!next.turnoverGames.length) { addError(errors, '[data-ju-picker-trigger="games"]', "请选择至少一种打码适用游戏类型。"); }
+    var wagerError = window.ActivityWager.error('ju');
+    if (wagerError) { addError(errors, null, wagerError); }
     if (!CHANNELS.some(function (channel) { return next.channels[channel.id]; })) { addError(errors, '[data-ju-channel="whatsapp"]', "请至少启用一个分享渠道。"); }
     if (!next.apps.length) { addError(errors, '[data-ju-app="iOS"]', "请至少保留一个可参与活动的 APP 端。"); }
     if (next.tagMode !== "unlimited" && !next.tagIds.length) { addError(errors, '[data-ju-picker-trigger="tags"]', "用户标签限制模式下至少选择一个标签。"); }
@@ -576,14 +574,14 @@
     var trigger = pageQuery('[data-ju-picker-trigger="' + kind + '"]');
     if (!panel || !trigger || trigger.disabled) { return; }
     var opening = panel.hidden;
-    ["tags", "games"].forEach(function (other) {
+    ["tags"].forEach(function (other) {
       var otherPanel = pageQuery('[data-ju-picker-panel="' + other + '"]');
       var otherTrigger = pageQuery('[data-ju-picker-trigger="' + other + '"]');
       if (otherPanel) { otherPanel.hidden = other !== kind || !opening; }
       if (otherTrigger) { otherTrigger.setAttribute("aria-expanded", String(other === kind && opening)); }
     });
     if (kind === "tags") { renderPickerOptions(kind); }
-    if (opening && kind !== "games") {
+    if (opening) {
       var search = pageQuery('[data-ju-picker-search="' + kind + '"]');
       if (search) { search.focus(); }
     }
@@ -642,7 +640,11 @@
       var action = target.closest ? target.closest("[data-ju-action]") : null;
       if (action) {
         var name = action.getAttribute("data-ju-action");
-        if (name === "edit") { state = collectState(); setEditing(true); }
+        if (name === "edit") {
+          state = collectState();
+          window.ActivityWager.restore('ju', state, state.turnoverGames, false);
+          setEditing(true);
+        }
         else if (name === "save") { saveAll(); }
         else if (name === "cancel") { cancelEdit(); }
         else if (name === "add-group") { addGroup(); }
@@ -657,7 +659,6 @@
           closeModals();
         }
         else if (name === "confirm-image") { replaceGroup(activeGroupIndex, "imageKey", pendingImageKey); closeModals(); }
-        else if (name === "close-game-picker") { openPicker("games"); }
       }
       var switchButton = target.closest ? target.closest("[data-ju-switch]") : null;
       if (switchButton) { toggleSwitch(switchButton.getAttribute("data-ju-switch")); }
@@ -682,7 +683,6 @@
         collectPickerState();
         updatePickerSummary(target.getAttribute("data-ju-picker-option"));
       }
-      if (target.matches && target.matches("[data-ju-game]")) { updatePickerSummary("games"); }
       if (target.matches && target.matches('input[name="juTagMode"]')) { syncRestrictionVisibility(); }
       if (target.matches && target.matches("[data-ju-field='longTerm']")) { state.longTerm = target.checked; syncConditionalFields(); }
       if (target.matches && (target.matches("[data-ju-app]") || target.matches("[data-ju-channel]"))) { updatePreview(); }
@@ -708,7 +708,7 @@
 
     document.addEventListener("click", function (event) {
       if (!page.contains(event.target)) { return; }
-      ["tags", "games"].forEach(function (kind) {
+      ["tags"].forEach(function (kind) {
         var panel = pageQuery('[data-ju-picker-panel="' + kind + '"]');
         var trigger = pageQuery('[data-ju-picker-trigger="' + kind + '"]');
         if (panel && !panel.hidden && !panel.contains(event.target) && trigger && !trigger.contains(event.target)) {

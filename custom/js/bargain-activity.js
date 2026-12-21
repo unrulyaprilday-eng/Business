@@ -18,9 +18,8 @@
   var pendingImages = new Map();
   var descriptionImageBusy = false;
   var descriptionImageVersion = 0;
-  var GAME_TYPES = ['电子', '棋牌', '捕鱼', '视讯', '体育', '彩票', '小游戏'];
-  var selectionCatalog = { tags: [], gameTypes: GAME_TYPES.map(function (type) { return [type, type]; }) };
-  var selectionValues = { tags: [], gameTypes: ['电子', '棋牌', '捕鱼'] };
+  var selectionCatalog = { tags: [] };
+  var selectionValues = { tags: [] };
   var TYPES = {
     depositCount: { label: '完成充值', kind: 'count', prefix: '累计完成充值 ', suffix: ' 次' },
     wagerCount: { label: '完成打码', kind: 'count', prefix: '累计有效投注 ', suffix: ' 次' },
@@ -80,13 +79,13 @@
     selectionCatalog.tags = Array.isArray(tags) ? tags.filter(function (tag) {
       return tag && typeof tag.id === 'string' && typeof tag.name === 'string' && tag.enabled !== false;
     }).map(function (tag) { return [String(tag.id), tag.name]; }) : [];
-    ['tags', 'gameTypes'].forEach(function (kind) {
+    ['tags'].forEach(function (kind) {
       selectionValues[kind] = selectionValues[kind].map(String);
     });
   }
   function selectionDefinition(kind) {
-    var prefix = kind === 'tags' ? 'bargainTags' : 'bargainGameTypes';
-    var placeholder = kind === 'tags' ? '请选择限制标签' : '请选择打码适用游戏类型';
+    var prefix = 'bargainTags';
+    var placeholder = '请选择限制标签';
     return {
       trigger: prefix + 'Trigger',
       summary: prefix + 'Summary',
@@ -182,7 +181,7 @@
     normalized.participationApps = Array.isArray(normalized.participationApps) ? normalized.participationApps : [];
     normalized.sameDeviceLimit = normalized.sameDeviceLimit == null ? 0 : normalized.sameDeviceLimit;
     normalized.appTypes = Array.isArray(normalized.appTypes) ? normalized.appTypes : parseList(normalized.appTypes || '');
-    normalized.wagerGameTypes = Array.isArray(normalized.wagerGameTypes) ? normalized.wagerGameTypes : ['电子', '棋牌', '捕鱼'];
+    normalized.wagerGameTypes = Array.isArray(normalized.wagerGameTypes) ? normalized.wagerGameTypes : [];
     normalized.rewardAmount = normalized.rewardAmount == null ? '100' : normalized.rewardAmount;
     normalized.wagerMultiple = normalized.wagerMultiple == null ? '1' : normalized.wagerMultiple;
     normalized.enabled = normalized.enabled !== false;
@@ -504,7 +503,13 @@
     if (!record.participationApps.length) { return '请至少选择一个参与端。'; }
     if (record.sameDeviceLimit !== 0 && !isInteger(record.sameDeviceLimit, 1)) { return '同设备参与人数上限须为正整数。'; }
     if (decimalHundredths(record.wagerMultiple, true) === null) { return '打码倍数须不小于 0，最多保留 2 位小数。'; }
-    if (Number(record.wagerMultiple) > 0 && !record.wagerGameTypes.length) { return '打码倍数大于 0 时，至少选择一种打码适用游戏类型。'; }
+    var wagerError = window.ActivityWager.error('ba');
+    if (wagerError) {
+      activateSection('basic', byId('bargainForm'));
+      var wagerControl = window.ActivityWager.control('ba');
+      if (wagerControl) { wagerControl.focus(); wagerControl.scrollIntoView({ block: 'center' }); }
+      return wagerError;
+    }
     var minPercent = decimalHundredths(record.initialPercentMin, true), maxPercent = decimalHundredths(record.initialPercentMax, true);
     if (minPercent === null || maxPercent === null || minPercent >= 10000 || maxPercent >= 10000 || minPercent > maxPercent) { return '初始百分比须在 0 至 99.99 之间，且最小值不能大于最大值。'; }
     var initial = initialCutsFor(record.initialTasks);
@@ -736,6 +741,7 @@
   function collectRecord() {
     rememberLocale();
     var englishContent = localeDraft('en');
+    var wagerScope = window.ActivityWager.read('ba');
     return {
       id: editId || uid(),
       template: '砍一刀',
@@ -753,7 +759,7 @@
       sameDeviceLimit: byId('bargainDeviceEnabled').checked ? byId('bargainSameDeviceLimit').value : 0,
       appTypes: selectedAppTypes(),
       wagerMultiple: byId('bargainWagerMultiple').value,
-      wagerGameTypes: selectionValues.gameTypes.slice(),
+      wagerScope: wagerScope,
       rewardAmount: byId('bargainRewardAmount').value,
       initialPercentMin: byId('bargainInitialPercentMin').value,
       initialPercentMax: byId('bargainInitialPercentMax').value,
@@ -807,7 +813,7 @@
     byId(id).value = value == null ? '' : String(value);
   }
   function loadActivity() {
-    if (!editId) { return false; }
+    if (!editId) { window.ActivityWager.restore('ba', null, null, isReadOnly); return false; }
     var original;
     try { original = getRecords().find(function (record) { return record.id === editId; }); }
     catch (error) { invalidEdit = true; return fail('本地活动数据读取失败，请返回活动列表后重试。'); }
@@ -832,7 +838,7 @@
     } else {
       window.ActivityAppTypes.populateSelect(appType, original.appTypes[0] || '');
     }
-    setSelectionValues('gameTypes', original.wagerGameTypes || []);
+    window.ActivityWager.restore('ba', original, original.wagerGameTypes, isReadOnly);
     setFieldValue('bargainWagerMultiple', original.wagerMultiple);
     setFieldValue('bargainRewardAmount', original.rewardAmount);
     setFieldValue('bargainInitialPercentMin', original.initialPercentMin);
@@ -855,6 +861,7 @@
     return true;
   }
   function applyMode() {
+    window.ActivityWager.setReadOnly('ba', isReadOnly);
     var title = isReadOnly ? '查看活动' : editId ? '编辑活动' : '新增活动';
     var save = byId('u4');
     var cancel = byId('u5');
@@ -886,7 +893,7 @@
     function syncDevice() { byId('bargainDeviceField').hidden = !device.checked; }
     device.addEventListener('change', syncDevice);
     syncDevice();
-    ['tags', 'gameTypes'].forEach(function (kind) {
+    ['tags'].forEach(function (kind) {
       syncSelectionSummary(kind);
       renderSelectionOptions(kind, '');
     });
@@ -894,6 +901,13 @@
     syncRestrictionFields();
     renderTasks();
     applyMode();
+    function syncWagerExemption() {
+      var multiple = decimalHundredths(byId('bargainWagerMultiple').value, true);
+      window.ActivityWager.setExempt('ba', multiple === 0);
+    }
+    byId('bargainWagerMultiple').addEventListener('input', syncWagerExemption);
+    byId('bargainWagerMultiple').addEventListener('change', syncWagerExemption);
+    syncWagerExemption();
     bindActivityImage();
     bindDescriptionImage(form);
     activateSection('basic', form);

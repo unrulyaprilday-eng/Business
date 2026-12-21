@@ -11,6 +11,8 @@ assert(html.includes('系统生成，不可修改'), 'activity ID explains its r
 assert(!html.includes('specialPackRestrictionTitle'), 'audience restrictions belong to the basic configuration section');
 assert(html.includes('custom/css/special-offer-activity.css'));
 assert(html.includes('custom/js/special-offer-activity.js'));
+assert(html.includes('data-wager-scope="sp"'), 'shared wagering scope belongs to the basic configuration');
+assert(!html.includes('id="specialPackGamesTrigger"'), 'the former game type selector is removed');
 assert(html.includes('包含模式命中任一标签即可参与；排除模式命中任一标签不可参与。'));
 assert(html.includes('id="specialPackDeviceEnabled" type="checkbox" role="switch"'));
 assert(html.includes('data-sp-locale-tab="en"') && html.includes('data-sp-locale-tab="pt"') && html.includes('data-sp-locale-tab="es"'));
@@ -122,6 +124,20 @@ function makeDom(htmlText, initialRecords = [], search = '') {
   }
   const form = nodes.specialPackForm; form.setAttribute('data-sp-bound', 'false');
   const window = { location: { search, href: '' }, localStorage: new Map(), MemberTagStore: { getTags() { return [{ id: 'tag-new', name: '新注册', enabled: true }, { id: 'tag-return', name: '回访用户', enabled: true }]; } } };
+  // Only stub the view; use the shared migration and validation against the real game catalog.
+  const env = { addEventListener() {}, localStorage: { getItem: () => null } };
+  vm.runInNewContext(fs.readFileSync('custom/js/activity-wager.js', 'utf8'), { window: env, document });
+  const wagerControl = element("button");
+  let wagerScope;
+  window.ActivityWager = {
+    restore(key, record, legacyTypes) {
+      assert.equal(key, 'sp');
+      wagerScope = env.ActivityWager.fromRecord(record, legacyTypes);
+    },
+    read(key) { assert.equal(key, 'sp'); return JSON.parse(JSON.stringify(wagerScope)); },
+    error(key) { assert.equal(key, 'sp'); return env.ActivityWager.validate(wagerScope); },
+    control(key) { assert.equal(key, 'sp'); return wagerControl; }
+  };
   window.localStorage = {
     getItem(key) { return storage.has(key) ? storage.get(key) : null; },
     setItem(key, value) { if (failWrite) throw Error('quota'); storage.set(key, value); }
@@ -138,7 +154,9 @@ function makeDom(htmlText, initialRecords = [], search = '') {
   document.ready();
   function queryAttr(name, value) { return attributeNodes.find(node => node.getAttribute(name) === value); }
   function click(node) { form.dispatch('click', node); }
-  return { nodes, window, document, classNames, click, queryAttr, storage, setFailWrite(value) { failWrite = value; }, setSearch(value) { window.location.search = value; } };
+  return { nodes, window, document, classNames, click, queryAttr, storage, wagerControl,
+    setWagerScope(value) { wagerScope = env.ActivityWager.fromRecord({ wagerScope: value }); },
+    setFailWrite(value) { failWrite = value; }, setSearch(value) { window.location.search = value; } };
 }
 
 const test = makeDom(html);
@@ -173,6 +191,7 @@ assert.equal(test.nodes.specialPackChannelsField, undefined);
 assert.equal(test.nodes.specialPackDeviceField.hidden, true);
 assert.equal(api.collectRecord().sameDeviceLimit, 0);
 assert.equal(test.nodes.specialPackAppType.value, '', 'app type defaults to unlimited');
+assert.deepEqual(api.collectRecord().wagerScope, { mode: 'all', types: [], games: [], added: [], excluded: [] }, 'new activities default to all game types through the shared editor');
 assert.equal(test.queryAttr('data-sp-locale-tab', 'en').getAttribute('aria-selected'), 'true');
 assert.equal(test.nodes.specialPackDescriptionHeading.value, 'Special Offer Gift Packs');
 assert.deepEqual(test.document.querySelectorAll('[data-sp-app]').map(input => [input.getAttribute('data-sp-app'), input.checked]), [['ios', true], ['android', true], ['pc', true]]);
@@ -216,9 +235,9 @@ assert.equal(api.firstIssue(api.collectRecord(), []).message, '请选择用户�
 const tag = test.document.createElement('input'); tag.setAttribute('data-sp-option-kind', 'tags'); tag.value = 'tag-new'; tag.checked = true;
 test.nodes.specialPackForm.dispatch('change', tag);
 assert.equal(test.nodes.specialPackTagsSummary.textContent, '新注册');
-const game = test.document.createElement('input'); game.setAttribute('data-sp-option-kind', 'games'); game.value = 'slot-games'; game.checked = true;
-test.nodes.specialPackForm.dispatch('change', game);
-assert.equal(test.nodes.specialPackGamesSummary.textContent, '老虎机、真人游戏');
+const selectedWagerScope = { mode: 'types', types: ['slots'], games: [], added: ['60096'], excluded: ['wg_3032'] };
+test.setWagerScope(selectedWagerScope);
+assert.deepEqual(api.collectRecord().wagerScope, selectedWagerScope, 'shared editor scope is collected without using the removed selector');
 test.document.querySelectorAll('[data-sp-app]').forEach(input => { input.checked = false; });
 assert.equal(api.firstIssue(api.collectRecord(), []).message, '请至少选择一个参与端。');
 test.queryAttr('data-sp-app', 'ios').checked = true;
@@ -229,6 +248,12 @@ test.nodes.specialPackSameDeviceLimit.value = '0';
 assert.equal(api.firstIssue(api.collectRecord(), []).message, '同设备参与人数上限须为正整数。');
 test.nodes.specialPackSameDeviceLimit.value = '2';
 test.nodes.specialPackAppType.value = 'pwa';
+test.setWagerScope({ mode: 'types', types: [] });
+assert.equal(api.firstIssue(api.collectRecord(), []).message, '请选择游戏类型或附加打码游戏。');
+assert.equal(api.firstIssue(api.collectRecord(), []).target, test.wagerControl, 'range validation focuses the shared editor');
+test.setWagerScope({ mode: 'games', games: [] });
+assert.equal(api.firstIssue(api.collectRecord(), []).message, '请选择游戏类型或附加打码游戏。');
+test.setWagerScope(selectedWagerScope);
 
 test.nodes.specialPackDescriptionHeading.value = 'Special Offer English';
 test.nodes.specialPackDescriptionHeading.dispatch('input');
@@ -273,6 +298,7 @@ assert.equal(saved.activityId, saved.id);
 assert.match(saved.activityId, /^SO-\d+-[a-z0-9]+$/);
 assert.equal(saved.audience.tagIds[0], 'tag-new');
 assert.equal(saved.agentRestriction, undefined);
+assert.deepEqual(saved.wagerScope, selectedWagerScope, 'saving persists the complete wagering scope');
 assert.deepEqual(JSON.parse(JSON.stringify(saved.userTagRestriction)), { mode: 'include', tags: ['tag-new'] });
 assert.deepEqual(JSON.parse(JSON.stringify(saved.participationApps)), ['ios']);
 assert.equal(saved.sameDeviceLimit, 2);
@@ -288,11 +314,13 @@ for (const key of ['startTime', 'endTime', 'wagerMultiple', 'sameIpOnce', 'sameW
 const edit = makeDom(html, [saved], '?specialPackId=' + encodeURIComponent(saved.id));
 assert.equal(edit.nodes.specialPackActivityId.readOnly, true);
 assert.equal(edit.nodes.specialPackActivityId.value, saved.activityId, 'editing displays the existing activity ID');
+assert.deepEqual(edit.window.testApi.collectRecord().wagerScope, selectedWagerScope, 'editing restores types and special game lists from wagerScope');
 edit.nodes.specialPackForm.dispatch('submit', edit.nodes.specialPackForm);
 const edited = JSON.parse(edit.storage.get('promoSpecialPackActivities'))[0];
 assert.equal(edited.id, saved.id, 'editing preserves the system activity ID');
 assert.equal(edited.activityId, saved.activityId, 'editing preserves the displayed activity ID');
 assert.equal(edited.agentRestriction, undefined);
+assert.deepEqual(edited.wagerScope, selectedWagerScope, 'editing preserves the saved wagering scope');
 assert.deepEqual(JSON.parse(JSON.stringify(edited.userTagRestriction)), JSON.parse(JSON.stringify(saved.userTagRestriction)));
 assert.deepEqual(JSON.parse(JSON.stringify(edited.participationApps)), ['ios']);
 assert.equal(edited.sameDeviceLimit, 2);
@@ -307,6 +335,33 @@ assert.equal(migrated.id, saved.id, 'editing a legacy record preserves its inter
 assert.equal(migrated.activityId, saved.id, 'legacy records fall back to their internal ID for display');
 assert.equal(migrated.localizedContent.en.title, saved.description.title, 'legacy English text is migrated into localized content');
 
+const legacyWager = Object.assign({}, saved, { wagerGames: ['slot-games', 'live-games'] });
+delete legacyWager.wagerScope;
+const legacyWagerEdit = makeDom(html, [legacyWager], '?specialPackId=' + encodeURIComponent(saved.id));
+const legacyWagerScope = { mode: 'types', types: ['slots', 'live'], games: [], added: [], excluded: [] };
+assert.deepEqual(legacyWagerEdit.window.testApi.collectRecord().wagerScope, legacyWagerScope, 'legacy records retain their saved partial game types');
+legacyWagerEdit.nodes.specialPackForm.dispatch('submit', legacyWagerEdit.nodes.specialPackForm);
+assert.deepEqual(JSON.parse(legacyWagerEdit.storage.get('promoSpecialPackActivities'))[0].wagerScope, legacyWagerScope, 'saving migrates legacy partial types without broadening the scope');
+
+const noWager = Object.assign({}, saved);
+delete noWager.wagerScope;
+delete noWager.wagerGames;
+const noWagerEdit = makeDom(html, [noWager], '?specialPackId=' + encodeURIComponent(saved.id));
+assert.deepEqual(noWagerEdit.window.testApi.collectRecord().wagerScope, { mode: 'all', types: [], games: [], added: [], excluded: [] }, 'records without saved wagering data default to all types');
+
+for (const selectedScope of [
+  { mode: 'all', types: [], games: [], added: [], excluded: ['wg_3032'] },
+  { mode: 'games', types: [], games: ['wg_3031'], added: [], excluded: [] }
+]) {
+  const scopeRecord = Object.assign({}, saved, { wagerScope: selectedScope });
+  delete scopeRecord.wagerGames;
+  const scopeEdit = makeDom(html, [scopeRecord], '?specialPackId=' + encodeURIComponent(saved.id));
+  assert.deepEqual(scopeEdit.window.testApi.collectRecord().wagerScope, selectedScope, 'restoration only needs wagerScope for ' + selectedScope.mode);
+  scopeEdit.nodes.specialPackForm.dispatch('submit', scopeEdit.nodes.specialPackForm);
+  assert.equal(scopeEdit.window.location.href, '优惠活动列表.html?specialPackSaved=1');
+  assert.deepEqual(JSON.parse(scopeEdit.storage.get('promoSpecialPackActivities'))[0].wagerScope, selectedScope, 'save preserves ' + selectedScope.mode + ' range');
+}
+
 const failure = makeDom(html); failure.setFailWrite(true);
 for (const key of ['daily', 'weekly', 'monthly']) {
   const rows = failure.queryAttr('data-sp-rows', key); rows.children.splice(0);
@@ -317,4 +372,4 @@ for (const key of ['daily', 'weekly', 'monthly']) {
 failure.nodes.specialPackForm.dispatch('submit', failure.nodes.specialPackForm);
 assert.equal(failure.window.location.href, '');
 assert.match(failure.nodes.specialPackError.textContent, /当前配置已保留/);
-console.log('PASS: Special Offer calculations, activity restrictions, system-generated IDs, create/edit, and storage failure retention.');
+console.log('PASS: Special Offer calculations, activity restrictions, wagering scope create/edit/restore, system-generated IDs, and storage failure retention.');

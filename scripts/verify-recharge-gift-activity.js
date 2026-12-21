@@ -7,11 +7,18 @@ const list = String.fromCodePoint(0x4f18, 0x60e0, 0x6d3b, 0x52a8, 0x5217, 0x8868
 const html = fs.readFileSync(page + '.html', 'utf8');
 const source = fs.readFileSync('custom/js/recharge-gift-activity.js', 'utf8');
 const shared = fs.readFileSync('custom/js/recharge-activity-data.js', 'utf8');
+const wagerSource = fs.readFileSync('custom/js/activity-wager.js', 'utf8');
 const bonusSource = fs.readFileSync('custom/js/deposit-bonus-activity.js', 'utf8');
 const core = fs.readFileSync('custom/js/' + page + '.js', 'utf8');
 const listSource = fs.readFileSync('custom/js/' + list + '.js', 'utf8');
 const css = fs.readFileSync('custom/css/recharge-gift-activity.css', 'utf8');
 const key = 'promoRechargeGiftActivities';
+const allWager = { mode: 'all', types: [], games: [], added: [], excluded: [] };
+const typeWager = { mode: 'types', types: ['slots', 'sports'], games: [], added: ['60096'], excluded: ['wg_3025'] };
+const gameWager = { mode: 'games', types: [], games: ['60096', 'wg_3025'], added: [], excluded: [] };
+const copy = value => JSON.parse(JSON.stringify(value));
+const wagerHelpers = { addEventListener() {}, localStorage: { getItem: () => null } };
+vm.runInNewContext(wagerSource, { window: wagerHelpers, document: {} });
 
 // Validate actual tag nesting, especially the extra state in the Axure panel.
 const stack = [];
@@ -37,6 +44,12 @@ for (const match of source.matchAll(/byId\('([^']+)'\)/g)) assert(ids.has(match[
 assert(!/\?{3,}|\ufffd/.test(html + source + css + listSource), 'invalid text encoding');
 assert(css.includes('appearance: none') && css.includes('[hidden]'), 'scoped controls/hidden styles');
 assert(html.includes('custom/js/recharge-gift-activity.js') && html.includes('custom/css/recharge-gift-activity.css'));
+assert(html.includes('custom/js/activity-wager.js'));
+assert(html.indexOf('custom/js/activity-wager.js') < html.indexOf('custom/js/recharge-gift-activity.js'));
+for (const prefix of ['rg', 'db']) assert(html.includes('data-wager-scope="' + prefix + '"'));
+assert(!ids.has('rechargeGiftGameType') && !ids.has('depositBonusGameType'));
+assert(source.includes("window.ActivityWager.restore(bonus ? 'db' : 'rg', original"));
+assert(listSource.includes('window.ActivityWager.fromRecord(record, legacy)') && listSource.includes('window.ActivityWager.describe(scope)'));
 assert(core.includes('"每日累充": 8'));
 const panel = html.slice(html.indexOf('id="u6_state8"'), html.indexOf('id="u6_state9"'));
 assert.deepEqual([...panel.matchAll(/<h3>([^<]+)<\/h3>/g)].map(m => m[1]), ['基本配置', '活动配置', '奖金配置', '活动说明']);
@@ -78,6 +91,15 @@ function formHarness(search = '', initial = [], paymentRules) {
     localStorage: { getItem(name) { return name === key ? raw : null; }, setItem(name, next) {
       assert.equal(name, key); if (failWrite) throw new Error('quota'); raw = next;
     } } };
+  const wagerState = {};
+  window.ActivityWager = {
+    restore(prefix, record, legacy, readOnly) {
+      wagerState[prefix] = { scope: copy(wagerHelpers.ActivityWager.fromRecord(record, legacy)), readOnly: !!readOnly };
+    },
+    read(prefix) { assert(wagerState[prefix], 'scope must be restored before read'); return copy(wagerState[prefix].scope); },
+    error(prefix) { return wagerHelpers.ActivityWager.validate(wagerState[prefix].scope); },
+    control(prefix) { assert(wagerState[prefix]); return control(); }
+  };
   nodes.rechargeGiftName.value = 'Test recharge';
   nodes.rechargeGiftTitle.value = 'Test title';
   nodes.rechargeGiftStart.value = '2026-10-23T00:00';
@@ -111,15 +133,17 @@ function formHarness(search = '', initial = [], paymentRules) {
     createElement() { return { innerHTML: '', content: { textContent: '', querySelectorAll() { return []; } } }; } };
   vm.runInNewContext(fs.readFileSync('custom/js/activity-vip.js', 'utf8'), { window, document });
   const marker = "  return ready;";
-  const api = 'if (bonus) payments = {rules: () => window.rules, validate: () => ""}; window.testApi = {save, getRecords, syncForm, loadRecord, selection, setSelected, confirm() { onConfirm(); }};';
+  const api = 'if (bonus) payments = {rules: () => window.rules, validate: () => ""}; function restoreWager() { window.ActivityWager.restore(bonus ? "db" : "rg", original, original && original.turnoverGameType, readOnly || storageFailed); } restoreWager(); window.testApi = {save, getRecords, syncForm, loadRecord() { loadRecord(); restoreWager(); }, selection, setSelected, confirm() { onConfirm(); }};';
   vm.runInNewContext(shared + source.replace(marker, api + '\n' + marker).replace('  function init() {', '  createEditor(!!window.rules); function init() {'), { document, window, URLSearchParams });
   window.testApi.syncForm();
-  return { api: window.testApi, nodes, window, groups, records() { return JSON.parse(raw); },
+  return { api: window.testApi, nodes, window, groups, wagerState, records() { return JSON.parse(raw); },
     setRaw(next) { raw = next; }, failWrite() { failWrite = true; },
     save() { window.testApi.save({ preventDefault() {} }); },
     load() { window.testApi.loadRecord(); window.testApi.syncForm(); } };
 }
 const create = formHarness();
+assert.deepEqual(create.window.ActivityWager.read('rg'), allWager);
+create.window.ActivityWager.restore('rg', { wagerScope: typeWager }, null, false);
 create.nodes.rgVipOnly.checked = true;
 create.nodes.rgVip3.checked = create.nodes.rgVip8.checked = true;
 create.api.setSelected('rechargeGiftTag', 'exclude');
@@ -131,6 +155,8 @@ create.save();
 assert(create.nodes.rgModal.open && !create.records().length, 'confirmation must precede writes');
 create.api.confirm();
 const record = create.records()[0];
+assert.deepEqual(record.wagerScope, typeWager);
+assert(!('turnoverGameType' in record));
 assert.deepEqual(record.participation, { mode: 'vip', vipLevels: ['VIP3', 'VIP8'] });
 assert.deepEqual(record.userTagRestriction, { mode: 'exclude', tags: ['risk'] });
 assert(!('members' in record));
@@ -150,6 +176,8 @@ const editQuery = '?rechargeGiftId=' + record.id;
 const edit = formHarness(editQuery, [{ ...record, durationHours: '72' }]);
 edit.nodes.rechargeGiftDescription.innerHTML = '';
 edit.load();
+assert.deepEqual(edit.window.ActivityWager.read('rg'), typeWager);
+edit.window.ActivityWager.restore('rg', { wagerScope: gameWager }, null, false);
 assert(edit.nodes.rgVipOnly.checked && edit.nodes.rgVip3.checked && edit.nodes.rgVip8.checked);
 const legacyDaily = formHarness(editQuery, [{ ...record, participation: undefined, members: ['VIP1', '大R'] }]);
 legacyDaily.load();
@@ -165,6 +193,7 @@ assert.equal(edit.records().length, 1);
 assert(!('durationHours' in edit.records()[0]));
 assert.equal(edit.records()[0].enabled, false);
 assert.equal(edit.records()[0].rewardMode, 'amount');
+assert.deepEqual(edit.records()[0].wagerScope, gameWager);
 assert.deepEqual(edit.records()[0].amountTiers[1], { depositAmount: 250, giftAmount: 10, wagerMultiple: '1.125' });
 const legacy = formHarness(editQuery, [{ ...record, wagerMultiple: '3', amountTiers: [{ depositAmount: 100, giftAmount: 10 }] }]);
 legacy.load();
@@ -172,8 +201,9 @@ assert.equal(legacy.nodes.rechargeGiftAmountTiers.rows[0].querySelector('.rg-mul
 assert.equal(legacy.nodes.rechargeGiftAmountTiers.rows[1].querySelector('.rg-multiple').value, '');
 const view = formHarness(editQuery + '&mode=view', [record]);
 view.load(); view.save();
+assert.equal(view.wagerState.rg.readOnly, true);
 assert(view.nodes.rechargeGiftAmountSection.disabled && !view.nodes.rgModal.open);
-for (const invalid of ['time', 'description', 'intro', 'vip', 'tag', 'apps', 'duplicate', 'incomplete', 'quota']) {
+for (const invalid of ['time', 'description', 'intro', 'vip', 'tag', 'apps', 'duplicate', 'incomplete', 'quota', 'wager-types', 'wager-games']) {
   const state = formHarness();
   if (invalid === 'description') state.nodes.rechargeGiftDescription.innerText = ' ';
   if (invalid === 'intro') state.nodes.rgIntro.value = ' ';
@@ -181,6 +211,7 @@ for (const invalid of ['time', 'description', 'intro', 'vip', 'tag', 'apps', 'du
   if (invalid === 'vip') state.nodes.rgVipOnly.checked = true;
   if (invalid === 'tag') state.api.setSelected('rechargeGiftTag', 'include');
   if (invalid === 'apps') state.groups.rgApp.forEach(input => { input.checked = false; });
+  if (invalid.startsWith('wager-')) state.window.ActivityWager.restore('rg', { wagerScope: { ...allWager, mode: invalid.slice(6) } }, null, false);
   if (invalid === 'duplicate') state.nodes.rechargeGiftAmountTiers.rows[1] = amountTier(100, 10);
   if (invalid === 'incomplete') state.nodes.rechargeGiftAmountTiers.rows[1] = amountTier(200);
   state.save();
@@ -200,7 +231,8 @@ function render(initial) {
   const body = { rows, querySelectorAll() { return []; }, insertBefore(row) { rows.unshift(row); } };
   const document = { addEventListener() {}, getElementById() { return body; }, querySelector() {}, querySelectorAll() { return []; },
     createElement() { return { cells: [], attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, getAttribute(k) { return this.attrs[k]; } }; } };
-  const window = { localStorage: { getItem() { return raw; }, setItem(name, next) { assert.equal(name, key); raw = next; } } };
+  const window = { addEventListener() {}, localStorage: { getItem() { return raw; }, setItem(name, next) { assert.equal(name, key); raw = next; } } };
+  vm.runInNewContext(wagerSource, { document, window });
   vm.runInNewContext(shared + listSource.replace('  function renderRechargeGiftRows(', '  window.render = renderRechargeGiftRows; function renderRechargeGiftRows('), { document, window });
   window.render();
   return { rows, stored: JSON.parse(raw) };
@@ -215,22 +247,28 @@ assert.equal(upgraded.stored[0].template, '每日累充');
 assert.equal(upgraded.stored[1].template, '笔笔送');
 assert.equal(render(JSON.stringify(upgraded.stored.slice(0, 1))).stored.length, 1);
 const perPayment = formHarness('?template=笔笔送', [record], seeded.stored[1].paymentRules);
+assert.deepEqual(perPayment.window.ActivityWager.read('db'), allWager);
+perPayment.window.ActivityWager.restore('db', { wagerScope: gameWager }, null, false);
 perPayment.save();
 assert(perPayment.nodes.dbModal.open && perPayment.records().length === 1);
 perPayment.api.confirm();
 assert.deepEqual(perPayment.records()[0], record);
 const savedBonus = perPayment.records()[1];
+assert.deepEqual(savedBonus.wagerScope, gameWager);
 assert.equal(savedBonus.template, '笔笔送');
 assert.equal(savedBonus.depositMode, 'single');
 assert(!('amountTiers' in savedBonus || 'resetCycle' in savedBonus));
 assert.deepEqual(savedBonus.paymentRules, seeded.stored[1].paymentRules);
 const bonusEdit = formHarness('?depositBonusId=' + savedBonus.id, perPayment.records(), savedBonus.paymentRules);
 bonusEdit.load();
+assert.deepEqual(bonusEdit.window.ActivityWager.read('db'), gameWager);
+bonusEdit.window.ActivityWager.restore('db', { wagerScope: typeWager }, null, false);
 assert.equal(bonusEdit.nodes.depositBonusName.value, 'Per payment');
 bonusEdit.nodes.depositBonusName.value = 'Edited';
 bonusEdit.save();
 bonusEdit.api.confirm();
 assert.equal(bonusEdit.records()[1].name, 'Edited');
+assert.deepEqual(bonusEdit.records()[1].wagerScope, typeWager);
 assert.equal(bonusEdit.records().length, 2);
 const bonus = { localStorage: { getItem() { return JSON.stringify([{ id: 'old', rewardMode: 'ratio' }]); } } };
 vm.runInNewContext(shared + bonusSource.replace('  window.DepositBonusEditor =', '  Object.assign(window, {check: validateRule, legacy: legacyGroups, matchingRows, asRanges, setEnd, splitRange, removeRange, levelsFor}); window.DepositBonusEditor ='), { window: bonus });
@@ -298,8 +336,13 @@ method.groups[0].tiers[1].amount = 100;
 assert.match(bonus.check(method), /上一档/);
 assert.equal(render('[]').rows.length, 0, 'deleted demo must stay deleted');
 const saved = render(JSON.stringify([record]));
+assert(saved.rows[0].innerHTML.includes(wagerHelpers.ActivityWager.describe(typeWager)), 'actual list must render saved type scope');
+assert(render(JSON.stringify([{ ...record, wagerScope: gameWager }])).rows[0].innerHTML.includes(wagerHelpers.ActivityWager.describe(gameWager)), 'actual list must render saved game scope');
+const legacyScope = formHarness(editQuery, [{ ...record, wagerScope: undefined, turnoverGameType: 'sports-games' }]);
+legacyScope.load();
+assert.deepEqual(legacyScope.window.ActivityWager.read('rg'), { ...allWager, mode: 'types', types: ['sports'] });
 assert(saved.rows[0].innerHTML.includes('每日累充（Daily Recharge）'));
 assert(saved.rows[0].innerHTML.includes('长期有效'));
 assert(saved.rows[0].innerHTML.includes('6.125 倍'));
 assert.equal(saved.rows[0].attrs['data-recharge-gift-id'], record.id);
-console.log('PASS: daily tiers, save/edit/view, payment lookup, continuous VIP ranges, nested tiers, caps, migration and list.');
+console.log('PASS: daily tiers, save/edit/view, payment lookup, continuous VIP ranges, nested tiers, caps, migration, wager scope persistence/validation and actual list.');

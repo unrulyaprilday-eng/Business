@@ -120,18 +120,6 @@
 .dc-picker-trigger span:last-child { color: #8996a8; }
 .dc-note { margin: 10px 0 0; color: #667891; font-size: 12px; line-height: 1.65; }
 #dcDailyRule { margin-top: 0; }
-.dc-scope { max-width: 960px; margin-top: 16px; padding-top: 14px; border-top: 1px solid #e6ebf1; }
-.dc-scope h4, .dc-game-field > label { margin: 0; color: #30415b; font-size: 13px; font-weight: 600; }
-.dc-scope-base { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin: 6px 0 12px; color: #64748b; }
-.dc-scope-base strong { color: #30415b; font-weight: 400; }
-.dc-game-field { min-width: 0; }
-.dc-game-field p { margin: 4px 0 8px; color: #64748b; font-size: 12px; }
-.dc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.dc-chips:not(:empty) { margin-top: 8px; }
-.dc-chips button { max-width: 100%; padding: 3px 7px; border: 1px solid #dce6f6; border-radius: 4px; background: #f3f7ff; color: #375984; font: inherit; font-size: 12px; cursor: pointer; overflow-wrap: anywhere; }
-#dcExcludedList button { border-color: #dfe3ea; background: #f7f8fa; color: #526178; }
-.dc-chips button:hover span { color: #c94b45; }
-#dcScopeWarning { margin: 10px 0 0; }
 #dcError { position: sticky; top: 0; z-index: 3; }
 .dc-error { margin: 0 0 14px; padding: 8px 11px; border: 1px solid #f0c4c0; border-radius: 4px; background: #fff7f6; color: #ba3e36; font-size: 12px; }
 .dc-save-status { margin: 0 0 14px; padding: 8px 11px; border: 1px solid #c9dfd2; border-radius: 4px; background: #f3faf6; color: #287447; font-size: 12px; }

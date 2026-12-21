@@ -21,6 +21,7 @@
     <link href="custom/css/red-packet-activity.css" type="text/css" rel="stylesheet"/>
     <link href="custom/css/activity-basic.css" type="text/css" rel="stylesheet"/>
     <link href="custom/css/deposit-bonus-activity.css" type="text/css" rel="stylesheet"/>
+    <link href="custom/css/activity-wager.css" type="text/css" rel="stylesheet"/>
     <link href="https://demo.axureux.com/fontawesome/5.7.2/pro/css/all.min.css" type="text/css" rel="stylesheet" media="print" onload="this.media='all'"/>
     <script src="resources/scripts/jquery-3.7.1.min.js"></script>
     <script src="resources/scripts/axure/axQuery.js"></script>
@@ -135,7 +136,7 @@
                     <div class="fr-field fr-choice-field fr-extra-app promo-row"><span>参与活动 APP</span><div class="fr-choice-set" role="group" aria-label="参与活动 APP"><label><input type="checkbox" data-fr-app="ios" checked>iOS</label><label><input type="checkbox" data-fr-app="android" checked>Android</label><label><input type="checkbox" data-fr-app="pc" checked>PC</label></div><p class="fr-hint">至少保留一个可参与端。</p></div>
                     <div class="fr-field fr-extra-device promo-row"><span>同设备参与限制</span><label class="fr-check"><input id="firstRechargeSameDeviceEnabled" type="checkbox" role="switch"><b>开启</b></label></div>
                     <label class="fr-field fr-extra-type promo-row"><span>APP 类型限制</span><select id="firstRechargeAppType"><option value="">不限制</option></select></label>
-                    <div class="fr-field fr-wide fr-game-field promo-row"><span>打码适用游戏类型</span><div><div class="fr-check-grid" role="group" aria-label="打码适用游戏类型"><label><input type="checkbox" data-fr-game="小游戏" checked>小游戏</label><label><input type="checkbox" data-fr-game="彩票" checked>彩票</label><label><input type="checkbox" data-fr-game="电子" checked>电子</label><label><input type="checkbox" data-fr-game="棋牌" checked>棋牌</label><label><input type="checkbox" data-fr-game="捕鱼" checked>捕鱼</label><label><input type="checkbox" data-fr-game="视讯" checked>视讯</label><label><input type="checkbox" data-fr-game="体育" checked>体育</label></div><p class="fr-hint">只有所选游戏类型的有效投注计入本活动赠金流水。</p></div></div>
+                    <div class="aw-scope promo-fields" data-wager-scope="fr"><div class="aw-heading"><span>奖励打码规则</span><small>仅统计奖励到账后的有效投注，不影响参与和领取条件。</small></div></div>
                   </div>
                 </section>
                 <section id="firstRechargeActivitySection" class="fr-section">
@@ -25084,6 +25085,7 @@
                   <div class="share-field promo-row"><span>参与活动 APP</span><div class="promo-options"><label class="ra-app-check"><input type="checkbox" name="shareParticipationApp" value="iOS" checked><span>iOS</span></label><label class="ra-app-check"><input type="checkbox" name="shareParticipationApp" value="Android" checked><span>Android</span></label><label class="ra-app-check"><input type="checkbox" name="shareParticipationApp" value="PC" checked><span>PC</span></label></div></div>
                   <label class="share-field promo-row"><span>同设备参与限制</span><span class="promo-options"><input id="shareDeviceEnabled" type="checkbox" role="switch">开启</span></label>
                   <label class="promo-type promo-row"><span>APP 类型限制</span><select id="shareAppType"><option value="">不限制</option></select></label>
+                  <div class="aw-scope promo-fields" data-wager-scope="share"><div class="aw-heading"><span>奖励打码规则</span><small>仅统计奖励到账后的有效投注，不影响参与和领取条件。</small></div><label class="promo-row"><span>奖励打码倍数</span><input id="shareWagerMultiple" type="number" value="1" min="0" step="0.01" required></label></div>
                 </div>
               </div>
               <p class="fr-error" id="shareAudienceError" role="alert" hidden></p>
@@ -25116,10 +25118,6 @@
                   </div>
                   <label class="custom-field">
                     <span>每日领取次数</span>
-                    <input type="number" value="1">
-                  </label>
-                  <label class="custom-field">
-                    <span>打码倍数</span>
                     <input type="number" value="1">
                   </label>
                 </div>
@@ -25198,7 +25196,7 @@
 用户点击 Share Now 后，分享页使用当前活动选择的 OG 方案。
 OG 标题、描述、图片与内链在 OG管理 中统一维护。
 支持渠道跟随分享配置。
-奖励为固定奖金配置，仅配置奖励金额与奖励币种。
+奖励为固定奖金配置，奖励到账后按活动规则计算所需打码量。
 领取限制支持同 IP 只能领取 1 次、同设备只能领取 1 次、同提现账号只能领取 1 次。</textarea>
                 </div>
               </div>
@@ -25403,7 +25401,7 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
                   <label class="rw-field promo-row"><span>APP 类型限制</span><select id="rpAppType"><option value="">不限制</option></select></label>
                   <label class="rw-field promo-row"><span>KYC 认证领奖</span><span class="rw-switch-line"><input id="rpKycRequired" type="checkbox"><span>开启后完成 KYC 才可领奖</span></span></label>
                   <label class="rw-field promo-row"><span>同 IP 参与数量限制</span><div class="rw-suffix-input"><input id="rpSameIpLimit" type="number" min="1" step="1" placeholder="不限制"><span>人</span></div></label>
-                  <label class="rw-field rw-required promo-row"><span>打码适用游戏类型</span><select id="rpTurnoverGameType"><option value="">请选择游戏类型</option><option value="casual">小游戏</option><option value="slots">电子</option><option value="chess">棋牌</option><option value="fishing">捕鱼</option><option value="sports">体育</option><option value="lottery">彩票</option><option value="live">视讯</option></select></label>
+                  <div class="aw-scope promo-fields" data-wager-scope="rp"><div class="aw-heading"><span>奖励打码规则</span><small>仅统计奖励到账后的有效投注，不影响参与和领取条件。</small></div></div>
                 </div>
               </section>
               <section id="rpActivitySection" class="rw-section">
@@ -25624,7 +25622,7 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
                     <div class="rg-field rg-left promo-row"><span>参与活动 APP</span><div class="rg-options" role="group" aria-label="参与活动 APP"><label><input type="checkbox" name="rgApp" value="ios" checked>iOS</label><label><input type="checkbox" name="rgApp" value="android" checked>Android</label><label><input type="checkbox" name="rgApp" value="pc" checked>PC</label></div></div>
                     <label class="rg-field promo-row"><span>同设备参与限制</span><span class="rg-options"><input type="checkbox" role="switch" id="rgDevice">开启</span></label>
                     <label class="rg-field promo-row"><span>APP 类型限制</span><select class="rg-control" id="rgAppType"><option value="">不限制</option></select></label>
-                    <label class="rg-field promo-row"><span>打码适用游戏类型</span><input class="rg-control" id="rechargeGiftGameType" placeholder="待业务确认" readonly></label>
+                    <div class="aw-scope promo-fields" data-wager-scope="rg"><div class="aw-heading"><span>奖励打码规则</span><small>仅统计奖励到账后的有效投注，不影响参与和领取条件。</small></div></div>
                   </div>
                 </section>
                 <section class="rw-section">
@@ -25730,7 +25728,7 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
                   <label class="wc-row promo-row"><span>APP 类型限制</span><select id="wcAppType"><option value="">不限制</option></select></label>
                   <div class="wc-row promo-row"><span>同 IP 限制</span><label><input id="weeklyCardSameIpOnce" type="checkbox">同 IP 仅限一个会员参与</label></div>
                   <div class="wc-row promo-row"><span>同提现账号限制</span><label><input id="weeklyCardWithdrawalAccountOnce" type="checkbox">同提现账号仅限一个会员参与</label></div>
-                  <div class="wc-row wc-required promo-row" data-wc-picker="gameTypes"><span>打码适用游戏类型</span><div class="wc-picker"><button type="button" class="wc-trigger" aria-expanded="false" aria-controls="wc-gameTypes">请选择一个或多个游戏类型</button><div class="wc-dropdown" id="wc-gameTypes" hidden><input type="search" placeholder="搜索游戏类型" aria-label="搜索打码适用游戏类型"><div class="wc-choices"></div><button type="button" class="wc-link" data-wc-done>完成</button></div></div><small>所有奖励共用，仅统计所选游戏类型的有效投注。</small></div>
+                  <div class="aw-scope promo-fields" data-wager-scope="wc"><div class="aw-heading"><span>奖励打码规则</span><small>仅统计奖励到账后的有效投注，不影响参与和领取条件。</small></div></div>
                 </div>
               </section>
               <section id="wcPeriod" class="wc-section">
@@ -25819,7 +25817,7 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
                           <label class="rw-field promo-row"><span>APP 类型限制</span><select id="pwAppType"><option value="">不限制</option></select></label>
                           <label class="rw-field promo-row"><span>KYC 认证领取奖励</span><span class="rw-switch-line"><input id="pwKycRequired" type="checkbox"><span>开启后，完成 KYC 才可领取</span></span></label>
                           <label class="rw-field promo-row"><span>同 IP 参与数量限制</span><div class="rw-suffix-input"><input id="pwSameIpLimit" type="number" min="1" step="1" placeholder="不限制"><span>人</span></div></label>
-                          <div class="rw-field rw-wide rw-game-types promo-row" role="group" aria-label="打码适用游戏类型"><span>打码适用游戏类型</span><div class="rw-check-row" role="group" aria-label="打码适用游戏类型"><label><input type="checkbox" data-pw-game="小游戏" checked>小游戏</label><label><input type="checkbox" data-pw-game="彩票" checked>彩票</label><label><input type="checkbox" data-pw-game="电子" checked>电子</label><label><input type="checkbox" data-pw-game="棋牌" checked>棋牌</label><label><input type="checkbox" data-pw-game="捕鱼" checked>捕鱼</label><label><input type="checkbox" data-pw-game="视讯" checked>视讯</label><label><input type="checkbox" data-pw-game="体育" checked>体育</label></div><small>仅所选游戏类型的有效投注计入奖励打码量。</small></div>
+                          <div class="aw-scope promo-fields" data-wager-scope="pw"><div class="aw-heading"><span>奖励打码规则</span><small>仅统计奖励到账后的有效投注，不影响参与和领取条件。</small></div></div>
                         </div>
                       </section>
 
@@ -26004,6 +26002,7 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
                     <div class="fra-field fra-wide promo-row"><span id="fraAppTargetsLabel">参与活动 APP</span><div id="fraAppTargets" class="fra-choice-set" role="group" aria-labelledby="fraAppTargetsLabel"><label class="fra-option"><input type="checkbox" value="ios" checked>iOS</label><label class="fra-option"><input type="checkbox" value="android" checked>Android</label><label class="fra-option"><input type="checkbox" value="pc" checked>PC</label></div></div>
                     <div class="fra-field promo-row"><span>同设备参与限制</span><label class="fra-option"><input id="fraDeviceLimit" type="checkbox" role="switch">开启</label></div>
                     <label class="promo-type promo-row"><span>APP 类型限制</span><select id="fraAppType"><option value="">不限制</option></select></label>
+                    <div class="aw-scope promo-fields" data-wager-scope="fra"><div class="aw-heading"><span>奖励打码规则</span><small>仅统计奖励到账后的有效投注，不影响参与和领取条件。</small></div><label class="fra-field fra-required promo-row"><span>奖励打码倍数</span><input id="fraWagerMultiple" type="number" min="0" step="0.01" value="1" required></label></div>
                   </div>
                 </section>
                 <section class="fra-section">
@@ -26022,7 +26021,6 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
                     <p class="fra-help">Go 进入当前活动游戏列表，再选择游戏开始。</p>
                   </div>
                   <div class="fra-binding-panel" data-fra-binding-panel="type" hidden><label class="fra-field fra-required"><span>游戏类型</span><select id="fraGameType"><option value="">请选择游戏类型</option></select></label><div id="fraTypeSummary" class="fra-selection-box" aria-live="polite">请选择游戏类型，游戏名单随当前盘口游戏目录更新。</div><p class="fra-help">Go 进入当前活动游戏列表。</p></div>
-                  <label class="fra-field fra-required"><span>奖金打码倍数</span><input id="fraWagerMultiple" type="number" min="0" step="0.01" value="1" required><small class="fra-help">用于计算奖励的所需打码量，与活动累计有效流水分开。</small></label>
                 </section>
                 <section class="fra-section">
                   <div class="fra-section-title"><div><h3>奖励配置</h3><p>最多 20 档，门槛须逐档递增，固定奖励金额最多两位小数。所有档位共用活动游戏累计有效流水；领取奖励不扣减累计流水。</p></div></div>
@@ -26099,7 +26097,7 @@ OG 标题、描述、图片与内链在 OG管理 中统一维护。
                   <div class="sp-field sp-fieldset promo-row" role="group" aria-label="参与活动 APP"><span>参与活动 APP</span><div class="sp-choice-set"><label class="sp-option"><input type="checkbox" data-sp-app="ios" checked>iOS</label><label class="sp-option"><input type="checkbox" data-sp-app="android" checked>Android</label><label class="sp-option"><input type="checkbox" data-sp-app="pc" checked>PC</label></div></div>
                   <div class="promo-device promo-row"><span>同设备参与限制</span><div class="promo-options"><label><input id="specialPackDeviceEnabled" type="checkbox" role="switch">开启</label><label id="specialPackDeviceField" hidden>参与人数上限<input id="specialPackSameDeviceLimit" type="number" min="1" step="1" value="1">人</label></div></div>
                   <label class="promo-type promo-row"><span>APP 类型限制</span><select id="specialPackAppType"><option value="">不限制</option></select></label>
-                  <div class="sp-field sp-wide promo-row"><span>打码适用游戏</span><div class="sp-multiselect" data-sp-select="games"><button id="specialPackGamesTrigger" class="sp-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="specialPackGamesSummary">请选择游戏</span><span class="sp-select-arrow" aria-hidden="true">⌄</span></button><div id="specialPackGamesDropdown" class="sp-select-dropdown" role="listbox" aria-multiselectable="true" hidden><label class="sp-select-search"><span class="sp-sr-only">搜索适用游戏</span><input id="specialPackGamesSearch" type="search" placeholder="搜索游戏名称"></label><div id="specialPackGamesOptions" class="sp-select-options"></div><button class="sp-select-done" type="button" data-sp-select-done="games">完成</button></div><p class="sp-help">所选游戏的有效流水汇总，用于活动内所有礼包奖励的流水要求。</p></div></div>
+                  <div class="aw-scope promo-fields" data-wager-scope="sp"><div class="aw-heading"><span>奖励打码规则</span><small>仅统计奖励到账后的有效投注，不影响参与和领取条件。</small></div></div>
                 </div>
               </section>
               <section class="sp-section" aria-labelledby="specialPackActivityTitle">
@@ -26184,17 +26182,7 @@ Successful delayed payments are settled under the reward rules saved with the or
                   <div class="ba-restriction-row promo-row"><span class="ba-row-label">参与活动 APP</span><div class="ba-row-content ba-check-group"><label class="ba-check"><input type="checkbox" data-ba-app="iOS" checked>iOS</label><label class="ba-check"><input type="checkbox" data-ba-app="Android" checked>Android</label><label class="ba-check"><input type="checkbox" data-ba-app="PC" checked>PC</label></div></div>
                   <div class="promo-device promo-row"><span>同设备参与限制</span><div class="promo-options"><label><input id="bargainDeviceEnabled" type="checkbox" role="switch">开启</label><label id="bargainDeviceField" hidden>参与人数上限<input id="bargainSameDeviceLimit" type="number" min="1" step="1" value="1">人</label></div></div>
                   <label class="promo-type promo-row"><span>APP 类型限制</span><select id="bargainAppType"><option value="">不限制</option></select></label>
-                </div>
-              </section>
-              <section class="ba-section" data-ba-section="basic">
-                <div class="ba-section-heading"><div><h2>奖金流水规则</h2><p>按实际奖励金额与打码倍数计算所需打码量</p></div></div>
-                <div class="ba-grid ba-flow-grid">
-                  <label class="ba-field ba-required"><span>打码倍数</span><span class="ba-inline"><input id="bargainWagerMultiple" type="number" min="0" step="0.01" value="1" required><span>倍</span></span></label>
-                  <div class="ba-field ba-wide"><span>打码适用游戏类型</span><div class="ba-multiselect" data-ba-multiselect="gameTypes">
-                    <button id="bargainGameTypesTrigger" class="ba-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="bargainGameTypesSummary">请选择打码适用游戏类型</span><span class="ba-select-arrow" aria-hidden="true">⌄</span></button>
-                    <div id="bargainGameTypesDropdown" class="ba-select-dropdown" hidden><label class="ba-select-search"><span class="ba-sr-only">搜索游戏类型</span><input id="bargainGameTypesSearch" type="search" placeholder="搜索游戏类型"></label><div id="bargainGameTypesOptions" class="ba-select-options" role="listbox" aria-multiselectable="true"></div></div>
-                  </div></div>
-                  <p class="ba-hint ba-wide">仅所选游戏类型的有效投注计入流水；打码倍数为 0 时免流水。</p>
+                  <div class="aw-scope promo-fields" data-wager-scope="ba"><div class="aw-heading"><span>奖励打码规则</span><small>仅统计奖励到账后的有效投注，不影响参与和领取条件。</small></div><label class="ba-field ba-required promo-row"><span>奖励打码倍数</span><span class="ba-inline"><input id="bargainWagerMultiple" type="number" min="0" step="0.01" value="1" required><span>倍</span></span></label></div>
                 </div>
               </section>
               <section id="bargainActivitySection" class="ba-section" data-ba-section="activity">
@@ -26284,7 +26272,7 @@ Successful delayed payments are settled under the reward rules saved with the or
                     <label class="dc-field promo-row"><span>APP 类型限制</span><select id="dcAppType"><option value="" selected>不限制</option></select></label>
                     <div class="dc-field promo-row"><span>KYC 认证领取奖励</span><fieldset class="dc-choice-set"><legend class="dc-sr-only">KYC 认证领取奖励</legend><label><input type="radio" name="dcKyc" value="off" checked>关闭</label><label><input type="radio" name="dcKyc" value="on">开启</label></fieldset></div>
                     <label class="dc-field promo-row"><span>同 IP 参与数量限制</span><span class="dc-inline"><input id="dcIpLimit" type="number" min="0" step="1" value="0"><small>0 表示不限制</small></span></label>
-                    <div class="dc-field dc-wide promo-row"><span>打码适用游戏类型</span><button class="dc-picker-trigger" type="button" data-dc-open-picker="wagerGames"><span id="dcWagerGamesSummary">请选择游戏类型</span><span aria-hidden="true">⌄</span></button><small>所选类型的有效投注计入奖励打码量。可在「活动配置」中单独附加或排除游戏。</small></div>
+                    <div class="aw-scope promo-fields" data-wager-scope="dc"><div class="aw-heading"><span>奖励打码规则</span><small>仅统计奖励到账后的有效投注，不影响参与和领取条件。</small></div></div>
                   </div>
                 </section>
                 <section id="dcActivitySection" class="dc-section" data-dc-section="activity">
@@ -26296,25 +26284,6 @@ Successful delayed payments are settled under the reward rules saved with the or
                     <label class="dc-field"><span>达标增加次数</span><span class="dc-inline"><input id="dcDailyExtraSpins" type="number" min="0" step="1" value="1"><small>次</small></span></label>
                     <div class="dc-field"><span>转盘完成后展示引导弹窗</span><fieldset class="dc-choice-set"><legend class="dc-sr-only">转盘完成后展示引导弹窗</legend><label><input type="radio" name="dcGuidePopup" value="no" checked>否</label><label><input type="radio" name="dcGuidePopup" value="yes">是</label></fieldset></div>
                     <p class="dc-note dc-wide" id="dcDailyRule">每日更新时，按含当天在内的最近 7 个自然日统计本盘口充值。累计充值大于 100 时触发转盘 2，否则仅触发转盘 1。</p>
-                  </div>
-                  <div class="dc-scope">
-                    <h4>奖励打码范围</h4>
-                    <div class="dc-scope-base"><span>适用游戏类型</span><strong id="dcScopeTypes">未选择</strong><button class="dc-link" type="button" data-dc-open-picker="wagerGames">修改类型</button></div>
-                    <div class="dc-grid">
-                      <div class="dc-game-field">
-                        <label for="dcAddGames">附加打码游戏</label>
-                        <p>即使不属于所选类型，这些游戏的有效投注也计入打码量。</p>
-                        <button id="dcAddGames" class="dc-picker-trigger" type="button" data-dc-open-picker="additionalGames"><span id="dcAdditionalGamesSummary">请选择游戏</span><span aria-hidden="true">⌄</span></button>
-                        <div class="dc-chips" id="dcAddedList"></div>
-                      </div>
-                      <div class="dc-game-field">
-                        <label for="dcExcludeGames">排除打码游戏</label>
-                        <p>即使属于所选类型，这些游戏的有效投注也不计入打码量。</p>
-                        <button id="dcExcludeGames" class="dc-picker-trigger" type="button" data-dc-open-picker="excludedGames"><span id="dcExcludedGamesSummary">请选择游戏</span><span aria-hidden="true">⌄</span></button>
-                        <div class="dc-chips" id="dcExcludedList"></div>
-                      </div>
-                    </div>
-                    <p id="dcScopeWarning" class="dc-error" role="alert" hidden></p>
                   </div>
                 </section>
                 <section id="dcBonusSection" class="dc-section" data-dc-section="bonus">
@@ -26385,7 +26354,6 @@ Successful delayed payments are settled under the reward rules saved with the or
                 <section class="dc-modal" role="dialog" aria-modal="true" aria-labelledby="dcPickerTitle">
                   <header><h3 id="dcPickerTitle">选择</h3><button class="dc-modal-close" type="button" data-dc-picker-close aria-label="关闭">×</button></header>
                   <div class="dc-modal-body">
-                    <p id="dcPickerHint" hidden></p>
                     <input id="dcPickerSearch" type="search" aria-label="搜索选项" placeholder="搜索名称或 ID">
                     <div id="dcPickerOptions" class="dc-picker-options" role="listbox" aria-multiselectable="true"></div>
                     <p id="dcPickerEmpty" class="dc-empty" hidden>没有匹配选项</p>
@@ -26422,7 +26390,7 @@ Successful delayed payments are settled under the reward rules saved with the or
                     <div class="rg-field rg-left promo-row"><span>参与活动 APP</span><div class="rg-options" role="group" aria-label="参与活动 APP"><label><input type="checkbox" name="dbApp" value="ios" checked>iOS</label><label><input type="checkbox" name="dbApp" value="android" checked>Android</label><label><input type="checkbox" name="dbApp" value="pc" checked>PC</label></div></div>
                     <label class="rg-field promo-row"><span>同设备参与限制</span><span class="rg-options"><input type="checkbox" role="switch" id="dbDevice">开启</span></label>
                     <label class="rg-field promo-row"><span>APP 类型限制</span><select class="rg-control" id="dbAppType"><option value="">不限制</option></select></label>
-                    <label class="rg-field promo-row"><span>打码适用游戏类型</span><input class="rg-control" id="depositBonusGameType" placeholder="待业务确认" readonly></label>
+                    <div class="aw-scope promo-fields" data-wager-scope="db"><div class="aw-heading"><span>奖励打码规则</span><small>仅统计奖励到账后的有效投注，不影响参与和领取条件。</small></div></div>
                   </div>
                 </section>
                 <section class="rw-section">
@@ -26582,6 +26550,7 @@ Successful delayed payments are settled under the reward rules saved with the or
     <script src="custom/js/og-shared-data.js"></script>
     <script src="custom/js/activity-app-types.js"></script>
     <script src="custom/js/activity-vip.js"></script>
+    <script src="custom/js/activity-wager.js"></script>
     <script src="custom/js/recharge-activity-data.js"></script>
     <script src="custom/js/新增活动.js"></script>
     <script src="custom/js/red-packet-activity.js"></script>

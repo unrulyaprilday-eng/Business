@@ -3,7 +3,6 @@
 
   var STORAGE_KEY = 'business.promo.flash-rebate.v2';
   var LEGACY_STORAGE_KEY = 'promoFlashRebateActivities';
-  var GAME_CONFIG_KEY = 'business.subgames.config.v1';
   var LIST_URL = '优惠活动列表.html';
   var MAX_TIERS = 20;
   var MAX_GAMES = 100;
@@ -17,16 +16,7 @@
   var descriptionImageVersion = 0;
   var viewOnly = false;
   var invalidControl = null;
-  // Same sample catalog as the subgame list. Its local status overrides apply below.
-  var GAME_CATALOG = [
-    { id: 'slot-yellowbat::tigerboom', name: 'Tiger Boom', type: '电子', supplier: 'GX-INR', vendor: 'GXgame' },
-    { id: '60096', name: 'Crash Touchdown', type: '区块链', supplier: 'GB-USD', vendor: 'JL' },
-    { id: 'wg_3025', name: 'Black Myth: Wukong', type: '电子', supplier: 'HG-USD', vendor: 'WG' },
-    { id: 'wg_3032', name: 'Mahjong Ways 2', type: '电子', supplier: 'HG-USD', vendor: 'WG' },
-    { id: 'wg_3031', name: 'Fortune Tiger', type: '电子', supplier: 'HG-USD', vendor: 'WG' },
-    { id: 'wg_3029', name: 'Mahjong Ways', type: '电子', supplier: 'HG-USD', vendor: 'WG' },
-    { id: 'wg_3028', name: "Dragon's Treasure2", type: '电子', supplier: 'HG-USD', vendor: 'WG' }
-  ];
+  var GAME_CATALOG = window.ActivityWager.catalog;
   var GAME_TYPES = Array.from(new Set(GAME_CATALOG.map(function (game) { return game.type; })));
   function byId(id) { return document.getElementById(id); }
   function all(selector, root) { return Array.prototype.slice.call((root || document).querySelectorAll(selector)); }
@@ -301,14 +291,7 @@
     try { return JSON.parse(window.localStorage.getItem(key)); }
     catch (error) { return null; }
   }
-  function allGames() {
-    var saved = readLocal(GAME_CONFIG_KEY);
-    return GAME_CATALOG.filter(function (game) {
-      return !Array.isArray(saved) || !saved.some(function (entry) {
-        return entry && entry.id === game.id && entry.supplier === game.supplier && entry.vendor === game.vendor && entry.enabled === false;
-      });
-    });
-  }
+  function allGames() { return window.ActivityWager.availableGames(); }
   function readRecords() {
     var records = readLocal(STORAGE_KEY);
     if (records === null) { records = readLocal(LEGACY_STORAGE_KEY); }
@@ -599,6 +582,10 @@
       };
     });
   }
+  function syncWagerExempt() {
+    var multiple = byId('fraWagerMultiple').value.trim();
+    window.ActivityWager.setExempt('fra', multiple !== '' && Number(multiple) === 0);
+  }
   function populateForm(record) {
     var binding = bindingOf(record);
     var games = gamesForRecord(record);
@@ -646,6 +633,7 @@
       endTime: byId('fraEnd').value,
       longTerm: byId('fraLongTerm').checked,
       wagerMultiple: byId('fraWagerMultiple').value.trim(),
+      wagerScope: window.ActivityWager.read('fra'),
       sort: Number(byId('fraSort').value || 0),
       enabled: radioValue('fraEnabled') === 'on',
       visible: !existing || existing.visible !== false,
@@ -734,12 +722,21 @@
     if (record.wagerMultiple === '' || !Number.isFinite(wagerMultiple) || wagerMultiple < 0) {
       return ['fraWagerMultiple', '请输入大于或等于 0 的奖金打码倍数。'];
     }
+    if (byId('flashRebateForm')) {
+      syncWagerExempt();
+      var scopeError = window.ActivityWager.error('fra');
+      if (scopeError) { return ['wagerScope', scopeError]; }
+    }
+    if (!byId('flashRebateForm') && wagerMultiple > 0 && record.wagerScope) {
+      var savedError = window.ActivityWager.validate(record.wagerScope);
+      if (savedError) { return ['wagerScope', savedError]; }
+    }
     var rewardIssue = tierIssue(record.tiers);
     if (rewardIssue) { return ['fraAddTier', rewardIssue[2], rewardIssue[0], rewardIssue[1]]; }
     return null;
   }
   function showConfigIssue(issue) {
-    var control = byId(issue[0]);
+    var control = issue[0] === 'wagerScope' ? window.ActivityWager.control('fra') : byId(issue[0]);
     if (issue[2]) {
       control = all('[data-fra-' + issue[2] + ']', byId('fraTierRows'))[issue[3]] || control;
     } else if (issue[0] === 'fraAppTargets') {
@@ -820,6 +817,8 @@
       byId('fraActivityIdField').hidden = false;
       byId('fraActivityId').value = nextActivityId(records);
     }
+    window.ActivityWager.restore('fra', existing, null, viewOnly);
+    syncWagerExempt();
     populateRestrictions(existing && existing.restrictions);
     initLocalizedContent(existing);
     syncLongTerm();
@@ -864,9 +863,10 @@
       }
     });
     window.addEventListener('storage', function (event) {
-      if (event.key === GAME_CONFIG_KEY || event.key === null) { syncBinding(); }
+      if (event.key === 'business.subgames.config.v1' || event.key === null) { syncBinding(); }
     });
     form.addEventListener('input', function (event) {
+      if (event.target.id === 'fraWagerMultiple') { syncWagerExempt(); }
       var id = event.target.getAttribute('data-fra-copy');
       var game = id && selectedGames.find(function (item) { return item.id === id; });
       if (game) { game.text = event.target.value; }
@@ -890,6 +890,7 @@
       else if (target.name === 'fraTagMode') { syncRestrictions(); }
       else if (target.name === 'fraBindingMode') { syncBinding(); }
       else if (target.id === 'fraGameType') { renderTypeSummary(); }
+      else if (target.id === 'fraWagerMultiple') { syncWagerExempt(); }
       clearError();
     });
     form.addEventListener('click', function (event) {
@@ -946,11 +947,12 @@
       var enabled = record.enabled !== false;
       var visible = record.visible !== false;
       var details = record.scopeLabel || (record.selectedNames || []).join('、') || '-';
+      var detailTitle = details + '\n奖励打码范围：' + window.ActivityWager.describe(record.wagerScope);
       row.hidden = Boolean(typeFilter && typeFilter.value !== '全部类型' && typeFilter.value !== '打码赠金');
       row.setAttribute('data-flash-rebate-id', record.id);
       row.innerHTML = [
         '<td title="' + escapeHtml(record.name) + '">' + escapeHtml(record.name) + '</td>',
-        '<td class="ellipsis" title="' + escapeHtml(details) + '">' + escapeHtml(details) + '</td>',
+        '<td class="ellipsis" title="' + escapeHtml(detailTitle) + '">' + escapeHtml(details) + '</td>',
         '<td title="' + escapeHtml(record.title) + '">' + escapeHtml(record.title) + '</td>',
         '<td>打码赠金</td>',
         '<td>' + escapeHtml(formatTime(record.startTime)) + '</td>',

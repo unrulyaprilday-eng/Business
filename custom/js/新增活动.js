@@ -282,6 +282,18 @@
     var submit = document.getElementById("u4");
     if (!error || !submit) { return; }
     var selected = bindAudiencePickers(section, "share");
+    var rulesKey = "promoShareRewardRule";
+    var multiple = document.getElementById("shareWagerMultiple");
+    var savedRule;
+    try { savedRule = JSON.parse(window.localStorage.getItem(rulesKey) || "null"); }
+    catch (reason) { savedRule = null; }
+    if (savedRule && savedRule.multiple != null) { multiple.value = savedRule.multiple; }
+    window.ActivityWager.restore("share", savedRule);
+    function syncMultiplier() {
+      window.ActivityWager.setExempt("share", multiple.value !== "" && Number(multiple.value) === 0);
+    }
+    multiple.addEventListener("input", syncMultiplier);
+    syncMultiplier();
     window.ActivityAppTypes.populateSelect(document.getElementById("shareAppType"));
     section.addEventListener("change", function () { error.hidden = true; });
     submit.addEventListener("click", function (event) {
@@ -296,6 +308,26 @@
       } else if (!section.querySelector('[name="shareParticipationApp"]:checked')) {
         target = section.querySelector('[name="shareParticipationApp"]');
         error.textContent = "请至少选择一个参与端。";
+      }
+      if (!target && !multiple.validity.valid) {
+        target = multiple;
+        error.textContent = "请填写不小于 0 的奖励打码倍数，最多两位小数。";
+      }
+      if (!target && window.ActivityWager.error("share")) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        window.ActivityWager.control("share").focus();
+        return;
+      }
+      if (!target) {
+        try {
+          window.localStorage.setItem(rulesKey, JSON.stringify({
+            multiple: multiple.value, wagerScope: window.ActivityWager.read("share")
+          }));
+        } catch (reason) {
+          target = multiple;
+          error.textContent = "奖励打码规则保存失败，请检查本地存储空间后重试。";
+        }
       }
       error.hidden = !target;
       if (target) {

@@ -238,7 +238,7 @@
       sameDeviceEnabled: byId("rpSameDeviceEnabled").checked,
       sameDeviceLimit: byId("rpSameDeviceEnabled").checked ? byId("rpSameDeviceLimit").value.trim() : "",
       appType: byId("rpAppType").value,
-      turnoverGameType: byId("rpTurnoverGameType").value,
+      wagerScope: window.ActivityWager.read("rp"),
       longTerm: byId("rpLongTerm").checked,
       startTime: byId("rpStartTime").value,
       endTime: byId("rpEndTime").value,
@@ -281,7 +281,8 @@
       return fail("请填写同设备允许参与的人数，须为正整数。", byId("rpSameDeviceLimit"));
     }
     if (window.ActivityAppTypes && !window.ActivityAppTypes.isValid(record.appType)) { return fail("请选择有效的 APP 类型。", byId("rpAppType")); }
-    if (!record.turnoverGameType) { return fail("请选择打码适用游戏类型。", byId("rpTurnoverGameType")); }
+    var wagerError = window.ActivityWager.error("rp");
+    if (wagerError) { return fail(wagerError, window.ActivityWager.control("rp")); }
     if (!record.sessions.length) { return fail("请至少配置一个红包场次。", byId("rpSessionsSection")); }
     for (var i = 0; i < record.sessions.length; i += 1) {
       var session = record.sessions[i];
@@ -376,6 +377,7 @@
       sameDeviceLimit: record.sameDeviceLimit == null ? "" : String(record.sameDeviceLimit),
       appType: record.appType || "",
       turnoverGameType: record.turnoverGameType || "",
+      wagerScope: record.wagerScope,
       longTerm: record.longTerm == null ? !(record.startTime && record.endTime) : record.longTerm === true,
       startTime: record.startTime || "",
       endTime: record.endTime || "",
@@ -393,6 +395,7 @@
       return;
     }
     if (!record) {
+      window.ActivityWager.restore("rp", null, null, query.get("mode") === "view");
       renderSessions([{ id: "session-initial", tiers: [{}] }]);
       if (editId) {
         recordMissing = true;
@@ -417,7 +420,7 @@
     byId("rpStartTime").value = record.startTime;
     byId("rpEndTime").value = record.endTime;
     byId("rpLongTerm").checked = record.longTerm;
-    byId("rpTurnoverGameType").value = record.turnoverGameType;
+    window.ActivityWager.restore("rp", record, record.turnoverGameType, query.get("mode") === "view");
     if (window.ActivityAppTypes) { window.ActivityAppTypes.populateSelect(byId("rpAppType"), record.appType); }
     else { byId("rpAppType").value = record.appType; }
     setRadio("rpCycleRelation", record.cycle.relation);

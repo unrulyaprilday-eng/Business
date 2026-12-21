@@ -633,10 +633,7 @@
     byId("pwLongTerm").checked = record.longTerm === true;
     byId("pwDurationHours").value = record.durationHours == null ? "" : String(record.durationHours);
     byId("pwSort").value = record.sort == null ? "0" : String(record.sort);
-    all("[data-pw-game]", editor).forEach(function (input) {
-      var games = Array.isArray(record.turnoverGameTypes) ? record.turnoverGameTypes : ["小游戏", "彩票", "电子", "棋牌", "捕鱼", "视讯", "体育"];
-      input.checked = games.indexOf(input.getAttribute("data-pw-game")) >= 0;
-    });
+    window.ActivityWager.restore("pw", record, record.turnoverGameTypes, query.get("mode") === "view");
     setAudience(record);
     byId("pwDrawPeriod").value = record.drawPeriod || "daily";
     byId("pwFreeCount").value = record.freeDrawCount == null ? (record.defaultChances == null ? "1" : record.defaultChances) : String(record.freeDrawCount);
@@ -657,7 +654,7 @@
     syncLongTerm();
   }
   function loadEditRecord() {
-    if (!editId) { return; }
+    if (!editId) { window.ActivityWager.restore("pw", null, null, query.get("mode") === "view"); return; }
     try {
       var record = records().find(function (item) { return item.id === editId; });
       if (!record) { throw new Error("missing record"); }
@@ -691,7 +688,7 @@
     var audience;
     var tasks;
     var prizes;
-    var games = selectedValues("[data-pw-game]", "data-pw-game");
+    var wagerScope = window.ActivityWager.read("pw");
     var locales;
     var list;
     var record;
@@ -703,7 +700,8 @@
     if (duration && (!Number.isFinite(Number(duration)) || Number(duration) <= 0)) { showError("个人活动持续时间须大于 0 小时，或留空表示不限制。", byId("pwDurationHours")); return; }
     if (sort && (!/^\d+$/.test(sort) || !Number.isSafeInteger(Number(sort)))) { showError("活动排序请输入大于或等于 0 的整数。", byId("pwSort")); return; }
     if (!/^\d+$/.test(freeCount) || !Number.isSafeInteger(Number(freeCount))) { showError("免费次数须为大于或等于 0 的整数。", byId("pwFreeCount")); return; }
-    if (!games.length) { showError("打码适用游戏类型至少选择一项。", editor.querySelector("[data-pw-game]")); return; }
+    var wagerError = window.ActivityWager.error("pw");
+    if (wagerError) { showError(wagerError, window.ActivityWager.control("pw")); return; }
     audience = getAudience();
     if (!audience) { return; }
     tasks = collectTasks();
@@ -727,7 +725,7 @@
       endTime: longTerm ? "" : endTime,
       longTerm: longTerm,
       durationHours: duration ? String(Number(duration)) : "",
-      turnoverGameTypes: games,
+      wagerScope: wagerScope,
       userTagRestriction: audience.userTagRestriction,
       participation: audience.participation,
       participationApps: audience.participationApps,

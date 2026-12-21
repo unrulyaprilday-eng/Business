@@ -14,6 +14,38 @@
   var activeActivityType = '全部类型';
   var activeActivityName = '';
 
+  function scopeCell(record, legacy) {
+    var scope = window.ActivityWager.fromRecord(record, legacy);
+    var text = window.ActivityWager.describe(scope);
+    return '<td class="ellipsis" title="' + escapeHtml('奖励打码范围：' + text) + '">' + escapeHtml(text) + '</td>';
+  }
+
+  function renderFirstRechargeScopes() {
+    var sample = document.querySelector('[data-first-recharge-id]');
+    if (!sample) { return; }
+    var records;
+    try { records = JSON.parse(window.localStorage.getItem('promoFirstRechargeActivities') || '[]'); }
+    catch (error) { return; }
+    if (!Array.isArray(records)) { return; }
+    records.forEach(function (record) {
+      if (!record || !record.id) { return; }
+      var row = record.id === sample.dataset.firstRechargeId ? sample : sample.cloneNode(true);
+      row.dataset.firstRechargeId = record.id;
+      row.cells[0].textContent = record.name;
+      row.cells[1].outerHTML = scopeCell(record, record.gameTypes || record.wagerGames);
+      row.cells[2].textContent = record.title;
+      row.cells[5].textContent = formatTime(record.startTime);
+      row.cells[6].textContent = record.longTerm ? '长期有效' : formatTime(record.endTime);
+      row.cells[9].textContent = '按档位';
+      row.cells[12].textContent = record.sort || '0';
+      var url = '新增活动.html?firstRechargeId=' + encodeURIComponent(record.id);
+      row.querySelectorAll('a[href]').forEach(function (link) {
+        link.href = url + (link.getAttribute('href').includes('mode=view') ? '&mode=view' : '');
+      });
+      if (row !== sample) { sample.before(row); }
+    });
+  }
+
   function ensureRankSummaryCells(row) {
     if (!row) { return; }
     var activityType = row.cells[3] ? row.cells[3].textContent.trim() : '';
@@ -135,7 +167,7 @@
       row.setAttribute('data-bargain-id', record.id);
       row.innerHTML = [
         '<td>' + escapeHtml(record.name) + '</td>',
-        '<td>-</td>',
+        scopeCell(record, record.wagerGameTypes),
         '<td title="' + escapeHtml(record.title) + '">' + escapeHtml(record.title) + '</td>',
         '<td>砍一刀（Free Cash）</td>',
         '<td>' + escapeHtml(formatRechargeGiftTime(record.startTime)) + '</td>',
@@ -200,15 +232,11 @@
       var enabled = record.enabled !== false;
       var activityId = record.activityId || record.id;
       var descriptionTitle = record.description && record.description.title || record.descriptionTitle || record.title || 'Special Offer 活动特惠礼包';
-      var games = Array.isArray(record.wagerGames) ? record.wagerGames.map(function (id) {
-        var labels = { 'slot-games': '老虎机', 'live-games': '真人游戏', 'chess-games': '棋牌', 'fishing-games': '捕鱼', 'sports-games': '体育', 'lottery-games': '彩票', 'blockchain-games': '区块链' };
-        return labels[id] || id;
-      }).join('、') : '-';
       row.setAttribute('data-activity-type', '特惠礼包');
       row.setAttribute('data-special-pack-id', record.id);
       row.innerHTML = [
         '<td title="' + escapeHtml(activityId) + '">' + escapeHtml(activityId) + '</td>',
-        '<td title="' + escapeHtml(games) + '">' + escapeHtml(games) + '</td>',
+        scopeCell(record, record.wagerGames),
         '<td title="' + escapeHtml(descriptionTitle) + '">' + escapeHtml(descriptionTitle) + '</td>',
         '<td>特惠礼包（Special Offer）</td>',
         '<td>活动本次开启</td>',
@@ -287,12 +315,12 @@
       var row = document.createElement('tr');
       var enabled = record.enabled !== false;
       row.setAttribute('data-weekly-card-id', record.id);
-      var games = Array.isArray(record.gameTypes) ? record.gameTypes.join('、') : '';
+      row.setAttribute('data-activity-type', '周卡');
       row.innerHTML = [
         '<td>' + escapeHtml(record.name) + '</td>',
-        '<td title="' + escapeHtml(games) + '">' + escapeHtml(games || '—') + '</td>',
+        scopeCell(record, record.gameTypes),
         '<td title="' + escapeHtml(record.title) + '">' + escapeHtml(record.title) + '</td>',
-        '<td>周卡</td>',
+        '<td>周卡（Weekly Card）</td>',
         '<td>' + escapeHtml(formatRechargeGiftTime(record.startTime)) + '</td>',
         '<td>' + (record.longTerm ? '长期有效' : escapeHtml(formatRechargeGiftTime(record.endTime))) + '</td>',
         '<td>' + escapeHtml(String(weeklyCardMultiple(record))) + '</td>',
@@ -332,7 +360,6 @@
 
   function renderLuckyWheelRows(records) {
     var tbody = document.getElementById('promoActivityRows');
-    var typeLabels = { slots: '电子', casual: '休闲', sports: '体育', blockchain: '区块链', poker: '棋牌', fish: '捕鱼', live: '视讯', lottery: '彩票' };
     if (!tbody) { return; }
     if (!records) { records = getLuckyWheelRecords(); }
     if (!records) { return; }
@@ -343,13 +370,11 @@
       var endTime = record.longTerm ? '长期有效' : formatTime(record.endTime);
       row.setAttribute('data-lucky-wheel-id', record.id);
       row.setAttribute('data-activity-type', '幸运转盘');
-      var types = record.selections && record.selections.wagerGames;
-      var typeNames = Array.isArray(types) ? types.map(function (id) { return typeLabels[id] || id; }).join('、') : '';
       row.innerHTML = [
         '<td>' + escapeHtml(record.name) + '</td>',
-        '<td title="' + escapeHtml(typeNames) + '">' + escapeHtml(typeNames || '—') + '</td>',
+        scopeCell(record, null),
         '<td title="' + escapeHtml(record.title) + '">' + escapeHtml(record.title) + '</td>',
-        '<td>幸运转盘（Daily Coins）</td>',
+        '<td>幸运转盘（Lucky Wheel）</td>',
         '<td>' + escapeHtml(formatTime(record.startTime)) + '</td>',
         '<td>' + escapeHtml(endTime) + '</td>',
         '<td>' + escapeHtml(record.wheelOne ? '按奖项配置' : (record.wagerMultiple == null ? '1' : record.wagerMultiple)) + '</td>',
@@ -415,7 +440,7 @@
       row.setAttribute('data-activity-type', '奖励转盘');
       row.innerHTML = [
         '<td>' + escapeHtml(record.name) + '</td>',
-        '<td>-</td>',
+        scopeCell(record, record.turnoverGameTypes),
         '<td title="' + escapeHtml(record.title) + '">' + escapeHtml(record.title) + '</td>',
         '<td>奖励转盘（Prize Wheel）</td>',
         '<td>' + escapeHtml(formatTime(record.startTime)) + '</td>',
@@ -556,7 +581,7 @@
       }
       row.innerHTML = [
         '<td>' + escapeHtml(record.name) + '</td>',
-        '<td>待业务确认</td>',
+        scopeCell(record, record.turnoverGameType),
         '<td title="' + escapeHtml(record.title) + '">' + escapeHtml(record.title) + '</td>',
         bonus ? '<td>笔笔送（Deposit Bonus）</td>' : '<td>每日累充（Daily Recharge）</td>',
         '<td>' + escapeHtml(formatRechargeGiftTime(record.startTime)) + '</td>',
@@ -639,7 +664,7 @@
       row.setAttribute('data-new-user-gift-id', record.id);
       row.innerHTML = [
         '<td>' + escapeHtml(record.name || '新客礼包') + '</td>',
-        '<td>全部游戏</td>',
+        scopeCell(record, record.gameTypes || record.wagerGames),
         '<td title="' + escapeHtml(record.title || '周期重置新客礼包') + '">' + escapeHtml(record.title || '周期重置新客礼包') + '</td>',
         '<td>新客礼包（New User Bonus）</td>',
         '<td>' + escapeHtml(formatRechargeGiftTime(record.startTime)) + '</td>',
@@ -861,7 +886,6 @@
     records.slice().reverse().forEach(function (record) {
       var row = document.createElement('tr');
       var enabled = record.enabled !== false;
-      var gameTypes = { casual: '小游戏', slots: '电子', chess: '棋牌', fishing: '捕鱼', sports: '体育', lottery: '彩票', live: '视讯' };
       var cycle = record.cycle || {};
       var hasCycle = (cycle.monthDays || record.monthDays || []).length || (cycle.weekDays || record.weekDays || []).length;
       var startTime = record.startTime ? formatTime(record.startTime) : '-';
@@ -870,7 +894,7 @@
       row.setAttribute('data-activity-type', '红包雨');
       row.innerHTML = [
         '<td>' + escapeHtml(record.name) + '</td>',
-        '<td>' + escapeHtml(gameTypes[record.turnoverGameType] || '全部游戏') + '</td>',
+        scopeCell(record, record.turnoverGameType),
         '<td>' + escapeHtml(record.title || record.name) + '</td>',
         '<td>红包雨（Red Packet Rain）</td>',
         '<td>—</td>',
@@ -975,6 +999,7 @@
       typeFilter.value = requestedType;
       activeActivityType = requestedType;
     }
+    renderFirstRechargeScopes();
     renderChallengeRows();
     renderNewUserGiftRows();
     renderRedPacketRows();

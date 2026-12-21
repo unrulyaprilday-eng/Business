@@ -12,6 +12,7 @@
     <link href="custom/component-library/css/components.css" type="text/css" rel="stylesheet"/>
     <link href="custom/css/Joinus分享活动.css" type="text/css" rel="stylesheet"/>
     <link href="custom/css/activity-basic.css" type="text/css" rel="stylesheet"/>
+    <link href="custom/css/activity-wager.css" type="text/css" rel="stylesheet"/>
     <script src="resources/scripts/jquery-3.7.1.min.js"></script>
     <script src="resources/scripts/axure/axQuery.js"></script>
     <script src="resources/scripts/axure/globals.js"></script>
@@ -49,6 +50,7 @@
     <script src="custom/js/user-tag-store.js"></script>
     <script src="custom/js/activity-app-types.js"></script>
     <script src="custom/js/activity-vip.js"></script>
+    <script src="custom/js/activity-wager.js"></script>
     <script src="custom/js/og-shared-data.js"></script>
     <script src="custom/js/Joinus分享活动.js"></script>
   </head>
@@ -108,7 +110,7 @@
                   <label class="ju-field ju-field-wide promo-row"><span>APP 类型限制</span><select class="cl-select" data-ju-field="appType" data-ju-editable><option value="">不限制</option></select></label>
                   <div class="ju-field ju-fieldset promo-row" role="group" aria-label="KYC 认证领取奖励"><span>KYC 认证领取奖励</span><select class="cl-select" data-ju-field="kycRequired" data-ju-editable><option value="" selected>待确认</option><option value="no">关闭</option><option value="yes">开启</option></select><small>默认值与生效条件待产品确认。</small></div>
                   <label class="ju-field promo-row"><span>同 IP 参与数量限制</span><input class="cl-input" type="number" min="1" step="1" data-ju-field="sameIpLimit" data-ju-editable placeholder="填写上限"><small>计数对象、周期及 0 值含义待确认。</small></label>
-                  <div class="ju-field ju-field-wide promo-row"><span>打码适用游戏类型</span><div class="ju-picker-field"><button class="cl-select ju-picker-trigger" type="button" data-ju-picker-trigger="games" data-ju-editable aria-expanded="false"><span data-ju-picker-summary="games">请选择游戏类型</span><span aria-hidden="true">⌄</span></button><div class="ju-picker-panel" data-ju-picker-panel="games" hidden><div class="ju-picker-options"><label class="ju-picker-option"><input type="checkbox" value="casual" data-ju-game data-ju-editable><span>休闲</span></label><label class="ju-picker-option"><input type="checkbox" value="slots" data-ju-game data-ju-editable><span>老虎机</span></label><label class="ju-picker-option"><input type="checkbox" value="sports" data-ju-game data-ju-editable><span>体育</span></label></div><button class="ju-text-button" type="button" data-ju-action="close-game-picker" data-ju-editable>完成</button></div></div><small>仅所选游戏类型的有效投注计入分享奖励打码量。</small></div>
+                  <div class="aw-scope promo-fields" data-wager-scope="ju"><div class="aw-heading"><span>奖励打码规则</span><small>仅统计奖励到账后的有效投注，不影响参与和领取条件。</small></div></div>
                 </div>
               </section>
 

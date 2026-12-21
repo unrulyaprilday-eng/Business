@@ -9,8 +9,7 @@
   var form, rows, tierTemplate, dayTemplate, addDialog, savedDialog;
   var currentLanguage = 'en';
   var locales = {};
-  var selection = { tags: [], gameTypes: [] };
-  var games = ['小游戏', '彩票', '电子', '棋牌', '捕鱼', '视讯', '体育'];
+  var selection = { tags: [] };
   var pickers = {};
   var imageState = { Banner: { source: '', busy: false, version: 0 }, Detail: { source: '', busy: false, version: 0 } };
 
@@ -60,7 +59,6 @@
   function formatCents(cents) { return cents === null ? '—' : (cents / 100).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
 
   function catalog(kind) {
-    if (kind === 'gameTypes') { return games.map(function (name) { return { id: name, name: name }; }); }
     try {
       var items = window.MemberTagStore.getTags();
       return items.filter(function (item) {
@@ -340,7 +338,8 @@
     }
     var appType = byId('wcAppType');
     if (!window.ActivityAppTypes.isValid(appType.value)) { return fail('请选择有效的 APP 类型。', appType); }
-    if (!selection.gameTypes.length) { return fail('请至少选择一个打码适用游戏类型。', pickers.gameTypes.trigger); }
+    var wagerError = window.ActivityWager.error('wc');
+    if (wagerError) { return fail(wagerError, window.ActivityWager.control('wc')); }
     var start = byId('weeklyCardStartTime');
     var end = byId('weeklyCardEndTime');
     if (!start.value) { return fail('请选择活动开始时间。', start); }
@@ -368,6 +367,7 @@
   function collectRecord() {
     saveLocale();
     var tags = mode('wcTagMode');
+    var wagerScope = window.ActivityWager.read('wc');
     var record = Object.assign({}, original, {
       id: editId || 'weekly-card-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8),
       version: (Number(original && original.version) || 0) + 1,
@@ -380,12 +380,14 @@
       sameWithdrawalAccountOnce: byId('weeklyCardWithdrawalAccountOnce').checked,
       sameDeviceEnabled: byId('wcDeviceEnabled').checked,
       sameDeviceLimit: byId('wcDeviceLimit').disabled ? 0 : Number(byId('wcDeviceLimit').value),
-      appType: byId('wcAppType').value, gameTypes: selection.gameTypes,
+      appType: byId('wcAppType').value,
+      wagerScope: wagerScope,
       startTime: byId('weeklyCardStartTime').value, endTime: byId('weeklyCardEndTime').value,
       endTimeFallback: byId('weeklyCardEndTime').dataset.longTermFallback || '',
       longTerm: byId('weeklyCardLongTerm').checked,
       dayBoundary: 'site-local-calendar-day', tiers: Array.from(rows.children, readTier), locales: locales
     });
+    delete record.gameTypes;
     delete record.agentRestriction;
     // 旧版只有一份展示内容和统一倍数，新版以语言和奖励项为准。
     delete record.bannerImage;
@@ -416,6 +418,7 @@
   }
   function loadActivity() {
     if (!editId) {
+      window.ActivityWager.restore('wc', null, null, false);
       appendTier({});
       appendTier({});
       return;
@@ -438,7 +441,7 @@
       var tags = original.userTagRestriction || {};
       form.elements.wcTagMode.value = tags.mode || 'unlimited';
       selection.tags = (tags.tags || []).map(String);
-      selection.gameTypes = Array.isArray(original.gameTypes) ? original.gameTypes.slice() : games.slice();
+      window.ActivityWager.restore('wc', original, original.gameTypes, false);
       if (Array.isArray(original.participationApps)) {
         each(form.querySelectorAll('[name="wcApps"]'), function (box) { box.checked = original.participationApps.includes(box.value); });
       }

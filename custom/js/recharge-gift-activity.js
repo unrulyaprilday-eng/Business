@@ -152,7 +152,8 @@
       record.enabled = selected('rechargeGiftStatus') === 'enabled';
       record.visible = !original || original.visible !== false;
       delete record.rewardTarget;
-      record.turnoverGameType = byId('rechargeGiftGameType').value;
+      record.wagerScope = window.ActivityWager.read(bonus ? 'db' : 'rg');
+      delete record.turnoverGameType;
       delete record.agentRestriction;
       delete record.members;
       record.userTagRestriction = { mode: selected('rechargeGiftTag'), tags: selection.Tags.slice() };
@@ -231,6 +232,8 @@
       if (!record.title) { return fail('请输入活动标题。', byId('rechargeGiftTitle')); }
       if (!byId('rechargeGiftForm').reportValidity()) { return; }
       if (!record.longTerm && record.endTime <= record.startTime) { return fail('结束时间必须晚于开始时间。', byId('rechargeGiftEnd')); }
+      var wagerError = window.ActivityWager.error(bonus ? 'db' : 'rg');
+      if (wagerError) { return fail(wagerError, window.ActivityWager.control(bonus ? 'db' : 'rg')); }
       if (record.userTagRestriction.mode !== 'unlimited' && !selection.Tags.length) { return fail('请至少选择一个用户标签。', byId('rgTagsSummary').parentNode); }
       if (window.ActivityVip.invalid(record.participation)) { return fail(window.ActivityVip.message, byId('rgVip0')); }
       if (!record.participationApps.length) { return fail('请至少选择一个参与活动 APP。', document.querySelector('[name="' + field('rgApp') + '"]')); }
@@ -414,6 +417,7 @@
       if (!form || !master || !byId('rgModal')) { return; }
       try { loadRecord(); }
       catch (error) { storageFailed = true; fail('无法读取活动，请返回列表检查记录后重试。'); }
+      window.ActivityWager.restore(bonus ? 'db' : 'rg', original, original && original.turnoverGameType, readOnly || storageFailed);
       byId('rgIdField').hidden = false;
       byId('rgActivityId').textContent = activityId;
       window.ActivityAppTypes.populateSelect(byId('rgAppType'), original && original.appType);
