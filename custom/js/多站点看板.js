@@ -420,7 +420,7 @@
       };
       $('siteCount').textContent=`${rows.length} 站 · ${span(period.first)}${asOf()} · ${clock.currency}`;
       $('grid').innerHTML=`<table class="cl-table" aria-labelledby="comparisonTitle">
-        <thead><tr><th scope="col">站点 / ID <small>点站名看明细</small></th>${headers.join('')}</tr></thead>
+        <thead><tr><th scope="col">站点 / ID <small>点击站名查看明细</small></th>${headers.join('')}</tr></thead>
         <tbody>${list.length>1?line(aggregate):''}${list.map(line).join('')}</tbody></table>`;
     }
 
@@ -441,6 +441,12 @@
       const list=current?[current]:rows;
       const keys=tabs[state.tab];
       const data=D.intervals(list).slice(0,intervalCount());
+      const grid=$('detailGrid');
+      const range=[period.first,period.last,...list.map(r=>r.site.id)].join(':');
+      if (grid.dataset.range!==range) {
+        grid.scrollTop=grid.scrollLeft=0;
+        grid.dataset.range=range;
+      }
       $('detailTitle').textContent=period.hourly?'分时经营明细':'每日经营明细';
       $('detailScope').innerHTML=target.site?siteDot(target.site)+target.site.name:`所选 ${rows.length} 站合计`;
       $('resetDetail').hidden=!current||rows.length===1;
@@ -453,13 +459,12 @@
       }).reverse();
       const empty=`<tr><td class="ms-none" colspan="${keys.length+1}">运营地新的一天刚开始，暂无时段数据</td></tr>`;
       const footer=data.length>1?`<tfoot><tr class="ms-sum"><th scope="row">区间汇总</th>${keys.map(k=>metricValue(target,k)).join('')}</tr></tfoot>`:'';
-      $('detailGrid').innerHTML=`<table class="cl-table" aria-labelledby="detailTitle detailScope">
+      grid.innerHTML=`<table class="cl-table" aria-labelledby="detailTitle detailScope">
         <thead><tr><th scope="col">${period.hourly?'时段':'日期'}（运营地）</th>${headers.join('')}</tr></thead>
         <tbody>${body.join('')||empty}</tbody>${footer}</table>`;
     }
 
     function tables() {
-      if (!rows.some(r=>r.site.id===state.detailSite)) state.detailSite=null;
       stationGrid();
       detailGrid();
     }
@@ -467,8 +472,6 @@
     function showDetails(id) {
       state.detailSite=id;
       tables();
-      $('detailGrid').scrollTop=0;
-      $('detailGrid').scrollLeft=0;
       $('detailTitle').focus({preventScroll:true});
       $('details').scrollIntoView({block:'nearest'});
     }
@@ -493,6 +496,7 @@
       $('start').max=$('end').max=now.date;
       available=state.scope.filter(s=>s.open===null||s.open<=period.last).map(s=>D.row(s,period));
       rows=available.filter(r=>!state.comparable||r.comparable);
+      if (!rows.some(r=>r.site.id===state.detailSite)) state.detailSite=null;
       aggregate=D.total(rows);
 
       paintScope();
