@@ -11,6 +11,7 @@
     <link href="files/多站点看板/styles.css" type="text/css" rel="stylesheet"/>
     <link href="custom/component-library/css/tokens.css" type="text/css" rel="stylesheet"/>
     <link href="custom/component-library/css/components.css" type="text/css" rel="stylesheet"/>
+    <link href="custom/css/multi-site-trend.css" type="text/css" rel="stylesheet"/>
     <link href="custom/css/多站点看板.css" type="text/css" rel="stylesheet"/>
     <script src="resources/scripts/jquery-3.7.1.min.js"></script>
     <script src="resources/scripts/axure/axQuery.js"></script>
@@ -54,142 +55,132 @@
   </head>
   <body>
     <div id="base" class="">
-      <div class="custom-page-shell dashboard-page ms">
-        <section class="board-card overview-board">
-
-          <div class="bar top">
-            <h2>经营概览</h2><button id="back" hidden>← 返回总览</button>
-            <details id="scope"><summary id="caption">全部站点</summary>
-              <div class="picker">
-                <label class="scope-all"><input type="checkbox" id="all"> 全部站点</label>
-                <input id="siteSearch" type="search" placeholder="搜索站点名称 / ID" aria-label="搜索站点范围">
-                <div id="options"></div>
-              <div class="bar"><button id="cancel">取消</button><button class="primary" id="apply">确定</button></div></div>
-            </details>
-            <span class="control-label">总览周期</span>
-            <div class="bar group" id="period" aria-label="总览统计周期"><button class="on">今日</button><button>昨日</button><button>最近7日</button><button>最近30日</button><button>自定义</button></div>
-            <div id="dates" hidden><input type="date" id="start" aria-label="开始日期"> 至 <input type="date" id="end" aria-label="结束日期"> <button id="query">查询</button></div>
-            <div class="bar push"><small id="clock"></small><button id="refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg>刷新</button></div>
+      <main class="custom-page-shell dashboard-page ms" id="msApp">
+        <section class="ms-panel ms-overview" aria-label="经营概览">
+          <div class="ms-bar ms-header">
+            <h1>多站点经营</h1>
+            <button type="button" id="back" class="ms-link" hidden>← 返回总览</button>
+            <div class="ms-segment" id="period" role="group" aria-label="统计周期">
+              <button data-period="today" aria-pressed="true">今日</button><button data-period="yesterday">昨日</button>
+              <button data-period="7">近7日</button><button data-period="30">近30日</button><button data-period="custom">自定义</button>
+            </div>
+            <label class="ms-check"><input type="checkbox" id="comparable"> 仅可比站点</label>
+            <div class="ms-bar ms-tools">
+              <button id="definition" class="ms-link">指标口径</button>
+              <button id="refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg>刷新</button>
+            </div>
           </div>
-          <div id="context">正在加载站点经营数据…</div>
-          <div class="domain-overview" aria-label="商户经营总览">
-          <article class="domain-card domain-game">
-            <div class="domain-card-head">
-              <div class="domain-main">
-                <span class="summary-icon blue" aria-hidden="true">
-                  <svg viewBox="0 0 24 24"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 16v-5"/><path d="M12 16V8"/><path d="M16 16v-8"/><path d="M20 16v-3"/></svg>
-                </span>
-                <div class="domain-title-block"><span class="domain-primary-label">今日投注额</span><strong>—</strong></div>
+          <div id="dates" class="ms-bar" hidden>
+            <input type="date" id="start" aria-label="开始日期"> 至 <input type="date" id="end" aria-label="结束日期">
+            <button id="query" class="ms-primary">查询</button><button id="closeDates">取消</button>
+            <span class="ms-error" id="dateError" role="alert"></span>
+          </div>
+          <div class="ms-scope" role="group" aria-label="统计站点，勾选后全页生效">
+            <div class="ms-bar ms-scope-tools">
+              <strong>统计站点</strong>
+              <label class="ms-all"><input type="checkbox" id="all" checked>全部站点</label>
+              <small id="scopeCount" aria-live="polite"></small>
+              <button type="button" class="ms-link" id="clearScope">清空</button>
+              <button type="button" class="ms-link" id="toggleSites" hidden aria-expanded="false" aria-controls="options">展开</button>
+              <div class="ms-bar ms-scope-search">
+                <input id="siteSearch" type="search" placeholder="搜索站点名称 / ID" aria-label="查找站点选项">
+                <button type="button" class="ms-link" id="pickMatches" hidden>仅选匹配站点</button>
               </div>
-              <em class="domain-tag">游戏经营</em>
             </div>
-            <div class="domain-card-body metric-only">
-              <dl class="domain-metrics">
-                <div><dt>注单数</dt><dd>—</dd></div>
-                <div><dt>客损</dt><dd>—</dd></div>
-                <div><dt>赢分</dt><dd>—</dd></div>
-                <div><dt>投注会员</dt><dd>—</dd></div>
-              </dl>
-            </div>
-          </article>
-          <article class="domain-card domain-member">
-            <div class="domain-card-head">
-              <div class="domain-main">
-                <span class="summary-icon cyan" aria-hidden="true">
-                  <svg viewBox="0 0 24 24"><path d="M16 20v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/><path d="M22 20v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                </span>
-                <div class="domain-title-block"><span class="domain-primary-label">今日活跃会员</span><strong>—</strong></div>
-              </div>
-              <em class="domain-tag">用户活跃</em>
-            </div>
-            <div class="domain-card-body metric-only">
-              <dl class="domain-metrics">
-                <div><dt>新增注册</dt><dd>—</dd></div>
-                <div><dt>当前在线</dt><dd>—</dd></div>
-                <div><dt>首充人数</dt><dd>—</dd></div>
-                <div><dt>累计注册</dt><dd>—</dd></div>
-              </dl>
-            </div>
-          </article>
-          <article class="domain-card domain-fund">
-            <div class="domain-card-head">
-              <div class="domain-main">
-                <span class="summary-icon green" aria-hidden="true">
-                  <svg viewBox="0 0 24 24"><path d="M4 7h15a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7z"/><path d="M16 7V5a2 2 0 0 0-2-2H5a3 3 0 0 0-3 3v1"/><path d="M12 11v6"/><path d="M9 14l3 3 3-3"/></svg>
-                </span>
-                <div class="domain-title-block"><span class="domain-primary-label">今日充提差</span><strong>—</strong></div>
-              </div>
-              <em class="domain-tag">资金概览</em>
-            </div>
-            <div class="domain-card-body metric-only">
-              <dl class="domain-metrics">
-                <div><dt>充值金额</dt><dd>—</dd></div>
-                <div><dt>提现金额</dt><dd>—</dd></div>
-                <div><dt>充提比</dt><dd>—</dd></div>
-                <div><dt>充值成功率</dt><dd>—</dd></div>
-              </dl>
-            </div>
-          </article>
-          <article class="domain-card domain-risk">
-            <div class="domain-card-head">
-              <div class="domain-main">
-                <span class="summary-icon red" aria-hidden="true">
-                  <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3.2 8.4-7 10-3.8-1.6-7-5-7-10V6z"/><path d="M12 8v5"/><path d="M12 17h.01"/></svg>
-                </span>
-                <div class="domain-title-block"><span class="domain-primary-label">待处理风险</span><strong>—</strong></div>
-              </div>
-              <em class="domain-tag">风险待办</em>
-            </div>
-            <div class="domain-card-body metric-only">
-              <dl class="domain-metrics">
-                <div><dt>大额盈利</dt><dd>—</dd></div>
-                <div><dt>刷子预警</dt><dd>—</dd></div>
-                <div><dt>提现复核</dt><dd>—</dd></div>
-              </dl>
-            </div>
-          </article>
+            <div id="options" class="ms-site-options"></div>
+          </div>
+          <div class="ms-bar ms-meta">
+            <span class="ms-demo">示例数据</span><span id="context">正在加载经营数据…</span><span id="zone"></span>
+            <span id="clock"></span>
+          </div>
+          <div class="ms-cards" id="cards" role="group" aria-label="经营指标">
+            <article>充值金额<strong>—</strong></article><article>充提差<strong>—</strong></article>
+            <article>游戏输赢（客损）<strong>—</strong></article><article>新增注册<strong>—</strong></article>
+            <article>首充人数<strong>—</strong></article><article>活跃会员<strong>—</strong></article>
           </div>
         </section>
 
-
-        <section class="board-card" id="comparison">
-          <div class="bar"><h2>经营明细</h2><span id="siteCount" class="trend-scope"></span>
-            <label class="search-box push"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="search" type="search" placeholder="搜索站点名称 / ID" aria-label="搜索站点"></label>
+        <div id="empty" class="ms-panel ms-empty" hidden>
+          <strong>当前范围没有可展示的站点</strong>
+          <span id="emptyReason"></span><button id="resetScope" class="ms-primary">查看全部站点</button>
+        </div>
+        <div id="analysis">
+          <div class="ms-panels">
+            <section class="ms-panel ms-visual" id="trend" aria-labelledby="plotTitle">
+              <div class="ms-bar ms-visual-head">
+                <h2 id="plotTitle">经营趋势</h2>
+                <div id="plotModes" class="ms-segment ms-types ms-push" role="group" aria-label="趋势图表形式"></div>
+              </div>
+              <div class="ms-fields" id="metric" role="group" aria-label="经营趋势指标"></div>
+              <div class="ms-bar ms-legend" id="legend" aria-label="趋势站点">所选站点</div>
+              <div id="plot" class="ms-plot">暂无趋势数据</div>
+              <div class="ms-bar ms-chart-foot">
+                <small id="chartInfo"></small>
+                <div class="ms-pager ms-push" id="trendPager" role="group" aria-label="趋势对比站点分组" hidden>
+                  <button type="button" id="prevTrend" aria-label="上一组站点" aria-controls="plot"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
+                  <small id="trendRange" aria-live="polite"></small>
+                  <button type="button" id="nextTrend" aria-label="下一组站点" aria-controls="plot"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
+                </div>
+              </div>
+            </section>
+            <section class="ms-panel ms-visual" id="secondary" aria-label="站点分析">
+              <div class="ms-bar ms-visual-head">
+                <div class="ms-lens" id="siteViews" role="group" aria-label="站点分析视角">
+                  <button type="button" data-lens="distribution" aria-pressed="true" aria-controls="secondPlot">站点分布</button>
+                  <button type="button" data-lens="contribution" aria-pressed="false" aria-controls="secondPlot">站点贡献</button>
+                </div>
+                <div class="ms-segment ms-types ms-push" id="secondModes" role="group" aria-label="分布图表形式"></div>
+                <div id="rankMode" class="ms-segment ms-push" role="group" aria-label="站点贡献类型" hidden>
+                  <button data-rank="change" aria-pressed="true">增减贡献</button><button data-rank="share">规模占比</button>
+                </div>
+              </div>
+              <div class="ms-fields" id="secondMetric" role="group" aria-label="站点分布指标"></div>
+              <div class="ms-fields" id="distName" role="group" aria-label="站点贡献指标" hidden></div>
+              <div class="ms-bar ms-legend">
+                <span id="secondLegend">本期站点占比</span>
+                <div class="ms-pager ms-push" id="plotPager" role="group" aria-label="分站图表翻页" hidden>
+                  <button type="button" id="prevSites" aria-label="上一页" aria-controls="secondPlot"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
+                  <small id="plotRange" aria-live="polite"></small>
+                  <button type="button" id="nextSites" aria-label="下一页" aria-controls="secondPlot"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
+                </div>
+              </div>
+              <div id="secondPlot" class="ms-plot">暂无分布数据</div>
+              <div class="ms-bar ms-chart-foot">
+                <small id="secondInfo"></small>
+                <button id="secondAll" class="ms-link ms-push" hidden>查看全部 ›</button>
+              </div>
+            </section>
           </div>
-          <div id="tabs" class="cl-tabs"></div>
-          <div class="cl-table-wrap" id="grid">暂无站点数据</div>
-          <div class="bar foot"><small id="hint">点击站点名称查看单站明细；顶部站点范围决定本页汇总和表格数据</small></div>
-        </section>
-        <section class="board-card" id="trend">
-          <div class="bar"><h2>经营趋势</h2>
-            <span id="trendScope" class="trend-scope"></span>
-            <div id="metric" role="group" aria-label="趋势指标">
-              <button type="button" aria-pressed="true">客损</button>
-              <button type="button" aria-pressed="false">投注额</button>
-              <button type="button" aria-pressed="false">充值金额</button>
-              <button type="button" aria-pressed="false">充提差</button>
-              <button type="button" aria-pressed="false">新增注册</button>
-              <button type="button" aria-pressed="false">首充人数</button>
-              <button type="button" aria-pressed="false">活跃会员</button>
-              <button type="button" aria-pressed="false">实际RTP</button>
+          <section class="ms-panel ms-board" id="comparison" aria-labelledby="comparisonTitle">
+            <div class="ms-bar ms-board-head">
+              <h2 id="comparisonTitle">分站经营对比</h2>
+              <span class="ms-sub" id="siteCount"></span>
+              <button type="button" id="risk" class="ms-link ms-push" aria-haspopup="dialog">实时概况与待办 ›</button>
             </div>
-            <div class="bar group push" id="trendPeriod" role="group" aria-label="趋势时间范围">
-              <button type="button" aria-pressed="true" class="on">近7日</button>
-              <button type="button" aria-pressed="false">昨日</button>
-              <button type="button" aria-pressed="false">今日</button>
+            <div class="cl-table-wrap" id="grid">暂无站点数据</div>
+          </section>
+          <section class="ms-panel ms-board" id="details" aria-labelledby="detailTitle">
+            <div class="ms-bar ms-board-head">
+              <h2 id="detailTitle" tabindex="-1">分时经营明细</h2>
+              <span id="detailScope" aria-live="polite"></span>
+              <button type="button" class="ms-link" id="resetDetail" hidden>返回所选站点合计</button>
+              <span class="ms-sub" id="detailPeriod"></span>
+              <div class="ms-segment ms-push" id="tabs" role="group" aria-label="明细分类"></div>
             </div>
-          </div>
-          <div class="trend-pick" id="trendPick">
-            <div class="bar trend-pick-head">
-              <div><strong>趋势站点</strong><small>不选显示范围汇总；选 1 个看单站趋势；选 2–5 个横向对比</small></div>
-              <span id="trendCount" class="trend-scope push"></span><button class="link" id="clear">清空</button>
-            </div>
-            <div id="trendSites" class="trend-sites"></div>
-          </div>
-          <div class="bar" id="legend"></div><div id="plot"></div>
-        </section>
-      </div>
+            <div id="detailGrid" class="cl-table-wrap">暂无经营明细</div>
+          </section>
+        </div>
+        <dialog id="sheet" class="ms-dialog" aria-labelledby="sheetTitle">
+          <div class="ms-bar ms-dhead"><h2 id="sheetTitle">站点明细</h2><button class="ms-close ms-push" aria-label="关闭" data-close>×</button></div>
+          <div id="sheetBody"></div>
+          <div class="ms-bar ms-actions" id="sheetActions"></div>
+        </dialog>
+        <div id="notice" class="ms-notice" role="status" hidden></div>
+      </main>
     </div>
+    <script src="custom/js/merchant-clock.js"></script>
+    <script src="custom/js/multi-site-data.js"></script>
+    <script src="custom/js/multi-site-trend.js"></script>
     <script src="custom/js/多站点看板.js"></script>
     <script src="resources/scripts/axure/ios.js"></script>
   </body>

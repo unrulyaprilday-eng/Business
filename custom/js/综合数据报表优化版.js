@@ -27,23 +27,33 @@
   const number = (key, value) => counts.has(key) ? integer.format(value) : money.format(value / 100);
   const day = 86400000;
   const iso = time => new Date(time).toISOString().slice(0, 10);
+  // UTC is only a calendar arithmetic carrier here, never the reporting zone.
+  const shiftDate = (date, days) => iso(Date.parse(date + 'T00:00:00Z') + days * day);
 
   function init() {
     const $ = id => document.getElementById(id);
     const app = $('reportApp');
     const data = window.summaryReportData;
-    if (!app || !$('filterForm') || !$('reportRows') || !data) return;
+    const clock = window.MerchantClock;
+    if (!app || !$('filterForm') || !$('reportRows') || !data || !clock) return;
     const { sites, records, sum } = data;
-    const now = Date.now() + 8 * 3600000;
-    const today = iso(now);
+    let today;
+    let presetDays = 7;
     const start = $('startDate'), end = $('endDate');
     const scroll = $('tableScroll'), dialog = $('detailDialog');
     let chosen = sites, group = '常用字段', page = 1;
     let daily = [], scope, sortedBy = 'date', direction = -1;
     const expanded = new Set();
 
-    $('updated').textContent = '示例数据 · UTC+8 · 更新于 ' + today + ' ' + new Date(now).toISOString().slice(11, 16);
-    start.max = end.max = today;
+    function syncClock() {
+      const local = clock.now();
+      const changed = today !== local.date;
+      today = local.date;
+      start.max = end.max = today;
+      $('updated').textContent = '示例数据 · 商户时区 ' + clock.timeZone + ' (' + local.offset + ') · ' + today + ' ' + local.time.slice(0, 5);
+      return changed;
+    }
+    syncClock();
     $('siteOptions').innerHTML += sites.map(site =>
       `<button type="button" data-id="${site.id}" title="站点 ID：${site.id}">${site.name}</button>`
     ).join('');
@@ -59,12 +69,15 @@
     }
 
     function preset(n) {
-      start.value = iso(now - n * day);
-      end.value = n ? iso(now - day) : today;
+      syncClock();
+      presetDays = n;
+      start.value = shiftDate(today, -n);
+      end.value = n ? shiftDate(today, -1) : today;
     }
 
     // 切换站点沿用已查询的日期，不提交尚未确认的日期草稿。
     function query(from = start.value, to = end.value) {
+      syncClock();
       const days = (Date.parse(to) - Date.parse(from)) / day + 1;
       if (!Number.isInteger(days) || days < 1 || days > 366 || to > today) {
         $('filterError').textContent = '请选择不晚于今天的日期，开始日期不得晚于结束日期，单次最多查询 366 天。';
@@ -76,14 +89,14 @@
       const name = selected.length === sites.length ? '全部站点（大盘）' : selected.map(s => s.name).join('、');
       scope = { from, to, selected, name };
       daily = Array.from({ length: days }, (_, i) => {
-        const date = iso(Date.parse(to) - i * day);
+        const date = shiftDate(to, -i);
         const rows = records(date);
         const cells = selected.map(site => rows.find(row => row.siteId === site.id));
         return { date, cells, total: sum(cells) };
       });
       app.querySelectorAll('[data-days]').forEach(button => {
         const n = Number(button.dataset.days);
-        const match = from === iso(now - n * day) && to === (n ? iso(now - day) : today);
+        const match = from === shiftDate(today, -n) && to === (n ? shiftDate(today, -1) : today);
         button.setAttribute('aria-pressed', String(match));
       });
       const range = from === to ? from : from + ' 至 ' + to;
@@ -105,7 +118,7 @@
       scroll.scrollLeft = 0;
       query();
     }
-    $('filterForm').onsubmit = event => { event.preventDefault(); query(); };
+    $('filterForm').onsubmit = event => { event.preventDefault(); presetDays = null; query(); };
     $('filterForm').onreset = event => { event.preventDefault(); reset(); };
     $('pageSize').onchange = () => { page = 1; render(); };
     $('prevPage').onclick = () => { page--; render(); };
@@ -201,7 +214,7 @@
     $('closeDialog').onclick = () => dialog.close();
     $('definitionToggle').onclick = () => showDialog('指标口径', `
       <dl class="definitions">
-        <dt>统计范围</dt><dd>按 UTC+8 自然日统计，近 7 日和近 30 日截至昨日。选择全部站点时显示大盘数据，选择部分站点时仅汇总所选站点。分站明细不重复计入区间合计。</dd>
+        <dt>统计范围</dt><dd>所有站点统一按商户运营地区时区 ${clock.timeZone} 的自然日统计，夏令时自动适配；近 7 日和近 30 日截至商户当地昨日。选择全部站点时显示大盘数据，选择部分站点时仅汇总所选站点。分站明细不重复计入区间合计。</dd>
         <dt>人数合计</dt><dd>人数在各站单日内去重，跨日、跨站直接累计，同一会员在多日参与会重复计入。</dd>
         <dt>首充会员 / 首充金额</dt><dd>首次成功充值的会员数及其首笔充值金额。充值、提现只统计成功订单。</dd>
         <dt>老用户充值金额</dt><dd>充值金额 − 首充金额，含首充会员的后续充值。</dd>
@@ -213,7 +226,7 @@
     function exportCsv(detail) {
       const title = detail ? '分站明细' : '日报';
       const keys = detail ? Object.keys(fields) : groups[group];
-      const output = [['日期 (UTC+8)', '站点', '站点 ID', ...keys.map(k => fields[k])]];
+      const output = [['日期（商户时区 ' + clock.timeZone + '）', '站点', '站点 ID', ...keys.map(k => fields[k])]];
       function add(date, item, site) {
         const numbers = keys.map(k => counts.has(k) ? item[k] : (item[k] / 100).toFixed(2));
         output.push([date, site ? site.name : scope.name, site ? site.id : '', ...numbers]);
@@ -226,7 +239,7 @@
       const csv = output.map(line => line.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
       const link = document.createElement('a');
       link.href = URL.createObjectURL(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }));
-      link.download = '综合数据报表-' + title + '-' + scope.from + '至' + scope.to + '.csv';
+      link.download = '综合数据报表-' + title + '-' + scope.from + '至' + scope.to + '-' + clock.timeZone.replace(/\//g, '_') + '.csv';
       link.click();
       window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
     }
@@ -234,6 +247,19 @@
     $('exportDetail').onclick = () => exportCsv(true);
 
     reset();
+
+    function refreshDateBoundary() {
+      const followPreset = presetDays !== null && scope && start.value === scope.from && end.value === scope.to;
+      if (syncClock() && followPreset) {
+        preset(presetDays);
+        query();
+      }
+    }
+    // Refresh relative ranges after a local midnight, including a suspended tab.
+    window.setInterval(refreshDateBoundary, 30000);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) refreshDateBoundary();
+    });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

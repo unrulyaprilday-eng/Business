@@ -65,9 +65,9 @@
               <span>MID: 1</span>
             </div>
             <div class="tag-row">
-              <span>US</span>
-              <span>USD</span>
-              <span>America/New_York</span>
+              <span data-merchant-field="country">US</span>
+              <span data-merchant-field="currency">USD</span>
+              <span data-merchant-field="timeZone">America/New_York</span>
               <span class="status ok">正常</span>
             </div>
           </section>
@@ -85,9 +85,9 @@
             <div class="detail-grid">
               <div><span>商户ID</span><strong>1</strong></div>
               <div><span>商户名称</span><strong>ss</strong></div>
-              <div><span>经营国家</span><strong>US</strong></div>
-              <div><span>币种</span><strong>USD</strong></div>
-              <div><span>时区</span><strong>America/New_York</strong></div>
+              <div><span>经营国家</span><strong data-merchant-field="country">US</strong></div>
+              <div><span>币种</span><strong data-merchant-field="currency">USD</strong></div>
+              <div><span>时区</span><strong data-merchant-field="timeZone">America/New_York</strong></div>
               <div><span>商户等级</span><strong>Lv.0</strong></div>
               <div><span>创建时间</span><strong>2026-01-28T11:39:55.794146+08:00</strong></div>
               <div><span>语言</span><strong><em>en</em><em>zh</em><em>pt</em></strong></div>
@@ -259,6 +259,7 @@
     </div>
     <script src="custom/js/axure-custom-page-ready.js"></script>
     <script src="resources/scripts/axure/ios.js"></script>
+    <script src="custom/js/merchant-clock.js"></script>
     <script src="custom/js/商户信息.js"></script>
   </body>
 </html>

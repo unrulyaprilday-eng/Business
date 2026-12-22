@@ -1,168 +1,162 @@
-(function (global) {
+(function (window) {
   'use strict';
 
-  var active = null;
-
-  function dayTime(value, nextDay) {
-    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return NaN;
-    var parts = value.split('-').map(Number);
-    var day = new Date(parts[0], parts[1] - 1, parts[2]);
-    if (day.getFullYear() !== parts[0] || day.getMonth() !== parts[1] - 1 || day.getDate() !== parts[2]) return NaN;
-    return nextDay ? new Date(parts[0], parts[1] - 1, parts[2] + 1).getTime() : day.getTime();
+  const key = 'business.activity-tracking.v2';
+  const previousKey = 'business.activity-tracking.v1';
+  const labels = { upcoming: '待开始', active: '采集中', ended: '已结束', stopped: '提前结束', cancelled: '已取消' };
+  const pad = value => String(value).padStart(2, '0');
+  function date(value = Date.now()) {
+    const d = new Date(value);
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+  function time(value) {
+    if (!Number.isFinite(value)) return '—';
+    const d = new Date(value);
+    return date(value) + ' ' + [d.getHours(), d.getMinutes(), d.getSeconds()].map(pad).join(':');
+  }
+  function midnight(day, next = false) {
+    const parts = day.split('-').map(Number);
+    return new Date(parts[0], parts[1] - 1, parts[2] + Number(next)).getTime();
+  }
+  function valid(day) {
+    return typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day) && date(midnight(day)) === day;
+  }
+  function state(task, now = Date.now()) {
+    if (task.closedState) return task.closedState;
+    if (now < midnight(task.start)) return 'upcoming';
+    return now < midnight(task.end, true) ? 'active' : 'ended';
+  }
+  function period(task) {
+    const end = task.closedState === 'stopped' && task.closedAt ? date(task.closedAt) : task.end;
+    return task.start + ' 至 ' + end;
   }
 
-  function timeText(value) {
-    if (!Number.isFinite(value)) return '未记录';
-    var date = new Date(value);
-    function pad(number) { return String(number).padStart(2, '0'); }
-    return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate()) + ' ' + pad(date.getHours()) + ':' + pad(date.getMinutes()) + ':' + pad(date.getSeconds());
+  // Pre-snapshot records used fixed codes. Never guess a current binding from a display name.
+  const legacy = {
+    'first-deposit': ['新客礼包', { 'home-popup': '首页首充弹窗', 'new-user-card': '新人列表首充卡',
+      'activity-detail': '首充详情页', 'activity-detail-recharge': '去充值' }],
+    'check-in': ['签到挑战', { 'home-banner': '首页签到横幅', 'activity-list': '活动列表签到卡',
+      'activity-detail': '签到活动页', 'activity-detail-check-in': '立即签到' }],
+    'weekend-tournament': ['周末锦标赛', { 'home-banner': '首页赛事横幅', 'activity-list': '活动列表赛事卡',
+      'activity-detail': '锦标赛活动页', 'activity-detail-register': '立即报名' }]
+  };
+  function log(action, at, task) {
+    return { at, action, note: task ? task.name + ' · ' + period(task) + ' · ' + task.points.map(p => p.name).join('、') : '' };
   }
-
-  function conflicts(tasks, activityId, entryIds, startTime, endExclusiveTime) {
-    if (!Array.isArray(tasks) || typeof activityId !== 'string' || !activityId || !Array.isArray(entryIds) || !entryIds.length || entryIds.some(function (id) { return typeof id !== 'string' || !id; }) || !Number.isFinite(startTime) || !Number.isFinite(endExclusiveTime)) throw new Error('Invalid conflict request');
-    var start = Math.max(startTime, Date.now());
-    if (start >= endExclusiveTime) throw new Error('Invalid collection interval');
-    return tasks.filter(function (task) {
-      if (!task || typeof task !== 'object') throw new Error('Invalid existing task');
-      if (task.activity !== activityId || entryIds.indexOf(task.entry) === -1 || task.closedState === 'cancelled') return false;
-      var planStart = dayTime(task.start, false), planEnd = dayTime(task.end, true);
-      if (!Number.isFinite(planStart) || !Number.isFinite(planEnd) || planStart >= planEnd || !Number.isFinite(task.collectionStart) || task.collectionStart < planStart || task.collectionStart >= planEnd || (task.closedState && task.closedState !== 'stopped') || (task.closedAt !== undefined && !Number.isFinite(task.closedAt)) || (task.closedState === 'stopped' && !Number.isFinite(task.closedAt))) throw new Error('Invalid existing collection interval: ' + (task.id || 'unknown'));
-      var finish = planEnd;
-      if (Number.isFinite(task.closedAt)) {
-        if (task.closedAt < task.collectionStart) throw new Error('Invalid existing close time: ' + (task.id || 'unknown'));
-        finish = Math.min(finish, task.closedAt);
+  function requireData(ok) {
+    if (!ok) throw new Error('任务数据异常，已保留原记录，请检查本地存储。');
+  }
+  function unique(list) {
+    return new Set(list.map(item => item.id)).size === list.length;
+  }
+  function migrate(items) {
+    const groups = new Map();
+    for (const old of items) {
+      requireData(old && old.demo === false && old.exposure === 0 && (old.clicks === null || old.clicks === 0));
+      const fallback = legacy[old.activity];
+      const name = old.activitySnapshot?.name || fallback?.[0];
+      const point = old.objectSnapshot || { id: old.entry, name: fallback?.[1]?.[old.entry],
+        kind: old.entry.startsWith('activity-detail') ? 'page' : 'entry' };
+      requireData(point.id === old.entry && (!old.activitySnapshot || old.activitySnapshot.id === old.activity));
+      const batch = /^task-(\d+)-(\d+)-[a-z0-9]+$/.exec(old.id);
+      const sameSave = batch && Number(batch[1]) === old.createdAt;
+      const group = sameSave ? JSON.stringify([old.createdAt, old.activity, name, old.start, old.end,
+        old.collectionStart, old.closedState, old.closedAt]) : old.id;
+      if (!groups.has(group)) {
+        groups.set(group, { id: old.id, activity: old.activity, name, start: old.start, end: old.end,
+          createdAt: old.createdAt ?? null, collectionStart: old.collectionStart, closedState: old.closedState || null,
+          closedAt: old.closedAt ?? null, points: [], logs: [] });
       }
-      return task.collectionStart < finish && start < finish && endExclusiveTime > task.collectionStart;
-    });
-  }
-
-  function addText(parent, tagName, text, className) {
-    var element = document.createElement(tagName);
-    element.textContent = text;
-    if (className) element.className = className;
-    parent.appendChild(element);
-    return element;
-  }
-
-  function periodText(task) {
-    if (task.closedState === 'cancelled') return '未采集 · 原计划 ' + task.start + ' 至 ' + task.end;
-    if (Number.isFinite(task.collectionStart) && task.collectionStart > Date.now()) return '计划 ' + task.start + ' 至 ' + task.end;
-    var start = Number.isFinite(task.collectionStart) ? timeText(task.collectionStart) : '起点未记录';
-    var planEnd = dayTime(task.end, true);
-    if (task.closedState === 'stopped') return start + ' 至 ' + timeText(task.closedAt);
-    if (Number.isFinite(planEnd) && Date.now() >= planEnd) return start + ' 至 ' + timeText(planEnd - 1000);
-    return start + ' 至 ' + task.end + '（计划含当日）';
-  }
-
-  function stateOf(task) {
-    if (task.closedState === 'cancelled') return '已取消';
-    if (task.closedState === 'stopped') return '提前结束';
-    if (Date.now() < dayTime(task.start, false)) return '待开始';
-    return Date.now() >= dayTime(task.end, true) ? '已结束' : '统计中';
-  }
-
-  function markTask(row, task, selected) {
-    row.dataset.taskId = task.id;
-    if (task.id === selected.id) { row.className = 'at-history-current'; row.setAttribute('aria-current', 'true'); }
-    var period = addText(row, 'td', periodText(task));
-    var label = (task.id === selected.id ? '当前任务 · ' : '') + (task.demo ? '示例 · ' : '') + '任务 ' + task.id;
-    addText(period, 'small', label, 'at-history-task').title = task.id;
-  }
-
-  function eventsFor(task, now) {
-    var events = [];
-    function event(name, at) { events.push({ task: task, name: name, at: Number.isFinite(at) ? at : null }); }
-    if (Number.isFinite(task.createdAt)) event('创建任务', task.createdAt);
-    else if (Number.isFinite(task.collectionStart) && task.collectionStart <= now && task.closedState !== 'cancelled') event('已知采集起点（创建时间未记录）', task.collectionStart);
-    else event('原计划开始（创建时间未记录）', dayTime(task.start, false));
-    if (task.closedState === 'cancelled') event('取消任务' + (Number.isFinite(task.closedAt) ? '' : '（操作时间未记录）'), task.closedAt);
-    else if (task.closedState === 'stopped') event('提前结束' + (Number.isFinite(task.closedAt) ? '' : '（操作时间未记录）'), task.closedAt);
-    else {
-      var planEnd = dayTime(task.end, true);
-      if (Number.isFinite(planEnd) && planEnd <= now) event('到期自动结束', planEnd);
+      const task = groups.get(group);
+      const business = point.button || /^page:button:/.test(point.id);
+      const label = point.eventKind === 'close' && !point.name.includes('关闭') ? point.name + '关闭' : point.name;
+      task.points.push({ id: point.id, name: label, group: point.kind === 'entry' ? 'entry' : business ? 'business' : 'page' });
     }
-    return events;
-  }
-
-  function close() {
-    if (!active) return;
-    var state = active;
-    if (state.dialog.open && typeof state.dialog.close === 'function') state.dialog.close();
-    finishClose(state);
-  }
-
-  function finishClose(state) {
-    if (active !== state) return;
-    active = null;
-    state.dialog.hidden = true;
-    state.cleanups.forEach(function (cleanup) { cleanup(); });
-    if (state.trigger && state.trigger.isConnected && typeof state.trigger.focus === 'function') state.trigger.focus();
-    else if (typeof state.onLocate === 'function') state.onLocate(state.task);
-  }
-
-  function open(options) {
-    if (!options || !options.task || !Array.isArray(options.tasks)) throw new Error('Invalid history request');
-    var ids = ['atHistoryDialog', 'atHistoryTitle', 'atHistoryScope', 'atHistoryRows', 'atRunRows', 'atHistoryClose', 'atHistoryDone'];
-    var ui = {};
-    ids.forEach(function (id) { ui[id] = document.getElementById(id); if (!ui[id]) throw new Error('Missing history element: ' + id); });
-    if (active) close();
-    var selected = options.task;
-    var related = options.tasks.filter(function (task) { return task && task.activity === selected.activity && task.entry === selected.entry; });
-    if (!related.some(function (task) { return task.id === selected.id; })) related.push(selected);
-    var seen = new Set();
-    related = related.filter(function (task) { if (seen.has(task.id)) return false; seen.add(task.id); return true; });
-    var activity = selected.activitySnapshot || {}, object = selected.objectSnapshot || {};
-    ui.atHistoryTitle.textContent = '任务历史 · ' + (object.name || selected.entry);
-    ui.atHistoryScope.textContent = (activity.name || selected.activity) + ' · 共 ' + related.length + ' 期 · 按完整统计时段展示';
-    var runs = document.createDocumentFragment();
-    related.slice().sort(function (a, b) {
-      if (a.id === selected.id) return -1;
-      if (b.id === selected.id) return 1;
-      return b.collectionStart - a.collectionStart;
-    }).forEach(function (task) {
-      var row = document.createElement('tr'), exposureOnly = !!(task.objectSnapshot && task.objectSnapshot.exposureOnly);
-      markTask(row, task, selected);
-      var measured = task.demo && typeof options.metricsForTask === 'function' ? options.metricsForTask(task) : null;
-      var exposureEvents = measured ? measured.exposureEvents : null, exposureAccounts = measured ? measured.exposure : null;
-      var clickEvents = measured && !exposureOnly ? measured.clickEvents : null, clickAccounts = measured && !exposureOnly ? measured.clicks : null;
-      addText(row, 'td', exposureEvents === null ? '—' : exposureEvents.toLocaleString('zh-CN'), 'at-num');
-      addText(row, 'td', clickEvents === null ? '—' : clickEvents.toLocaleString('zh-CN'), 'at-num');
-      addText(row, 'td', exposureEvents > 0 && clickEvents !== null ? (clickEvents / exposureEvents * 100).toFixed(2) + '%' : '—', 'at-num');
-      addText(row, 'td', exposureAccounts === null ? '—' : exposureAccounts.toLocaleString('zh-CN'), 'at-num');
-      addText(row, 'td', clickAccounts === null ? '—' : clickAccounts.toLocaleString('zh-CN'), 'at-num');
-      addText(row, 'td', exposureAccounts > 0 && clickAccounts !== null ? (clickAccounts / exposureAccounts * 100).toFixed(2) + '%' : '—', 'at-num');
-      addText(row, 'td', stateOf(task));
-      runs.appendChild(row);
-    });
-    ui.atRunRows.replaceChildren(runs);
-    var now = Date.now(), events = [];
-    related.forEach(function (task) { events = events.concat(eventsFor(task, now)); });
-    events.sort(function (a, b) { return (b.at === null ? -Infinity : b.at) - (a.at === null ? -Infinity : a.at); });
-    var fragment = document.createDocumentFragment();
-    events.forEach(function (event) {
-      var task = event.task, row = document.createElement('tr');
-      markTask(row, task, selected);
-      addText(row, 'td', event.name);
-      addText(row, 'td', timeText(event.at));
-      fragment.appendChild(row);
-    });
-    ui.atHistoryRows.replaceChildren(fragment);
-    var state = { task: selected, dialog: ui.atHistoryDialog, trigger: options.trigger || document.activeElement, onLocate: options.onLocate, cleanups: [] };
-    function listen(element, type, handler) { element.addEventListener(type, handler); state.cleanups.push(function () { element.removeEventListener(type, handler); }); }
-    active = state;
-    listen(ui.atHistoryClose, 'click', close);
-    listen(ui.atHistoryDone, 'click', close);
-    listen(ui.atHistoryDialog, 'close', function () { finishClose(state); });
-    listen(ui.atHistoryDialog, 'cancel', function (event) { event.preventDefault(); close(); });
-    var repeat = document.getElementById('atHistoryRepeat');
-    if (repeat) {
-      repeat.hidden = typeof options.onRepeat !== 'function';
-      if (!repeat.hidden) listen(repeat, 'click', function () { close(); options.onRepeat(selected); });
+    const tasks = Array.from(groups.values());
+    for (const task of tasks) {
+      task.logs.push(log('创建任务', task.createdAt));
+      if (task.closedState) task.logs.push(log(labels[task.closedState], task.closedAt));
     }
-    ui.atHistoryDialog.hidden = false;
-    try { ui.atHistoryDialog.showModal(); ui.atHistoryDone.focus(); }
-    catch (exception) { finishClose(state); throw exception; }
+    return tasks;
   }
 
-  global.ActivityTrackingHistory = { open: open, close: close, conflicts: conflicts };
-})(window);
+  function populated(value) { return typeof value === 'string' && value.length > 0; }
+  function read() {
+    const raw = window.localStorage.getItem(key);
+    const previous = raw === null ? window.localStorage.getItem(previousKey) : null;
+    const items = JSON.parse(raw ?? previous ?? '[]');
+    requireData(Array.isArray(items) && unique(items));
+    const tasks = previous === null ? items : migrate(items);
+    for (const t of tasks) {
+      requireData(populated(t.id) && populated(t.activity) && populated(t.name) && !t.demo &&
+        valid(t.start) && valid(t.end) && t.start <= t.end && Number.isFinite(t.collectionStart) &&
+        t.collectionStart >= midnight(t.start) && t.collectionStart < midnight(t.end, true) &&
+        (!t.closedState || ['stopped', 'cancelled'].includes(t.closedState)) &&
+        (t.closedAt == null || Number.isFinite(t.closedAt)) && Array.isArray(t.logs) &&
+        t.logs.every(l => l && populated(l.action) && (l.at === null || Number.isFinite(l.at))) &&
+        Array.isArray(t.points) && t.points.length && unique(t.points) &&
+        t.points.every(p => populated(p.id) && populated(p.name) && ['entry', 'page', 'business'].includes(p.group)));
+    }
+    return { tasks, raw, previous };
+  }
+  function readSafe() {
+    try { return read(); }
+    catch (error) { throw new Error('本地任务读取失败，已保留原记录，请检查浏览器存储后刷新。'); }
+  }
+
+  function saveDraft(tasks, original, draft, now) {
+    const { activity, start, end, ids } = draft;
+    if (!activity) throw new Error('请选择活动。');
+    if (!valid(start) || !valid(end) || start > end) throw new Error('请选择有效的采集时段，结束日期不能早于开始日期。');
+    if (start < date(now)) throw new Error('开始日期不能早于今天。');
+    if (!ids.length) throw new Error('请至少选择一个采集点。');
+    const catalog = window.ActivityTrackingCatalog;
+    const live = catalog.options().find(o => o.value === activity);
+    if (!live) throw new Error('活动已不可用，请重新选择。');
+    const points = catalog.points(activity, start, end).filter(p => ids.includes(p.id));
+    if (points.length !== ids.length) throw new Error('采集点关联已变化，请重新选择活动和采集点。');
+    const collectionStart = Math.max(now, midnight(start));
+    for (const task of tasks) {
+      if (task === original || task.activity !== activity || task.closedState ||
+          task.collectionStart >= midnight(end, true) || midnight(task.end, true) <= collectionStart) continue;
+      const duplicate = task.points.find(p => ids.includes(p.id));
+      if (duplicate) throw new Error('「' + duplicate.name + '」与已有任务（' + period(task) + '）时段重叠，请调整时段或采集点。');
+    }
+    const task = original || { id: 'task-' + now + '-' + Math.random().toString(36).slice(2, 10),
+      createdAt: now, closedState: null, logs: [] };
+    Object.assign(task, { activity, name: live.label, points, start, end, collectionStart });
+    task.logs.push(log(original ? '编辑任务' : '创建任务', now, task));
+    if (!original) tasks.unshift(task);
+    return task;
+  }
+
+  function change(action, snapshot, draft) {
+    function commit() {
+      const { tasks, raw, previous } = readSafe();
+      const now = Date.now();
+      let task = snapshot && tasks.find(t => t.id === snapshot.id);
+      if (snapshot && (!task || JSON.stringify(task) !== JSON.stringify(snapshot) ||
+          state(task, now) !== (action === 'stop' ? 'active' : 'upcoming'))) {
+        throw new Error('任务已变化，请关闭弹窗后重新查看。');
+      }
+      if (action === 'cancel' || action === 'stop') {
+        task.closedState = action === 'cancel' ? 'cancelled' : 'stopped';
+        task.closedAt = now;
+        task.logs.push(log(labels[task.closedState], now));
+      } else {
+        task = saveDraft(tasks, task, draft, now);
+      }
+      if (window.localStorage.getItem(key) !== raw ||
+          (raw === null && window.localStorage.getItem(previousKey) !== previous)) {
+        throw new Error('任务记录已更新，请重试。');
+      }
+      try { window.localStorage.setItem(key, JSON.stringify(tasks)); }
+      catch (error) { throw new Error('保存失败，请检查浏览器存储后重试。'); }
+      return { tasks, task };
+    }
+    const locks = window.navigator?.locks;
+    return locks?.request ? locks.request(key, commit) : Promise.resolve().then(commit);
+  }
+
+  window.ActivityTrackingHistory = { key, previousKey, date, time, midnight, valid, state, labels, period, read: readSafe, change };
+}(window));

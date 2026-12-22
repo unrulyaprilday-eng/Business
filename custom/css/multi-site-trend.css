@@ -1,0 +1,30 @@
+.ms .ms-plot { min-width: 0; width: 100%; }
+.ms .ms-plot .ms-trend { position: relative; width: 100%; height: 225px; color: #52667f; font: 11px/1.35 "Segoe UI", "Microsoft YaHei", sans-serif; font-variant-numeric: tabular-nums; touch-action: pan-y; outline: none; }
+.ms .ms-plot .ms-trend:focus-visible { outline: 2px solid #a2c2e8; outline-offset: 2px; border-radius: 3px; }
+.ms .ms-plot .ms-trend-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.ms .ms-plot .ms-trend-grid line { stroke: #e4edf7; stroke-width: 1; stroke-dasharray: 3 4; shape-rendering: crispEdges; }
+.ms .ms-plot .ms-trend-grid line.ms-trend-zero { stroke: #d7e2f0; stroke-width: 1; stroke-dasharray: none; }
+.ms .ms-plot .ms-trend-axis { stroke: #d4deea; stroke-width: 1; shape-rendering: crispEdges; }
+.ms .ms-plot .ms-trend-ylabel, .ms .ms-plot .ms-trend-xlabel { fill: #70849d; font-size: 11.5px; }
+.ms .ms-plot .ms-trend-empty { fill: #8494a8; font-size: 12px; }
+.ms .ms-plot .ms-trend-area { stroke: none; }
+.ms .ms-plot .ms-trend-line, .ms .ms-plot .ms-trend-polish { vector-effect: non-scaling-stroke; }
+.ms .ms-plot .ms-trend-bar-value, .ms .ms-plot .ms-trend-single-label { font-size: 12px; font-weight: 620; }
+.ms .ms-plot .ms-trend-bar-name { fill: #536c89; font-size: 12px; }
+.ms .ms-plot .ms-trend-peak { pointer-events: none; }
+.ms .ms-plot .ms-trend-peak-label { font-size: 12px; font-weight: 620; }
+.ms .ms-plot .ms-trend:has(.ms-trend-tip:not([hidden])) .ms-trend-peak { visibility: hidden; }
+.ms .ms-plot .ms-trend-point { vector-effect: non-scaling-stroke; }
+.ms .ms-plot .ms-trend-site-labels { pointer-events: none; }
+.ms .ms-plot .ms-trend-site-leader { stroke-width: 1; stroke-opacity: .56; stroke-linecap: round; stroke-linejoin: round; }
+.ms .ms-plot .ms-trend-site-name { font-size: 11.5px; font-weight: 500; }
+.ms .ms-plot .ms-trend-site-value { fill: #263a54; font-size: 12px; font-weight: 620; }
+.ms .ms-plot .ms-trend-hit { fill: transparent; cursor: crosshair; }
+.ms .ms-plot .ms-trend-guide { pointer-events: none; }
+.ms .ms-plot .ms-trend-guide-line { stroke: #9fb6d1; stroke-width: 1; stroke-dasharray: 3 3; }
+.ms .ms-plot .ms-trend-tip { position: absolute; z-index: 2; top: 8px; width: max-content; max-width: min(290px, calc(100% - 8px)); padding: 7px 9px; color: #263a54; border: 1px solid #dbe4ef; border-radius: 5px; background: #fffffff5; box-shadow: 0 3px 12px #253b5817; font-size: 11px; line-height: 1.5; pointer-events: none; overflow-wrap: anywhere; }
+.ms .ms-plot .ms-trend-tip[hidden] { display: none !important; }
+.ms .ms-plot .ms-trend-tip-title { margin-bottom: 3px; color: #718198; }
+.ms .ms-plot .ms-trend-tip-row { display: grid; grid-template-columns: 12px minmax(24px, 1fr) auto; align-items: center; gap: 6px; min-height: 17px; color: #52667f; }
+.ms .ms-plot .ms-trend-tip-row strong { font-weight: 600; color: #263a54; text-align: right; max-width: 180px; overflow-wrap: anywhere; }
+.ms .ms-plot .ms-trend-tip-swatch { display: block; width: 12px; height: 0; border-top: 2px solid; }

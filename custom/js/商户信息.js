@@ -39,6 +39,12 @@
       return;
     }
 
+    if (window.MerchantClock) {
+      page.querySelectorAll('[data-merchant-field]').forEach(function(field) {
+        field.textContent = window.MerchantClock[field.getAttribute('data-merchant-field')];
+      });
+    }
+
     page.querySelectorAll(".tab").forEach(function(tab) {
       tab.addEventListener("click", function() {
         setTab(tab.getAttribute("data-tab"));
