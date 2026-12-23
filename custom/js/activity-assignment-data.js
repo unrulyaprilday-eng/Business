@@ -109,7 +109,6 @@
     standalone('P16','vip-rebate','VIP 打码反水','返水配置.html',read('business.rebate.settings.v1')?.enabled);
     standalone('P19','rescue','昨日亏损救济金','救济金.html');
     standalone('P20','vip-draw','VIP抽奖','幸运转盘配置.html');
-    standalone('P40','join-us',String(share?.campaignName || 'Join us（India）'),'Joinus分享活动.html',share?.activityEnabled);
     standalone('redeem_code_manage','redeem','兑换码','兑换码管理.html');
     standalone('piggy_bank_config','piggy-bank','PiggyBank','PIGGY BANK配置.html');
     standalone('deposit_bank','deposit-bank','存款银行','存款银行.html',read('business-deposit-bank-config-v4')?.config?.enabled);

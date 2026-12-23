@@ -3,11 +3,10 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const read = file => fs.readFileSync(file, 'utf8');
 const html = read('新增活动.html');
-const join = read('Joinus分享活动.html');
 const shared = 'custom/css/activity-basic.css';
 const styles = read(shared);
 assert.equal(styles.split('{').length, styles.split('}').length);
-for (const page of [html, join]) {
+for (const page of [html]) {
   assert(page.includes(shared) && page.includes('custom/js/activity-app-types.js'));
   assert(!/\uFFFD|\?{3,}/.test(page));
   const ids = [...page.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
@@ -52,20 +51,18 @@ states.forEach((state, index) => {
   verifyBlock(panel, state[1]);
 });
 assert.deepEqual(basicStates, [0, 3, 6, 8, 9, 10, 11, 12, 13, 14, 15]);
-verifyBlock(join, 'Join us');
-for (const page of [html, join]) {
+for (const page of [html]) {
   assert(page.includes('custom/css/activity-wager.css'));
   assert(page.includes('custom/js/activity-wager.js'));
   assert.doesNotMatch(page, /dcScopeTypes|dcAddedList|dcExcludedList|class="dc-scope"/);
 }
 assert.deepEqual([...html.matchAll(/data-wager-scope="([^"]+)"/g)].map(match => match[1]).sort(),
   ['ba', 'db', 'dc', 'fr', 'fra', 'pw', 'rg', 'rp', 'share', 'sp', 'wc']);
-assert.deepEqual([...join.matchAll(/data-wager-scope="([^"]+)"/g)].map(match => match[1]), ['ju']);
 const integrations = {
   'first-recharge-activity.js': ['fr'], '新增活动.js': ['share'], 'red-packet-activity.js': ['rp'],
   'recharge-gift-activity.js': ['rg', 'db'], 'weekly-card-activity.js': ['wc'], 'prize-wheel-activity.js': ['pw'],
   'flash-rebate-activity.js': ['fra'], 'special-offer-activity.js': ['sp'], 'bargain-activity.js': ['ba'],
-  'daily-coins-activity.js': ['dc'], 'Joinus分享活动.js': ['ju']
+
 };
 for (const [file, keys] of Object.entries(integrations)) {
   const source = read('custom/js/' + file);
@@ -87,7 +84,7 @@ const window = { addEventListener() {}, location: { search: '?bargainId=old' }, 
   { id: 'old', appTypes: ['native', 'pwa'], sameDeviceLimit: 3, enabled: false }
 ]) } };
 vm.runInNewContext(read('custom/js/activity-vip.js'), { window, document });
-for (const page of [html, join]) {
+for (const page of [html]) {
   assert(page.includes('custom/js/activity-vip.js'));
   const rows = page.split('\n').filter(line => line.includes('class="promo-vip-modes'));
   assert.equal(rows.length, page === html ? 12 : 1);

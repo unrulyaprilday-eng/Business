@@ -37,7 +37,7 @@
   }
 
   function packValueError(row) {
-    if (!validRewardAmount(row[0]) || Number(row[0]) <= 0) return "礼包基础金额必须大于 0，最多保留两位小数。";
+    if (!validRewardAmount(row[0]) || Number(row[0]) <= 0) return "礼包售价必须大于 0，最多保留两位小数。";
     if (!validRewardAmount(row[1])) return "礼包赠送金额必须是非负金额，最多保留两位小数。";
     return "";
   }
@@ -372,7 +372,7 @@
       return all('[data-module-table="' + id + '"] [data-tier-row]').length !== fixedRowCounts[id];
     });
     if (invalidFixed) {
-      message("七日签到必须固定配置 7 天奖励。", true);
+      message("请完整配置 7 天签到奖励。", true);
       return false;
     }
     var invalidAmount = all('[data-module-table="checkin"] [data-inline-value], [data-module-table="depositChallenge"] [data-inline-value]').find(function (input) {
