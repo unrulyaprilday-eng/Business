@@ -13,6 +13,14 @@
   const efficiency = ['充值成功率','首充转化率','投注活跃率','人均充值','人均投注','实际RTP','注册转化率','笔均充值','首充金额/投放成本'];
   const metrics = absolute.concat(efficiency);
   const primary = absolute.slice(0, 6);
+  // 看板分站表和按站点打开的日报使用同一组字段及顺序。
+  const groups = {
+    综合:['充值金额','充提差','投注额','客损','首充人数'],
+    资金:['充值金额','提现金额','充提差','充值成功率','笔均充值','人均充值'],
+    会员:['新增注册','活跃会员','首充人数','首充转化率','复充人数','投注会员','投注活跃率'],
+    游戏:['注单数','投注额','有效投注','赢分','客损','实际RTP','人均投注'],
+    投放:['访问人数','新增注册','注册转化率','首充人数','首充金额','投放成本','首充金额/投放成本']
+  };
   const label = key => key === '客损' ? '游戏输赢（客损）' : key;
   const integer = new Intl.NumberFormat('en-US');
   const decimal = new Intl.NumberFormat('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
@@ -150,6 +158,20 @@
     };
     return {a:group('current'),b:group('previous'),live:merge(rows.map(r=>r.live)),comparable:rows.length>0&&rows.every(r=>r.comparable)};
   }
+  // 分站日报只取所选站点的当日原始合计，保留分子和分母供区间重新计算。
+  function dailyRecords(date,selected,now) {
+    const period=range('custom',now,{start:date,end:date});
+    period.hourly=false;
+    return selected.map(site=>{
+      const raw=periodData(site,period.first,period).total;
+      return {...values(raw),siteId:site.id,raw};
+    });
+  }
+  function sumDaily(records) {
+    const items=records.map(item=>item.raw).filter(Boolean);
+    const raw=items.length?merge(items):null;
+    return {...values(raw),raw};
+  }
   function intervals(rows, side = 'current') {
     if (!rows.length) return [];
     return rows[0][side].series.map((_,i)=>{
@@ -164,5 +186,5 @@
       return Number.isFinite(value)?value:null;
     });
   }
-  window.MultiSiteData = {iso,dayOf,sites,metrics,absolute,efficiency,primary,rates,money,label,fmt,range,row,total,intervals,points};
+  window.MultiSiteData = {iso,dayOf,sites,metrics,absolute,efficiency,primary,groups,rates,money,label,fmt,range,row,total,intervals,points,dailyRecords,sumDaily};
 }());

@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const fields = {
+  const defaultFields = {
     reg: '新增注册', added: '站点新增', first: '首充会员',
     deposit: '充值金额', payers: '充值人数', withdraw: '提现金额', withdrawers: '提现人数',
     firstAmount: '首充金额', otherDeposit: '老用户充值金额',
@@ -15,11 +15,11 @@
     营销成本: ['promo', 'ads', 'commission'],
     经营结果: ['net', 'revenue']
   };
-  const groups = {
+  const defaultGroups = {
     常用字段: ['reg', 'first', 'deposit', 'withdraw', 'net', 'bet', 'promo', 'revenue'],
     用户与资金: [...sections.用户增长, ...sections.充值提现, 'net'],
     投注与损益: [...sections.投注数据, ...sections.营销成本, 'revenue'],
-    全部字段: Object.keys(fields)
+    全部字段: Object.keys(defaultFields)
   };
   const counts = new Set(['reg', 'added', 'first', 'payers', 'withdrawers', 'betUsers']);
   const integer = new Intl.NumberFormat('en-US');
@@ -33,24 +33,45 @@
   function init() {
     const $ = id => document.getElementById(id);
     const app = $('reportApp');
-    const data = window.summaryReportData;
+    const originalData = window.summaryReportData;
     const clock = window.MerchantClock;
-    if (!app || !$('filterForm') || !$('reportRows') || !data || !clock) return;
-    const { sites, records, sum } = data;
+    if (!app || !$('filterForm') || !$('reportRows') || !originalData || !clock) return;
+    const params = new URLSearchParams(window.location.search);
+    const D = window.MultiSiteData;
+    const subsite = params.has('siteId') && !!D;
+    let reportNow;
+    const sites = subsite ? D.sites : originalData.sites;
+    const sum = subsite ? D.sumDaily : originalData.sum;
+    function selectedRecords(date, selected) {
+      if (subsite) return D.dailyRecords(date, selected, reportNow);
+      const rows = originalData.records(date);
+      return selected.map(site => rows.find(row => row.siteId === site.id));
+    }
+    const fields = subsite ? Object.fromEntries(D.metrics.map(key => [key, D.label(key)])) : defaultFields;
+    const groups = subsite ? D.groups : defaultGroups;
+    const formatValue = subsite ? D.fmt : number;
+    const defaultGroup = subsite ? '综合' : '常用字段';
     let today;
     let presetDays = 7;
     const start = $('startDate'), end = $('endDate');
     const scroll = $('tableScroll'), dialog = $('detailDialog');
-    let chosen = sites, group = '常用字段', page = 1;
+    let chosen = sites, group = defaultGroup, page = 1;
     let daily = [], scope, sortedBy = 'date', direction = -1;
     const expanded = new Set();
+    if (subsite) {
+      document.title = '分站数据';
+      app.querySelector('h1').textContent = '分站数据';
+      app.querySelector('.results').setAttribute('aria-label', '分站数据结果');
+      $('reportTable').setAttribute('aria-label', '分站数据日报');
+    }
 
     function syncClock() {
       const local = clock.now();
+      reportNow = local;
       const changed = today !== local.date;
       today = local.date;
       start.max = end.max = today;
-      $('updated').textContent = '示例数据 · 商户时区 ' + clock.timeZone + ' (' + local.offset + ') · ' + today + ' ' + local.time.slice(0, 5);
+      $('updated').textContent = '示例数据 · 商户时区 ' + clock.timeZone + ' (' + local.offset + ') · ' + today + ' ' + local.time.slice(0, 5) + (subsite ? ' · 币种 ' + clock.currency : '');
       return changed;
     }
     syncClock();
@@ -76,22 +97,28 @@
     }
 
     // 切换站点沿用已查询的日期，不提交尚未确认的日期草稿。
+    function validDate(value) {
+      return /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) && iso(Date.parse(value)) === value;
+    }
+    function validRange(from, to) {
+      const days = (Date.parse(to) - Date.parse(from)) / day + 1;
+      return validDate(from) && validDate(to) && Number.isInteger(days) && days >= 1 && days <= 366 && to <= today;
+    }
     function query(from = start.value, to = end.value) {
       syncClock();
       const days = (Date.parse(to) - Date.parse(from)) / day + 1;
-      if (!Number.isInteger(days) || days < 1 || days > 366 || to > today) {
+      if (!validRange(from, to)) {
         $('filterError').textContent = '请选择不晚于今天的日期，开始日期不得晚于结束日期，单次最多查询 366 天。';
         $('filterError').hidden = false;
         return;
       }
       $('filterError').hidden = true;
       const selected = chosen;
-      const name = selected.length === sites.length ? '全部站点（大盘）' : selected.map(s => s.name).join('、');
+      const name = selected.length === sites.length ? '全部站点（大盘）' : selected.map(s => s.name + (subsite ? '（' + s.id + '）' : '')).join('、');
       scope = { from, to, selected, name };
       daily = Array.from({ length: days }, (_, i) => {
         const date = shiftDate(to, -i);
-        const rows = records(date);
-        const cells = selected.map(site => rows.find(row => row.siteId === site.id));
+        const cells = selectedRecords(date, selected);
         return { date, cells, total: sum(cells) };
       });
       app.querySelectorAll('[data-days]').forEach(button => {
@@ -100,7 +127,7 @@
         button.setAttribute('aria-pressed', String(match));
       });
       const range = from === to ? from : from + ' 至 ' + to;
-      $('activeContext').textContent = range + ' · ' + name;
+      $('activeContext').textContent = range + ' · ' + name + (subsite ? ' · ' + clock.currency : '');
       $('expandAll').hidden = selected.length === 1;
       $('recordCount').textContent = '共 ' + days + ' 天 · ' + selected.length + ' 个站点　人数按日、按站累计';
       expanded.clear();
@@ -111,7 +138,7 @@
     function reset() {
       preset(7);
       pickSites(sites);
-      group = '常用字段';
+      group = defaultGroup;
       sortedBy = 'date';
       direction = -1;
       $('pageSize').value = '10';
@@ -136,7 +163,7 @@
     function values(item) {
       return groups[group].map(key => {
         const value = item[key];
-        return `<td${value < 0 ? ' class="negative"' : ''}>${number(key, value)}</td>`;
+        return `<td${value < 0 ? ' class="negative"' : ''}>${formatValue(key, value)}</td>`;
       }).join('');
     }
     function renderRow(row) {
@@ -151,8 +178,12 @@
     }
     function render(keepPosition = false) {
       const offset = scroll.scrollTop;
-      daily.sort((a, b) => direction * (sortedBy === 'date'
-        ? a.date.localeCompare(b.date) : a.total[sortedBy] - b.total[sortedBy]));
+      daily.sort((a, b) => {
+        if (sortedBy === 'date') return direction * a.date.localeCompare(b.date);
+        const x = a.total[sortedBy], y = b.total[sortedBy];
+        if (!Number.isFinite(x) || !Number.isFinite(y)) return Number(Number.isFinite(y)) - Number(Number.isFinite(x));
+        return direction * (x - y);
+      });
       app.querySelectorAll('[data-group]').forEach(button => {
         button.setAttribute('aria-pressed', String(group === button.dataset.group));
       });
@@ -216,20 +247,24 @@
       <dl class="definitions">
         <dt>统计范围</dt><dd>所有站点统一按商户运营地区时区 ${clock.timeZone} 的自然日统计，夏令时自动适配；近 7 日和近 30 日截至商户当地昨日。选择全部站点时显示大盘数据，选择部分站点时仅汇总所选站点。分站明细不重复计入区间合计。</dd>
         <dt>人数合计</dt><dd>人数在各站单日内去重，跨日、跨站直接累计，同一会员在多日参与会重复计入。</dd>
+        ${subsite ? '<dt>看板口径</dt><dd>指标与多站点看板一致。今日按运营地当前时刻累计；未开通日期显示空值。金额按页面币种展示，比率和人均值由区间原始分子、分母重新计算，不按日报比率相加。</dd>' : `
         <dt>首充会员 / 首充金额</dt><dd>首次成功充值的会员数及其首笔充值金额。充值、提现只统计成功订单。</dd>
         <dt>老用户充值金额</dt><dd>充值金额 − 首充金额，含首充会员的后续充值。</dd>
         <dt>充提差</dt><dd>充值金额 − 提现金额。</dd>
         <dt>优惠</dt><dd>活动、任务、返水、返佣、VIP 奖励、充值优惠、余额宝、票券等优惠金额合计。</dd>
         <dt>毛利营收</dt><dd>投注输赢营收 − 优惠 − 佣金派送 − 广告投入。</dd>
+        `}
       </dl>`);
 
     function exportCsv(detail) {
       const title = detail ? '分站明细' : '日报';
       const keys = detail ? Object.keys(fields) : groups[group];
-      const output = [['日期（商户时区 ' + clock.timeZone + '）', '站点', '站点 ID', ...keys.map(k => fields[k])]];
+      const output = [['日期（商户时区 ' + clock.timeZone + '）', '站点', '站点 ID', ...(subsite ? ['币种'] : []), ...keys.map(k => fields[k] + (subsite && D.rates.has(k) ? '（%）' : ''))]];
       function add(date, item, site) {
-        const numbers = keys.map(k => counts.has(k) ? item[k] : (item[k] / 100).toFixed(2));
-        output.push([date, site ? site.name : scope.name, site ? site.id : '', ...numbers]);
+        const numbers = keys.map(k => subsite
+          ? Number.isFinite(item[k]) ? (D.money.has(k) || D.rates.has(k) ? item[k].toFixed(2) : String(item[k])) : '—'
+          : counts.has(k) ? item[k] : (item[k] / 100).toFixed(2));
+        output.push([date, site ? site.name : scope.name, site ? site.id : '', ...(subsite ? [clock.currency] : []), ...numbers]);
       }
       daily.forEach(row => {
         if (detail) scope.selected.forEach((site, i) => add(row.date, row.cells[i], site));
@@ -239,14 +274,30 @@
       const csv = output.map(line => line.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
       const link = document.createElement('a');
       link.href = URL.createObjectURL(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }));
-      link.download = '综合数据报表-' + title + '-' + scope.from + '至' + scope.to + '-' + clock.timeZone.replace(/\//g, '_') + '.csv';
+      link.download = (subsite ? '分站数据-' : '综合数据报表-') + title + '-' + scope.from + '至' + scope.to + '-' + clock.timeZone.replace(/\//g, '_') + '.csv';
       link.click();
       window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
     }
     $('exportBtn').onclick = () => exportCsv(false);
     $('exportDetail').onclick = () => exportCsv(true);
 
-    reset();
+    if (subsite) {
+      const site = sites.find(item => item.id === params.get('siteId'));
+      const from = params.get('start'), to = params.get('end');
+      pickSites(site ? [site] : sites);
+      const valid = validRange(from, to);
+      if (valid) {
+        start.value = from;
+        end.value = to;
+        presetDays = null;
+      } else preset(7);
+      if (Object.prototype.hasOwnProperty.call(groups, params.get('tab'))) group = params.get('tab');
+      query();
+      if (!site || !valid) {
+        $('filterError').textContent = [!site ? '站点参数无效，已显示全部站点。' : '', !valid ? '日期参数无效，已改为近 7 日。' : ''].join('');
+        $('filterError').hidden = false;
+      }
+    } else reset();
 
     function refreshDateBoundary() {
       const followPreset = presetDays !== null && scope && start.value === scope.from && end.value === scope.to;

@@ -120,14 +120,15 @@
                 <ol class="db-text-rules">
                   <li>转入、转出优先处理最近结算点未能产生利息的资金；每小时结算时检查存放时长，达到配置时长才参与本次计息。</li>
                   <li>输入金额超过可转入的钱包余额或可转出的银行余额时，按对应账户全部可用余额处理。</li>
-                  <li>累计余额低于利息生效金额不计息；当次收益低于最低结算收益时不入账。</li>
-                  <li>存款后连续未登录超过配置天数，停止后续计息。</li>
+                  <li>累计余额未达利息生效金额、存放时长不足、收益为零或低于最低结算收益时，不入账，也不生成利息流水。</li>
+                  <li>连续未登录超过配置天数后停止计息，重新登录后恢复计息。停息期间不生成每小时结算流水。</li>
+                  <li>后台仅在停止或恢复计息时各记录一次时间和原因，不变动余额，不计入资金统计。</li>
                   <li>前台流水展示最近15天、约100条记录；后台日志可按会员、事件及时间查询。</li>
                 </ol>
               </section>
             </section>
             <section class="db-content" id="bank-log-panel" role="tabpanel" aria-labelledby="bank-tab-logs" hidden>
-              <div class="db-section-head db-section"><h2>银行流水</h2><span class="db-muted">存入、取出及利息入账记录</span></div>
+              <div class="db-section-head db-section"><h2>银行流水</h2><span class="db-muted">存入、取出、利息入账及计息状态变更记录</span></div>
               <div class="db-table-wrap"><table class="db-table"><thead><tr><th>流水号</th><th>会员账号</th><th>币种</th><th>事件</th><th>变动金额</th><th>银行余额</th><th>时间</th></tr></thead><tbody><tr><td colspan="7" class="db-empty">流水数据加载后显示；暂无可展示记录</td></tr></tbody></table></div>
             </section>
           </div>

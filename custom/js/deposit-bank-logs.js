@@ -28,7 +28,8 @@
       { account: 'sunny520', id: 'MB10917', vip: 'VIP0', balance: 320000 }
     ];
     var records = [];
-    var sequence = 0;
+    // 历史流水使用当时的规则，后续修改配置不重算已入账记录。
+    var rules = { inactiveDays: 3, minimumInterest: 1, interestActivationAmount: 10000, holdingMinutes: 40 };
     var schedule = [
       ['deposit', 0, 50000], ['interest', 0], ['withdraw', 1, 30000],
       ['interest', 1], ['deposit', 2, 12000], ['interest', 2],
@@ -36,35 +37,61 @@
       ['interest', 1], ['deposit', 0, 25000], ['interest', 2],
       ['withdraw', 0, 18000], ['interest', 1], ['deposit', 2, 16000],
       ['interest', 0], ['withdraw', 1, 22000], ['interest', 2],
-      ['deposit', 1, 45000], ['interest', 1], ['withdraw', 2, 7000],
+      ['deposit', 1, 45000], ['interest', 1, null, 119], ['withdraw', 2, 7000],
       ['interest', 0], ['deposit', 0, 35000], ['interest', 2],
       ['withdraw', 0, 10000], ['interest', 1], ['deposit', 2, 12000],
       ['interest', 0], ['withdraw', 1, 12000], ['interest', 2]
     ];
-    schedule.forEach(function (entry, index) {
-      var type = entry[0];
-      var person = people[entry[1]];
-      var amount = entry[2] || 0;
+    function record(type, person, happened, amount, heldMinutes) {
       var before = person.balance;
       var rate = { VIP0: 101, VIP1: 103, VIP2: 105 }[person.vip];
-      sequence += 1;
-      var recordNo = 'BK' + String(100000 + sequence);
+      var reason = '';
+      if (type === 'login') {
+        person.lastLogin = happened.getTime();
+        if (!person.paused) return;
+        person.paused = false;
+        type = 'resume';
+        reason = '会员重新登录';
+      } else if (type === 'interest') {
+        if (person.paused) return;
+        if (happened.getTime() - person.lastLogin > rules.inactiveDays * 86400000) {
+          person.paused = true;
+          type = 'pause';
+          reason = '连续未登录超过' + rules.inactiveDays + '天';
+        }
+      }
       if (type === 'deposit') {
         person.balance = round2(before + amount);
       } else if (type === 'withdraw') {
         amount = Math.min(amount, person.balance);
+        if (!amount) return;
         person.balance = round2(before - amount);
-      } else {
+      } else if (type === 'interest') {
+        if (before < rules.interestActivationAmount || heldMinutes < rules.holdingMinutes) return;
         amount = round2(before * (rate / 100) / 365 / 24);
+        if (amount <= 0 || amount < rules.minimumInterest) return;
         person.balance = round2(before + amount);
+      } else {
+        amount = null;
       }
-      var daysAgo = 14 - Math.floor(index / 2);
-      var happened = new Date(today.getFullYear(), today.getMonth(), today.getDate() - daysAgo, 9 + index % 2, 0, 0);
       records.push({
-        no: recordNo, account: person.account, memberId: person.id, vip: person.vip,
+        no: 'BK' + (100001 + records.length), reason: reason, account: person.account, memberId: person.id, vip: person.vip,
         type: type, amount: type === 'withdraw' ? -amount : amount, before: before, after: person.balance,
         rate: rate, time: localDateTime(happened), timestamp: happened.getTime(), currency: 'IDR'
       });
+    }
+    schedule.forEach(function (entry, index) {
+      var daysAgo = 14 - Math.floor(index / 2);
+      var happened = new Date(today.getFullYear(), today.getMonth(), today.getDate() - daysAgo, 9 + index % 2, 0, 0);
+      var person = people[entry[1]];
+      if (entry[0] !== 'interest' || !person.lastLogin) {
+        record('login', person, new Date(happened.getTime() - 60000));
+      }
+      // 第四项为连续结算的小时数，覆盖离线期间的多个整点。
+      var hours = entry[3] || 1;
+      for (var hour = 0; hour < hours; hour++) {
+        record(entry[0], person, new Date(happened.getTime() + hour * 3600000), entry[2], 60);
+      }
     });
     return records.sort(function (a, b) { return b.timestamp - a.timestamp; });
   }
@@ -86,14 +113,16 @@
     panel.dataset.dbLogsReady = 'true';
     var records = makeRecords();
     var state = { query: '', vip: '', type: '', from: '', to: '', page: 1, size: 10, visible: records.slice() };
-    var typeNames = { interest: '利息', deposit: '存入', withdraw: '取出' };
+    var typeNames = { deposit: '存入', withdraw: '取出', interest: '利息入账', pause: '停止计息', resume: '恢复计息' };
     panel.innerHTML = [
-      '<div class="db-section-head"><div><h3>银行流水</h3><div class="db-muted">前台展示最近15天、约100条记录；后台支持筛选查询。</div></div>',
+      '<div class="db-section-head"><div><h3>银行流水</h3><div class="db-muted">利息仅在入账时记录。停止和恢复计息仅记录状态变化，不计入资金统计。</div></div>',
       '<button type="button" class="db-button" data-action="export">导出 CSV</button></div>',
       '<form class="db-filter db-log-filter" data-role="filter">',
       '<label class="db-field">会员账号 / ID<input name="query" type="search" placeholder="输入账号或会员ID"></label>',
       '<label class="db-field">VIP等级<select name="vip"><option value="">全部</option><option>VIP0</option><option>VIP1</option><option>VIP2</option></select></label>',
-      '<label class="db-field">事件类型<select name="type"><option value="">全部</option><option value="interest">利息</option><option value="deposit">存入</option><option value="withdraw">取出</option></select></label>',
+      '<label class="db-field">事件类型<select name="type"><option value="">全部</option>' + Object.keys(typeNames).map(function (type) {
+        return '<option value="' + type + '">' + typeNames[type] + '</option>';
+      }).join('') + '</select></label>',
       '<label class="db-field">发生日期<input name="from" type="date"></label><label class="db-field">至<input name="to" type="date"></label>',
       '<div class="db-error db-log-date-error" data-role="date-error" role="alert" aria-live="polite" hidden>开始日期不能晚于结束日期</div>',
       '<div class="db-filter-actions"><button class="db-button db-primary" type="submit">查询</button><button class="db-button" type="reset">重置</button></div></form>',
@@ -125,9 +154,11 @@
       var start = (state.page - 1) * state.size;
       var pageRows = state.visible.slice(start, start + state.size);
       rows.innerHTML = pageRows.map(function (row) {
-        var tagClass = row.type === 'interest' ? 'db-success' : (row.type === 'deposit' ? 'db-tag' : 'db-warning');
-        var amountClass = row.amount < 0 ? 'db-num db-log-negative' : 'db-num db-log-positive';
-        return '<tr><td>' + escapeHtml(row.no) + '</td><td>' + escapeHtml(row.account) + '<span class="db-log-sub">' + escapeHtml(row.memberId) + '</span></td><td>' + escapeHtml(row.vip) + '</td><td>IDR</td><td><span class="db-tag ' + tagClass + '">' + typeNames[row.type] + '</span></td><td class="' + amountClass + '">' + (row.amount > 0 ? '+' : '') + money(row.amount) + '</td><td class="db-num">' + money(row.before) + '</td><td class="db-num">' + money(row.after) + '</td><td>' + (row.type === 'interest' ? row.rate.toFixed(2) + '%' : '—') + '</td><td>' + escapeHtml(row.time) + '</td></tr>';
+        var tagClass = { interest: 'db-success', resume: 'db-success', pause: 'db-warning', withdraw: 'db-warning' }[row.type] || '';
+        var amountClass = row.amount === null ? 'db-muted' : (row.amount < 0 ? 'db-log-negative' : 'db-log-positive');
+        var amountText = row.amount === null ? '—' : (row.amount > 0 ? '+' : '') + money(row.amount);
+        var reason = row.reason ? '<span class="db-log-sub">' + escapeHtml(row.reason) + '</span>' : '';
+        return '<tr><td>' + escapeHtml(row.no) + '</td><td>' + escapeHtml(row.account) + '<span class="db-log-sub">' + escapeHtml(row.memberId) + '</span></td><td>' + escapeHtml(row.vip) + '</td><td>IDR</td><td><span class="db-tag ' + tagClass + '">' + typeNames[row.type] + '</span>' + reason + '</td><td class="db-num ' + amountClass + '">' + amountText + '</td><td class="db-num">' + money(row.before) + '</td><td class="db-num">' + money(row.after) + '</td><td>' + (row.type === 'interest' ? row.rate.toFixed(2) + '%' : '—') + '</td><td>' + escapeHtml(row.time) + '</td></tr>';
       }).join('');
       empty.hidden = state.visible.length > 0;
       panel.querySelector('.db-table-wrap').hidden = state.visible.length === 0;
@@ -135,9 +166,9 @@
     }
 
     function exportCsv() {
-      var headers = ['流水号', '会员账号', '会员ID', 'VIP等级', '币种', '事件', '变动金额', '变动前银行余额', '变动后银行余额', '年利率', '发生时间'];
+      var headers = ['流水号', '会员账号', '会员ID', 'VIP等级', '币种', '事件', '变动金额', '变动前银行余额', '变动后银行余额', '年利率', '发生时间', '状态变更原因'];
       var lines = [headers].concat(state.visible.map(function (row) {
-        return [row.no, row.account, row.memberId, row.vip, row.currency, typeNames[row.type], row.amount.toFixed(2), row.before.toFixed(2), row.after.toFixed(2), row.type === 'interest' ? row.rate.toFixed(2) + '%' : '', row.time];
+        return [row.no, row.account, row.memberId, row.vip, row.currency, typeNames[row.type], row.amount === null ? '—' : row.amount.toFixed(2), row.before.toFixed(2), row.after.toFixed(2), row.type === 'interest' ? row.rate.toFixed(2) + '%' : '', row.time, row.reason];
       }));
       var csv = '\uFEFF' + lines.map(function (line) { return line.map(csvCell).join(','); }).join('\r\n');
       var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
