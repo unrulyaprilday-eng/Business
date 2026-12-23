@@ -79,37 +79,53 @@
       }).join('');
     }
 
-    const intervalCount=()=>period.hourly?Math.ceil(period.minutes/60):period.length;
-    const intervalText=()=>'00:00–'+period.now.time.slice(0,5);
-    function drawTrend(list,host,key) {
+    const clockLabel=minutes=>String(Math.floor(minutes/60)).padStart(2,'0')+':'+String(minutes%60).padStart(2,'0');
+    function trendAxis() {
+      if (period.hourly&&period.partial) {
+        // 今日从当地零点起累计，末点只取实际已过去的分钟，不补未来时段。
+        const minutes=period.minutes;
+        const marks=Array.from({length:minutes?Math.ceil(minutes/60)+1:0},(_,i)=>Math.min(i*60,minutes));
+        return {labels:marks.map(clockLabel),minuteMarks:marks};
+      }
+      return {labels:Array.from({length:period.hourly?24:period.length},(_,i)=>
+        period.hourly?clockLabel(i*60):shortDate(period.first+i))};
+    }
+    function drawTrend(list,host,key,axis) {
       const summary=host.id==='summaryPlot';
-      const count=intervalCount();
-      const labels=Array.from({length:count},(_,i)=>period.hourly?String(i).padStart(2,'0')+':00':shortDate(period.first+i));
-      if (count===1) labels[0]=intervalText();
-      const provisional=period.hourly&&period.partial&&period.minutes%60!==0;
-      if(provisional&&labels.length) labels[labels.length-1]+='*';
+      const count=axis.labels.length;
+      const points=group=>{
+        const values=D.points(group,'current',key);
+        if(!axis.minuteMarks) return values;
+        const cumulative=[0];
+        for(let i=1;i<count;i++) {
+          const value=values[i-1], last=cumulative[i-1];
+          cumulative.push(Number.isFinite(value)&&Number.isFinite(last)?last+value:null);
+        }
+        return cumulative;
+      };
       // 汇总与分站趋势共用同一时间轴，悬停时由渲染器互相定位。
       const series=summary?[
-        {name:'所选站点合计',color:currentColor,values:D.points(list,'current',key).slice(0,count)}
+        {name:'所选站点合计',color:currentColor,values:points(list)}
       ]:list.map(r=>({
-        name:r.site.name,color:siteColor(r.site),values:D.points([r],'current',key).slice(0,count)
+        name:r.site.name,color:siteColor(r.site),values:points([r])
       }));
       const legend=summary?null:$('legend');
       if (legend) {
         legend.hidden=!count;
         legend.classList.toggle('ms-many',series.length>6);
         legend.innerHTML=legend.hidden?'':series.map((s,i)=>{
-          const mark=`<i style="border-color:${s.color};border-top-style:${s.dashed?'dashed':'solid'}" aria-hidden="true"></i>`;
+          const mark=`<i style="--series-color:${s.color};border-color:${s.color};border-top-style:${s.dashed?'dashed':'solid'}" aria-hidden="true"></i>`;
           return `<button type="button" data-series="${i}"
             aria-label="突出显示${s.name}的${key}">${mark}${s.name}</button>`;
         }).join('');
       }
-      if (!labels.length) {
+      if (!count) {
         chart.destroy(host);
         host.innerHTML='<div class="ms-no-share">运营地新的一天刚开始，暂无时段数据</div>';
       } else {
-        chart.draw(host,{type:'line',labels,series,legend:summary?null:legend,link:trendLink,
-          provisionalLast:provisional,format:v=>fmt(key,v),metric:key,percent:rates.has(key),height:plotHeight});
+        chart.draw(host,{type:'line',...axis,series,legend,link:trendLink,
+          tips:axis.minuteMarks?axis.labels.map((time,i)=>({title:i===0?'当地零点':i===count-1?'累计至 '+time:'截至 '+time})):undefined,
+          format:v=>fmt(key,v),metric:key,percent:rates.has(key),height:plotHeight});
       }
     }
 
@@ -254,12 +270,13 @@
       const {key,all}=state.trend;
       const single=rows.length===1, limit=!all&&rows.length>rankLimit;
       const signedRank=rows.some(r=>r.a[key]<0);
+      const axis=trendAxis(), metric=axis.minuteMarks?'今日累计'+key:key;
       $('analysis').classList.toggle('ms-one-site',single);
       syncControls('trend');
-      $('summaryScope').textContent=key+' · '+(single?rows[0].site.name:rows.length+' 站合计');
+      $('summaryScope').textContent=metric+' · '+(single?rows[0].site.name:rows.length+' 站合计');
       $('summaryAmount').textContent=fmt(key,aggregate.a[key]);
       $('summaryUnit').textContent=unit(key);
-      drawTrend(rows,$('summaryPlot'),key);
+      drawTrend(rows,$('summaryPlot'),key,axis);
       if(single) {
         chart.destroy($('plot'));
         $('plot').replaceChildren();
@@ -267,11 +284,12 @@
       } else {
         const ranked=rows.slice().sort((a,b)=>Math.abs(b.a[key])-Math.abs(a.a[key]));
         const range=limit?(signedRank?'按绝对值':'')+'前 '+rankLimit+' 站':'全部 '+rows.length+' 站';
-        $('siteTrendScope').textContent=`${key} · ${range} · ${unit(key)}`;
-        drawTrend(limit?ranked.slice(0,rankLimit):ranked,$('plot'),key);
+        $('siteTrendScope').textContent=`${metric} · ${range} · ${unit(key)}`;
+        drawTrend(limit?ranked.slice(0,rankLimit):ranked,$('plot'),key,axis);
       }
-      $('summaryInfo').textContent=span(period.first)+(period.hourly?' · 按小时':' · 按日')+
-        (period.partial?` · 截至 ${period.now.time.slice(0,5)}`:'');
+      $('summaryInfo').textContent=axis.minuteMarks
+        ? `${span(period.first)} · 运营地时间 00:00 至 ${clockLabel(period.minutes)}`
+        : span(period.first)+(period.hourly?' · 按小时':' · 按日')+(period.partial?` · 截至 ${period.now.time.slice(0,5)}`:'');
     }
 
     function distributionPanel() {
@@ -326,7 +344,7 @@
         let action='';
         if(site) {
           const params=new URLSearchParams({siteId:site.id,start:iso(period.first),end:iso(period.last),tab:state.tab});
-          action=`<a class="ms-report-link" href="综合数据报表优化版.html?${params}" aria-label="查看${site.name}的分站数据">查看数据<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg></a>`;
+          action=`<a class="ms-report-link" href="综合数据报表优化版.html?${params}" aria-label="查看详细：${site.name}的分站数据">查看详细<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg></a>`;
         }
         return `<tr class="${site?'':'ms-sum'}"><th scope="row">${name}</th>`+
           keys.map(k=>metricValue(r,k)).join('')+`<td class="ms-action">${action}</td></tr>`;
@@ -435,7 +453,8 @@
         <dt>时间与范围</dt><dd>按商户运营地区 ${clock.timeZone} 的自然日统计，金额币种 ${clock.currency}。今日截至当前分钟，昨日为完整日，近 7 / 30 日截至昨日。上期为紧邻本期的等长区间，含今天时对齐末日同一当地时刻。</dd>
         <dt>站点范围</dt><dd>按顶部勾选的站点和所选统计区间汇总。站点在区间内没有完整上期数据时，仍保留在当前区间统计；无法计算变化率时显示 —。</dd>
         <dt>经营趋势与规模占比</dt><dd>两组图表分别选择指标和展示站点数。前 5 站按各自指标的区间合计排名；含负值的趋势按绝对值排名。汇总趋势和占比分母始终包含全部纳入统计的站点。</dd>
-        <dt>分站数据</dt><dd>按站点汇总所选区间。点击「查看数据」可按日查看该站点、本次查询区间和当前分类的数据。</dd>
+        <dt>趋势时间</dt><dd>今日从运营地零点累计到更新时间，整点和最新时刻分别显示累计值。其他单日按小时展示各时段数据，跨日按天展示。</dd>
+        <dt>分站数据</dt><dd>按站点汇总所选区间。点击「查看详细」可按日查看该站点、本次查询区间和当前分类的数据。</dd>
         <dt>人数与比率</dt><dd>人数按站内单日去重，跨站、跨日累计。整体比率按合计分子和分母重算，分母为零显示 —。变化用百分点（pp）表示。</dd>
         <dt>用户效率</dt><dd>首充转化率为同日新增注册中当日首充的占比；注册转化率为新增注册 / 访问人数；投注活跃率为投注会员 / 活跃会员。</dd>
         <dt>资金与投放</dt><dd>充提差为成功充值减成功提现；充值成功率按成功笔数 / 申请笔数计算。笔均与人均充值分别按成功笔数、充值人数计算。首充额 / 投放成本只反映金额比例，不表示利润回报。</dd>

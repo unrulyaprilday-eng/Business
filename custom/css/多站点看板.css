@@ -90,7 +90,8 @@ body { margin:0; background:#f2f5fa; }
 .ms .ms-legend button { display:inline-flex; align-items:center; justify-self:start; gap:5px; background:none; border:none; padding:2px 3px; font-size:12px; min-height:23px; color:#486480; }
 .ms .ms-legend .ms-muted { opacity:.55; }
 .ms .ms-legend .ms-highlight { background:#f0f5fc; font-weight:600; color:var(--ink); }
-.ms .ms-legend i { width:15px; border-top:2px solid; }
+.ms .ms-legend i { position:relative; width:15px; height:2px; border-top:2px solid; }
+.ms .ms-legend i::after { content:""; position:absolute; width:6px; height:6px; left:5px; top:-4px; border:1.35px solid var(--series-color); border-radius:50%; background:white; }
 .ms .ms-pane .ms-plot { margin-top:auto; }
 .ms .ms-no-share { min-height:var(--plot-height,155px); display:grid; place-items:center; color:var(--muted); }
 .ms .ms-chart-foot { display:block; margin-top:8px; }
@@ -132,6 +133,7 @@ body { margin:0; background:#f2f5fa; }
 @container (max-width:490px) {
   .ms .ms-legend.ms-many { grid-template-columns:repeat(4,minmax(0,1fr)); }
   .ms .ms-legend i { width:10px; }
+  .ms .ms-legend i::after { left:2px; }
   .ms .ms-share-head,.ms .ms-share-row { gap:6px; grid-template-columns:66px minmax(24px,1fr) 119px 58px; padding-inline:4px; font-size:12px; }
 }
 @container (max-width:330px) {

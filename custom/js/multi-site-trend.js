@@ -32,21 +32,28 @@
     return chars.length ? chars.join('') + '…' : '…';
   }
 
-  // The harmonic tangents stay inside each adjacent pair's values. Missing data
-  // is split into separate segments before this function is called.
+  // 今日最后一段可能只有几分钟，绘图和命中检测都按真实横向距离计算切线。
+  function tangent(points, i, x, y) {
+    function slope(j) {
+      var a = points[j], b = points[j + 1];
+      return (y(b) - y(a)) / (x(b) - x(a));
+    }
+    if (points.length < 2) return 0;
+    if (!i) return slope(0);
+    if (i === points.length - 1) return slope(i - 1);
+    var before = slope(i - 1), after = slope(i);
+    return before * after > 0 ? 2 * before * after / (before + after) : 0;
+  }
+
   function curve(points, x, y) {
-    var slopes = points.map(function (p, i) {
-      var before = i ? y(p.v) - y(points[i - 1].v) : 0;
-      var after = i < points.length - 1 ? y(points[i + 1].v) - y(p.v) : 0;
-      if (!i) return after;
-      if (i === points.length - 1) return before;
-      return before * after > 0 ? 2 * before * after / (before + after) : 0;
+    var slopes = points.map(function (_, i) {
+      return tangent(points, i, function (point) { return x(point.i); }, function (point) { return y(point.v); });
     });
     return points.map(function (p, i) {
       if (!i) return 'M' + x(p.i) + ' ' + y(p.v);
       var previous = points[i - 1], span = (x(p.i) - x(previous.i)) / 3;
-      return ' C' + (x(previous.i) + span) + ' ' + (y(previous.v) + slopes[i - 1] / 3) +
-        ' ' + (x(p.i) - span) + ' ' + (y(p.v) - slopes[i] / 3) + ' ' + x(p.i) + ' ' + y(p.v);
+      return ' C' + (x(previous.i) + span) + ' ' + (y(previous.v) + slopes[i - 1] * span) +
+        ' ' + (x(p.i) - span) + ' ' + (y(p.v) - slopes[i] * span) + ' ' + x(p.i) + ' ' + y(p.v);
     }).join('');
   }
 
@@ -58,7 +65,9 @@
     var labels = Array.isArray(options.labels) ? options.labels.slice(0, 366) : [];
     var tips = Array.isArray(options.tips) ? options.tips : [];
     var link = options.link && typeof options.link.register === 'function' && typeof options.link.emit === 'function' ? options.link : null;
-    var provisionalLast = !!options.provisionalLast;
+    var minuteMarks = options.minuteMarks;
+    var last = labels.length - 1;
+    var today = Array.isArray(minuteMarks) && last > 0 && minuteMarks.length === labels.length;
     var series = (Array.isArray(options.series) ? options.series : []).map(function (item, index) {
       return {
         name: String(item && item.name != null ? item.name : ''),
@@ -97,7 +106,7 @@
     var renderedWidth = -1;
     var seriesGroups = [];
     var lineSegments = [];
-    var singleLabelAreas = [];
+    var labelAreas = [];
     var pointerSeries = -1;
     var legendSeries = -1;
     var focusedSeries = -1;
@@ -106,7 +115,7 @@
     var root = doc.createElement('div');
     root.className = 'ms-trend' + (singleSites ? ' ms-trend-single-sites' : '') + (dense ? ' ms-trend-dense' : '');
     root.setAttribute('role', 'group');
-    root.setAttribute('aria-label', metric + (bars ? '站点柱状图' : '趋势图'));
+    root.setAttribute('aria-label', (today ? '今日累计' : '') + metric + (bars ? '站点柱状图' : '趋势图'));
     if (labels.length) root.setAttribute('tabindex', '0');
     root.setAttribute('aria-roledescription', bars ? '交互式柱状图' : '交互式折线图');
     root.setAttribute('aria-description', (singleSites ? '当前只有一个时段，各站圆点位于同一时刻，标签列出各站数值。' : '') + '左右方向键切换数据，Home 和 End 跳到起止位置，Escape 隐藏提示。');
@@ -136,9 +145,15 @@
       var wasVisible = !tip.hidden;
       seriesGroups = series.map(function () { return []; });
       lineSegments = series.map(function () { return []; });
-      singleLabelAreas = [];
-      var left = 54;
+      labelAreas = [];
+      var left = today && width < 420 ? 48 : 62;
       var right = 12;
+      var endLabels = today && legend && width >= (dense ? 720 : 480);
+      if (endLabels) {
+        var endNameWidth = Math.max.apply(null, series.map(function (s) { return textWidth(s.name); }));
+        var valueWidth = Math.max.apply(null, series.map(function (s) { return textWidth(format(s.values[last])); }));
+        right = Math.ceil(endNameWidth + valueWidth + 55);
+      }
       var top = singleBars ? 26 : height >= 180 ? 24 : 12;
       var bottom = singleBars ? 42 : 29;
       var plotW = Math.max(80, width - left - right);
@@ -164,6 +179,7 @@
       var axisMax = Math.ceil(max / step) * step;
       if (axisMin === axisMax) axisMax = axisMin + step;
       function x(i) {
+        if (today) return left + minuteMarks[i] / minuteMarks[last] * plotW;
         if (bars) return left + (i + .5) * plotW / labels.length;
         return labels.length <= 1 ? left + plotW * (singleSites && width < 420 && !link ? dense ? .12 : .18 : .5) : left + i * plotW / (labels.length - 1);
       }
@@ -183,11 +199,8 @@
         if (abs >= 1e12 || (abs > 0 && abs < 0.00001)) return value.toExponential(3).replace('e+', 'e');
         return value.toLocaleString('en-US', { maximumFractionDigits: digits });
       }
-      // Equal-width summary/site charts must share the same horizontal scale.
-      left = 62;
       chartLeft = left;
-      chartPlotWidth = Math.max(80, width - left - right);
-      plotW = chartPlotWidth;
+      chartPlotWidth = plotW;
       layout = { width: width, x: x, barX: barX, y: y, top: top, bottom: top + plotH };
       svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
       svg.setAttribute('height', String(height));
@@ -195,7 +208,7 @@
       var defs = node('defs', {}, svg);
       series.forEach(function (s, i) {
         var fill = node('linearGradient', { id: idPrefix + '-fill-' + i, x1: 0, x2: 0, y1: 0, y2: 1 }, defs);
-        node('stop', { offset: 0, 'stop-color': s.color, 'stop-opacity': bars ? '.98' : '.19' }, fill);
+        node('stop', { offset: 0, 'stop-color': s.color, 'stop-opacity': bars ? '.98' : today ? '.24' : '.19' }, fill);
         node('stop', { offset: 1, 'stop-color': s.color, 'stop-opacity': bars ? '.34' : '.008' }, fill);
       });
       var grid = node('g', { class: 'ms-trend-grid' }, svg);
@@ -214,7 +227,16 @@
         var longest = Math.max.apply(Math, labels.map(function (label) { return String(label).length; }));
         var labelWidth = Math.max(60, Math.min(145, longest * 6.2 + 12));
         var slots = Math.min(labels.length, Math.max(2, Math.floor(plotW / labelWidth) + 1));
-        var indices = labels.length === 1 ? [0] : Array.from({ length: slots }, function (_, slot) { return Math.round(slot * (labels.length - 1) / (slots - 1)); });
+        var indices = labels.length === 1 ? [0] : Array.from({ length: slots }, function (_, slot) { return Math.round(slot * (labels.length - 1) / Math.max(1, slots - 1)); });
+        if (today) {
+          // 优先保留零点和实际截止时间，整点太靠近末点时只省略刻度文字。
+          var stride = [1,2,3,4,6,8,12,24].find(function (h) { return 60 * h * plotW / minuteMarks[last] >= 55; });
+          indices = [0];
+          for (var hour = stride; hour < last; hour += stride) {
+            if (x(last) - x(hour) >= 62) indices.push(hour);
+          }
+          indices.push(last);
+        }
         indices.forEach(function (i) {
           var anchor = bars || labels.length === 1 ? 'middle' : i === 0 ? 'start' : i === labels.length - 1 ? 'end' : 'middle';
           var tx = bars ? Math.min(width - labelWidth / 2, Math.max(left + labelWidth / 2, x(i))) : x(i);
@@ -224,7 +246,8 @@
           }
           var text = node('text', { x: tx, y: height - 7, 'text-anchor': anchor, class: 'ms-trend-xlabel' }, labelGroup);
           var room = labels.length === 1 ? plotW : plotW / Math.max(1, indices.length - 1) * (indices.length === 2 ? .46 : .62);
-          var caption = dense ? fitText(labels[i], room) : String(labels[i]);
+          var caption = dense && !today ? fitText(labels[i], room) : String(labels[i]);
+          if (today && i === last) text.classList.add('ms-trend-now');
           text.textContent = caption;
           if (caption !== String(labels[i])) node('title', {}, text).textContent = String(labels[i]);
         });
@@ -274,15 +297,7 @@
         var segment = [];
         s.values.forEach(function (v, i) {
           if (v === null) { if (segment.length) segments.push(segment); segment = []; }
-          else {
-            // An unfinished bucket is a separate observation, never a final
-            // downward (or upward) segment attached to a completed bucket.
-            if (provisionalLast && i === labels.length - 1 && segment.length) {
-              segments.push(segment);
-              segment = [];
-            }
-            segment.push({ i: i, v: v });
-          }
+          else segment.push({ i: i, v: v });
         });
         if (segment.length) segments.push(segment);
         lineSegments[si] = segments;
@@ -292,7 +307,7 @@
             var zeroY = axisMin <= 0 && axisMax >= 0 ? y(0) : top + plotH;
             node('path', { d: path + ' L' + x(points[points.length - 1].i) + ' ' + zeroY + ' L' + x(points[0].i) + ' ' + zeroY + ' Z', fill: 'url(#' + idPrefix + '-fill-' + si + ')', class: 'ms-trend-area' }, seriesLayer);
           }
-          node('path', { d: path, fill: 'none', stroke: s.color, 'stroke-width': s.dashed ? '1.8' : comparison && !si ? '2.7' : '2.2', 'stroke-dasharray': s.dashed ? '5 5' : '', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', class: 'ms-trend-line' }, seriesLayer);
+          node('path', { d: path, fill: 'none', stroke: s.color, 'stroke-width': s.dashed ? '1.8' : (comparison && !si || today && !legend) ? '2.7' : '2.2', 'stroke-dasharray': s.dashed ? '5 5' : '', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', class: 'ms-trend-line' }, seriesLayer);
           if (comparison && !si && height >= 180 && points.length > 1) {
             node('path', { d: path, fill: 'none', stroke: '#b5e3ff', 'stroke-width': '.8', 'stroke-opacity': '.76',
               transform: 'translate(0 .8)', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', class: 'ms-trend-polish' }, seriesLayer);
@@ -309,15 +324,44 @@
                   class: 'ms-trend-single-label' }, seriesLayer).textContent = caption;
               }
             }
-            if (points.length === 1 || labels.length <= 4 || provisionalLast && p.i === labels.length - 1) {
-              var provisional = provisionalLast && p.i === labels.length - 1;
+            if (today && p.i === last) {
+              if (!legend) node('circle', { cx: x(last), cy: y(p.v), r: 8, fill: s.color, 'fill-opacity': '.12' }, seriesLayer);
+              node('circle', { cx: x(last), cy: y(p.v), r: legend ? 3.6 : 4.8, fill: s.color, stroke: '#fff',
+                'stroke-width': '1.6', class: 'ms-trend-point ms-trend-latest' }, seriesLayer);
+            } else if (today ? !legend && p.i && labels.length <= 7 && x(last) - x(p.i) > 12 : points.length === 1 || labels.length <= 4) {
               node('circle', { cx: x(p.i), cy: y(p.v), r: points.length === 1 ? 3.6 : 2.4,
-                fill: provisional ? 'none' : '#fff', stroke: s.color, 'stroke-width': '1.7',
-                'stroke-dasharray': provisional ? '2 1' : '', class: 'ms-trend-point' + (provisional ? ' ms-trend-provisional' : '') }, seriesLayer);
+                fill: '#fff', stroke: s.color, 'stroke-width': '1.7', class: 'ms-trend-point' }, seriesLayer);
             }
           });
         });
       });
+      if (endLabels) {
+        // 仅错开标签，数值接近或相同的站点仍保留真实的折线位置。
+        var ends = series.map(function (s, i) {
+          return { s: s, index: i, value: s.values[last] };
+        }).filter(function (p) { return p.value !== null; })
+          .sort(function (a, b) { return b.value - a.value; });
+        var gap = Math.min(dense ? 18 : 24, (plotH - 12) / Math.max(1, ends.length - 1));
+        var minY = top + 6, maxY = top + plotH - 6;
+        ends.forEach(function (p, i) {
+          p.actual = y(p.value);
+          p.label = Math.max(minY, p.actual, i ? ends[i - 1].label + gap : minY);
+        });
+        for (var ei = ends.length - 1; ei >= 0; ei--) {
+          ends[ei].label = Math.min(ends[ei].label, maxY);
+          maxY = ends[ei].label - gap;
+        }
+        var edge = x(last);
+        ends.forEach(function (p) {
+          var group = node('g', { class: 'ms-trend-end-label', 'data-series': p.index }, svg);
+          seriesGroups[p.index].push(group);
+          labelAreas.push({ index: p.index, x1: edge + 6, x2: width, y: p.label });
+          node('path', { d: 'M' + (edge + 4) + ' ' + p.actual + ' L' + (edge + 19) + ' ' + p.label + ' h6',
+            fill: 'none', stroke: p.s.color, class: 'ms-trend-site-leader' }, group);
+          node('text', { x: edge + 30, y: p.label + 4, class: 'ms-trend-site-name' }, group).textContent = p.s.name;
+          node('text', { x: width - 3, y: p.label + 4, 'text-anchor': 'end', class: 'ms-trend-site-value' }, group).textContent = format(p.value);
+        });
+      }
       if (singleBars && dense && plotW / series.length < 34) {
         var singleCaption = node('text', { x: left + plotW / 2, y: height - 8, 'text-anchor': 'middle', class: 'ms-trend-xlabel' }, labelGroup);
         singleCaption.textContent = fitText(labels[0], plotW);
@@ -352,7 +396,7 @@
             var valueText = item.value === null ? '—' : String(format(item.value));
             var label = node('g', { class: 'ms-trend-site-label', 'data-series': item.index }, singleLayer);
             seriesGroups[item.index].push(label);
-            singleLabelAreas.push({ index: item.index, x1: side > 0 ? labelX - 6 : labelX - room, x2: side > 0 ? width - right : labelX + 6, y: item.labelY });
+            labelAreas.push({ index: item.index, x1: side > 0 ? labelX - 6 : labelX - room, x2: side > 0 ? width - right : labelX + 6, y: item.labelY });
             node('title', {}, label).textContent = item.series.name + ' · ' + labels[0] + ' · ' + valueText;
             if (item.value !== null) {
               node('path', { d: 'M' + (centerX + side * 5) + ' ' + item.actualY + ' L' + (centerX + side * 16) + ' ' + item.labelY +
@@ -384,8 +428,7 @@
           coincident.slice().reverse().forEach(function (other, i) {
             var point = node('circle', { cx: centerX, cy: item.actualY, r: 3.2 + (coincident.length - 1 - i) * (dense ? .65 : 1.8),
               fill: '#fff', stroke: other.series.color, 'stroke-width': 1.7,
-              'stroke-dasharray': provisionalLast ? '2 1' : '',
-              class: 'ms-trend-point' + (provisionalLast ? ' ms-trend-provisional' : '') }, singleLayer);
+              class: 'ms-trend-point' }, singleLayer);
             seriesGroups[other.index].push(point);
           });
         });
@@ -464,7 +507,7 @@
       tip.replaceChildren();
       var detail = tips[index];
       var heading = detail && detail.title ? detail.title : labels[index];
-      if (provisionalLast && index === labels.length - 1) heading = String(heading || '') + '（未完成）';
+      if (today && index === last && !detail.title) heading = '累计至 ' + labels[index];
       if (heading) {
         var title = doc.createElement('div');
         title.className = 'ms-trend-tip-title';
@@ -546,7 +589,7 @@
 
     function nearestSeries(localX, localY, index) {
       var nearest = -1, distance = Infinity;
-      singleLabelAreas.forEach(function (area) {
+      labelAreas.forEach(function (area) {
         if (localX >= area.x1 && localX <= area.x2 && Math.abs(localY - area.y) <= 9) {
           var d = Math.abs(localY - area.y);
           if (d < distance) { nearest = area.index; distance = d; }
@@ -575,16 +618,12 @@
               if (localX > layout.x(points[i].i)) continue;
               var previous = points[i - 1], current = points[i];
               var t = (localX - layout.x(previous.i)) / (layout.x(current.i) - layout.x(previous.i));
-              function tangent(at) {
-                var before = at ? layout.y(points[at].v) - layout.y(points[at - 1].v) : 0;
-                var after = at < points.length - 1 ? layout.y(points[at + 1].v) - layout.y(points[at].v) : 0;
-                if (!at) return after;
-                if (at === points.length - 1) return before;
-                return before * after > 0 ? 2 * before * after / (before + after) : 0;
-              }
+              var xValue = function (point) { return layout.x(point.i); };
+              var yValue = function (point) { return layout.y(point.v); };
+              var segment = (xValue(current) - xValue(previous)) / 3;
               var y0 = layout.y(previous.v), y1 = layout.y(current.v), u = 1 - t;
-              var py = u * u * u * y0 + 3 * u * u * t * (y0 + tangent(i - 1) / 3) +
-                3 * u * t * t * (y1 - tangent(i) / 3) + t * t * t * y1;
+              var py = u * u * u * y0 + 3 * u * u * t * (y0 + tangent(points, i - 1, xValue, yValue) * segment) +
+                3 * u * t * t * (y1 - tangent(points, i, xValue, yValue) * segment) + t * t * t * y1;
               score = Math.min(score, Math.abs(localY - py));
               break;
             }
@@ -646,7 +685,16 @@
         return;
       }
       var fraction = (localX - chartLeft) / chartPlotWidth;
-      var index = bars ? Math.floor(fraction * labels.length) : Math.round(fraction * (labels.length - 1));
+      var index;
+      if (today) {
+        var low = 0, high = last;
+        while (low < high) {
+          var mid = Math.floor((low + high) / 2);
+          if (localX > layout.x(mid) + (layout.x(mid + 1) - layout.x(mid)) / 2) low = mid + 1;
+          else high = mid;
+        }
+        index = low;
+      } else index = bars ? Math.floor(fraction * labels.length) : Math.round(fraction * (labels.length - 1));
       index = Math.max(0, Math.min(labels.length - 1, index));
       pointerSeries = legend ? nearestSeries(localX, localY, index) : -1;
       updateHighlight();

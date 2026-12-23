@@ -15,6 +15,10 @@
 .ms .ms-plot .ms-trend-peak-label { font-size: 12px; font-weight: 620; }
 .ms .ms-plot .ms-trend:has(.ms-trend-tip:not([hidden])) .ms-trend-peak { visibility: hidden; }
 .ms .ms-plot .ms-trend-point { vector-effect: non-scaling-stroke; }
+.ms .ms-plot .ms-trend-latest { vector-effect: none; }
+.ms .ms-plot .ms-trend-now { fill: #335f99; font-weight: 650; }
+.ms .ms-plot .ms-trend-end-label { pointer-events: none; }
+.ms .ms-plot .ms-trend-end-label .ms-trend-site-leader { stroke-width: 1.2; stroke-opacity: .72; }
 .ms .ms-plot .ms-trend-series, .ms .ms-plot .ms-trend-site-label, .ms .ms-plot .ms-trend-point { transition: opacity .12s ease; }
 .ms .ms-plot .ms-trend-series-muted { opacity: .17; }
 .ms .ms-plot .ms-trend-series-active .ms-trend-line { stroke-width: 3px; }
