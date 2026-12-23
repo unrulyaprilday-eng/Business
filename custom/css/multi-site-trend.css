@@ -15,6 +15,10 @@
 .ms .ms-plot .ms-trend-peak-label { font-size: 12px; font-weight: 620; }
 .ms .ms-plot .ms-trend:has(.ms-trend-tip:not([hidden])) .ms-trend-peak { visibility: hidden; }
 .ms .ms-plot .ms-trend-point { vector-effect: non-scaling-stroke; }
+.ms .ms-plot .ms-trend-series, .ms .ms-plot .ms-trend-site-label, .ms .ms-plot .ms-trend-point { transition: opacity .12s ease; }
+.ms .ms-plot .ms-trend-series-muted { opacity: .17; }
+.ms .ms-plot .ms-trend-series-active .ms-trend-line { stroke-width: 3px; }
+.ms .ms-plot .ms-trend-series-active.ms-trend-point { stroke-width: 2.5px; }
 .ms .ms-plot .ms-trend-site-labels { pointer-events: none; }
 .ms .ms-plot .ms-trend-site-leader { stroke-width: 1; stroke-opacity: .56; stroke-linecap: round; stroke-linejoin: round; }
 .ms .ms-plot .ms-trend-site-name { font-size: 11.5px; font-weight: 500; }
@@ -28,3 +32,18 @@
 .ms .ms-plot .ms-trend-tip-row { display: grid; grid-template-columns: 12px minmax(24px, 1fr) auto; align-items: center; gap: 6px; min-height: 17px; color: #52667f; }
 .ms .ms-plot .ms-trend-tip-row strong { font-weight: 600; color: #263a54; text-align: right; max-width: 180px; overflow-wrap: anywhere; }
 .ms .ms-plot .ms-trend-tip-swatch { display: block; width: 12px; height: 0; border-top: 2px solid; }
+.ms .ms-plot .ms-trend-tip-compact { box-sizing: border-box; max-width: min(230px, calc(100% - 24px)); padding: 6px 8px; }
+.ms .ms-plot .ms-trend-tip-compact .ms-trend-tip-row { grid-template-columns: 12px minmax(0, 1fr) auto; }
+.ms .ms-plot .ms-trend-tip-compact .ms-trend-tip-row span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ms .ms-plot .ms-trend-tip-compact .ms-trend-tip-row strong { max-width: 105px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ms .ms-plot .ms-trend-tip-compact .ms-trend-tip-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ms .ms-plot .ms-trend-tip-linked { box-sizing: border-box; max-width: calc(100% - 8px); padding: 6px 8px; overflow: auto; }
+.ms .ms-plot .ms-trend-tip-linked .ms-trend-tip-row { grid-template-columns: 12px minmax(0, 1fr) max-content; min-height: 16px; gap: 5px; font-size: 10.5px; line-height: 16px; }
+.ms .ms-plot .ms-trend-tip-linked .ms-trend-tip-row span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ms .ms-plot .ms-trend-tip-linked .ms-trend-tip-row strong { max-width: none; white-space: nowrap; overflow-wrap: normal; }
+.ms .ms-plot .ms-trend-tip-columns { width: min(520px, calc(100% - 8px)); }
+.ms .ms-plot .ms-trend-tip-columns .ms-trend-tip-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px 14px; }
+.ms .ms-plot .ms-trend-provisional { stroke-linecap: round; }
+@media (prefers-reduced-motion: reduce) {
+  .ms .ms-plot .ms-trend-series, .ms .ms-plot .ms-trend-site-label, .ms .ms-plot .ms-trend-point { transition: none; }
+}

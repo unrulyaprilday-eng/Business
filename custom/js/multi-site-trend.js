@@ -3,7 +3,7 @@
 
   var instances = new WeakMap();
   var nextId = 0;
-  var palette = ['#3979c8', '#c27c42', '#34877e', '#806caf', '#bd6176'];
+  var palette = ['#3979c8', '#c27c42', '#34877e', '#806caf', '#bd6176', '#658c42', '#a16b91', '#4b98ad', '#ae8b37', '#6878aa', '#b56850', '#588e69'];
   var ns = 'http://www.w3.org/2000/svg';
 
   function node(tag, attrs, parent) {
@@ -19,6 +19,17 @@
     var fraction = raw / power;
     var nice = fraction <= 1 ? 1 : fraction <= 2 ? 2 : fraction <= 2.5 ? 2.5 : fraction <= 5 ? 5 : 10;
     return nice * power;
+  }
+
+  function textWidth(value) {
+    return Array.from(String(value)).reduce(function (sum, ch) { return sum + (ch.charCodeAt(0) > 255 ? 11.5 : 6.4); }, 0);
+  }
+
+  function fitText(value, room) {
+    var chars = Array.from(String(value));
+    if (textWidth(value) <= room) return String(value);
+    while (chars.length && textWidth(chars.join('') + '…') > room) chars.pop();
+    return chars.length ? chars.join('') + '…' : '…';
   }
 
   // The harmonic tangents stay inside each adjacent pair's values. Missing data
@@ -46,10 +57,12 @@
     options = options || {};
     var labels = Array.isArray(options.labels) ? options.labels.slice(0, 366) : [];
     var tips = Array.isArray(options.tips) ? options.tips : [];
-    var series = (Array.isArray(options.series) ? options.series : []).slice(0, 5).map(function (item, index) {
+    var link = options.link && typeof options.link.register === 'function' && typeof options.link.emit === 'function' ? options.link : null;
+    var provisionalLast = !!options.provisionalLast;
+    var series = (Array.isArray(options.series) ? options.series : []).map(function (item, index) {
       return {
         name: String(item && item.name != null ? item.name : ''),
-        color: /^#[0-9a-f]{6}$/i.test(item && item.color || '') ? item.color : palette[index],
+        color: /^#[0-9a-f]{6}$/i.test(item && item.color || '') ? item.color : palette[index % palette.length],
         values: labels.map(function (_, i) {
           var v = item && Array.isArray(item.values) ? item.values[i] : null;
           return typeof v === 'number' && isFinite(v) ? v : null;
@@ -65,10 +78,15 @@
     var singleBars = bars && labels.length === 1;
     var comparison = series.length === 2 && /^(本期|当期)$/.test(series[0].name) && /^(上期|同期)$/.test(series[1].name);
     var singleSites = !bars && labels.length === 1 && !comparison;
+    var dense = series.length > 5;
+    var legend = options.legend && typeof options.legend.querySelectorAll === 'function' ? options.legend : null;
     var requestedHeight = height;
     var idPrefix = 'ms-trend-' + (++nextId);
     var doc = host.ownerDocument;
     var activeIndex = -1;
+    var linkedIndex = -1;
+    var linkToken = {};
+    var unlink = null;
     var destroyed = false;
     var chartLeft = 54;
     var chartPlotWidth = 0;
@@ -77,8 +95,16 @@
     var guidePoints = [];
     var keyboardMode = false;
     var renderedWidth = -1;
+    var seriesGroups = [];
+    var lineSegments = [];
+    var singleLabelAreas = [];
+    var pointerSeries = -1;
+    var legendSeries = -1;
+    var focusedSeries = -1;
+    var highlighted = -1;
+    var shownSeries = -2;
     var root = doc.createElement('div');
-    root.className = 'ms-trend' + (singleSites ? ' ms-trend-single-sites' : '');
+    root.className = 'ms-trend' + (singleSites ? ' ms-trend-single-sites' : '') + (dense ? ' ms-trend-dense' : '');
     root.setAttribute('role', 'group');
     root.setAttribute('aria-label', metric + (bars ? '站点柱状图' : '趋势图'));
     if (labels.length) root.setAttribute('tabindex', '0');
@@ -103,11 +129,14 @@
       renderedWidth = width;
       // Narrow single-period labels use one column; leave enough vertical room
       // for every site's name and exact value without moving the data points.
-      if (singleSites) {
+      if (singleSites && !dense) {
         height = Math.max(requestedHeight, (width < 420 ? series.length : Math.ceil(series.length / 2)) * 36 + 62);
         root.style.height = height + 'px';
       }
       var wasVisible = !tip.hidden;
+      seriesGroups = series.map(function () { return []; });
+      lineSegments = series.map(function () { return []; });
+      singleLabelAreas = [];
       var left = 54;
       var right = 12;
       var top = singleBars ? 26 : height >= 180 ? 24 : 12;
@@ -136,7 +165,7 @@
       if (axisMin === axisMax) axisMax = axisMin + step;
       function x(i) {
         if (bars) return left + (i + .5) * plotW / labels.length;
-        return labels.length <= 1 ? left + plotW * (singleSites && width < 420 ? .18 : .5) : left + i * plotW / (labels.length - 1);
+        return labels.length <= 1 ? left + plotW * (singleSites && width < 420 && !link ? dense ? .12 : .18 : .5) : left + i * plotW / (labels.length - 1);
       }
       function y(v) { return top + (axisMax - v) * plotH / (axisMax - axisMin); }
       function barX(i, si) {
@@ -154,9 +183,8 @@
         if (abs >= 1e12 || (abs > 0 && abs < 0.00001)) return value.toExponential(3).replace('e+', 'e');
         return value.toLocaleString('en-US', { maximumFractionDigits: digits });
       }
-      var widest = 0;
-      for (var tick = axisMin, tickGuard = 0; tick <= axisMax + step * 0.001 && tickGuard < 12; tick += step, tickGuard++) widest = Math.max(widest, tickText(tick).length);
-      left = Math.min(Math.max(40, width * 0.3), Math.max(38, widest * 6.5 + 13));
+      // Equal-width summary/site charts must share the same horizontal scale.
+      left = 62;
       chartLeft = left;
       chartPlotWidth = Math.max(80, width - left - right);
       plotW = chartPlotWidth;
@@ -176,6 +204,10 @@
         node('line', { x1: left, y1: yy, x2: width - right, y2: yy, class: Math.abs(val) < step * 1e-8 ? 'ms-trend-zero' : '' }, grid);
         var text = node('text', { x: left - 8, y: yy + 4, 'text-anchor': 'end', class: 'ms-trend-ylabel' }, grid);
         text.textContent = tickText(val);
+        if (textWidth(text.textContent) > left - 14) {
+          text.setAttribute('textLength', left - 14);
+          text.setAttribute('lengthAdjust', 'spacingAndGlyphs');
+        }
       }
       var labelGroup = node('g', { class: 'ms-trend-labels' }, svg);
       if (labels.length && !singleBars) {
@@ -186,44 +218,54 @@
         indices.forEach(function (i) {
           var anchor = bars || labels.length === 1 ? 'middle' : i === 0 ? 'start' : i === labels.length - 1 ? 'end' : 'middle';
           var tx = bars ? Math.min(width - labelWidth / 2, Math.max(left + labelWidth / 2, x(i))) : x(i);
+          if (dense && bars && labels.length > 1) {
+            anchor = i === 0 ? 'start' : i === labels.length - 1 ? 'end' : 'middle';
+            tx = i === 0 ? left : i === labels.length - 1 ? width - right : x(i);
+          }
           var text = node('text', { x: tx, y: height - 7, 'text-anchor': anchor, class: 'ms-trend-xlabel' }, labelGroup);
-          text.textContent = String(labels[i]);
+          var room = labels.length === 1 ? plotW : plotW / Math.max(1, indices.length - 1) * (indices.length === 2 ? .46 : .62);
+          var caption = dense ? fitText(labels[i], room) : String(labels[i]);
+          text.textContent = caption;
+          if (caption !== String(labels[i])) node('title', {}, text).textContent = String(labels[i]);
         });
       }
       var lines = node('g', { class: 'ms-trend-lines' }, svg);
       series.forEach(function (s, si) {
         if (singleSites) return;
+        var seriesLayer = node('g', { class: 'ms-trend-series', 'data-series': si }, lines);
+        seriesGroups[si].push(seriesLayer);
         if (bars) {
           var groupWidth = Math.min(62, plotW / labels.length * .76);
           var column = singleBars ? Math.min(62, plotW / Math.max(1, series.length) * .38) : groupWidth / Math.max(1, series.length);
           s.values.forEach(function (v, i) {
             var center = barX(i, si);
-            if (singleBars) {
+            if (singleBars && (!dense || plotW / series.length >= 34)) {
               var slot = plotW / Math.max(1, series.length);
               var chars = Math.max(2, Math.floor((slot - 9) / 11));
               var caption = s.name.length > chars ? s.name.slice(0, chars - 1) + '…' : s.name;
               var name = node('text', { x: center, y: height - 8, 'text-anchor': 'middle', class: 'ms-trend-xlabel ms-trend-bar-name' }, labelGroup);
               name.textContent = caption;
+              seriesGroups[si].push(name);
               if (caption !== s.name) node('title', {}, name).textContent = s.name;
               var printed = v === null ? '—' : String(format(v));
               var direct = printed.length * 6.6 < slot - 8;
               if (direct) {
                 var number = node('text', { x: center, y: v !== null && v < 0 ? y(v) + 17 : y(v === null ? 0 : v) - 10,
-                  'text-anchor': 'middle', fill: s.color, class: 'ms-trend-bar-value' }, lines);
+                'text-anchor': 'middle', fill: s.color, class: 'ms-trend-bar-value' }, seriesLayer);
                 number.textContent = printed;
               }
             }
             if (v === null) return;
             if (v === 0) {
-              node('line', { x1: center - column / 2, x2: center + column / 2, y1: y(0), y2: y(0), stroke: s.color, 'stroke-width': 2, 'stroke-linecap': 'round' }, lines);
+              node('line', { x1: center - column * (dense ? .4 : .5), x2: center + column * (dense ? .4 : .5), y1: y(0), y2: y(0), stroke: s.color, 'stroke-width': 2, 'stroke-linecap': dense ? 'butt' : 'round' }, seriesLayer);
               return;
             }
             var rect = node('rect', {
               x: center - column / 2, y: Math.min(y(0), y(v)),
-              width: Math.max(1, column - (singleBars ? 0 : Math.min(1.5, column * .15))), height: Math.abs(y(0) - y(v)),
+              width: Math.max(.001, column - (singleBars ? 0 : Math.min(1.5, column * .15))), height: Math.abs(y(0) - y(v)),
               rx: Math.min(singleBars ? 4 : 2, column / 4, Math.abs(y(0) - y(v)) / 2), fill: 'url(#' + idPrefix + '-fill-' + si + ')'
-            }, lines);
-            var periodLabel = tips[i] ? tips[i].dates[si] + (tips[i].title ? ' ' + tips[i].title : '') : labels[i];
+            }, seriesLayer);
+            var periodLabel = tips[i] ? ((tips[i].dates || [])[si] || '') + (tips[i].title ? ' ' + tips[i].title : '') : labels[i];
             node('title', {}, rect).textContent = s.name + ' · ' + periodLabel + ' · ' + String(format(v));
           });
           return;
@@ -232,19 +274,28 @@
         var segment = [];
         s.values.forEach(function (v, i) {
           if (v === null) { if (segment.length) segments.push(segment); segment = []; }
-          else segment.push({ i: i, v: v });
+          else {
+            // An unfinished bucket is a separate observation, never a final
+            // downward (or upward) segment attached to a completed bucket.
+            if (provisionalLast && i === labels.length - 1 && segment.length) {
+              segments.push(segment);
+              segment = [];
+            }
+            segment.push({ i: i, v: v });
+          }
         });
         if (segment.length) segments.push(segment);
+        lineSegments[si] = segments;
         segments.forEach(function (points) {
           var path = curve(points, x, y);
           if (!si && (series.length === 1 || series[1].dashed) && points.length > 1) {
             var zeroY = axisMin <= 0 && axisMax >= 0 ? y(0) : top + plotH;
-            node('path', { d: path + ' L' + x(points[points.length - 1].i) + ' ' + zeroY + ' L' + x(points[0].i) + ' ' + zeroY + ' Z', fill: 'url(#' + idPrefix + '-fill-' + si + ')', class: 'ms-trend-area' }, lines);
+            node('path', { d: path + ' L' + x(points[points.length - 1].i) + ' ' + zeroY + ' L' + x(points[0].i) + ' ' + zeroY + ' Z', fill: 'url(#' + idPrefix + '-fill-' + si + ')', class: 'ms-trend-area' }, seriesLayer);
           }
-          node('path', { d: path, fill: 'none', stroke: s.color, 'stroke-width': s.dashed ? '1.8' : comparison && !si ? '2.7' : '2.2', 'stroke-dasharray': s.dashed ? '5 5' : '', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', class: 'ms-trend-line' }, lines);
+          node('path', { d: path, fill: 'none', stroke: s.color, 'stroke-width': s.dashed ? '1.8' : comparison && !si ? '2.7' : '2.2', 'stroke-dasharray': s.dashed ? '5 5' : '', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', class: 'ms-trend-line' }, seriesLayer);
           if (comparison && !si && height >= 180 && points.length > 1) {
             node('path', { d: path, fill: 'none', stroke: '#b5e3ff', 'stroke-width': '.8', 'stroke-opacity': '.76',
-              transform: 'translate(0 .8)', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', class: 'ms-trend-polish' }, lines);
+              transform: 'translate(0 .8)', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', class: 'ms-trend-polish' }, seriesLayer);
           }
           points.forEach(function (p) {
             if (labels.length === 1 && comparison) {
@@ -255,13 +306,23 @@
               if (caption.length * 7 + 14 < plotW / 2) {
                 node('text', { x: x(p.i) + (si ? 12 : -12), y: y(p.v) + 4,
                   'text-anchor': si ? 'start' : 'end', fill: si ? '#536c89' : '#215fd3',
-                  class: 'ms-trend-single-label' }, lines).textContent = caption;
+                  class: 'ms-trend-single-label' }, seriesLayer).textContent = caption;
               }
             }
-            if (points.length === 1 || labels.length <= 4) node('circle', { cx: x(p.i), cy: y(p.v), r: points.length === 1 ? 3.6 : 2.4, fill: '#fff', stroke: s.color, 'stroke-width': '1.7', class: 'ms-trend-point' }, lines);
+            if (points.length === 1 || labels.length <= 4 || provisionalLast && p.i === labels.length - 1) {
+              var provisional = provisionalLast && p.i === labels.length - 1;
+              node('circle', { cx: x(p.i), cy: y(p.v), r: points.length === 1 ? 3.6 : 2.4,
+                fill: provisional ? 'none' : '#fff', stroke: s.color, 'stroke-width': '1.7',
+                'stroke-dasharray': provisional ? '2 1' : '', class: 'ms-trend-point' + (provisional ? ' ms-trend-provisional' : '') }, seriesLayer);
+            }
           });
         });
       });
+      if (singleBars && dense && plotW / series.length < 34) {
+        var singleCaption = node('text', { x: left + plotW / 2, y: height - 8, 'text-anchor': 'middle', class: 'ms-trend-xlabel' }, labelGroup);
+        singleCaption.textContent = fitText(labels[0], plotW);
+        node('title', {}, singleCaption).textContent = String(labels[0]);
+      }
       if (singleSites && nums.length) {
         var singleLayer = node('g', { class: 'ms-trend-site-labels' }, svg);
         var narrow = width < 420;
@@ -273,7 +334,9 @@
         items.forEach(function (item, i) { item.side = narrow || i % 2 ? 1 : -1; });
         [-1, 1].forEach(function (side) {
           var column = items.filter(function (item) { return item.side === side; });
-          var firstY = top + 14, lastY = top + plotH - 15, spacing = 36;
+          var inline = dense && narrow;
+          var firstY = top + 14, lastY = top + plotH - (inline ? 4 : 15);
+          var spacing = dense ? Math.min(inline ? 18 : 32, (lastY - firstY) / Math.max(1, column.length - 1)) : 36;
           column.forEach(function (item, i) {
             item.labelY = Math.max(firstY, Math.min(lastY, item.actualY));
             if (i) item.labelY = Math.max(item.labelY, column[i - 1].labelY + spacing);
@@ -283,25 +346,32 @@
             for (var i = column.length - 2; i >= 0; i--) column[i].labelY = Math.min(column[i].labelY, column[i + 1].labelY - spacing);
           }
           column.forEach(function (item) {
-            var labelX = centerX + side * 26;
+            var labelX = centerX + side * (inline ? 18 : 26);
             var anchor = side > 0 ? 'start' : 'end';
             var room = side > 0 ? width - right - labelX : labelX - left - 6;
             var valueText = item.value === null ? '—' : String(format(item.value));
-            var label = node('g', { class: 'ms-trend-site-label' }, singleLayer);
+            var label = node('g', { class: 'ms-trend-site-label', 'data-series': item.index }, singleLayer);
+            seriesGroups[item.index].push(label);
+            singleLabelAreas.push({ index: item.index, x1: side > 0 ? labelX - 6 : labelX - room, x2: side > 0 ? width - right : labelX + 6, y: item.labelY });
             node('title', {}, label).textContent = item.series.name + ' · ' + labels[0] + ' · ' + valueText;
             if (item.value !== null) {
               node('path', { d: 'M' + (centerX + side * 5) + ' ' + item.actualY + ' L' + (centerX + side * 16) + ' ' + item.labelY +
                 ' H' + (labelX - side * 5), fill: 'none', stroke: item.series.color, class: 'ms-trend-site-leader' }, label);
             }
-            var name = node('text', { x: labelX, y: item.labelY - 3, 'text-anchor': anchor, fill: item.series.color, class: 'ms-trend-site-name' }, label);
-            name.textContent = item.series.name;
-            var value = node('text', { x: labelX, y: item.labelY + 12, 'text-anchor': anchor, class: 'ms-trend-site-value' }, label);
+            var valueRoom = inline ? Math.min(room * .57, textWidth(valueText)) : room;
+            var name = node('text', { x: labelX, y: item.labelY - (inline ? 0 : 3), 'text-anchor': anchor, fill: item.series.color, class: 'ms-trend-site-name' }, label);
+            name.textContent = inline ? fitText(item.series.name, Math.max(12, room - valueRoom - 10)) : item.series.name;
+            var value = node('text', { x: inline ? width - right : labelX, y: item.labelY + (inline ? 0 : 12), 'text-anchor': inline ? 'end' : anchor, class: 'ms-trend-site-value' }, label);
             value.textContent = valueText;
+            if (inline && textWidth(valueText) > valueRoom) {
+              value.setAttribute('textLength', Math.max(12, valueRoom));
+              value.setAttribute('lengthAdjust', 'spacingAndGlyphs');
+            }
             // Text length only constrains exceptionally long identifiers or
             // formatted values; ordinary names and numbers keep natural widths.
-            var nameWidth = Array.from(item.series.name).reduce(function (n, ch) { return n + (ch.charCodeAt(0) > 255 ? 11.5 : 6.3); }, 0);
-            if (nameWidth > room) { name.setAttribute('textLength', room); name.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
-            if (valueText.length * 7 > room) { value.setAttribute('textLength', room); value.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+            var nameWidth = textWidth(item.series.name);
+            if (!inline && nameWidth > room) { name.setAttribute('textLength', room); name.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+            if (!inline && valueText.length * 7 > room) { value.setAttribute('textLength', room); value.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
           });
         });
         var marked = [];
@@ -312,8 +382,11 @@
           // Identical values keep exactly the same x/y. Concentric colored rings
           // expose all coincident sites instead of inventing offset timestamps.
           coincident.slice().reverse().forEach(function (other, i) {
-            node('circle', { cx: centerX, cy: item.actualY, r: 3.2 + (coincident.length - 1 - i) * 1.8,
-              fill: '#fff', stroke: other.series.color, 'stroke-width': 1.7, class: 'ms-trend-point' }, singleLayer);
+            var point = node('circle', { cx: centerX, cy: item.actualY, r: 3.2 + (coincident.length - 1 - i) * (dense ? .65 : 1.8),
+              fill: '#fff', stroke: other.series.color, 'stroke-width': 1.7,
+              'stroke-dasharray': provisionalLast ? '2 1' : '',
+              class: 'ms-trend-point' + (provisionalLast ? ' ms-trend-provisional' : '') }, singleLayer);
+            seriesGroups[other.index].push(point);
           });
         });
       }
@@ -348,24 +421,69 @@
       });
       node('rect', { x: left - 6, y: top, width: plotW + 12, height: plotH, class: 'ms-trend-hit' }, svg);
       if (activeIndex >= labels.length) activeIndex = -1;
-      if (activeIndex >= 0 && wasVisible) showTip(activeIndex);
+      applyHighlight();
+      if (linkedIndex >= 0) showTip(linkedIndex, true, true);
+      else if (activeIndex >= 0 && wasVisible) showTip(activeIndex, true);
     }
 
-    function showTip(index) {
+    function showGuide(index) {
       if (index < 0 || index >= labels.length || !layout) return;
-      if (index === activeIndex && !tip.hidden && guide && guide.getAttribute('display') !== 'none') return;
       activeIndex = index;
+      series.forEach(function (s, si) {
+        var value = s.values[index];
+        guidePoints[si].setAttribute('visibility', value === null ? 'hidden' : 'visible');
+        if (value !== null) guidePoints[si].setAttribute('transform',
+          'translate(' + (bars ? layout.barX(index, si) - layout.x(index) : 0) + ' ' + layout.y(value) + ')');
+      });
+      guide.setAttribute('display', 'inline');
+      guide.setAttribute('transform', 'translate(' + layout.x(index) + ' 0)');
+    }
+    function receiveLinked(index) {
+      if (!Number.isInteger(index) || index < 0 || index >= labels.length) {
+        linkedIndex = -1;
+        pointerSeries = legendSeries = focusedSeries = -1;
+        highlighted = -1;
+        applyHighlight();
+        hideTip();
+        return;
+      }
+      linkedIndex = index;
+      pointerSeries = legendSeries = focusedSeries = -1;
+      highlighted = -1;
+      applyHighlight();
+      showTip(index, true, true);
+    }
+
+    function showTip(index, force, linked) {
+      if (index < 0 || index >= labels.length || !layout) return;
+      if (!force && index === activeIndex && shownSeries === highlighted && !!linked === (linkedIndex >= 0) && !tip.hidden && guide && guide.getAttribute('display') !== 'none') return;
+      activeIndex = index;
+      shownSeries = highlighted;
+      linkedIndex = linked ? index : -1;
+      showGuide(index);
       tip.replaceChildren();
       var detail = tips[index];
-      var heading = detail ? detail.title : labels[index];
+      var heading = detail && detail.title ? detail.title : labels[index];
+      if (provisionalLast && index === labels.length - 1) heading = String(heading || '') + '（未完成）';
       if (heading) {
         var title = doc.createElement('div');
         title.className = 'ms-trend-tip-title';
         title.textContent = String(heading);
         tip.appendChild(title);
       }
+      var compact = dense && legend && !linked;
+      var tipSeries = compact ? highlighted >= 0 ? highlighted : 0 : -1;
+      tip.classList.toggle('ms-trend-tip-compact', !!compact);
+      tip.classList.toggle('ms-trend-tip-linked', !!linked);
+      tip.classList.toggle('ms-trend-tip-columns', !!linked && dense && layout.width >= 420);
+      tip.style.maxHeight = Math.max(100, height - 8) + 'px';
+      var rows = doc.createElement('div');
+      rows.className = 'ms-trend-tip-rows';
+      tip.appendChild(rows);
       series.forEach(function (s, si) {
         var value = s.values[index];
+        guidePoints[si].setAttribute('visibility', value === null || compact && si !== tipSeries ? 'hidden' : 'visible');
+        if (compact && si !== tipSeries) return;
         var row = doc.createElement('div');
         var swatch = doc.createElement('i');
         var name = doc.createElement('span');
@@ -374,26 +492,24 @@
         swatch.className = 'ms-trend-tip-swatch';
         swatch.style.borderColor = s.color;
         if (s.dashed) swatch.style.borderTopStyle = 'dashed';
-        name.textContent = detail ? s.name + ' ' + detail.dates[si] : s.name;
+        name.textContent = detail && detail.dates && detail.dates[si] ? s.name + ' ' + detail.dates[si] : s.name;
         number.textContent = value === null ? '—' : String(format(value));
+        name.title = name.textContent;
+        number.title = number.textContent;
         row.appendChild(swatch);
         row.appendChild(name);
         row.appendChild(number);
-        tip.appendChild(row);
-        guidePoints[si].setAttribute('visibility', value === null ? 'hidden' : 'visible');
-        if (value !== null) guidePoints[si].setAttribute('transform', 'translate(' + (bars ? layout.barX(index, si) - layout.x(index) : 0) + ' ' + layout.y(value) + ')');
+        rows.appendChild(row);
       });
       tip.hidden = false;
       var stepX = layout.x(index);
-      guide.setAttribute('display', 'inline');
-      guide.setAttribute('transform', 'translate(' + stepX + ' 0)');
       var tipWidth = tip.offsetWidth;
       var tipHeight = tip.offsetHeight;
       var left = stepX + 14;
       if (left + tipWidth > layout.width - 4) left = stepX - tipWidth - 14;
       tip.style.left = Math.max(4, Math.min(layout.width - tipWidth - 4, left)) + 'px';
       var pointY = layout.top + (layout.bottom - layout.top) / 2;
-      for (var si = 0; si < series.length; si++) {
+      for (var si = tipSeries >= 0 ? tipSeries : 0; si < (tipSeries >= 0 ? tipSeries + 1 : series.length); si++) {
         if (series[si].values[index] !== null) { pointY = layout.y(series[si].values[index]); break; }
       }
       var above = pointY - tipHeight - 10;
@@ -402,16 +518,140 @@
       tip.style.top = Math.max(4, Math.min(height - tipHeight - 4, top)) + 'px';
     }
 
+    function applyHighlight() {
+      root.classList.toggle('ms-trend-highlighting', highlighted >= 0);
+      seriesGroups.forEach(function (groups, si) {
+        groups.forEach(function (group) {
+          group.classList.toggle('ms-trend-series-active', highlighted === si);
+          group.classList.toggle('ms-trend-series-muted', highlighted >= 0 && highlighted !== si);
+        });
+      });
+      guidePoints.forEach(function (group, si) {
+        group.classList.toggle('ms-trend-series-muted', highlighted >= 0 && highlighted !== si);
+      });
+      if (legend) Array.prototype.forEach.call(legend.querySelectorAll('button[data-series]'), function (button) {
+        var index = Number(button.getAttribute('data-series'));
+        button.classList.toggle('ms-highlight', highlighted === index);
+        button.classList.toggle('ms-muted', highlighted >= 0 && highlighted !== index);
+      });
+    }
+
+    function updateHighlight() {
+      var next = legend ? focusedSeries >= 0 ? focusedSeries : legendSeries >= 0 ? legendSeries : pointerSeries : -1;
+      if (next === highlighted) return;
+      highlighted = next;
+      applyHighlight();
+      if (!tip.hidden && activeIndex >= 0) showTip(activeIndex, true, linkedIndex >= 0);
+    }
+
+    function nearestSeries(localX, localY, index) {
+      var nearest = -1, distance = Infinity;
+      singleLabelAreas.forEach(function (area) {
+        if (localX >= area.x1 && localX <= area.x2 && Math.abs(localY - area.y) <= 9) {
+          var d = Math.abs(localY - area.y);
+          if (d < distance) { nearest = area.index; distance = d; }
+        }
+      });
+      if (nearest >= 0) return nearest;
+      series.forEach(function (s, si) {
+        var score = Infinity;
+        if (bars) {
+          var value = s.values[index];
+          if (value === null) return;
+          var px = layout.barX(index, si), a = layout.y(0), b = layout.y(value);
+          var dy = localY < Math.min(a, b) ? Math.min(a, b) - localY : localY > Math.max(a, b) ? localY - Math.max(a, b) : 0;
+          score = Math.sqrt(Math.pow(localX - px, 2) + dy * dy);
+        } else if (singleSites) {
+          if (s.values[0] !== null) score = Math.sqrt(Math.pow(localX - layout.x(0), 2) + Math.pow(localY - layout.y(s.values[0]), 2));
+        } else {
+          lineSegments[si].forEach(function (points) {
+            if (points.length === 1) {
+              var dx = localX - layout.x(points[0].i);
+              if (Math.abs(dx) <= 10) score = Math.min(score, Math.sqrt(dx * dx + Math.pow(localY - layout.y(points[0].v), 2)));
+              return;
+            }
+            if (localX < layout.x(points[0].i) || localX > layout.x(points[points.length - 1].i)) return;
+            for (var i = 1; i < points.length; i++) {
+              if (localX > layout.x(points[i].i)) continue;
+              var previous = points[i - 1], current = points[i];
+              var t = (localX - layout.x(previous.i)) / (layout.x(current.i) - layout.x(previous.i));
+              function tangent(at) {
+                var before = at ? layout.y(points[at].v) - layout.y(points[at - 1].v) : 0;
+                var after = at < points.length - 1 ? layout.y(points[at + 1].v) - layout.y(points[at].v) : 0;
+                if (!at) return after;
+                if (at === points.length - 1) return before;
+                return before * after > 0 ? 2 * before * after / (before + after) : 0;
+              }
+              var y0 = layout.y(previous.v), y1 = layout.y(current.v), u = 1 - t;
+              var py = u * u * u * y0 + 3 * u * u * t * (y0 + tangent(i - 1) / 3) +
+                3 * u * t * t * (y1 - tangent(i) / 3) + t * t * t * y1;
+              score = Math.min(score, Math.abs(localY - py));
+              break;
+            }
+          });
+        }
+        if (score < distance) { nearest = si; distance = score; }
+      });
+      return nearest;
+    }
+
+    function legendIndex(target) {
+      var button = target && typeof target.closest === 'function' ? target.closest('button[data-series]') : null;
+      if (!button || !legend.contains(button)) return -1;
+      var index = Number(button.getAttribute('data-series'));
+      return Number.isInteger(index) && index >= 0 && index < series.length ? index : -1;
+    }
+    function onLegendOver(event) {
+      keyboardMode = false;
+      focusedSeries = -1;
+      pointerSeries = -1;
+      legendSeries = legendIndex(event.target);
+      updateHighlight();
+      if (legendSeries >= 0) {
+        showTip(activeIndex < 0 ? 0 : activeIndex, true);
+        if (link) link.emit(activeIndex, linkToken);
+      }
+    }
+    function onLegendOut(event) {
+      legendSeries = legendIndex(event.relatedTarget);
+      if (legendSeries < 0) { clearInteraction(true); return; }
+      updateHighlight();
+    }
+    function onLegendFocus(event) {
+      keyboardMode = true;
+      pointerSeries = legendSeries = -1;
+      focusedSeries = legendIndex(event.target);
+      updateHighlight();
+      if (focusedSeries >= 0) {
+        showTip(activeIndex < 0 ? 0 : activeIndex, true);
+        if (link) link.emit(activeIndex, linkToken);
+      }
+    }
+    function onLegendBlur(event) {
+      focusedSeries = legendIndex(event.relatedTarget);
+      if (focusedSeries < 0) { clearInteraction(true); return; }
+      updateHighlight();
+    }
+
     function onPointer(event) {
       if (!layout || !labels.length) return;
       keyboardMode = false;
+      focusedSeries = -1;
+      legendSeries = -1;
       var bounds = svg.getBoundingClientRect();
       var localX = (event.clientX - bounds.left) * layout.width / (bounds.width || layout.width);
       var localY = (event.clientY - bounds.top) * height / (bounds.height || height);
-      if (localX < chartLeft - 8 || localX > chartLeft + chartPlotWidth + 8 || localY < layout.top || localY > layout.bottom) { hideTip(); return; }
+      if (localX < chartLeft - 8 || localX > chartLeft + chartPlotWidth + 8 || localY < layout.top || localY > layout.bottom) {
+        clearInteraction(true);
+        return;
+      }
       var fraction = (localX - chartLeft) / chartPlotWidth;
       var index = bars ? Math.floor(fraction * labels.length) : Math.round(fraction * (labels.length - 1));
-      showTip(Math.max(0, Math.min(labels.length - 1, index)));
+      index = Math.max(0, Math.min(labels.length - 1, index));
+      pointerSeries = legend ? nearestSeries(localX, localY, index) : -1;
+      updateHighlight();
+      showTip(index);
+      if (link) link.emit(index, linkToken);
     }
     function onDown(event) {
       onPointer(event);
@@ -420,20 +660,29 @@
       tip.hidden = true;
       if (guide) guide.setAttribute('display', 'none');
     }
+    function clearInteraction(publish) {
+      keyboardMode = false;
+      pointerSeries = legendSeries = focusedSeries = highlighted = -1;
+      linkedIndex = -1;
+      applyHighlight();
+      hideTip();
+      if (publish && link) link.emit(-1, linkToken);
+    }
     function onLeave(event) {
-      if (event.pointerType === 'touch') return;
-      if (!keyboardMode) hideTip();
+      if (event.pointerType === 'touch' && event.type !== 'pointercancel') return;
+      clearInteraction(true);
     }
     function onFocus() {
       keyboardMode = true;
       showTip(activeIndex < 0 ? 0 : activeIndex);
+      if (link) link.emit(activeIndex, linkToken);
     }
     function onBlur(event) {
-      if (!root.contains(event.relatedTarget)) { keyboardMode = false; hideTip(); }
+      if (!root.contains(event.relatedTarget)) clearInteraction(true);
     }
     function onKey(event) {
       if (!labels.length) return;
-      if (event.key === 'Escape') { event.preventDefault(); hideTip(); return; }
+      if (event.key === 'Escape') { onEscape(event); return; }
       var index = Math.max(0, activeIndex);
       var next = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? Math.min(labels.length - 1, index + 1) :
         event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? Math.max(0, index - 1) :
@@ -442,28 +691,57 @@
         event.preventDefault();
         keyboardMode = true;
         showTip(next);
+        if (link) link.emit(next, linkToken);
       }
+    }
+    function onEscape(event) {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      clearInteraction(true);
     }
     root.addEventListener('pointermove', onPointer);
     root.addEventListener('pointerdown', onDown);
     root.addEventListener('focusin', onFocus);
     root.addEventListener('pointerleave', onLeave);
+    root.addEventListener('pointercancel', onLeave);
     root.addEventListener('focusout', onBlur);
     root.addEventListener('keydown', onKey);
+    if (legend) {
+      legend.addEventListener('pointerover', onLegendOver);
+      legend.addEventListener('pointerout', onLegendOut);
+      legend.addEventListener('focusin', onLegendFocus);
+      legend.addEventListener('focusout', onLegendBlur);
+      legend.addEventListener('keydown', onKey);
+    }
+    if (link) unlink = link.register(function (index, source) {
+      if (source !== linkToken) receiveLinked(index);
+    });
     var observer = typeof global.ResizeObserver === 'function' ? new global.ResizeObserver(render) : null;
     if (observer) observer.observe(host);
     render();
     var handle = {
       destroy: function () {
         if (destroyed) return;
+        clearInteraction(true);
         destroyed = true;
         if (observer) observer.disconnect();
         root.removeEventListener('pointermove', onPointer);
         root.removeEventListener('pointerdown', onDown);
         root.removeEventListener('focusin', onFocus);
         root.removeEventListener('pointerleave', onLeave);
+        root.removeEventListener('pointercancel', onLeave);
         root.removeEventListener('focusout', onBlur);
         root.removeEventListener('keydown', onKey);
+        if (legend) {
+          legend.removeEventListener('pointerover', onLegendOver);
+          legend.removeEventListener('pointerout', onLegendOut);
+          legend.removeEventListener('focusin', onLegendFocus);
+          legend.removeEventListener('focusout', onLegendBlur);
+          legend.removeEventListener('keydown', onKey);
+          highlighted = -1;
+          applyHighlight();
+        }
+        if (unlink) unlink();
         if (root.parentNode === host) host.replaceChildren();
         instances.delete(host);
       }
