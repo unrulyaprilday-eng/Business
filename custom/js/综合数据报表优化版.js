@@ -6,10 +6,12 @@
   if (!data || !form) return;
 
   var sites = data.sites;
+  var siteFilter = document.querySelector('.site-filter');
   var siteOptions = document.getElementById('siteOptions');
   var siteStatus = document.getElementById('siteStatus');
   var startDate = document.getElementById('startDate');
   var endDate = document.getElementById('endDate');
+  var domainFilter = document.getElementById('domainFilter');
   var reportRows = document.getElementById('reportRows');
   var reportTotals = document.getElementById('reportTotals');
   var filterError = document.getElementById('filterError');
@@ -50,16 +52,15 @@
   }
 
   function updateSiteOptions() {
-    var allSelected = selectedIds.size === sites.length;
     siteOptions.querySelectorAll('button').forEach(function (button) {
-      var active = button.dataset.id === 'all'
-        ? allSelected
-        : selectedIds.has(button.dataset.id);
+      var active = selectedIds.has(button.dataset.id);
       button.setAttribute('aria-pressed', String(active));
     });
-    siteStatus.textContent = allSelected
-      ? '共 ' + sites.length + ' 个站点'
-      : '已选 ' + selectedIds.size + ' / ' + sites.length + ' 个站点';
+    siteStatus.textContent = selectedIds.size === sites.length
+      ? '全部 ' + sites.length + ' 个站点'
+      : selectedIds.size === 0
+        ? '未选择站点'
+        : '已选 ' + selectedIds.size + ' / ' + sites.length + ' 个站点';
   }
 
   function isValidDate(value) {
@@ -135,22 +136,30 @@
     reportTotals.innerHTML = renderTotal(totals);
   }
 
-  siteOptions.addEventListener('click', function (event) {
+  siteFilter.addEventListener('click', function (event) {
     var button = event.target.closest('button');
     if (!button) return;
+    var action = button.dataset.action;
+    if (action === 'select-all') {
+      selectedIds = new Set(sites.map(function (site) { return site.id; }));
+      updateSiteOptions();
+      query(currentRange.from, currentRange.to);
+      return;
+    }
+    if (action === 'invert') {
+      selectedIds = new Set(sites.filter(function (site) {
+        return !selectedIds.has(site.id);
+      }).map(function (site) { return site.id; }));
+      updateSiteOptions();
+      query(currentRange.from, currentRange.to);
+      return;
+    }
+
     var id = button.dataset.id;
     if (!id) return;
 
-    if (id === 'all') {
-      selectedIds = new Set(sites.map(function (site) { return site.id; }));
-    } else if (selectedIds.size === sites.length) {
-      selectedIds = new Set([id]);
-    } else {
-      var next = new Set(selectedIds);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      if (next.size) selectedIds = next;
-    }
+    if (selectedIds.has(id)) selectedIds.delete(id);
+    else selectedIds.add(id);
     updateSiteOptions();
     query(currentRange.from, currentRange.to);
   });
@@ -164,6 +173,7 @@
     event.preventDefault();
     startDate.value = '2026-05-16';
     endDate.value = '2026-05-18';
+    domainFilter.value = '';
     selectedIds = new Set(sites.map(function (site) { return site.id; }));
     updateSiteOptions();
     query();

@@ -69,6 +69,15 @@
   gap: 6px;
 }
 
+.site-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding-right: 10px;
+  border-right: 1px solid #e1e7f0;
+}
+
+.site-actions button,
 .site-options button {
   min-width: 82px;
   height: 28px;
@@ -81,6 +90,12 @@
   font: 12px "Microsoft YaHei", Arial, sans-serif;
 }
 
+.site-actions button {
+  min-width: 48px;
+  color: #52667f;
+}
+
+.site-actions button:hover,
 .site-options button:hover {
   border-color: #8db7e7;
   color: #1f65b8;

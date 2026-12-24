@@ -61,8 +61,17 @@
           <label class="date-range">
             <span class="calendar-icon">▦</span>
             <input type="date" id="startDate" value="2026-05-16" aria-label="开始日期" />
-            <span>至</span>
+            <span>-</span>
             <input type="date" id="endDate" value="2026-05-18" aria-label="结束日期" />
+          </label>
+          <label class="site-select domain-select">
+            <span>域名:</span>
+            <select id="domainFilter" name="domain" aria-label="按站点主域名筛选">
+              <option value="">全部域名</option>
+              <option value="jyowhite.cc">jyowhite.cc</option>
+              <option value="www.jyowhite.cc">www.jyowhite.cc</option>
+              <option value="test1.gbsoft8686.com">test1.gbsoft8686.com</option>
+            </select>
           </label>
           <button class="primary-btn" type="submit">查询</button>
           <button class="plain-btn" type="reset">重置</button>
@@ -71,9 +80,11 @@
 
         <div class="site-filter">
           <span class="site-label">统计站点：</span>
-          <div class="site-options" id="siteOptions" role="group" aria-label="统计站点，可多选">
-            <button type="button" data-id="all" aria-pressed="true">全部站点</button>
+          <div class="site-actions" aria-label="站点选择操作">
+            <button type="button" data-action="select-all">全选</button>
+            <button type="button" data-action="invert">反选</button>
           </div>
+          <div class="site-options" id="siteOptions" role="group" aria-label="统计站点，可多选"></div>
           <span class="site-status" id="siteStatus" aria-live="polite">全部站点</span>
         </div>
         <p class="filter-error" id="filterError" role="alert" hidden></p>
