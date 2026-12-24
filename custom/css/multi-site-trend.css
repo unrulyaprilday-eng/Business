@@ -17,6 +17,9 @@
 .ms .ms-plot .ms-trend-point { vector-effect: non-scaling-stroke; }
 .ms .ms-plot .ms-trend-latest { vector-effect: none; }
 .ms .ms-plot .ms-trend-now { fill: #335f99; font-weight: 650; }
+.ms .ms-plot .ms-trend-now-guide { stroke: #82a8d7; stroke-width: 1; stroke-dasharray: 3 4; pointer-events: none; }
+.ms .ms-plot .ms-trend-future { fill: #f5f8fd; pointer-events: none; }
+.ms .ms-plot .ms-trend-partial { opacity: .88; }
 .ms .ms-plot .ms-trend-end-label { pointer-events: none; }
 .ms .ms-plot .ms-trend-end-label .ms-trend-site-leader { stroke-width: 1.2; stroke-opacity: .72; }
 .ms .ms-plot .ms-trend-series, .ms .ms-plot .ms-trend-site-label, .ms .ms-plot .ms-trend-point { transition: opacity .12s ease; }

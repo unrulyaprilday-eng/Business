@@ -56,15 +56,17 @@
   <body>
     <div id="base" class="">
       <main class="custom-page-shell dashboard-page ms" id="msApp">
-        <section class="ms-panel ms-overview" aria-label="经营概览">
+        <section class="ms-panel ms-overview" aria-label="经营数据筛选">
           <div class="ms-bar ms-header">
             <h1>多站点经营</h1>
             <div class="ms-segment" id="period" role="group" aria-label="统计周期">
               <button data-period="today" aria-pressed="true">今日</button><button data-period="yesterday">昨日</button>
               <button data-period="7">近7日</button><button data-period="30">近30日</button><button data-period="custom">自定义</button>
             </div>
+            <span class="ms-sub" id="appliedDates" hidden></span>
             <div class="ms-bar ms-tools">
               <button id="definition" class="ms-link">指标口径</button>
+              <span class="ms-sub" id="clock"></span>
               <button id="refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg>刷新</button>
             </div>
           </div>
@@ -75,28 +77,25 @@
           </div>
           <div class="ms-scope" role="group" aria-label="统计站点，勾选后全页生效">
             <div class="ms-bar ms-scope-tools">
-              <strong>统计站点</strong>
-              <label class="ms-all"><input type="checkbox" id="all" checked>全部站点</label>
-              <small id="scopeCount" aria-live="polite"></small>
-              <button type="button" class="ms-link" id="clearScope">清空</button>
+              <strong>站点</strong>
+              <label class="ms-all"><input type="checkbox" id="all" checked>全选</label>
+              <small id="scopeCount" aria-live="polite" hidden></small>
+              <button type="button" class="ms-link" id="resetSites" aria-label="重置站点选择和搜索">重置</button>
               <button type="button" class="ms-link" id="toggleSites" hidden aria-expanded="false" aria-controls="options">展开</button>
               <div class="ms-bar ms-scope-search">
-                <input id="siteSearch" type="search" placeholder="搜索站点名称 / ID" aria-label="查找站点选项">
+                <input id="siteSearch" type="search" placeholder="搜索站点 / ID" aria-label="搜索站点或 ID">
                 <button type="button" class="ms-link" id="pickMatches" hidden>仅选匹配站点</button>
               </div>
             </div>
             <div id="options" class="ms-site-options"></div>
           </div>
-          <div class="ms-bar ms-meta">
-            <span class="ms-demo">示例数据</span><span id="context">正在加载经营数据…</span><span id="zone"></span>
-            <span id="clock"></span>
-          </div>
-          <div class="ms-cards" id="cards" role="group" aria-label="经营指标">
-            <article>充值金额<strong>—</strong></article><article>充提差<strong>—</strong></article>
-            <article>游戏输赢（客损）<strong>—</strong></article><article>新增注册<strong>—</strong></article>
-            <article>首充人数<strong>—</strong></article><article>活跃会员<strong>—</strong></article>
-          </div>
         </section>
+
+        <div class="ms-cards" id="cards" role="group" aria-label="经营指标">
+          <article>充值金额<strong>—</strong></article><article>充提差<strong>—</strong></article>
+          <article>客损<strong>—</strong></article><article>新增注册<strong>—</strong></article>
+          <article>首充人数<strong>—</strong></article><article>活跃会员<strong>—</strong></article>
+        </div>
 
         <div id="empty" class="ms-panel ms-empty" hidden>
           <strong>当前范围没有可展示的站点</strong>
@@ -105,17 +104,23 @@
         <div id="analysis">
           <section class="ms-panel ms-chart-panel" id="trend" aria-labelledby="trendTitle">
             <div class="ms-bar ms-chart-head">
-              <h2 class="ms-panel-title" id="trendTitle"><svg class="ms-panel-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 3.5v13h13M5.5 13l3-3.1 2.8 1.9 4.2-5.2M12.5 6.6h3v3"/><circle cx="5.5" cy="13" r=".8"/><circle cx="8.5" cy="9.9" r=".8"/><circle cx="11.3" cy="11.8" r=".8"/></svg>经营趋势</h2>
+              <h2 class="ms-panel-title" id="trendTitle">
+                <svg class="ms-panel-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <defs><linearGradient id="ms-trend-glass" x2="85%" y2="100%"><stop stop-color="#cde7f5"/><stop offset="1" stop-color="#81a9db"/></linearGradient></defs>
+                  <path fill="url(#ms-trend-glass)" stroke="#5486c3" d="M1.5 16.8 9 9.3l4 4 5-5-3-3 7.4-.7-.7 7.4-1.6-1.6-7.1 7.1-4-4-5.4 5.4Z"/>
+                  <path class="ms-glint" d="m3.3 16.4 5.7-5.7 4 4 5.6-5.6M17.4 6.1l3.8-.35"/>
+                </svg>经营趋势
+              </h2>
               <div class="ms-segment ms-metric-tabs" id="trendMetric" role="group" aria-label="趋势指标"></div>
-              <div class="ms-segment ms-range" id="trendRange" role="group" aria-label="分站趋势展示范围"></div>
             </div>
             <div class="ms-pair" id="trendPair">
               <section class="ms-pane" aria-labelledby="plotTitle">
                 <div class="ms-bar ms-plot-head">
                   <h3 id="plotTitle">汇总趋势</h3>
-                  <span class="ms-sub" id="summaryScope"></span>
+                  <span class="ms-sub ms-partial" id="partialHour" hidden>当前小时</span>
                 </div>
                 <div class="ms-bar ms-total" aria-live="polite">
+                  <span class="ms-sub" id="summaryScope"></span>
                   <strong id="summaryAmount">—</strong><span class="ms-sub" id="summaryUnit"></span>
                 </div>
                 <div id="summaryPlot" class="ms-plot">暂无趋势数据</div>
@@ -123,17 +128,23 @@
               <section class="ms-pane" id="siteTrend" aria-labelledby="siteTrendTitle">
                 <div class="ms-bar ms-plot-head">
                   <h3 id="siteTrendTitle">分站趋势</h3>
-                  <span class="ms-sub" id="siteTrendScope"></span>
+                  <span class="ms-sub" id="siteTrendScope" hidden>按绝对值</span>
+                  <div class="ms-segment ms-range" id="trendRange" role="group" aria-label="分站趋势展示范围"></div>
                 </div>
                 <div class="ms-bar ms-legend" id="legend" role="group" aria-label="趋势站点">所选站点</div>
                 <div id="plot" class="ms-plot">暂无趋势数据</div>
               </section>
             </div>
-            <small class="ms-chart-foot" id="summaryInfo"></small>
           </section>
           <section class="ms-panel ms-chart-panel" id="secondary" aria-labelledby="secondaryTitle">
             <div class="ms-bar ms-chart-head">
-              <h2 class="ms-panel-title" id="secondaryTitle"><svg class="ms-panel-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 3.5a7 7 0 1 0 8 8h-8zM11.5 2.5v6h6a6 6 0 0 0-6-6z"/></svg>规模占比</h2>
+              <h2 class="ms-panel-title" id="secondaryTitle">
+                <svg class="ms-panel-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <defs><linearGradient id="ms-share-glass" x2="85%" y2="100%"><stop stop-color="#c6ece7"/><stop offset="1" stop-color="#51bcb2"/></linearGradient></defs>
+                  <path fill="url(#ms-share-glass)" stroke="#36958f" d="M10.5 2.7a9.5 9.5 0 1 0 10.8 10.8h-5a4.6 4.6 0 1 1-5.8-5.8ZM13.2 2v4.9a5.3 5.3 0 0 1 3.9 3.9H22A10.1 10.1 0 0 0 13.2 2Z"/>
+                  <path class="ms-glint" d="M9.3 4a8.4 8.4 0 0 0-5.6 9.7M14.4 3.4a9 9 0 0 1 6 5.9"/>
+                </svg>规模占比
+              </h2>
               <div class="ms-segment ms-metric-tabs" id="shareMetric" role="group" aria-label="占比指标"></div>
               <div class="ms-segment ms-range" id="shareRange" role="group" aria-label="规模占比展示范围"></div>
             </div>
@@ -146,10 +157,16 @@
             </div>
           </section>
           <section class="ms-panel ms-board" id="siteData" aria-labelledby="siteDataTitle">
-            <div class="ms-bar ms-board-head">
-              <h2 class="ms-panel-title" id="siteDataTitle"><svg class="ms-panel-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 6.5h6v10h-6zM11.5 6.5h6v10h-6zM5.5 3.5h9"/></svg>分站经营数据</h2>
-              <span class="ms-sub" id="siteCount"></span>
-              <div class="ms-segment ms-push" id="tabs" role="group" aria-label="经营指标类别"></div>
+            <div class="ms-bar ms-chart-head">
+              <h2 class="ms-panel-title" id="siteDataTitle">
+                <svg class="ms-panel-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <defs><linearGradient id="ms-grid-glass" x2="85%" y2="100%"><stop stop-color="#e2ddf7"/><stop offset="1" stop-color="#a69ad4"/></linearGradient></defs>
+                  <rect fill="url(#ms-grid-glass)" stroke="#8475bd" x="2.5" y="3.5" width="19" height="17" rx="3"/>
+                  <path class="ms-glint" d="M4 8.8h16M4 14.4h16M9 9v10M4 6.8Q4 5 5.8 5H15"/>
+                </svg>分站数据
+              </h2>
+              <div class="ms-segment ms-metric-tabs" id="tabs" role="group" aria-label="经营指标类别"></div>
+              <span class="ms-sub ms-push" id="siteCount"></span>
             </div>
             <div class="cl-table-wrap" id="grid">暂无站点数据</div>
           </section>
