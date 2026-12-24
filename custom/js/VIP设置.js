@@ -70,15 +70,15 @@
       if (tab === "level") el.textContent = "VIP0 为注册默认等级。晋级仅按所选条件计算。";
       else if (tab === "whale") el.textContent = "按累计充值划分玩家类型。";
       else if (tab === "birthday") el.textContent = "生日奖励金额按会员 VIP 等级设置。";
-      else if (tab === "freeze") el.textContent = "所有 VIP 等级共用同一统计周期；冻结和解冻可分别选择充值或有效打码。";
+      else if (tab === "freeze") el.textContent = "全等级共用一套规则；冻结只影响福利状态，不调整会员等级。";
       else el.textContent = names[tab]+"仅按所选领取条件判断。";
     }
     function updateFreezeSummaries(config) {
-      const days = Number.isInteger(config.days) ? config.days : "N";
-      const period = "近 "+days+" 天累计";
+      const hasValidDays = Number.isInteger(config.days) && config.days >= 1 && config.days <= 30;
+      const period = hasValidDays ? "近 "+config.days+" 天累计" : "所选统计周期内累计";
       const metricName = metric => metric === "wager" ? "有效打码金额" : "成功充值金额";
-      find("[data-freeze-summary]").textContent = period+metricName(config.freezeMetric)+"不高于冻结阈值时，冻结 VIP 福利。";
-      find("[data-unfreeze-summary]").textContent = period+metricName(config.unfreezeMetric)+"达到解冻阈值时，恢复 VIP 福利。";
+      find("[data-freeze-summary]").textContent = period+metricName(config.freezeMetric)+" ≤ 冻结阈值时，冻结 VIP 福利。";
+      find("[data-unfreeze-summary]").textContent = period+metricName(config.unfreezeMetric)+" ≥ 解冻阈值时，恢复 VIP 福利。";
     }
     function renderFreeze(config, edit) {
       const active = edit && config.enabled;
@@ -175,7 +175,11 @@
         if (toggle.checked) freezeDays.focus();
       }
     });
-    freezeDays.addEventListener("input",() => { if (draft) draft.freeze.days = freezeDays.value === "" ? null : freezeDays.valueAsNumber; });
+    freezeDays.addEventListener("input",() => {
+      if (!draft) return;
+      draft.freeze.days = freezeDays.value === "" ? null : freezeDays.valueAsNumber;
+      updateFreezeSummaries(draft.freeze);
+    });
     freezeMetric.addEventListener("change",() => {
       if (!draft) return;
       draft.freeze.freezeMetric = freezeMetric.value;

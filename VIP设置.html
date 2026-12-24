@@ -103,13 +103,9 @@
           </table>
         </main>
         <section class="vip-freeze-panel" data-freeze-panel aria-label="VIP权益冻结配置" hidden>
-          <div class="vip-freeze-overview">
-            <strong>全等级共用同一套冻结规则</strong>
-            <span>冻结只影响 VIP 福利状态，不调整会员当前等级。</span>
-          </div>
           <label class="vip-freeze-period">
             <span class="vip-freeze-field-label">统计周期</span>
-            <span class="vip-freeze-period-input"><span>近</span><input type="number" min="1" max="30" step="1" value="30" data-freeze-days disabled aria-label="统计周期天数"/><span>天累计</span></span>
+            <span class="vip-freeze-period-input"><span>近</span><input type="number" min="1" max="30" step="1" value="30" data-freeze-days disabled aria-label="统计周期天数"/><span>天</span></span>
           </label>
           <div class="vip-freeze-rules">
             <section class="vip-freeze-rule" aria-labelledby="freezeRuleTitle">
@@ -117,7 +113,7 @@
                 <h2 id="freezeRuleTitle">冻结条件</h2>
                 <span class="vip-rule-operator">≤</span>
               </div>
-              <p data-freeze-summary>近 30 天累计成功充值金额不高于设定阈值时，冻结 VIP 福利。</p>
+              <p data-freeze-summary>统计周期内累计成功充值金额 ≤ 冻结阈值时，冻结 VIP 福利。</p>
               <div class="vip-freeze-rule-fields">
                 <label>
                   <span>统计指标</span>
@@ -137,7 +133,7 @@
                 <h2 id="unfreezeRuleTitle">解冻条件</h2>
                 <span class="vip-rule-operator">≥</span>
               </div>
-              <p data-unfreeze-summary>近 30 天累计成功充值金额达到设定阈值时，恢复 VIP 福利。</p>
+              <p data-unfreeze-summary>统计周期内累计成功充值金额 ≥ 解冻阈值时，恢复 VIP 福利。</p>
               <div class="vip-freeze-rule-fields">
                 <label>
                   <span>统计指标</span>
@@ -153,7 +149,7 @@
               </div>
             </section>
           </div>
-          <p class="vip-freeze-footnote">冻结与解冻条件可分别选择充值或有效打码；同一指标下，解冻阈值需高于冻结阈值。</p>
+          <p class="vip-freeze-footnote">冻结和解冻可分别选择充值或有效打码；同一指标下，解冻阈值须高于冻结阈值。</p>
         </section>
         <footer class="vip-savebar" data-footer hidden>
           <span>修改后请保存生效</span>

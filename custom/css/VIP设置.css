@@ -49,8 +49,6 @@ body { margin: 0; background: #f4f7fb; }
 .vip-settings-page .vip-table tbody tr:hover td { background: #f8faff; }
 .vip-settings-page .vip-table input[type="number"] { width: 100%; min-width: 72px; max-width: 170px; text-align: right; }
 .vip-settings-page .vip-freeze-panel { padding: 16px; border: 1px solid var(--vip-border); border-top: 0; border-radius: 0 0 8px 8px; background: #fff; }
-.vip-settings-page .vip-freeze-overview { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-bottom: 16px; color: #718096; font-size: 12px; }
-.vip-settings-page .vip-freeze-overview strong { color: #344459; font-size: 13px; font-weight: 600; }
 .vip-settings-page .vip-freeze-period { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-height: 40px; margin-bottom: 16px; }
 .vip-settings-page .vip-freeze-field-label { min-width: 88px; color: #536276; }
 .vip-settings-page .vip-freeze-period-input { display: inline-flex; align-items: center; gap: 8px; color: #536276; }
