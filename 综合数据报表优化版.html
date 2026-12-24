@@ -8,6 +8,7 @@
     <link href="resources/css/axure_rp_page.css" type="text/css" rel="stylesheet" />
     <link href="data/styles.css" type="text/css" rel="stylesheet" />
     <link href="files/综合数据报表优化版/styles.css" type="text/css" rel="stylesheet" />
+    <link href="custom/css/综合数据报表.css" type="text/css" rel="stylesheet" />
     <link href="custom/css/综合数据报表优化版.css" type="text/css" rel="stylesheet" />
     <script src="resources/scripts/jquery-3.7.1.min.js"></script>
     <script src="resources/scripts/axure/axQuery.js"></script>
@@ -42,86 +43,136 @@
     <script src="data/document.js"></script>
     <script src="files/综合数据报表优化版/data.js"></script>
     <script src="custom/js/axure-custom-page-ready.js"></script>
-    <script> $axure.utils.getTransparentGifPath = function() { return 'resources/images/transparent.gif'; }; $axure.utils.getOtherPath = function() { return 'resources/Other.html'; }; $axure.utils.getReloadPath = function() { return 'resources/reload.html'; }; </script>
+    <script>
+      $axure.utils.getTransparentGifPath = function() { return 'resources/images/transparent.gif'; };
+      $axure.utils.getOtherPath = function() { return 'resources/Other.html'; };
+      $axure.utils.getReloadPath = function() { return 'resources/reload.html'; };
+    </script>
   </head>
   <body>
     <div id="base" class="">
-      <main class="custom-page-shell report-v2" id="reportApp">
-        <section class="sheet filters">
-          <header class="bar">
-            <h1>综合数据报表</h1>
-            <span class="muted" id="updated">按商户运营地区时区统计</span>
-            <button type="button" class="link push" id="definitionToggle">指标口径</button>
-          </header>
-          <form class="bar" id="filterForm">
-            <div class="field">
-              <div id="period" class="switches" role="group" aria-label="快捷日期">
-                <button type="button" data-days="0">今日</button>
-                <button type="button" data-days="1">昨日</button>
-                <button type="button" data-days="7" aria-pressed="true">近7日</button>
-                <button type="button" data-days="30">近30日</button>
-              </div>
-              <div class="dates">
-                <input type="date" id="startDate" aria-label="开始日期" required>
-                <span>至</span>
-                <input type="date" id="endDate" aria-label="结束日期" required>
-              </div>
-            </div>
-            <div class="actions">
-              <button type="submit" class="primary">查询</button>
-              <button type="reset">重置</button>
-            </div>
-          </form>
-          <div class="bar site-line">
-            <span>统计站点</span>
-            <div class="bar" id="siteOptions" role="group" aria-label="统计站点，可多选">
-              <button type="button" data-id="all" aria-pressed="true">全部站点</button>
-            </div>
-            <span class="muted" id="siteStatus" aria-live="polite">可多选</span>
+      <main class="custom-page-shell summary-report-page report-multisite" id="reportApp">
+        <header class="report-heading">
+          <h1>综合数据报表</h1>
+          <span>按所选站点合并统计</span>
+        </header>
+
+        <form class="summary-toolbar" id="reportFilter">
+          <label class="date-range">
+            <span class="calendar-icon">▦</span>
+            <input type="date" id="startDate" value="2026-05-16" aria-label="开始日期" />
+            <span>至</span>
+            <input type="date" id="endDate" value="2026-05-18" aria-label="结束日期" />
+          </label>
+          <button class="primary-btn" type="submit">查询</button>
+          <button class="plain-btn" type="reset">重置</button>
+          <button class="primary-btn export-btn" id="exportBtn" type="button">导出表格</button>
+        </form>
+
+        <div class="site-filter">
+          <span class="site-label">统计站点：</span>
+          <div class="site-options" id="siteOptions" role="group" aria-label="统计站点，可多选">
+            <button type="button" data-id="all" aria-pressed="true">全部站点</button>
           </div>
-          <p id="filterError" role="alert" hidden></p>
+          <span class="site-status" id="siteStatus" aria-live="polite">全部站点</span>
+        </div>
+        <p class="filter-error" id="filterError" role="alert" hidden></p>
+        <div class="result-note">列表展示所选站点合计，人数按日累计。</div>
+
+        <section class="table-panel" aria-label="综合数据报表结果">
+          <table class="summary-table">
+            <thead>
+              <tr class="group-head">
+                <th rowspan="2">日期</th>
+                <th colspan="3" class="group-user">用户增长</th>
+                <th colspan="6" class="group-fund">充值提现</th>
+                <th colspan="2" class="group-bet">投注数据</th>
+                <th colspan="3" class="group-cost">营销成本</th>
+                <th colspan="2" class="group-result">经营结果</th>
+              </tr>
+              <tr>
+                <th>新增注册</th>
+                <th>站点新增</th>
+                <th>首充会员</th>
+                <th>充值金额</th>
+                <th>充值人数</th>
+                <th>提现金额</th>
+                <th>提现人数</th>
+                <th>首充金额</th>
+                <th>老用户充值金额</th>
+                <th>投注人数</th>
+                <th>投注金额</th>
+                <th>优惠</th>
+                <th>广告投入<br />(USDT)</th>
+                <th>佣金派送</th>
+                <th>充提差</th>
+                <th>毛利营收<br />(USDT)</th>
+              </tr>
+            </thead>
+            <tbody id="reportRows">
+              <tr>
+                <td>2026-05-18</td><td>1,428</td><td>186</td><td>318</td><td>856,420.00</td><td>1,286</td>
+                <td>502,180.00</td><td>746</td><td>96,540.00</td><td>759,880.00</td><td>4,826</td>
+                <td>3,652,900.00</td><td><a class="amount-link" href="优惠数据报表.html">128,560.00</a></td>
+                <td>18,600.00</td><td>42,180.00</td><td class="positive">354,240.00</td><td class="positive">165,830.00</td>
+              </tr>
+              <tr>
+                <td>2026-05-17</td><td>1,286</td><td>164</td><td>286</td><td>792,300.00</td><td>1,172</td>
+                <td>468,960.00</td><td>701</td><td>88,730.00</td><td>703,570.00</td><td>4,512</td>
+                <td>3,401,760.00</td><td><a class="amount-link" href="优惠数据报表.html">116,230.00</a></td>
+                <td>16,900.00</td><td>39,760.00</td><td class="positive">323,340.00</td><td class="positive">150,450.00</td>
+              </tr>
+              <tr>
+                <td>2026-05-16</td><td>1,104</td><td>151</td><td>251</td><td>735,880.00</td><td>1,095</td>
+                <td>421,600.00</td><td>652</td><td>79,460.00</td><td>656,420.00</td><td>4,208</td>
+                <td>3,126,430.00</td><td><a class="amount-link" href="优惠数据报表.html">109,875.00</a></td>
+                <td>15,200.00</td><td>35,480.00</td><td class="positive">314,280.00</td><td class="positive">143,725.00</td>
+              </tr>
+            </tbody>
+            <tfoot id="reportTotals">
+              <tr class="summary-row">
+                <td>合计</td><td>3,818</td><td>501</td><td>855</td><td>2,384,600.00</td><td>3,553</td>
+                <td>1,392,740.00</td><td>2,099</td><td>264,730.00</td><td>2,119,870.00</td><td>13,546</td>
+                <td>10,181,090.00</td><td><a class="amount-link" href="优惠数据报表.html">354,665.00</a></td>
+                <td>50,700.00</td><td>117,420.00</td><td class="positive">991,860.00</td><td class="positive">459,005.00</td>
+              </tr>
+            </tfoot>
+          </table>
         </section>
 
-        <section class="sheet results" aria-label="综合数据报表结果">
-          <div class="bar report-top">
-            <div class="switches" id="groups" role="group" aria-label="报表字段"></div>
-            <div class="actions push">
-              <button type="button" class="link" id="exportDetail">导出分站明细</button>
-              <button type="button" id="exportBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>导出日报</button>
+        <section class="calc-panel">
+          <div class="calc-title">字段计算</div>
+          <div class="calc-grid">
+            <div class="calc-item">
+              <span>首充会员</span>
+              <p>统计周期内完成首次充值的会员人数。</p>
+            </div>
+            <div class="calc-item">
+              <span>首充金额</span>
+              <p>统计周期内首充会员产生的首笔充值金额合计。</p>
+            </div>
+            <div class="calc-item">
+              <span>老用户充值金额</span>
+              <p>充值金额 - 首充金额。</p>
+            </div>
+            <div class="calc-item">
+              <span>充提差</span>
+              <p>充值金额 - 提现金额。</p>
+            </div>
+            <div class="calc-item">
+              <span>优惠</span>
+              <p>活动、任务、返水、返佣、VIP奖励、充值优惠、余额宝、票券等优惠金额合计。</p>
+            </div>
+            <div class="calc-item">
+              <span>毛利营收</span>
+              <p>投注输赢口径营收 - 优惠 - 佣金派送 - 广告投入。</p>
             </div>
           </div>
-          <div class="bar scope">
-            <span id="activeContext" aria-live="polite">近 7 日 · 全部站点</span>
-            <button type="button" class="link push" id="expandAll">展开分站明细</button>
-          </div>
-          <div class="table-scroll" id="tableScroll">
-            <table id="reportTable" aria-label="综合数据日报">
-              <thead id="reportHead"><tr><th>统计日期 / 站点</th><th>新增注册</th><th>首充会员</th><th>充值金额</th><th>提现金额</th><th>充提差</th><th>投注金额</th><th>优惠</th><th>毛利营收</th></tr></thead>
-              <tbody id="reportRows"><tr><td class="empty" colspan="9">正在加载日报数据…</td></tr></tbody>
-              <tfoot id="totals"></tfoot>
-            </table>
-          </div>
-          <footer class="bar">
-            <span id="recordCount"></span>
-            <div class="actions push" id="pager" hidden>
-              <select id="pageSize" aria-label="每页条数"><option value="10">10 天/页</option><option value="20">20 天/页</option><option value="50">50 天/页</option></select>
-              <button type="button" id="prevPage" aria-label="上一页">‹</button>
-              <span id="pageNumber"></span>
-              <button type="button" id="nextPage" aria-label="下一页">›</button>
-            </div>
-          </footer>
         </section>
-        <dialog id="detailDialog" aria-labelledby="dialogTitle">
-          <header class="bar"><h2 id="dialogTitle">指标口径</h2><button class="push link" type="button" aria-label="关闭" id="closeDialog">×</button></header>
-          <div id="dialogBody"></div>
-          <form method="dialog"><button class="primary">确定</button></form>
-        </dialog>
       </main>
     </div>
-    <script src="custom/js/merchant-clock.js"></script>
-    <script src="custom/js/multi-site-data.js"></script>
+    <script src="resources/scripts/axure/ios.js"></script>
     <script src="custom/js/综合数据报表优化版-data.js"></script>
     <script src="custom/js/综合数据报表优化版.js"></script>
-    <script src="resources/scripts/axure/ios.js"></script>
   </body>
 </html>
