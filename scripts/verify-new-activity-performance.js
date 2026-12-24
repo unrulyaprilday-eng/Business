@@ -74,4 +74,17 @@ for (const name of ['特惠礼包', '救济金', '周卡']) {
 }
 sourceSelect.value = '奖励转盘'; sourceSelect.handler(); assert.equal(nodes.rewardWheelChanceSection.hidden, false);
 sourceSelect.value = '幸运转盘'; sourceSelect.handler(); assert.equal(nodes.rewardWheelChanceSection.hidden, false);
-console.log('PASS: all template selections and returns, single class update, repeated-selection no-op, shared class preservation, wheel isolation and optimized CSS equivalence.');
+const dailyCoins = fs.readFileSync('custom/js/daily-coins-activity.js', 'utf8');
+const dailyCoinsWindow = { location: { search: '' } };
+const dailyCoinsDocument = { readyState: 'loading', addEventListener() {} };
+vm.runInNewContext(dailyCoins.replace('  if (document.readyState === "loading")', '  window.dailyCoinsTest = { normalizeAwards };\n  if (document.readyState === "loading")'),
+  { window: dailyCoinsWindow, document: dailyCoinsDocument, URLSearchParams });
+const legacyAwards = Array.from({ length: 12 }, (_, index) => ({ name: 'Legacy prize ' + (index + 1) }));
+assert.equal(dailyCoinsWindow.dailyCoinsTest.normalizeAwards('one', legacyAwards).length, 8, 'wheel 1 normalizes to eight slots');
+assert.equal(dailyCoinsWindow.dailyCoinsTest.normalizeAwards('two', legacyAwards).length, 8, 'wheel 2 normalizes to eight slots');
+for (const wheelId of ['dcWheelOneRows', 'dcWheelTwoRows']) {
+  const rows = new RegExp('<tbody id="' + wheelId + '">([\\s\\S]*?)</tbody>').exec(html);
+  assert(rows, wheelId + ': static fallback exists');
+  assert.equal((rows[1].match(/<tr data-dc-prize-row>/g) || []).length, 8, wheelId + ': static fallback has eight slots');
+}
+console.log('PASS: all template selections and returns, eight-slot Daily Coins normalization, single class update, repeated-selection no-op, shared class preservation, wheel isolation and optimized CSS equivalence.');

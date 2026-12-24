@@ -48,6 +48,26 @@ body { margin: 0; background: #f4f7fb; }
 .vip-settings-page .vip-table td:first-child { color: #364962; font-weight: 600; }
 .vip-settings-page .vip-table tbody tr:hover td { background: #f8faff; }
 .vip-settings-page .vip-table input[type="number"] { width: 100%; min-width: 72px; max-width: 170px; text-align: right; }
+.vip-settings-page .vip-freeze-panel { padding: 16px; border: 1px solid var(--vip-border); border-top: 0; border-radius: 0 0 8px 8px; background: #fff; }
+.vip-settings-page .vip-freeze-overview { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-bottom: 16px; color: #718096; font-size: 12px; }
+.vip-settings-page .vip-freeze-overview strong { color: #344459; font-size: 13px; font-weight: 600; }
+.vip-settings-page .vip-freeze-period { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-height: 40px; margin-bottom: 16px; }
+.vip-settings-page .vip-freeze-field-label { min-width: 88px; color: #536276; }
+.vip-settings-page .vip-freeze-period-input { display: inline-flex; align-items: center; gap: 8px; color: #536276; }
+.vip-settings-page .vip-freeze-period-input input { width: 88px; text-align: right; }
+.vip-settings-page .vip-freeze-rules { display: grid; grid-template-columns: repeat(2, minmax(280px, 420px)); gap: 12px; }
+.vip-settings-page .vip-freeze-rule { padding: 14px; border: 1px solid #e3eaf2; border-radius: 6px; background: #fff; }
+.vip-settings-page .vip-freeze-rule-heading { display: flex; align-items: center; gap: 8px; }
+.vip-settings-page .vip-freeze-rule h2 { margin: 0; color: #344459; font-size: 13px; font-weight: 600; }
+.vip-settings-page .vip-rule-operator { color: var(--vip-primary); font-size: 16px; font-weight: 600; }
+.vip-settings-page .vip-freeze-rule p { min-height: 40px; margin: 8px 0 12px; color: #718096; font-size: 12px; line-height: 20px; }
+.vip-settings-page .vip-freeze-rule-fields { display: grid; grid-template-columns: minmax(140px, 1fr) minmax(100px, 150px); gap: 12px; }
+.vip-settings-page .vip-freeze-rule-fields label { display: grid; gap: 6px; color: #536276; font-size: 12px; }
+.vip-settings-page .vip-freeze-rule-fields input, .vip-settings-page .vip-freeze-rule-fields select { width: 100%; min-width: 0; height: 32px; padding: 0 9px; border: 1px solid #cdd8e5; border-radius: 4px; background: #fff; color: #26364b; }
+.vip-settings-page .vip-freeze-rule-fields input { text-align: right; }
+.vip-settings-page .vip-freeze-rule-fields select:disabled { color: #536276; cursor: default; opacity: 1; }
+.vip-settings-page .vip-freeze-footnote { max-width: 860px; margin: 12px 0 0; color: #718096; font-size: 12px; line-height: 20px; }
+.vip-settings-page .vip-freeze-panel.is-disabled .vip-freeze-rules { opacity: .62; }
 .vip-settings-page .vip-table button[data-action="remove"] { padding: 0; border: 0; background: transparent; color: #d05252; white-space: nowrap; }
 .vip-settings-page .vip-table button:disabled { cursor: default; color: #a9b3c1; }
 .vip-settings-page .vip-default-tag { display: inline-block; margin-left: 5px; padding: 0 5px; border: 1px solid #d6e3f6; border-radius: 3px; background: #f0f6ff; color: #587ba9; font-size: 11px; font-weight: 400; line-height: 18px; }
@@ -71,5 +91,8 @@ body { margin: 0; background: #f4f7fb; }
   .vip-settings-page .vip-config-controls { gap: 12px; }
   .vip-settings-page .vip-control-group { flex-wrap: wrap; gap: 10px; }
   .vip-settings-page .vip-table-panel { padding: 0 12px 16px; }
+  .vip-settings-page .vip-freeze-panel { padding: 12px; }
+  .vip-settings-page .vip-freeze-rules { grid-template-columns: minmax(0, 1fr); }
+  .vip-settings-page .vip-freeze-rule-fields { grid-template-columns: minmax(0, 1fr) minmax(90px, 130px); }
   .vip-settings-page .vip-savebar { right: 8px; left: 8px; padding: 12px; }
 }

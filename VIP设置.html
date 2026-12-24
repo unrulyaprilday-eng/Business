@@ -57,6 +57,7 @@
           <button class="tab-btn" type="button" data-tab="weekly" aria-pressed="false">周工资</button>
           <button class="tab-btn" type="button" data-tab="monthly" aria-pressed="false">月工资</button>
           <button class="tab-btn" type="button" data-tab="birthday" aria-pressed="false">生日奖励</button>
+          <button class="tab-btn" type="button" data-tab="freeze" aria-pressed="false">权益冻结</button>
           <button class="tab-btn" type="button" data-tab="whale" aria-pressed="false">大R等级定义</button>
         </nav>
         <div class="vip-actionbar">
@@ -77,7 +78,7 @@
             </div>
             <div class="vip-control-group" data-control="enabled" hidden>
               <span class="vip-control-label">配置开关</span>
-              <label class="vip-switch"><input type="checkbox" aria-label="启用当前奖励配置" checked disabled/><span class="vip-switch-track" aria-hidden="true"></span><span>启用</span></label>
+              <label class="vip-switch"><input type="checkbox" aria-label="启用当前配置" checked disabled/><span class="vip-switch-track" aria-hidden="true"></span><span>启用</span></label>
             </div>
           </div>
           <p class="vip-config-description" data-hint>按累计充值门槛晋级，VIP0 为默认等级。</p>
@@ -101,6 +102,59 @@
             </tbody>
           </table>
         </main>
+        <section class="vip-freeze-panel" data-freeze-panel aria-label="VIP权益冻结配置" hidden>
+          <div class="vip-freeze-overview">
+            <strong>全等级共用同一套冻结规则</strong>
+            <span>冻结只影响 VIP 福利状态，不调整会员当前等级。</span>
+          </div>
+          <label class="vip-freeze-period">
+            <span class="vip-freeze-field-label">统计周期</span>
+            <span class="vip-freeze-period-input"><span>近</span><input type="number" min="1" max="30" step="1" value="30" data-freeze-days disabled aria-label="统计周期天数"/><span>天累计</span></span>
+          </label>
+          <div class="vip-freeze-rules">
+            <section class="vip-freeze-rule" aria-labelledby="freezeRuleTitle">
+              <div class="vip-freeze-rule-heading">
+                <h2 id="freezeRuleTitle">冻结条件</h2>
+                <span class="vip-rule-operator">≤</span>
+              </div>
+              <p data-freeze-summary>近 30 天累计成功充值金额不高于设定阈值时，冻结 VIP 福利。</p>
+              <div class="vip-freeze-rule-fields">
+                <label>
+                  <span>统计指标</span>
+                  <select data-freeze-metric disabled aria-label="冻结条件统计指标">
+                    <option value="recharge">成功充值金额</option>
+                    <option value="wager">有效打码金额</option>
+                  </select>
+                </label>
+                <label>
+                  <span>冻结阈值</span>
+                  <input type="number" min="0" step="any" data-freeze-value disabled aria-label="冻结阈值"/>
+                </label>
+              </div>
+            </section>
+            <section class="vip-freeze-rule" aria-labelledby="unfreezeRuleTitle">
+              <div class="vip-freeze-rule-heading">
+                <h2 id="unfreezeRuleTitle">解冻条件</h2>
+                <span class="vip-rule-operator">≥</span>
+              </div>
+              <p data-unfreeze-summary>近 30 天累计成功充值金额达到设定阈值时，恢复 VIP 福利。</p>
+              <div class="vip-freeze-rule-fields">
+                <label>
+                  <span>统计指标</span>
+                  <select data-unfreeze-metric disabled aria-label="解冻条件统计指标">
+                    <option value="recharge">成功充值金额</option>
+                    <option value="wager">有效打码金额</option>
+                  </select>
+                </label>
+                <label>
+                  <span>解冻阈值</span>
+                  <input type="number" min="0.01" step="any" data-unfreeze-value disabled aria-label="解冻阈值"/>
+                </label>
+              </div>
+            </section>
+          </div>
+          <p class="vip-freeze-footnote">冻结与解冻条件可分别选择充值或有效打码；同一指标下，解冻阈值需高于冻结阈值。</p>
+        </section>
         <footer class="vip-savebar" data-footer hidden>
           <span>修改后请保存生效</span>
           <button class="btn btn-default" type="button" data-action="cancel">取消</button>

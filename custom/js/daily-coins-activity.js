@@ -3,7 +3,7 @@
 
   var STORAGE_KEY = "promoLuckyWheelActivities";
   var LIST_URL = "优惠活动列表.html";
-  var WHEEL_SLOT_COUNT = 12;
+  var WHEEL_SLOT_COUNT = 8;
   var editId = new URLSearchParams(window.location.search).get("luckyWheelId");
   var pickerDefinitions = {
     channels: { title: "选择渠道", summary: "dcChannelsSummary", placeholder: "请选择渠道" },
