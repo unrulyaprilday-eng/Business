@@ -343,7 +343,7 @@
       })) { throw new Error('Invalid lucky wheel records'); }
       return records;
     } catch (error) {
-      window.alert('幸运转盘活动数据读取失败，请检查浏览器本地存储后重试。');
+      window.alert('每日转盘活动数据读取失败，请检查浏览器本地存储后重试。');
       return null;
     }
   }
@@ -353,7 +353,7 @@
       window.localStorage.setItem(LUCKY_WHEEL_STORAGE_KEY, JSON.stringify(records));
       return true;
     } catch (error) {
-      window.alert('幸运转盘活动保存失败，请检查浏览器存储权限或剩余空间后重试。');
+      window.alert('每日转盘活动保存失败，请检查浏览器存储权限或剩余空间后重试。');
       return false;
     }
   }
@@ -369,12 +369,12 @@
       var enabled = record.enabled !== false;
       var endTime = record.longTerm ? '长期有效' : formatTime(record.endTime);
       row.setAttribute('data-lucky-wheel-id', record.id);
-      row.setAttribute('data-activity-type', '幸运转盘');
+      row.setAttribute('data-activity-type', '每日转盘');
       row.innerHTML = [
         '<td>' + escapeHtml(record.name) + '</td>',
         scopeCell(record, null),
         '<td title="' + escapeHtml(record.title) + '">' + escapeHtml(record.title) + '</td>',
-        '<td>幸运转盘（Lucky Wheel）</td>',
+        '<td>每日转盘（Daily Coins）</td>',
         '<td>' + escapeHtml(formatTime(record.startTime)) + '</td>',
         '<td>' + escapeHtml(endTime) + '</td>',
         '<td>' + escapeHtml(record.wheelOne ? '按奖项配置' : (record.wagerMultiple == null ? '1' : record.wagerMultiple)) + '</td>',
@@ -395,7 +395,7 @@
     if (!records) { return; }
     record = records.find(function (item) { return item.id === id; });
     if (!record) {
-      window.alert('该幸运转盘活动已不存在，请刷新列表。');
+      window.alert('该每日转盘活动已不存在，请刷新列表。');
       renderLuckyWheelRows(records);
       return;
     }
@@ -1147,7 +1147,7 @@
             updateLuckyWheelRecord(id);
             return;
           }
-          if (event.target.closest('[data-lucky-wheel-delete]') && window.confirm('确定删除该幸运转盘活动吗？删除后不可恢复。')) {
+          if (event.target.closest('[data-lucky-wheel-delete]') && window.confirm('确定删除该每日转盘活动吗？删除后不可恢复。')) {
             var luckyWheelRecords = getLuckyWheelRecords();
             if (luckyWheelRecords && setLuckyWheelRecords(luckyWheelRecords.filter(function (record) { return record.id !== id; }))) {
               renderLuckyWheelRows();

@@ -12,6 +12,7 @@
     "笔笔送": 15,
     "\u5468\u5361": 9,
     "\u5956\u52b1\u8f6c\u76d8": 10,
+    "\u6bcf\u65e5\u8f6c\u76d8": 14,
     "\u5e78\u8fd0\u8f6c\u76d8": 14,
     "\u6253\u7801\u8d60\u91d1": 11,
     "\u7279\u60e0\u793c\u5305": 12,
@@ -123,7 +124,7 @@
     var isMonthlyCheckin = template === "\u6708\u7b7e\u5230\u6d3b\u52a8";
     var isRechargeGift = template === "每日累充" || template === "笔笔送";
     var isWeeklyCard = template === "\u5468\u5361";
-    var isLuckyWheel = template === "\u5e78\u8fd0\u8f6c\u76d8";
+    var isLuckyWheel = template === "\u6bcf\u65e5\u8f6c\u76d8" || template === "\u5e78\u8fd0\u8f6c\u76d8";
     var isRewardWheel = template === "\u5956\u52b1\u8f6c\u76d8";
     var isFlashRebate = template === "\u6253\u7801\u8d60\u91d1";
     var isSpecialPack = template === "\u7279\u60e0\u793c\u5305";
@@ -1745,7 +1746,7 @@
         select.value = "\u5468\u5361";
       }
       if (new URLSearchParams(window.location.search).has("luckyWheelId")) {
-        select.value = "\u5e78\u8fd0\u8f6c\u76d8";
+        select.value = "\u6bcf\u65e5\u8f6c\u76d8";
       }
       if (new URLSearchParams(window.location.search).has("rewardWheelId")) {
         select.value = "\u5956\u52b1\u8f6c\u76d8";

@@ -276,7 +276,7 @@
     return {
       id: byId("dcActivityId").value,
       activityId: byId("dcActivityId").value,
-      activityType: "幸运转盘",
+      activityType: "每日转盘",
       name: byId("dcName").value,
       title: byId("dcTitleInput").value,
       startTime: byId("dcStartTime").value,
@@ -381,7 +381,7 @@
       var intro = document.querySelector('[data-dc-intro="' + locale + '"]');
       var detail = document.querySelector('[data-dc-detail="' + locale + '"]');
       intro.value = data.intro || "";
-      detail.innerHTML = sanitizeHtml(data.detail || (locale === "en" ? "Lucky Wheel is refreshed every day. Rewards are calculated according to the current wheel configuration." : ""));
+      detail.innerHTML = sanitizeHtml(data.detail || (locale === "en" ? "The Daily Coins wheel refreshes every day. Rewards are calculated according to the current configuration." : ""));
       setLocaleImage(locale, data.image || "");
     });
     syncAudience();
@@ -528,7 +528,7 @@
       try {
         stored = readRecords().find(function (item) { return item && item.id === editId; });
         if (!stored) { loadError = "该活动已不存在，请返回活动列表。"; }
-      } catch (error) { loadError = "无法读取幸运转盘配置，请返回活动列表后重试。"; }
+      } catch (error) { loadError = "无法读取每日转盘配置，请返回活动列表后重试。"; }
     }
     if (!byId("dcActivityId").value) { byId("dcActivityId").value = stored && stored.id ? stored.id : makeId(); }
     byId("dcHeaderActivityId").textContent = byId("dcActivityId").value;
@@ -651,7 +651,8 @@
         if (index === 0) { openSaveModal(); } else { cancelEdit(); }
       }, true);
     });
-    if (select && (editId || new URLSearchParams(window.location.search).get("template") === "\u5e78\u8fd0\u8f6c\u76d8")) { select.value = "\u5e78\u8fd0\u8f6c\u76d8"; select.dispatchEvent(new Event("change", { bubbles: true })); }
+    var templateParam = new URLSearchParams(window.location.search).get("template");
+    if (select && (editId || templateParam === "\u6bcf\u65e5\u8f6c\u76d8" || templateParam === "\u5e78\u8fd0\u8f6c\u76d8")) { select.value = "\u6bcf\u65e5\u8f6c\u76d8"; select.dispatchEvent(new Event("change", { bubbles: true })); }
   }
 
   if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", bind); }
