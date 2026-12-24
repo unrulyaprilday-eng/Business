@@ -99,9 +99,8 @@
     ["ledger", "最近账变时间", "datetime", "", "", "latest_ledger_time"],
     ["ledger", "账变类型", "enum", "n_days", "", "ledger_type"],
     ["ledger", "变动方向", "enum", "n_days", "", "ledger_direction"],
-    ["vip", "VIP积分", "number", ""],
     ["vip", "VIP等级", "number", "", "", "vip_level"],
-    ["vip", "VIP经验值", "number", "", "", "vip_experience"],
+    ["vip", "VIP经验值", "number", "", "", "vip_experience", [], "按当前 VIP 晋级条件，取会员累计充值金额或累计打码量。"],
     ["vip", "VIP升级次数", "number", "n_days", "", "vip_upgrade_count"],
     ["vip", "最近升级时间", "datetime", "", "", "vip_upgrade_time"]
   ];

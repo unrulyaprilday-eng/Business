@@ -105,13 +105,13 @@
     },
     {
       id: "tag-auto-vip-no-upgrade",
-      name: "VIP积分较低",
+      name: "VIP经验值较低",
       color: "#6172f3",
       type: "automatic",
       enabled: true,
       exitHours: "",
-      description: "VIP积分不高于100",
-      ruleGroups: [{ logic: "AND", conditions: [{ eventType: "vip", eventField: "VIP积分", statRange: "", operator: "<=", value: "100" }] }]
+      description: "VIP经验值不高于100",
+      ruleGroups: [{ logic: "AND", conditions: [{ eventType: "vip", eventField: "vip_experience", statRange: "", operator: "<=", value: "100" }] }]
     },
     {
       id: "tag-auto-withdraw-watch",
@@ -231,7 +231,8 @@
         conditions: group && Array.isArray(group.conditions) ? group.conditions.map(function (condition) {
           return {
             eventType: String(condition.eventType || ""),
-            eventField: String(condition.eventField || ""),
+            eventField: condition.eventType === "vip" && ["VIP积分", "VIP经验值"].indexOf(condition.eventField) !== -1
+              ? "vip_experience" : String(condition.eventField || ""),
             statRange: String(condition.statRange || ""),
             operator: String(condition.operator || ""),
             value: Array.isArray(condition.value) ? condition.value.map(String) : String(condition.value == null ? "" : condition.value),
@@ -300,6 +301,17 @@
       var hasStoredTags = Array.isArray(stored);
       var source = hasStoredTags ? stored : fallbackTags.map(seedTag);
       memory.tags = source.map(normalizeTag).filter(Boolean);
+      var oldVipTag = hasStoredTags && memory.tags.find(function (tag) {
+        return tag.type === "automatic" && tag.id === "tag-auto-vip-no-upgrade"
+          && tag.name === "VIP积分较低" && tag.note === "VIP积分不高于100";
+      });
+      if (oldVipTag) {
+        var vipSeed = defaultAutoTags.find(function (tag) { return tag.id === oldVipTag.id; });
+        if (vipSeed && !memory.tags.some(function (tag) { return tag.name.toLowerCase() === vipSeed.name.toLowerCase(); })) {
+          oldVipTag.name = vipSeed.name;
+          oldVipTag.note = vipSeed.description;
+        }
+      }
       var shouldSeed = !hasStoredTags || read(autoSeedKey, 0) !== autoSeedVersion;
       var shouldWrite = !hasStoredTags || JSON.stringify(memory.tags) !== JSON.stringify(stored);
       if (hasStoredTags && shouldSeed) {
