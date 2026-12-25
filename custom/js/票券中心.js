@@ -15,10 +15,10 @@
 
   function seedCoupons() {
     return [
-      { id: "CPN-20261104-001", name: "新客优惠券", type: "percent", enabled: true, validityDays: 0, wagerMultiple: 0, discountValue: 10, distributed: 0, used: 0, createdAt: "2026-05-18 13:24:58" },
+      { id: "CPN-20261104-001", name: "新客优惠券", type: "percent", enabled: true, validityDays: 0, wagerMultiple: 0, discountValue: 10, maxDiscount: 100, distributed: 0, used: 0, createdAt: "2026-05-18 13:24:58" },
       { id: "CPN-20261104-002", name: "满额赠送券", type: "recharge_fixed", enabled: true, validityDays: 0, wagerMultiple: 0, rechargeThreshold: 100, fixedBonus: 20, distributed: 0, used: 0, createdAt: "2026-04-02 18:35:29" },
       { id: "CPN-20261104-003", name: "充值比例赠送券", type: "recharge_percent", enabled: true, validityDays: 0, wagerMultiple: 0, rechargeThreshold: 50, bonusRate: 10, maxBonus: 100, distributed: 1, used: 17, createdAt: "2026-04-02 18:31:18" },
-      { id: "CPN-20261104-004", name: "停用优惠券", type: "percent", enabled: false, validityDays: 1, wagerMultiple: 0, discountValue: 5, distributed: 0, used: 0, createdAt: "2026-04-02 18:18:24" }
+      { id: "CPN-20261104-004", name: "停用优惠券", type: "percent", enabled: false, validityDays: 1, wagerMultiple: 0, discountValue: 5, maxDiscount: 50, distributed: 0, used: 0, createdAt: "2026-04-02 18:18:24" }
     ];
   }
 
@@ -150,6 +150,7 @@
     form.classList.toggle("is-edit", mode === "edit");
     setField("ticketName", record.name || "");
     setField("discountValue", record.discountValue == null ? "0" : record.discountValue);
+    setField("maxDiscount", record.maxDiscount);
     setField("percentWagerLegacy", record.wagerMultiple || 0);
     setField("rechargeThresholdFixed", record.rechargeThreshold);
     setField("fixedBonus", record.fixedBonus);
@@ -207,8 +208,9 @@
       }
     } else {
       record.discountValue = numericValue("discountValue");
-      if (!(record.discountValue > 0) || !(record.wagerMultiple >= 0)) {
-        window.alert("优惠百分比须大于0，打码倍数须大于或等于0。"); return;
+      record.maxDiscount = numericValue("maxDiscount");
+      if (!(record.discountValue > 0 && record.discountValue <= 100) || !(record.maxDiscount > 0) || !(record.wagerMultiple >= 0)) {
+        window.alert("优惠百分比须在0至100之间，单次优惠上限须大于0，打码倍数须大于或等于0。"); return;
       }
     }
     if (editingId) {

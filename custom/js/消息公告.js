@@ -13,7 +13,7 @@
     withdrawRejected: "您的提现申请未通过审核，可在提现记录中查看详情。如有疑问，请联系官方客服。"
   };
   var DEFAULT_COUPONS = [
-    { id: "CPN-20261104-001", name: "新客优惠券", type: "percent", discountValue: 10 },
+    { id: "CPN-20261104-001", name: "新客优惠券", type: "percent", discountValue: 10, maxDiscount: 100 },
     { id: "CPN-20261104-002", name: "满额赠送券", type: "recharge_fixed", rechargeThreshold: 100, fixedBonus: 20 },
     { id: "CPN-20261104-003", name: "充值比例赠送券", type: "recharge_percent", rechargeThreshold: 50, bonusRate: 10, maxBonus: 100 }
   ];
@@ -124,6 +124,7 @@
   function couponLabel(coupon) {
     var name = coupon.name || couponNames[couponCode(coupon)] || "优惠券";
     if (coupon.discountValue != null) name += " 优惠" + coupon.discountValue + "%";
+    if (coupon.maxDiscount != null) name += "（单次优惠上限" + coupon.maxDiscount + "）";
     if (coupon.rechargeThreshold != null) name += " 满" + coupon.rechargeThreshold;
     if (coupon.fixedBonus != null) name += "赠" + coupon.fixedBonus;
     if (coupon.bonusRate != null) name += "赠" + coupon.bonusRate + "%";

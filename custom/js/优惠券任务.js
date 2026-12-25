@@ -113,7 +113,7 @@
   function seedTaskActivities() {
     var configuredCoupons = readCoupons();
     var samples = {
-      percent: { id: 'CPN-20261104-001', name: '新客优惠券', type: 'percent', enabled: true, discountValue: 10, wagerMultiple: 0 },
+      percent: { id: 'CPN-20261104-001', name: '新客优惠券', type: 'percent', enabled: true, discountValue: 10, maxDiscount: 100, wagerMultiple: 0 },
       fixed: { id: 'CPN-20261104-002', name: '满额赠送券', type: 'recharge_fixed', enabled: true, rechargeThreshold: 100, fixedBonus: 20, wagerMultiple: 0 },
       rate: { id: 'CPN-20261104-003', name: '充值比例赠送券', type: 'recharge_percent', enabled: true, rechargeThreshold: 50, bonusRate: 10, maxBonus: 100, wagerMultiple: 0 }
     };
@@ -210,6 +210,9 @@
     }
     if (coupon.type === 'recharge_percent') {
       return '充值赠 ' + (coupon.bonusRate || 0) + '%，上限 ' + (coupon.maxBonus || 0);
+    }
+    if (coupon.type === 'percent') {
+      return '优惠 ' + (coupon.discountValue || 0) + '%，单次优惠上限 ' + (coupon.maxDiscount || 0);
     }
     return '优惠券';
   }
