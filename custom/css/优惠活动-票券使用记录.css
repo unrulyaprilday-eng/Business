@@ -21,6 +21,7 @@ body {
 
 .usage-toolbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 14px;
   min-height: 34px;

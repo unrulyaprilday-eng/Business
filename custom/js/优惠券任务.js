@@ -1,6 +1,7 @@
 (function () {
   var TASK_STORAGE_KEY = 'promoCouponTaskActivities';
   var COUPON_STORAGE_KEY = 'business-ticket-coupons-v1';
+  var typeLabels = window.ticketCenterTypeLabels;
   var TASK_TYPES = {
     recharge_total: { label: '累计充值', condition: '累计充值', unit: '金额', integer: false },
     wager: { label: '游戏任务', condition: '游戏任务条件', unit: '金额', integer: false },
@@ -196,7 +197,7 @@
       var value = JSON.parse(window.localStorage.getItem(COUPON_STORAGE_KEY) || '[]');
       if (!Array.isArray(value)) { return []; }
       return value.filter(function (coupon) {
-        return coupon && typeof coupon.id === 'string' && coupon.id && coupon.enabled !== false;
+        return coupon && typeLabels[coupon.type] && typeof coupon.id === 'string' && coupon.id && coupon.enabled !== false;
       });
     } catch (error) {
       window.alert('优惠券配置读取失败，请先检查票券中心数据。');
@@ -209,18 +210,12 @@
       return '充值满 ' + (coupon.rechargeThreshold || 0) + ' 赠 ' + (coupon.fixedBonus || 0);
     }
     if (coupon.type === 'recharge_percent') {
-      return '充值赠 ' + (coupon.bonusRate || 0) + '%，上限 ' + (coupon.maxBonus || 0);
+      return '充值满 ' + (coupon.rechargeThreshold || 0) + ' 赠 ' + (coupon.bonusRate || 0) + '%，上限 ' + (coupon.maxBonus || 0);
     }
     if (coupon.type === 'percent') {
-      return '优惠 ' + (coupon.discountValue || 0) + '%，单次优惠上限 ' + (coupon.maxDiscount || 0);
+      return '充值减免 ' + (coupon.discountValue || 0) + '%，上限 ' + (coupon.maxDiscount || 0);
     }
-    return '优惠券';
-  }
-
-  function couponTypeLabel(coupon) {
-    if (coupon.type === 'recharge_fixed') { return '充值满额固定赠送'; }
-    if (coupon.type === 'recharge_percent') { return '充值比例赠送'; }
-    return '优惠券';
+    return '—';
   }
 
   function couponOptionLabel(coupon) {
@@ -230,7 +225,7 @@
   function populateCoupons(selectedId, fallbackCoupon) {
     var select = byId('tierRewardCoupon');
     var choices = coupons.slice();
-    if (fallbackCoupon && selectedId && !choices.some(function (coupon) { return coupon.id === selectedId; })) {
+    if (fallbackCoupon && typeLabels[fallbackCoupon.type] && selectedId && !choices.some(function (coupon) { return coupon.id === selectedId; })) {
       choices.push(fallbackCoupon);
     }
     select.innerHTML = '<option value="">请选择优惠券</option>' + choices.map(function (coupon) {
@@ -299,10 +294,12 @@
     }
     tbody.innerHTML = tasks.map(function (task) {
       var coupon = task.couponSnapshot || { type: task.couponType || '' };
+      var label = typeLabels[coupon.type];
+      var rule = escapeHtml(label ? label + ' / ' + couponDescription(coupon) : '—');
       return '<tr data-tier-id="' + escapeHtml(task.id) + '">' +
         '<td>' + escapeHtml(conditionText(task)) + '</td>' +
         '<td title="' + escapeHtml(task.couponName) + '">' + escapeHtml(task.couponName) + '</td>' +
-        '<td>' + escapeHtml(couponTypeLabel(coupon) + ' / ' + couponDescription(coupon)) + '</td>' +
+        '<td title="' + rule + '">' + rule + '</td>' +
         '<td><span class="tier-row-actions"><button type="button" data-tier-edit>编辑</button><button class="danger" type="button" data-tier-delete>删除</button></span></td>' +
         '</tr>';
     }).join('');

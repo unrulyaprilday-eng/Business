@@ -9,6 +9,12 @@
   var saveTicket = document.getElementById("saveTicket");
   var rows = document.getElementById("ticketRows");
   var searchInput = document.querySelector(".search-input");
+  var typeOptions = document.querySelectorAll("input[name='ticketType']");
+  var typeLabels = Object.create(null);
+  typeOptions.forEach(function (option) {
+    typeLabels[option.value] = option.parentElement.textContent.trim();
+  });
+  window.ticketCenterTypeLabels = Object.freeze(typeLabels);
   var pendingAction = null;
   var editingId = null;
   var coupons = readCoupons();
@@ -53,12 +59,6 @@
     }
   }
 
-  function typeLabel(type) {
-    if (type === "recharge_fixed") { return "充值固定优惠券"; }
-    if (type === "recharge_percent") { return "充值百分比优惠券"; }
-    return "优惠百分比";
-  }
-
   function escapeHtml(value) {
     return String(value == null ? "" : value).replace(/[&<>"']/g, function (character) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character];
@@ -77,7 +77,7 @@
     row.dataset.status = enabled ? "enabled" : "stopped";
     row.innerHTML = [
       '<td title="' + escapeHtml(coupon.id) + '">' + escapeHtml(coupon.id) + '</td>',
-      '<td>' + escapeHtml(typeLabel(coupon.type)) + '</td>',
+      '<td>' + escapeHtml(typeLabels[coupon.type]) + '</td>',
       '<td>' + escapeHtml(coupon.name) + '</td>',
       '<td>' + escapeHtml(validityText(coupon)) + '</td>',
       '<td>' + Number(coupon.distributed || 0) + '</td>',
@@ -94,13 +94,14 @@
   function renderCoupons() {
     var query = (searchInput.value || "").trim().toLowerCase();
     rows.innerHTML = "";
-    coupons.filter(function (coupon) {
-      return !query || String(coupon.name || "").toLowerCase().indexOf(query) !== -1 || String(coupon.id || "").toLowerCase().indexOf(query) !== -1;
-    }).forEach(function (coupon) {
+    var visible = coupons.filter(function (coupon) {
+      return typeLabels[coupon.type] && (!query || String(coupon.name || "").toLowerCase().indexOf(query) !== -1 || String(coupon.id || "").toLowerCase().indexOf(query) !== -1);
+    });
+    visible.forEach(function (coupon) {
       rows.appendChild(renderRow(coupon));
     });
     var count = document.querySelector(".pager span:last-child");
-    if (count) { count.textContent = "共 " + coupons.length + " 条记录"; }
+    if (count) { count.textContent = "共 " + visible.length + " 条记录"; }
   }
 
   function openModal(modal) {
@@ -135,7 +136,7 @@
   }
 
   function setTicketType(type, locked) {
-    document.querySelectorAll("input[name='ticketType']").forEach(function (radio) {
+    typeOptions.forEach(function (radio) {
       radio.checked = radio.value === type;
       radio.disabled = !!locked;
     });
@@ -210,7 +211,7 @@
       record.discountValue = numericValue("discountValue");
       record.maxDiscount = numericValue("maxDiscount");
       if (!(record.discountValue > 0 && record.discountValue <= 100) || !(record.maxDiscount > 0) || !(record.wagerMultiple >= 0)) {
-        window.alert("优惠百分比须在0至100之间，单次优惠上限须大于0，打码倍数须大于或等于0。"); return;
+        window.alert("减免比例须大于0且不超过100%，单次减免上限须大于0，打码倍数须大于或等于0。"); return;
       }
     }
     if (editingId) {
@@ -247,7 +248,7 @@
   }
   if (saveTicket) { saveTicket.addEventListener("click", saveCurrentTicket); }
 
-  document.querySelectorAll("input[name='ticketType']").forEach(function (radio) {
+  typeOptions.forEach(function (radio) {
     radio.addEventListener("change", function () { showTicketPanel(radio.value); });
   });
   document.querySelectorAll("input[name='validity']").forEach(function (radio) {
