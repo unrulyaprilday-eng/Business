@@ -47,60 +47,63 @@
     setTab(currentTabFromUrl());
 
     var languageInputs = Array.prototype.slice.call(page.querySelectorAll("input[name='merchant-default-language']"));
-    var languageModal = page.querySelector("[data-language-confirm-modal]");
-    var languageConfirmValue = page.querySelector("[data-language-confirm-value]");
-    var confirmedLanguage = languageInputs.find(function(input) { return input.checked; });
+    var languageConfirm = page.querySelector("[data-language-confirm]");
+    var languageTarget = page.querySelector("[data-language-target]");
+    var confirmLanguageButton = page.querySelector("[data-confirm-language]");
+    var defaultLanguage = "en";
     var pendingLanguage = null;
 
-    function setDefaultLanguage(input) {
-      if (!input) {
-        return;
-      }
-      languageInputs.forEach(function(item) {
-        item.checked = item === input;
+    function setDefaultLanguage(value) {
+      defaultLanguage = value;
+      page.setAttribute("data-default-language", value);
+      page.querySelectorAll("[data-language-chip]").forEach(function(chip) {
+        var tag = chip.querySelector(".default-language-tag");
+        var isDefault = chip.getAttribute("data-language-chip") === value;
+        chip.classList.toggle("is-default", isDefault);
+        if (tag) {
+          tag.hidden = !isDefault;
+        }
       });
-      page.setAttribute("data-default-language", input.value);
-      page.querySelectorAll(".language-options .default-language-tag").forEach(function(tag) {
-        tag.hidden = !tag.closest("label").querySelector("input").checked;
-      });
-      confirmedLanguage = input;
     }
 
     languageInputs.forEach(function(input) {
       input.addEventListener("change", function() {
-        if (!input.checked || input === confirmedLanguage) {
+        if (!input.checked || input.value === defaultLanguage) {
           return;
         }
-        pendingLanguage = input;
-        if (languageConfirmValue) {
-          languageConfirmValue.textContent = input.closest("label").querySelector("span").textContent;
+        pendingLanguage = input.value;
+        var chip = page.querySelector("[data-language-chip='" + input.value + "']");
+        var languageName = chip ? chip.querySelector("strong").textContent : input.value;
+        if (languageTarget) {
+          languageTarget.textContent = languageName;
         }
-        if (languageModal) {
-          languageModal.hidden = false;
+        if (languageConfirm) {
+          languageConfirm.hidden = false;
         }
       });
     });
+
+    function cancelLanguageChange() {
+      languageInputs.forEach(function(input) {
+        input.checked = input.value === defaultLanguage;
+      });
+      if (languageConfirm) {
+        languageConfirm.hidden = true;
+      }
+      pendingLanguage = null;
+    }
 
     page.querySelectorAll("[data-cancel-language]").forEach(function(button) {
-      button.addEventListener("click", function() {
-        if (languageModal) {
-          languageModal.hidden = true;
-        }
-        if (confirmedLanguage) {
-          setDefaultLanguage(confirmedLanguage);
-        }
-        pendingLanguage = null;
-      });
+      button.addEventListener("click", cancelLanguageChange);
     });
 
-    var confirmLanguageButton = page.querySelector("[data-confirm-language]");
     if (confirmLanguageButton) {
       confirmLanguageButton.addEventListener("click", function() {
         if (pendingLanguage) {
           setDefaultLanguage(pendingLanguage);
         }
-        if (languageModal) {
-          languageModal.hidden = true;
+        if (languageConfirm) {
+          languageConfirm.hidden = true;
         }
         pendingLanguage = null;
       });

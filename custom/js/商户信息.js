@@ -52,6 +52,69 @@
     });
     setTab(currentTabFromUrl());
 
+    var languageInputs = Array.prototype.slice.call(page.querySelectorAll("input[name='merchant-default-language']"));
+    var languageConfirm = page.querySelector("[data-language-confirm]");
+    var languageTarget = page.querySelector("[data-language-target]");
+    var confirmLanguageButton = page.querySelector("[data-confirm-language]");
+    var defaultLanguage = "en";
+    var pendingLanguage = null;
+
+    function setDefaultLanguage(value) {
+      defaultLanguage = value;
+      page.setAttribute("data-default-language", value);
+      page.querySelectorAll("[data-language-chip]").forEach(function(chip) {
+        var tag = chip.querySelector(".default-language-tag");
+        var isDefault = chip.getAttribute("data-language-chip") === value;
+        chip.classList.toggle("is-default", isDefault);
+        if (tag) {
+          tag.hidden = !isDefault;
+        }
+      });
+    }
+
+    languageInputs.forEach(function(input) {
+      input.addEventListener("change", function() {
+        if (!input.checked || input.value === defaultLanguage) {
+          return;
+        }
+        pendingLanguage = input.value;
+        var chip = page.querySelector("[data-language-chip='" + input.value + "']");
+        var languageName = chip ? chip.querySelector("strong").textContent : input.value;
+        if (languageTarget) {
+          languageTarget.textContent = languageName;
+        }
+        if (languageConfirm) {
+          languageConfirm.hidden = false;
+        }
+      });
+    });
+
+    function cancelLanguageChange() {
+      languageInputs.forEach(function(input) {
+        input.checked = input.value === defaultLanguage;
+      });
+      if (languageConfirm) {
+        languageConfirm.hidden = true;
+      }
+      pendingLanguage = null;
+    }
+
+    page.querySelectorAll("[data-cancel-language]").forEach(function(button) {
+      button.addEventListener("click", cancelLanguageChange);
+    });
+
+    if (confirmLanguageButton) {
+      confirmLanguageButton.addEventListener("click", function() {
+        if (pendingLanguage) {
+          setDefaultLanguage(pendingLanguage);
+        }
+        if (languageConfirm) {
+          languageConfirm.hidden = true;
+        }
+        pendingLanguage = null;
+      });
+    }
+
     var modal = page.querySelector("[data-whitelist-modal]");
     var modalTitle = page.querySelector("#whitelist-title");
     var ipInput = page.querySelector("#whitelist-ip");

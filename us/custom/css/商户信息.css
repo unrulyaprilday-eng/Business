@@ -223,49 +223,70 @@ h2 {
 .language-setting {
   display: flex;
   align-items: center;
+  gap: 12px;
   min-width: 0;
 }
 
-.language-options {
+.language-chips {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 8px;
   min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
 }
 
-.language-options label {
+.language-chip {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  min-height: 26px;
+  padding: 0 8px;
+  border: 1px solid #e6ebf2;
+  border-radius: 4px;
+  background: #fff;
   color: #34465c;
   cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
   white-space: nowrap;
 }
 
-.language-options input[type="radio"] {
+.language-chip:hover {
+  border-color: #91caff;
+  background: #f7fbff;
+}
+
+.language-chip.is-default {
+  border-color: #91caff;
+  background: #f2f8ff;
+}
+
+.language-chip input[type="radio"] {
   appearance: none;
-  width: 16px;
-  height: 16px;
-  margin: 0;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  margin: 0 1px 0 0;
   border: 1px solid #c7d0dd;
   border-radius: 50%;
   background: #fff;
   cursor: pointer;
 }
 
-.language-options input[type="radio"]:checked {
-  border: 5px solid #1677ff;
+.language-chip input[type="radio"]:checked {
+  border: 4px solid #1677ff;
 }
 
-.language-options input[type="radio"]:focus-visible {
+.language-chip input[type="radio"]:focus-visible {
   outline: 3px solid rgba(22, 119, 255, 0.2);
   outline-offset: 1px;
 }
 
-.language-options small {
+.language-chip strong {
+  color: #34465c;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.language-chip small {
   color: #9aa6b6;
   font-size: 11px;
 }
@@ -282,6 +303,27 @@ h2 {
   font-size: 11px;
   font-style: normal;
   line-height: 18px;
+}
+
+.language-hint {
+  color: #9aa6b6;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.language-confirm-modal {
+  width: 380px;
+}
+
+.language-confirm-body {
+  padding: 22px 20px;
+  color: #59677a;
+  line-height: 1.6;
+}
+
+.language-confirm-body strong {
+  color: #233044;
+  font-weight: 600;
 }
 
 .detail-grid .text-right {

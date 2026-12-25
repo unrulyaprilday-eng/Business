@@ -93,11 +93,12 @@
               <div class="language-row">
                 <span>支持语言</span>
                 <div class="language-setting">
-                  <fieldset class="language-options" aria-label="支持语言，单选项为默认语言">
-                    <label><input type="radio" name="merchant-default-language" value="en" checked><span>English</span><small>en</small><em class="default-language-tag">默认语言</em></label>
-                    <label><input type="radio" name="merchant-default-language" value="zh"><span>简体中文</span><small>zh</small><em class="default-language-tag" hidden>默认语言</em></label>
-                    <label><input type="radio" name="merchant-default-language" value="pt"><span>Português</span><small>pt</small><em class="default-language-tag" hidden>默认语言</em></label>
-                </fieldset>
+                  <div class="language-chips" aria-label="支持语言">
+                    <label class="language-chip is-default" data-language-chip="en"><input type="radio" name="merchant-default-language" value="en" checked><strong>English</strong><small>en</small><em class="default-language-tag">默认语言</em></label>
+                    <label class="language-chip" data-language-chip="zh"><input type="radio" name="merchant-default-language" value="zh"><strong>简体中文</strong><small>zh</small><em class="default-language-tag" hidden>默认语言</em></label>
+                    <label class="language-chip" data-language-chip="pt"><input type="radio" name="merchant-default-language" value="pt"><strong>Português</strong><small>pt</small><em class="default-language-tag" hidden>默认语言</em></label>
+                  </div>
+                  <small class="language-hint">点击语言切换默认项</small>
                 </div>
               </div>
             </div>
@@ -265,13 +266,14 @@
           </div>
         </div>
 
-        <div class="modal-mask" data-language-confirm-modal hidden>
+        <div class="modal-mask" data-language-confirm hidden>
           <div class="modal language-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="language-confirm-title">
-            <header><h3 id="language-confirm-title">确认默认语言</h3><button type="button" data-cancel-language aria-label="关闭">×</button></header>
-            <div class="language-confirm-body">确定将默认语言切换为 <strong data-language-confirm-value></strong> 吗？</div>
-            <footer><button class="btn" type="button" data-cancel-language>取消</button><button class="btn primary" type="button" data-confirm-language>确认</button></footer>
+            <header><h3 id="language-confirm-title">确认切换默认语言</h3><button type="button" data-cancel-language aria-label="关闭">×</button></header>
+            <div class="language-confirm-body">确定将默认语言切换为 <strong data-language-target></strong> 吗？</div>
+            <footer><button class="btn" type="button" data-cancel-language>取消</button><button class="btn primary" type="button" data-confirm-language>确认切换</button></footer>
           </div>
         </div>
+
       </div>
     </div>
     <script src="custom/js/axure-custom-page-ready.js"></script>

@@ -216,6 +216,101 @@ h2 {
   font-weight: 500;
 }
 
+.language-row {
+  min-height: 46px !important;
+}
+
+.language-setting {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.language-chips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.language-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 26px;
+  padding: 0 8px;
+  border: 1px solid #e6ebf2;
+  border-radius: 4px;
+  background: #fff;
+  color: #34465c;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+  white-space: nowrap;
+}
+
+.language-chip:hover {
+  border-color: #91caff;
+  background: #f7fbff;
+}
+
+.language-chip.is-default {
+  border-color: #91caff;
+  background: #f2f8ff;
+}
+
+.language-chip input[type="radio"] {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  margin: 0 1px 0 0;
+  border: 1px solid #c7d0dd;
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+}
+
+.language-chip input[type="radio"]:checked {
+  border: 4px solid #1677ff;
+}
+
+.language-chip input[type="radio"]:focus-visible {
+  outline: 3px solid rgba(22, 119, 255, 0.2);
+  outline-offset: 1px;
+}
+
+.language-chip strong {
+  color: #34465c;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.language-chip small {
+  color: #9aa6b6;
+  font-size: 11px;
+}
+
+.default-language-tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 18px;
+  margin-left: 2px;
+  padding: 0 5px;
+  border-radius: 3px;
+  background: #eaf3ff;
+  color: #1677ff;
+  font-size: 11px;
+  font-style: normal;
+  line-height: 18px;
+}
+
+.language-hint {
+  color: #9aa6b6;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
 .detail-grid .text-right {
   display: flex;
   justify-content: flex-end;
@@ -435,4 +530,19 @@ h2 {
 .modal-body input {
   width: 100%;
   padding: 0 8px;
+}
+
+.language-confirm-modal {
+  width: 380px;
+}
+
+.language-confirm-body {
+  padding: 22px 20px;
+  color: #59677a;
+  line-height: 1.6;
+}
+
+.language-confirm-body strong {
+  color: #233044;
+  font-weight: 600;
 }
