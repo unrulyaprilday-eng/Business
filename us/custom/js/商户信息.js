@@ -46,6 +46,66 @@
     });
     setTab(currentTabFromUrl());
 
+    var languageInputs = Array.prototype.slice.call(page.querySelectorAll("input[name='merchant-default-language']"));
+    var languageModal = page.querySelector("[data-language-confirm-modal]");
+    var languageConfirmValue = page.querySelector("[data-language-confirm-value]");
+    var confirmedLanguage = languageInputs.find(function(input) { return input.checked; });
+    var pendingLanguage = null;
+
+    function setDefaultLanguage(input) {
+      if (!input) {
+        return;
+      }
+      languageInputs.forEach(function(item) {
+        item.checked = item === input;
+      });
+      page.setAttribute("data-default-language", input.value);
+      page.querySelectorAll(".language-options .default-language-tag").forEach(function(tag) {
+        tag.hidden = !tag.closest("label").querySelector("input").checked;
+      });
+      confirmedLanguage = input;
+    }
+
+    languageInputs.forEach(function(input) {
+      input.addEventListener("change", function() {
+        if (!input.checked || input === confirmedLanguage) {
+          return;
+        }
+        pendingLanguage = input;
+        if (languageConfirmValue) {
+          languageConfirmValue.textContent = input.closest("label").querySelector("span").textContent;
+        }
+        if (languageModal) {
+          languageModal.hidden = false;
+        }
+      });
+    });
+
+    page.querySelectorAll("[data-cancel-language]").forEach(function(button) {
+      button.addEventListener("click", function() {
+        if (languageModal) {
+          languageModal.hidden = true;
+        }
+        if (confirmedLanguage) {
+          setDefaultLanguage(confirmedLanguage);
+        }
+        pendingLanguage = null;
+      });
+    });
+
+    var confirmLanguageButton = page.querySelector("[data-confirm-language]");
+    if (confirmLanguageButton) {
+      confirmLanguageButton.addEventListener("click", function() {
+        if (pendingLanguage) {
+          setDefaultLanguage(pendingLanguage);
+        }
+        if (languageModal) {
+          languageModal.hidden = true;
+        }
+        pendingLanguage = null;
+      });
+    }
+
     var modal = page.querySelector("[data-whitelist-modal]");
     var modalTitle = page.querySelector("#whitelist-title");
     var ipInput = page.querySelector("#whitelist-ip");

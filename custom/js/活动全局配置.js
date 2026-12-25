@@ -4,7 +4,9 @@
   var storageKey = "business.activity-global-config.v1";
   var legacyKey = "business.seven-day-benefits.inline.v1";
   var defaults = {
-    schemaVersion: 1,
+    schemaVersion: 2,
+    initialEnabled: false,
+    initialReward: "1000",
     bindingEnabled: true,
     bindingReward: "1000",
     updateEnabled: false,
@@ -18,7 +20,9 @@
 
   function copy(value) {
     return {
-      schemaVersion: value.schemaVersion,
+      schemaVersion: 2,
+      initialEnabled: typeof value.initialEnabled === "boolean" ? value.initialEnabled : defaults.initialEnabled,
+      initialReward: value.initialReward === undefined ? defaults.initialReward : value.initialReward,
       bindingEnabled: value.bindingEnabled,
       bindingReward: value.bindingReward,
       updateEnabled: value.updateEnabled,
@@ -32,7 +36,10 @@
   function version(value) { return typeof value === "string" && value.length <= 64 && !/\s/.test(value); }
 
   function validState(value) {
-    return value && value.schemaVersion === 1 &&
+    return value && (value.schemaVersion === 1 || value.schemaVersion === 2) &&
+      (value.initialEnabled === undefined || typeof value.initialEnabled === "boolean") &&
+      (value.initialReward === undefined || amount(value.initialReward)) &&
+      (!value.initialEnabled || (amount(value.initialReward) && Number(value.initialReward) > 0)) &&
       typeof value.bindingEnabled === "boolean" && typeof value.updateEnabled === "boolean" &&
       amount(value.bindingReward) && amount(value.updateReward) &&
       (value.updateVersion === undefined || (version(value.updateVersion) && (!value.updateEnabled || value.updateVersion.length > 0))) &&
@@ -111,7 +118,7 @@
       notice("开启更新奖励时须填写版本号，最多 64 个字符，不能包含空格。", "updateVersion");
       return false;
     }
-    var fields = [["bindingReward", "绑定奖励金额", draft.bindingEnabled], ["updateReward", "更新奖励金额", draft.updateEnabled]];
+    var fields = [["initialReward", "初始金币数量", draft.initialEnabled], ["bindingReward", "绑定奖励金额", draft.bindingEnabled], ["updateReward", "更新奖励金额", draft.updateEnabled]];
     for (var index = 0; index < fields.length; index++) {
       var item = fields[index];
       if (!amount(draft[item[0]]) || (item[2] && Number(draft[item[0]]) <= 0)) {
@@ -188,7 +195,7 @@
         editing = false;
         render();
         var toast = query("[data-ag-toast]");
-        toast.textContent = "全局配置已保存";
+        toast.textContent = "功能开关已保存";
         toast.hidden = false;
         window.clearTimeout(init.toastTimer);
         init.toastTimer = window.setTimeout(function () { toast.hidden = true; }, 3000);

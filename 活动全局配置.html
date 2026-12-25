@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
   <head>
-    <title>全局配置</title>
+    <title>活动功能开关</title>
     <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
     <meta http-equiv="content-type" content="text/html; charset=utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
@@ -56,10 +56,22 @@
       <main class="custom-page-shell activity-global-page">
         <div class="ag-main">
           <header class="ag-heading">
-            <div><div class="ag-breadcrumb">优惠活动 / 全局配置</div><h1>全局配置</h1></div>
+            <div><div class="ag-breadcrumb">优惠活动 / 功能开关</div><h1>功能开关</h1><p class="ag-intro">集中管理活动公共奖励功能，配置保存后生效。</p></div>
             <div class="ag-heading-actions"><span class="ag-saved" data-ag-mode>已保存配置</span><button class="cl-btn cl-btn-primary" type="button" data-ag-action="edit" disabled>编辑</button></div>
           </header>
           <form data-ag-form novalidate>
+            <aside class="ag-scope-note" role="note">
+              <strong>生效范围</strong>
+              <p>开启功能后，还需在「活动分配」中选择生效站点。关闭功能会暂停新发放，已到账奖励不受影响；站点分配关系会保留。</p>
+            </aside>
+            <div class="ag-group-head"><div><h2>新用户奖励</h2><p>管理新账号创建及首次绑定相关奖励。</p></div></div>
+            <section class="ag-section" aria-labelledby="initialTitle">
+              <div class="ag-section-head"><div><h3 id="initialTitle">初始金币</h3><p class="ag-section-summary">新用户创建账号成功后自动发放一次。</p></div><div class="ag-switch"><button class="cl-switch-button" type="button" role="switch" aria-label="初始金币开关" aria-checked="false" data-ag-switch="initialEnabled" disabled></button><span data-ag-switch-text="initialEnabled">关闭</span></div></div>
+              <div class="ag-section-body">
+                <label class="ag-field" for="initialReward"><span>金币数量</span><span class="ag-value"><strong data-ag-display="initialReward">1000</strong><input id="initialReward" class="cl-input" data-ag-field="initialReward" type="number" min="0.01" step="0.01" value="1000" required disabled hidden/><span class="ag-currency">IDR</span></span></label>
+                <p class="ag-note">金额仅用于后续新账号；修改不会追溯调整已创建账号。</p>
+              </div>
+            </section>
             <section class="ag-section" aria-labelledby="bindingTitle">
               <div class="ag-section-head"><h2 id="bindingTitle">绑定奖励</h2><div class="ag-switch"><button class="cl-switch-button is-on" type="button" role="switch" aria-label="绑定奖励开关" aria-checked="true" data-ag-switch="bindingEnabled" disabled></button><span data-ag-switch-text="bindingEnabled">开启</span></div></div>
               <div class="ag-section-body">
@@ -67,6 +79,7 @@
                 <p class="ag-note">首次完成绑定手机或邮箱后可领取，每个账号限领一次。</p>
               </div>
             </section>
+            <div class="ag-group-head ag-group-head-spaced"><div><h2>版本奖励</h2><p>针对指定客户端版本发放奖励。</p></div></div>
             <section class="ag-section" aria-labelledby="updateTitle">
               <div class="ag-section-head"><h2 id="updateTitle">更新奖励</h2><div class="ag-switch"><button class="cl-switch-button" type="button" role="switch" aria-label="更新奖励开关" aria-checked="false" data-ag-switch="updateEnabled" disabled></button><span data-ag-switch-text="updateEnabled">关闭</span></div></div>
               <div class="ag-section-body">

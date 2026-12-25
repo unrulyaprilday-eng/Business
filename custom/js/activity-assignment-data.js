@@ -17,7 +17,7 @@
     ['P40', '分享活动', true], ['P99', '自定义活动', true],
     // 没有业务编码的配置沿用页面标识，不占用 P 系列编码。
     ['recruit-reward', '拉新返金', true], ['invite-ranking', '邀请排行榜', true],
-    ['coupon-task', '优惠券任务'], ['activity_global_config', '全局配置', true],
+    ['coupon-task', '优惠券任务'], ['activity_global_config', '功能开关', true],
     ['redeem_code_manage', '兑换码管理'], ['piggy_bank_config', 'PIGGY BANK'],
     ['deposit_bank', '存款银行'], ['operation_task_center', '任务中心']
   ].map(([code, name, multiple = false, url]) => ({code, name, multiple, url}));
@@ -103,6 +103,7 @@
     const globalConfig = read('business.activity-global-config.v1');
     const binding = globalConfig?.bindingEnabled ?? seven?.modules?.bindAccount?.enabled;
     const share = read('business.join-us-share.v1');
+    standalone('activity_global_config','initial','初始金币','活动全局配置.html',globalConfig?.initialEnabled ?? false);
     standalone('activity_global_config','binding','绑定奖励','活动全局配置.html',binding);
     standalone('activity_global_config','update','更新奖励','活动全局配置.html',globalConfig?.updateEnabled ?? false);
     standalone('P22','seven-day','七日福利','七日福利.html',seven?.masterOn);

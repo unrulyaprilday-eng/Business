@@ -255,7 +255,7 @@ $axure.loadDocument({
         "children": [
           {
             "id": "activity_global_config",
-            "pageName": "全局配置",
+            "pageName": "功能开关",
             "type": "Wireframe",
             "url": "活动全局配置.html",
             "children": []

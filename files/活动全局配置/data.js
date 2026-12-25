@@ -8,7 +8,7 @@ $axure.loadCurrentPage({
   "page": {
     "packageId": "activity_global_config",
     "type": "Axure:Page",
-    "name": "全局配置",
+    "name": "功能开关",
     "notes": {},
     "annotations": [],
     "style": {
